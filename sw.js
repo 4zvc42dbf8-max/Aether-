@@ -1,8 +1,8 @@
 // Offline support for Aether. Bump CACHE when you change files to force a refresh.
-const CACHE = 'aether-v372';
-const FILES = ["./", "./index.html", "./manifest.webmanifest", "./icon-180.png", "./icon-192.png", "./icon-512.png"];
+const CACHE = 'aether-v374';
+const FILES = ["./", "./index.html", "./manifest.webmanifest", "./icon-180.png", "./icon-192.png", "./icon-512.png", "./lib/katex.css", "./lib/katex.js", "./lib/pdf.mjs", "./lib/pdf.worker.mjs"];
 self.addEventListener('install', e => {
-  e.waitUntil(caches.open(CACHE).then(c => Promise.all(FILES.map(f => c.add(f).catch(() => {})))).then(() => self.skipWaiting()));
+  e.waitUntil(caches.open(CACHE).then(c => Promise.all(FILES.map(f => c.add(new Request(f, {cache: 'reload'})).catch(() => {})))).then(() => self.skipWaiting()));
 });
 self.addEventListener('activate', e => {
   e.waitUntil(caches.keys().then(keys => Promise.all(keys.filter(k => k !== CACHE).map(k => caches.delete(k)))).then(() => self.clients.claim()));
@@ -10,15 +10,15 @@ self.addEventListener('activate', e => {
 self.addEventListener('fetch', e => {
   const req = e.request;
   if (req.method !== 'GET' || new URL(req.url).origin !== location.origin) return;
+  if (/\/sw\.js$/.test(new URL(req.url).pathname)) return; // the version check must always see the live file
   if (req.mode === 'navigate' || new URL(req.url).pathname.endsWith('/')) {
-    // network first (3 s) so a new version shows up on the very next open; the cache is the offline fallback
+    // v373: cache first so the app opens instantly; the fresh copy is fetched in the background for next time.
+    // New versions are detected by the page (sw.js version check) and installed in the background, then the page reloads.
     e.respondWith((async () => {
-      const cached = await caches.match(req, {ignoreSearch: true});
-      try {
-        const res = await Promise.race([fetch(req, {cache: 'no-cache'}), new Promise((_, no) => setTimeout(() => no(new Error('slow')), cached ? 3000 : 15000))]);
-        if (res && res.ok) { const copy = res.clone(); caches.open(CACHE).then(c => c.put(req, copy)); return res; }
-        return cached || res;
-      } catch (err) { return cached || caches.match('./index.html'); }
+      const cached = await caches.match(req, {ignoreSearch: true}) || await caches.match('./index.html');
+      const net = fetch(req, {cache: 'no-cache'}).then(res => { if (res && res.ok) { const copy = res.clone(); caches.open(CACHE).then(c => c.put(req, copy)); } return res; });
+      if (cached) { e.waitUntil(net.catch(() => {})); return cached; }
+      try { return await net; } catch (err) { return new Response('Offline', {status: 503}); }
     })());
     return;
   }
