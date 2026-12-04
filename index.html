@@ -2468,6 +2468,14 @@ html:not([data-bw]) .pop-sw.on{background:linear-gradient(135deg,#5b8cff,#8b6bff
 #sheet .sbox>*{animation:v338in .45s cubic-bezier(.2,.9,.25,1.04) both}#sheet .sbox>*:nth-child(2){animation-delay:.04s}#sheet .sbox>*:nth-child(3){animation-delay:.08s}#sheet .sbox>*:nth-child(n+4){animation-delay:.11s}
 .toast,#toast{transition:transform .45s cubic-bezier(.3,1.5,.5,1),opacity .25s!important}
 @media(prefers-reduced-motion:reduce){#pbody.pv-in>*,#pbody.pv-push>*,#pbody.pv-pop>*,#sheet .sbox>*{animation:none!important}}
+/* v376: switching tabs is one quick crossfade of the whole page (no staggered rows popping in one by one); pages pushed or popped slide as one block */
+@keyframes pFade376{from{opacity:0}to{opacity:1}}
+@keyframes pSide376{from{opacity:0;transform:translateX(var(--dx,18px))}to{opacity:1;transform:none}}
+.pview.a-tab>*,.pview.enter>*,#pbody.pv-in>*{animation:pFade376 .2s ease-out both!important;animation-delay:0s!important;filter:none!important}
+.pview.a-push>*,#pbody.pv-push>*{--dx:18px;animation:pSide376 .28s cubic-bezier(.2,.8,.2,1) both!important;animation-delay:0s!important}
+.pview.a-pop>*,#pbody.pv-pop>*{--dx:-18px;animation:pSide376 .28s cubic-bezier(.2,.8,.2,1) both!important;animation-delay:0s!important}
+#sheet .sbox>*{animation-delay:0s!important}
+@media(prefers-reduced-motion:reduce){.pview.a-tab>*,.pview.a-push>*,.pview.a-pop>*{animation:none!important}}
 </style>
 <style id="v339">
 .dch{--dc:#5b8cff;position:relative;overflow:hidden}
@@ -3069,6 +3077,7 @@ body.mo-open{overflow:hidden}
 .bn-lk2-top{display:flex;align-items:center;gap:14px}.bn-lk2-i{flex:none;width:46px;height:46px;border-radius:14px;display:grid;place-items:center;background:#ff9f0a;box-shadow:0 8px 22px -8px rgba(255,159,10,.8)}.bn-lk2-i svg{width:24px;height:24px;fill:none;stroke:#1c1200;stroke-width:2.2;stroke-linecap:round}
 .bn-lk2-t{display:flex;flex-direction:column;gap:3px;min-width:0}.bn-lk2-t b{font-size:24px;font-weight:750;letter-spacing:-.01em;font-variant-numeric:tabular-nums}.bn-lk2-t span{font-size:13.5px;color:var(--sk-tx2)}
 .bn-lk2-bar{height:5px;border-radius:9px;background:rgba(255,255,255,.1);margin:14px 0 12px;overflow:hidden}.bn-lk2-bar i{display:block;height:100%;border-radius:9px;background:#ff9f0a}
+.bn-lkp .pop-r{margin:0 0 6px}.bn-lkr{margin:10px 0 0}.bn-lkr>span{display:block;margin:0 0 6px 2px;font-size:12.5px;font-weight:600;color:var(--sk-tx2,#8e8e93)}.bn-lkr .chips{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}.bn-lkr .chip{justify-content:center;text-align:center;padding-left:0;padding-right:0;margin:0}
 .bn-lk2-b{all:unset;cursor:pointer;display:block;width:100%;text-align:center;padding:11px 0;border-radius:12px;background:rgba(255,255,255,.08);font-size:15.5px;font-weight:600;color:#ff9f0a}
 .bn-lk2.opening{background:radial-gradient(120% 140% at 0 0,rgba(52,199,89,.22),rgba(52,199,89,.05) 60%),var(--sk-bg);border-color:rgba(52,199,89,.32)}.bn-lk2.opening .bn-lk2-i{background:#34c759}.bn-lk2.opening .bn-lk2-bar i{background:#34c759}.bn-lk2.opening .bn-lk2-b{color:var(--text)}
 
@@ -3261,7 +3270,9 @@ html[data-theme="light"]{--ds-bg:#fff;--ds-shadow:0 10px 24px -18px rgba(20,30,6
 html:not([data-bw]) body::before{animation:none!important;will-change:auto}
 /* hidden layers keep no live blur behind them */
 #islbd:not(.on){visibility:hidden;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;transition:opacity .3s,visibility 0s .3s}
-#toast:not(.show){-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+/* v376: iOS paints a backdrop blur at full strength even while the toast is still transparent, which showed a blurred box with no text: the toast is solid instead */
+#ntb:not(.in){-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+#toast,#toast.show{-webkit-backdrop-filter:none!important;backdrop-filter:none!important;background:linear-gradient(180deg,#2a2d39,#1b1d26)!important}
 /* nothing decorative moves while the app is in the background or while scrolling */
 html.bgp *,html.bgp *::before,html.bgp *::after,body.busy .orbwrap,body.busy .orbwrap *,body.busy [class*="trt"] *{animation-play-state:paused!important}
 </style>
@@ -7651,7 +7662,10 @@ function loadKatex(){
       const ln=document.createElement('link');ln.rel='stylesheet';ln.href='lib/katex.css';document.head.appendChild(ln);
       const sc=document.createElement('script');sc.src='lib/katex.js';sc.onload=()=>res();
       /* v375: if the file cannot be loaded directly, fetch it and run it from memory; maths simply stays as text if it is really missing */
-      sc.onerror=async()=>{try{const r=await fetch('lib/katex.js',{cache:'no-cache'});const t=r.ok?await r.text():'';if(t&&!/^\s*</.test(t)){const s2=document.createElement('script');s2.src=URL.createObjectURL(new Blob([t],{type:'text/javascript'}));s2.onload=s2.onerror=()=>res();document.head.appendChild(s2);return}}catch(e){}res()};document.head.appendChild(sc);
+      /* v376: if lib/ is not on the website at all, use the public KaTeX copy so formulas still render */
+      const cdn=()=>{const K='https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/';const l2=document.createElement('link');l2.rel='stylesheet';l2.href=K+'katex.min.css';document.head.appendChild(l2);
+        const s3=document.createElement('script');s3.src=K+'katex.min.js';s3.crossOrigin='anonymous';s3.onload=s3.onerror=()=>res();document.head.appendChild(s3)};
+      sc.onerror=async()=>{try{const r=await fetch('lib/katex.js',{cache:'no-cache'});const t=r.ok?await r.text():'';if(t&&!/^\s*</.test(t)){const s2=document.createElement('script');s2.src=URL.createObjectURL(new Blob([t],{type:'text/javascript'}));s2.onload=()=>res();s2.onerror=cdn;document.head.appendChild(s2);return}}catch(e){}cdn()};document.head.appendChild(sc);
     }catch(e){res()}
   }));
 }
@@ -7667,7 +7681,9 @@ async function pdfjs(){
     return URL.createObjectURL(new Blob([t],{type:'text/javascript'}))};
   let m=null;
   try{m=await import(base+'pdf.mjs');m.GlobalWorkerOptions.workerSrc=base+'pdf.worker.mjs'}
-  catch(e){m=await import(await blobOf('pdf.mjs'));m.GlobalWorkerOptions.workerSrc=await blobOf('pdf.worker.mjs')}
+  catch(e){try{m=await import(await blobOf('pdf.mjs'));m.GlobalWorkerOptions.workerSrc=await blobOf('pdf.worker.mjs')}
+    catch(e2){/* v376: lib/ missing on the website: use the public pdf.js copy */const P='https://cdn.jsdelivr.net/npm/pdfjs-dist@4.10.38/build/';
+      try{m=await import(P+'pdf.min.mjs');const w=await fetch(P+'pdf.worker.min.mjs');if(!w.ok)throw 0;m.GlobalWorkerOptions.workerSrc=URL.createObjectURL(new Blob([await w.text()],{type:'text/javascript'}))}catch(e3){throw e2}}}
   return pj=m;
 }
 async function openPdf(blob){
@@ -11386,16 +11402,25 @@ const CFC=(function(){
 /* ================= v358 UNDERSTAND: Brilliant-style, one idea at a time: predict, play, see why, then the formal statement ================= */
 const UND=(function(){
   const E=s=>esc(String(s==null?'':s));
+  const MF=['sin','cos','tan','exp','log','sqrt','abs','pow','PI','E','floor','atan','sinh','cosh','tanh','min','max','round'];
   /* ---- safe maths expressions for AI-made figures ---- */
   function fx(src,vars){const s=String(src||'').replace(/\^/g,'**').replace(/\s+/g,'');if(!/^[\w+\-*/().,]*$/.test(s))return null;
-    const ok=new Set(vars.concat(['sin','cos','tan','exp','log','sqrt','abs','pow','PI','E','floor','atan','sinh','cosh','tanh','min','max']));
+    const ok=new Set(vars.concat(MF));
     if((s.match(/[A-Za-z_]\w*/g)||[]).some(w=>!ok.has(w)))return null;
-    try{const f=new Function(...vars,'const {sin,cos,tan,exp,log,sqrt,abs,pow,PI,E,floor,atan,sinh,cosh,tanh,min,max}=Math;return '+s+';');f(...vars.map(()=>1));return f}catch(e){return null}}
+    try{const f=new Function(...vars,'const {'+MF.join(',')+'}=Math;return '+s+';');f(...vars.map(()=>1));return f}catch(e){return null}}
+  /* v376: goal conditions ("N>=15", "abs(det)<0.05 && a>0") over the values a figure reports */
+  function cond(src,vars){let s=String(src||'').replace(/\s+/g,'');if(!s||!/^[\w+\-*/().,<>=!&|]*$/.test(s))return null;
+    s=s.replace(/([^<>=!])=(?!=)/g,'$1==');const ok=new Set(vars.concat(MF,['true','false']));
+    if((s.match(/[A-Za-z_]\w*/g)||[]).some(w=>!ok.has(w)))return null;
+    try{const f=new Function(...vars,'const {'+MF.join(',')+'}=Math;return !!('+s+');');f(...vars.map(()=>1));return f}catch(e){return null}}
   const sl=(k,lab,min,max,step,v)=>'<label class="und-sl"><span>'+lab+'</span><input type="range" data-k="'+k+'" min="'+min+'" max="'+max+'" step="'+step+'" value="'+v+'"><b data-o="'+k+'"></b></label>';
-  const W=320,H=220;
-  /* ---- figures ---- */
+  const W=320,H=220,r2=x=>Math.round(x*100)/100,nf=(x,d)=>(+x).toFixed(d==null?2:d);
+  const TAY={sin:{f:Math.sin,c:j=>j%2?((j-1)/2%2?-1:1)/fact(j):0,x:[-Math.PI,Math.PI],n:'sin'},cos:{f:Math.cos,c:j=>j%2?0:(j/2%2?-1:1)/fact(j),x:[-Math.PI,Math.PI],n:'cos'},
+    exp:{f:Math.exp,c:j=>1/fact(j),x:[-2,2],n:'exp'},log1p:{f:Math.log1p,c:j=>j?(j%2?1:-1)/j:0,x:[-.9,.9],n:'ln(1+x)'},geo:{f:x=>1/(1-x),c:j=>1,x:[-.9,.9],n:'1/(1−x)'},atan:{f:Math.atan,c:j=>j%2?((j-1)/2%2?-1:1)/j:0,x:[-1,1],n:'arctan'}};
+  function fact(n){let r=1;for(let i=2;i<=n;i++)r*=i;return r}
+  /* ---- figures: html(f,v0) builds the controls, draw(el,f,v) paints and sets el._o (the values a goal can test) ---- */
   const FIG={
-    seq:{html:f=>'<svg class="und-svg" viewBox="0 0 '+W+' '+H+'"></svg>'+sl('eps','ε',f.eps?f.eps[0]:.05,f.eps?f.eps[1]:1,.01,f.eps?f.eps[2]:.5),
+    seq:{vars:['eps','N'],html:(f,v)=>'<svg class="und-svg" viewBox="0 0 '+W+' '+H+'"></svg>'+sl('eps','ε',f.eps?f.eps[0]:.02,f.eps?f.eps[1]:1,.01,v.eps!=null?v.eps:(f.eps?f.eps[2]:.5)),
       draw(el,f,v){const u=fx(f.u||'1+2*pow(-1,n)/(n+1)',['n'])||(n=>1+2*Math.pow(-1,n)/(n+1)),l=+(f.l!=null?f.l:1),N=f.n||30,eps=v.eps;
         const ys=[...Array(N)].map((_,i)=>u(i+1)),lo=Math.min(l-1.2*eps,...ys.slice(1)),hi=Math.max(l+1.2*eps,...ys.slice(1)),pad=(hi-lo)*.08,Y=y=>H-20-(y-lo+pad)/(hi-lo+2*pad)*(H-30),X=i=>24+i*(W-34)/(N-1);
         let Nn=N+1;for(let i=N-1;i>=0;i--){if(Math.abs(ys[i]-l)>eps){Nn=i+2;break}if(i===0)Nn=1}
@@ -11403,63 +11428,131 @@ const UND=(function(){
         if(Nn<=N)s+='<line x1="'+X(Nn-1)+'" x2="'+X(Nn-1)+'" y1="8" y2="'+(H-14)+'" class="und-n"/><text x="'+(X(Nn-1)+4)+'" y="18" class="und-t acc">N = '+Nn+'</text>';
         ys.forEach((y,i)=>{s+='<circle cx="'+X(i)+'" cy="'+Y(y)+'" r="3.4" class="'+(i+1>=Nn?'und-in':'und-out')+'"/>'});
         s+='<text x="'+(W-4)+'" y="'+(Y(l)-5)+'" text-anchor="end" class="und-t">ℓ = '+l+'</text>';
-        el.querySelector('svg').innerHTML=s;return 'ε = '+eps.toFixed(2)}},
-    fn:{html:f=>'<svg class="und-svg" viewBox="0 0 '+W+' '+H+'"></svg>'+(f.a?sl('a',f.al||'a',f.a[0],f.a[1],(f.a[1]-f.a[0])/100,f.a[2]!=null?f.a[2]:f.a[0]):''),
-      draw(el,f,v){const g=fx(f.f||'sin(x)',['x','a']);if(!g){el.querySelector('svg').innerHTML='';return ''}const x0=f.x?f.x[0]:-5,x1=f.x?f.x[1]:5,a=v.a!=null?v.a:0,pts=[];
+        el.querySelector('svg').innerHTML=s;el._o={eps,N:Nn};return 'ε = '+eps.toFixed(2)+(Nn<=N?' · N = '+Nn:'')}},
+    fn:{vars:['a'],html:(f,v)=>'<svg class="und-svg" viewBox="0 0 '+W+' '+H+'"></svg>'+(f.a?sl('a',E(f.al||'a'),f.a[0],f.a[1],(f.a[1]-f.a[0])/100,v.a!=null?v.a:(f.a[2]!=null?f.a[2]:f.a[0])):''),
+      draw(el,f,v){const g=fx(f.f||'sin(x)',['x','a']);if(!g){el.querySelector('svg').innerHTML='';el._o={a:v.a};return ''}const x0=f.x?f.x[0]:-5,x1=f.x?f.x[1]:5,a=v.a!=null?v.a:0,pts=[];
         for(let i=0;i<=160;i++){const x=x0+(x1-x0)*i/160,y=g(x,a);if(isFinite(y))pts.push([x,y])}
-        let lo=f.y?f.y[0]:Math.min(...pts.map(p=>p[1])),hi=f.y?f.y[1]:Math.max(...pts.map(p=>p[1]));if(hi-lo<1e-6){lo-=1;hi+=1}
+        let lo=f.y?f.y[0]:Math.min(...pts.map(p=>p[1])),hi=f.y?f.y[1]:Math.max(...pts.map(p=>p[1]));if(!isFinite(lo)||!isFinite(hi)){lo=-1;hi=1}if(hi-lo<1e-6){lo-=1;hi+=1}
         const X=x=>14+(x-x0)/(x1-x0)*(W-24),Y=y=>H-14-(Math.max(lo,Math.min(hi,y))-lo)/(hi-lo)*(H-28);
         let s=(lo<0&&hi>0?'<line x1="10" x2="'+W+'" y1="'+Y(0)+'" y2="'+Y(0)+'" class="und-ax"/>':'')+(x0<0&&x1>0?'<line y1="6" y2="'+(H-8)+'" x1="'+X(0)+'" x2="'+X(0)+'" class="und-ax"/>':'');
         s+='<path class="und-c" d="'+pts.map((p,i)=>(i?'L':'M')+X(p[0]).toFixed(1)+' '+Y(p[1]).toFixed(1)).join('')+'"/>';
-        el.querySelector('svg').innerHTML=s;return f.a?(f.al||'a')+' = '+(+a).toFixed(2):''}},
-    lin:{html:f=>'<svg class="und-svg" viewBox="0 0 '+W+' '+H+'"></svg><div class="und-m">'+['a','b','c','d'].map((k,i)=>sl(k,k,-2,2,.05,(f.m||[1,.5,0,1])[i])).join('')+'</div>',
+        el.querySelector('svg').innerHTML=s;el._o={a};return f.a?(f.al||'a')+' = '+(+a).toFixed(2):''}},
+    lin:{vars:['a','b','c','d','det'],html:(f,v)=>'<svg class="und-svg" viewBox="0 0 '+W+' '+H+'"></svg><div class="und-m">'+['a','b','c','d'].map((k,i)=>sl(k,k,-2,2,.05,v[k]!=null?v[k]:(f.m||[1,.5,0,1])[i])).join('')+'</div>',
       draw(el,f,v){const a=v.a,b=v.b,c=v.c,d=v.d,det=a*d-b*c,S=34,cx=W/2,cy=H/2,P=(x,y)=>[cx+(a*x+b*y)*S,cy-(c*x+d*y)*S];let s='';
         for(let k=-6;k<=6;k++){const p1=P(k,-6),p2=P(k,6),q1=P(-6,k),q2=P(6,k);s+='<line x1="'+p1[0]+'" y1="'+p1[1]+'" x2="'+p2[0]+'" y2="'+p2[1]+'" class="und-g"/><line x1="'+q1[0]+'" y1="'+q1[1]+'" x2="'+q2[0]+'" y2="'+q2[1]+'" class="und-g"/>'}
         const o=P(0,0),e1=P(1,0),e2=P(0,1),e3=P(1,1);s+='<path d="M'+o+'L'+e1+'L'+e3+'L'+e2+'Z" class="und-sq"/>';
         s+='<line x1="'+o[0]+'" y1="'+o[1]+'" x2="'+e1[0]+'" y2="'+e1[1]+'" class="und-e1"/><line x1="'+o[0]+'" y1="'+o[1]+'" x2="'+e2[0]+'" y2="'+e2[1]+'" class="und-e2"/>';
-        if(Math.abs(det)<.06){let kx=-b,ky=a;if(Math.hypot(kx,ky)<1e-3){kx=-d;ky=c}if(Math.hypot(kx,ky)<1e-3){kx=1;ky=0}const n=Math.hypot(kx,ky);kx/=n;ky/=n;s+='<line x1="'+(cx-kx*200)+'" y1="'+(cy+ky*200)+'" x2="'+(cx+kx*200)+'" y2="'+(cy-ky*200)+'" class="und-ker"/><text x="8" y="16" class="und-t acc">ker f : une droite écrasée sur 0</text>'}
+        if(Math.abs(det)<.06){let kx=-b,ky=a;if(Math.hypot(kx,ky)<1e-3){kx=-d;ky=c}if(Math.hypot(kx,ky)<1e-3){kx=1;ky=0}const n=Math.hypot(kx,ky);kx/=n;ky/=n;s+='<line x1="'+(cx-kx*200)+'" y1="'+(cy+ky*200)+'" x2="'+(cx+kx*200)+'" y2="'+(cy-ky*200)+'" class="und-ker"/><text x="8" y="16" class="und-t acc">ker f</text>'}
         s+='<text x="'+(W-6)+'" y="'+(H-8)+'" text-anchor="end" class="und-t">det = '+det.toFixed(2)+'</text>';
-        el.querySelector('svg').innerHTML=s;return ''}},
-    proj:{html:f=>'<svg class="und-svg" viewBox="0 0 '+W+' '+H+'"></svg>'+sl('f','F',0,180,1,15)+sl('g','G',0,180,1,100)+'<div class="und-tg"><button class="chip on" data-pm="p">Projection</button><button class="chip" data-pm="s">Symmetry</button></div>',
-      draw(el,f,v){const cx=W/2,cy=H/2+10,S=1,u=[Math.cos(v.f*Math.PI/180),Math.sin(v.f*Math.PI/180)],w=[Math.cos(v.g*Math.PI/180),Math.sin(v.g*Math.PI/180)],x=el._x||[70,60];
-        const det=u[0]*w[1]-u[1]*w[0];if(Math.abs(det)<.05){el.querySelector('svg').innerHTML='<text x="12" y="20" class="und-t acc">F et G confondues : plus de somme directe</text>';return ''}
-        const al=(x[0]*w[1]-x[1]*w[0])/det,p=[al*u[0],al*u[1]],sx=[2*p[0]-x[0],2*p[1]-x[1]],T=q=>[cx+q[0],cy-q[1]],mode=el._pm||'p',r=mode==='p'?p:sx;
+        el.querySelector('svg').innerHTML=s;el._o={a,b,c,d,det};return ''}},
+    proj:{vars:['f','g','m','dist','pn'],drag:'x',html:(f,v)=>'<svg class="und-svg" viewBox="0 0 '+W+' '+H+'"></svg>'+sl('f','F',0,180,1,v.f!=null?v.f:15)+sl('g','G',0,180,1,v.g!=null?v.g:100)+'<div class="und-tg"><button class="chip'+(v.m?'':' on')+'" data-pm="p">Projection</button><button class="chip'+(v.m?' on':'')+'" data-pm="s">Symmetry</button></div>',
+      draw(el,f,v){const cx=W/2,cy=H/2+10,u=[Math.cos(v.f*Math.PI/180),Math.sin(v.f*Math.PI/180)],w=[Math.cos(v.g*Math.PI/180),Math.sin(v.g*Math.PI/180)],x=el._x||[70,60];
+        const mode=el._pm||'p',m=mode==='s'?1:0;const det=u[0]*w[1]-u[1]*w[0];if(Math.abs(det)<.05){el.querySelector('svg').innerHTML='<text x="12" y="20" class="und-t acc">F = G</text>';el._o={f:v.f,g:v.g,m,dist:99,pn:99};return ''}
+        const al=(x[0]*w[1]-x[1]*w[0])/det,p=[al*u[0],al*u[1]],sx=[2*p[0]-x[0],2*p[1]-x[1]],T=q=>[cx+q[0],cy-q[1]],r=m?sx:p;
         const ln=(d,cl)=>'<line x1="'+(cx-d[0]*400)+'" y1="'+(cy+d[1]*400)+'" x2="'+(cx+d[0]*400)+'" y2="'+(cy-d[1]*400)+'" class="'+cl+'"/>';
         let s=ln(u,'und-F')+ln(w,'und-G')+'<text x="'+(cx+u[0]*130)+'" y="'+(cy-u[1]*130-6)+'" class="und-t f">F</text><text x="'+(cx+w[0]*95+6)+'" y="'+(cy-w[1]*95)+'" class="und-t g">G</text>';
-        const X=T(x),R=T(r);s+='<line x1="'+X[0]+'" y1="'+X[1]+'" x2="'+R[0]+'" y2="'+R[1]+'" class="und-dash"/><circle cx="'+X[0]+'" cy="'+X[1]+'" r="7" class="und-x" data-drag="1"/><text x="'+(X[0]+9)+'" y="'+(X[1]-8)+'" class="und-t">x</text><circle cx="'+R[0]+'" cy="'+R[1]+'" r="5.5" class="und-r"/><text x="'+(R[0]+8)+'" y="'+(R[1]+14)+'" class="und-t acc">'+(mode==='p'?'p(x)':'s(x)')+'</text>';
-        el.querySelector('svg').innerHTML=s;el._map=q=>{const sv=el.querySelector('svg').getBoundingClientRect();return[(q[0]-sv.left)/sv.width*W-cx,cy-(q[1]-sv.top)/sv.height*H]};return ''}},
-    rc:{html:f=>'<svg class="und-svg" viewBox="0 0 '+W+' '+H+'"></svg>'+sl('R','R (kΩ)',1,20,1,10)+sl('C','C (µF)',10,200,10,100),
-      draw(el,f,v){const tau=v.R*1e3*v.C*1e-6,T=Math.max(5*tau,0.5),X=t=>24+t/4*(W-34),Y=y=>H-18-y*(H-36),tm=4;let s='';
-        const sc=t=>t/T*4;let d='';for(let i=0;i<=120;i++){const t=T*i/120;d+=(i?'L':'M')+X(sc(t)).toFixed(1)+' '+Y(1-Math.exp(-t/tau)).toFixed(1)}
+        const X=T(x),R=T(r);s+='<line x1="'+X[0]+'" y1="'+X[1]+'" x2="'+R[0]+'" y2="'+R[1]+'" class="und-dash"/><circle cx="'+R[0]+'" cy="'+R[1]+'" r="5.5" class="und-r"/><text x="'+(R[0]+8)+'" y="'+(R[1]+14)+'" class="und-t acc">'+(m?'s(x)':'p(x)')+'</text><circle cx="'+X[0]+'" cy="'+X[1]+'" r="9" class="und-x" data-drag="1"/><text x="'+(X[0]+10)+'" y="'+(X[1]-9)+'" class="und-t">x</text>';
+        el.querySelector('svg').innerHTML=s;el._map=q=>{const sv=el.querySelector('svg').getBoundingClientRect();return[(q[0]-sv.left)/sv.width*W-cx,cy-(q[1]-sv.top)/sv.height*H]};
+        el._o={f:v.f,g:v.g,m,dist:Math.hypot(x[0]-p[0],x[1]-p[1]),pn:Math.hypot(p[0],p[1])};return ''}},
+    rc:{vars:['R','C','tau'],html:(f,v)=>'<svg class="und-svg" viewBox="0 0 '+W+' '+H+'"></svg>'+sl('R','R (kΩ)',1,20,1,v.R!=null?v.R:10)+sl('C','C (µF)',10,200,10,v.C!=null?v.C:100),
+      draw(el,f,v){const tau=v.R*1e3*v.C*1e-6,T=4,X=t=>24+t/T*(W-34),Y=y=>H-18-y*(H-36);let s='',d='';
+        /* fixed time axis (0 to 4 s) so a slower circuit really looks slower */
+        for(let i=0;i<=160;i++){const t=T*i/160;d+=(i?'L':'M')+X(t).toFixed(1)+' '+Y(1-Math.exp(-t/tau)).toFixed(1)}
         s+='<line x1="20" x2="'+W+'" y1="'+Y(1)+'" y2="'+Y(1)+'" class="und-l"/><text x="'+(W-4)+'" y="'+(Y(1)-5)+'" text-anchor="end" class="und-t">E</text>';
-        s+='<line x1="'+X(0)+'" y1="'+Y(0)+'" x2="'+X(sc(tau))+'" y2="'+Y(1)+'" class="und-dash"/><line x1="'+X(sc(tau))+'" x2="'+X(sc(tau))+'" y1="'+Y(0)+'" y2="'+Y(1)+'" class="und-n"/>';
-        s+='<path class="und-c" d="'+d+'"/><circle cx="'+X(sc(tau))+'" cy="'+Y(1-Math.exp(-1))+'" r="4.5" class="und-r"/><text x="'+(X(sc(tau))+6)+'" y="'+(Y(.63)+16)+'" class="und-t acc">63 %</text>';
-        s+='<text x="'+(X(sc(tau)))+'" y="'+(H-4)+'" text-anchor="middle" class="und-t">τ</text>';
-        el.querySelector('svg').innerHTML=s;return 'τ = RC = '+(tau>=1?tau.toFixed(2)+' s':(tau*1000).toFixed(0)+' ms')}}};
-  function mount(el,f){const k=FIG[f.kind];if(!k)return;el.innerHTML=k.html(f);const v={};
-    const rd=()=>{el.querySelectorAll('input[data-k]').forEach(i=>{v[i.dataset.k]=+i.value;const o=el.querySelector('[data-o="'+i.dataset.k+'"]');if(o)o.textContent=(+i.value).toFixed(+i.step<1?2:0)});const cap=k.draw(el,f,v);let c=el.querySelector('.und-cap');if(!c){c=document.createElement('div');c.className='und-cap';el.appendChild(c)}c.textContent=cap||''};
+        for(let k=1;k<=4;k++)s+='<text x="'+X(k)+'" y="'+(H-3)+'" text-anchor="middle" class="und-t">'+k+' s</text>';
+        if(tau<=T){s+='<line x1="'+X(0)+'" y1="'+Y(0)+'" x2="'+X(tau)+'" y2="'+Y(1)+'" class="und-dash"/><line x1="'+X(tau)+'" x2="'+X(tau)+'" y1="'+Y(0)+'" y2="'+Y(1)+'" class="und-n"/><circle cx="'+X(tau)+'" cy="'+Y(1-Math.exp(-1))+'" r="4.5" class="und-r"/><text x="'+(X(tau)+6)+'" y="'+(Y(.63)+16)+'" class="und-t acc">63 %</text>'}
+        s+='<path class="und-c" d="'+d+'"/>';
+        el.querySelector('svg').innerHTML=s;el._o={R:v.R,C:v.C,tau};return 'τ = RC = '+(tau>=1?tau.toFixed(2)+' s':(tau*1000).toFixed(0)+' ms')}},
+    area:{vars:['n','S','I','err'],html:(f,v)=>'<svg class="und-svg" viewBox="0 0 '+W+' '+H+'"></svg>'+sl('n','n',1,f.nmax||60,1,v.n!=null?v.n:4),
+      draw(el,f,v){const g=fx(f.f||'x*x',['x'])||(x=>x*x),a=f.x?+f.x[0]:0,b=f.x?+f.x[1]:1,n=Math.round(v.n),h=(b-a)/n;let S=0;for(let k=0;k<n;k++)S+=g(a+k*h)*h;
+        let I=0;const M=600,hh=(b-a)/M;for(let k=0;k<=M;k++)I+=(k===0||k===M?1:k%2?4:2)*g(a+k*hh);I*=hh/3;
+        const pts=[...Array(121)].map((_,i)=>{const x=a+(b-a)*i/120;return[x,g(x)]}),lo=Math.min(0,...pts.map(p=>p[1])),hi=Math.max(0,...pts.map(p=>p[1]))||1;
+        const X=x=>20+(x-a)/(b-a)*(W-30),Y=y=>H-16-(y-lo)/(hi-lo)*(H-30);let s='';
+        for(let k=0;k<n;k++){const y=g(a+k*h),y0=Math.min(Y(0),Y(y)),hy=Math.abs(Y(y)-Y(0));s+='<rect x="'+X(a+k*h)+'" y="'+y0+'" width="'+Math.max(.5,X(a+(k+1)*h)-X(a+k*h))+'" height="'+hy+'" class="und-rect"/>'}
+        s+='<line x1="14" x2="'+W+'" y1="'+Y(0)+'" y2="'+Y(0)+'" class="und-ax"/><path class="und-c" d="'+pts.map((p,i)=>(i?'L':'M')+X(p[0]).toFixed(1)+' '+Y(p[1]).toFixed(1)).join('')+'"/>';
+        el.querySelector('svg').innerHTML=s;const err=Math.abs(S-I);el._o={n,S,I,err};return 'n = '+n+' · S = '+S.toFixed(4)+' · error = '+err.toFixed(4)}},
+    taylor:{vars:['k','err'],html:(f,v)=>'<svg class="und-svg" viewBox="0 0 '+W+' '+H+'"></svg>'+sl('k','order',0,f.kmax||9,1,v.k!=null?v.k:1),
+      draw(el,f,v){const T=TAY[f.f]||TAY.sin,k=Math.round(v.k),x0=f.x?+f.x[0]:T.x[0],x1=f.x?+f.x[1]:T.x[1],P=x=>{let s=0,p=1;for(let j=0;j<=k;j++){s+=T.c(j)*p;p*=x}return s};
+        const pts=[...Array(161)].map((_,i)=>{const x=x0+(x1-x0)*i/160;return[x,T.f(x),P(x)]});let err=0;pts.forEach(p=>{if(isFinite(p[1]))err=Math.max(err,Math.abs(p[1]-p[2]))});
+        const fy=pts.map(p=>p[1]).filter(isFinite),lo=Math.min(...fy),hi=Math.max(...fy),pad=(hi-lo)*.35||1,L=lo-pad,Hh=hi+pad;
+        const X=x=>14+(x-x0)/(x1-x0)*(W-24),Y=y=>H-12-(Math.max(L,Math.min(Hh,y))-L)/(Hh-L)*(H-24);
+        let s=(L<0&&Hh>0?'<line x1="10" x2="'+W+'" y1="'+Y(0)+'" y2="'+Y(0)+'" class="und-ax"/>':'')+(x0<0&&x1>0?'<line y1="6" y2="'+(H-6)+'" x1="'+X(0)+'" x2="'+X(0)+'" class="und-ax"/>':'');
+        s+='<path class="und-c" d="'+pts.map((p,i)=>(i?'L':'M')+X(p[0]).toFixed(1)+' '+Y(p[1]).toFixed(1)).join('')+'"/><path class="und-p2" d="'+pts.map((p,i)=>(i?'L':'M')+X(p[0]).toFixed(1)+' '+Y(p[2]).toFixed(1)).join('')+'"/>';
+        s+='<text x="8" y="16" class="und-t f">'+T.n+'</text><text x="8" y="30" class="und-t acc">P'+k+'</text>';
+        el.querySelector('svg').innerHTML=s;el._o={k,err};return 'order '+k+' · max error '+(err<1e-3?err.toExponential(1):err.toFixed(3))}},
+    cplx:{vars:['n','r','th','x','y','znx','zny'],drag:'z',html:(f,v)=>'<svg class="und-svg" viewBox="0 0 '+W+' '+H+'"></svg>'+sl('n','n',1,f.nmax||8,1,v.n!=null?v.n:3),
+      draw(el,f,v){const S=62,cx=W/2,cy=H/2,z=el._x||[1,.55],n=Math.round(v.n),T=q=>[cx+q[0]*S,cy-q[1]*S];let s='';
+        s+='<line x1="0" x2="'+W+'" y1="'+cy+'" y2="'+cy+'" class="und-ax"/><line y1="0" y2="'+H+'" x1="'+cx+'" x2="'+cx+'" class="und-ax"/><circle cx="'+cx+'" cy="'+cy+'" r="'+S+'" class="und-uc"/>';
+        const r=Math.hypot(z[0],z[1]),th=Math.atan2(z[1],z[0]);let pw=[];for(let j=1;j<=n;j++){const R=Math.pow(r,j),A=th*j;pw.push([R*Math.cos(A),R*Math.sin(A)])}
+        s+='<path class="und-pw" d="M'+T([1,0])+pw.map(p=>'L'+T(p)).join('')+'"/>';
+        pw.forEach((p,j)=>{const q=T(p);if(j)s+='<circle cx="'+q[0]+'" cy="'+q[1]+'" r="4" class="'+(j===n-1?'und-r':'und-in')+'"/>'});
+        if(n>1){const q=T(pw[n-1]);s+='<text x="'+(q[0]+7)+'" y="'+(q[1]+14)+'" class="und-t acc">z'+String(n).split('').map(c=>'⁰¹²³⁴⁵⁶⁷⁸⁹'[+c]).join('')+'</text>'}
+        const Z=T(z);s+='<circle cx="'+Z[0]+'" cy="'+Z[1]+'" r="9" class="und-x" data-drag="1"/><text x="'+(Z[0]+10)+'" y="'+(Z[1]-9)+'" class="und-t">z</text>';
+        el.querySelector('svg').innerHTML=s;el._map=q=>{const sv=el.querySelector('svg').getBoundingClientRect();return[((q[0]-sv.left)/sv.width*W-cx)/S,(cy-(q[1]-sv.top)/sv.height*H)/S]};
+        const zn=pw[n-1];let deg=th*180/Math.PI;if(deg<0)deg+=360;el._o={n,r,th:deg,x:z[0],y:z[1],znx:zn[0],zny:zn[1]};return '|z| = '+r.toFixed(2)+' · arg z = '+Math.round(deg)+'°'}}};
+  /* mount a figure; init = values to start from, cb(out,vals) after each change */
+  function mount(el,f,init,cb){const k=FIG[f.kind];if(!k)return;init=init||{};el.innerHTML=k.html(f,init);const v={};
+    if(k.drag&&Array.isArray(init[k.drag]))el._x=init[k.drag].slice();if(init.m)el._pm='s';
+    const rd=()=>{el.querySelectorAll('input[data-k]').forEach(i=>{v[i.dataset.k]=+i.value;const o=el.querySelector('[data-o="'+i.dataset.k+'"]');if(o)o.textContent=(+i.value).toFixed(+i.step<1?2:0)});
+      const cap=k.draw(el,f,v);let c=el.querySelector('.und-cap');if(!c){c=document.createElement('div');c.className='und-cap';el.appendChild(c)}c.textContent=cap||'';
+      const vals=Object.assign({},v);if(k.drag&&el._x)vals[k.drag]=el._x.slice();if(el._pm==='s')vals.m=1;if(cb)try{cb(Object.assign({},v,el._o||{}),vals)}catch(e){}};
+    el._rd=rd;
     el.querySelectorAll('input[data-k]').forEach(i=>i.addEventListener('input',rd));
     el.querySelectorAll('[data-pm]').forEach(b=>b.onclick=()=>{el._pm=b.dataset.pm;el.querySelectorAll('[data-pm]').forEach(z=>z.classList.toggle('on',z===b));rd()});
     let dr=false;el.addEventListener('pointerdown',e=>{if(e.target.dataset&&e.target.dataset.drag){dr=true;e.preventDefault();try{el.setPointerCapture(e.pointerId)}catch(_){}}});
-    el.addEventListener('pointermove',e=>{if(!dr||!el._map)return;el._x=el._map([e.clientX,e.clientY]);rd()});el.addEventListener('pointerup',()=>dr=false);
+    el.addEventListener('pointermove',e=>{if(!dr||!el._map)return;el._x=el._map([e.clientX,e.clientY]);rd()});el.addEventListener('pointerup',()=>dr=false);el.addEventListener('pointercancel',()=>dr=false);
     el.querySelectorAll('input[type=range]').forEach(i=>['touchstart','touchmove'].forEach(t=>i.addEventListener(t,e=>e.stopPropagation(),{passive:true})));
     rd()}
-  /* ---- built-in units ---- */
-  const BUILT=[{"id": "b-lim", "subj": "maths", "chap": "Suites réelles", "title": "Pourquoi ∀ε ∃N ?", "cards": [{"t": "hook", "q": "Une suite converge vers 1. Si on exige d'être à moins de 0,01 de 1 au lieu de 0,1, le rang $N$ à partir duquel c'est vrai…", "o": ["devient plus petit", "reste le même", "devient plus grand (ou reste égal)"], "a": 2, "why": "Plus la tolérance est fine, plus il faut attendre : $N$ dépend de $\\varepsilon$."}, {"t": "fig", "fig": {"kind": "seq", "u": "1+2*pow(-1,n)/(n+1)", "l": 1, "eps": [0.05, 1, 0.5]}, "say": "Réduis $\\varepsilon$. Regarde le rang $N$ à partir duquel **tous** les points restent dans la bande."}, {"t": "idea", "h": "La définition est un défi", "b": "Un adversaire choisit une tolérance $\\varepsilon>0$, aussi petite qu'il veut. Toi, tu réponds par un rang $N$. La suite converge si tu gagnes **à tous les coups**. C'est pour ça que $N$ vient après $\\varepsilon$ : il a le droit d'en dépendre."}, {"t": "formal", "b": "$u_n$ tend vers $\\ell$ si et seulement si $$\\forall\\varepsilon>0,\\ \\exists N\\in\\mathbb N,\\ \\forall n\\ge N,\\ |u_n-\\ell|\\le\\varepsilon$$"}, {"t": "mcq", "q": "Que signifierait $\\exists N,\\ \\forall\\varepsilon>0,\\ \\forall n\\ge N,\\ |u_n-\\ell|\\le\\varepsilon$ ?", "o": ["La même chose", "La suite est constante égale à $\\ell$ à partir du rang $N$", "La suite est bornée"], "a": 1, "why": "Un même $N$ pour toutes les tolérances : $|u_n-\\ell|\\le\\varepsilon$ pour tout $\\varepsilon>0$ force $u_n=\\ell$ dès le rang $N$."}, {"t": "explain", "q": "Explique avec tes mots pourquoi la limite est unique.", "model": "Si la suite était proche à la fois de $\\ell$ et de $\\ell'\\ne\\ell$, on prend $\\varepsilon=|\\ell-\\ell'|/3$ : à partir d'un rang, $u_n$ serait à moins de $\\varepsilon$ des deux, donc $|\\ell-\\ell'|\\le 2\\varepsilon<|\\ell-\\ell'|$, impossible."}]}, {"id": "b-lin", "subj": "maths", "chap": "Applications linéaires", "title": "Une application linéaire déforme une grille", "cards": [{"t": "hook", "q": "Une application linéaire du plan peut-elle transformer une droite en cercle ?", "o": ["Oui", "Non : l'image d'une droite est une droite ou un point", "Seulement si le déterminant est nul"], "a": 1, "why": "$f(a+tu)=f(a)+t\\,f(u)$ : les images restent alignées (sur une droite, ou en un point si $f(u)=0$)."}, {"t": "fig", "fig": {"kind": "lin", "m": [1, 0.5, 0, 1]}, "say": "Bouge les coefficients. Les droites restent droites et parallèles, et l'origine ne bouge pas."}, {"t": "idea", "h": "Tout est dans les images de la base", "b": "Les colonnes de la matrice sont $f(e_1)$ (en bleu) et $f(e_2)$ (en vert). Les connaître, c'est connaître $f$ partout, car $f(xe_1+ye_2)=x\\,f(e_1)+y\\,f(e_2)$."}, {"t": "fig", "fig": {"kind": "lin", "m": [1, 2, 0.4, 1]}, "say": "Rends le parallélogramme plat (déterminant nul). Toute une droite est alors écrasée sur $0$ : c'est le noyau."}, {"t": "formal", "b": "**Théorème du rang.** Si $E$ est de dimension finie et $f\\in\\mathcal L(E,F)$ : $$\\dim E=\\dim\\ker f+\\operatorname{rg} f$$ Dans le plan : la dimension que le noyau écrase, l'image la perd."}, {"t": "mcq", "q": "Une application linéaire de $\\mathbb R^2$ dans $\\mathbb R^2$ a un noyau de dimension 1. Son image est…", "o": ["le plan entier", "une droite", "$\\{0\\}$"], "a": 1, "why": "$2=1+\\operatorname{rg}f$, donc $\\operatorname{rg}f=1$ : l'image est une droite."}, {"t": "explain", "q": "Pourquoi $f(0)=0$ pour toute application linéaire ?", "model": "$f(0)=f(0+0)=f(0)+f(0)$, donc $f(0)=0$."}]}, {"id": "b-proj", "subj": "maths", "chap": "Projecteurs et symétries", "title": "Projecteur et symétrie", "cards": [{"t": "hook", "q": "On projette un point sur $F$ parallèlement à $G$, puis on projette encore le résultat. Que se passe-t-il ?", "o": ["Il bouge encore", "Il ne bouge plus", "Il revient au départ"], "a": 1, "why": "Le projeté est déjà sur $F$ : le projeter à nouveau ne change rien, $p\\circ p=p$."}, {"t": "fig", "fig": {"kind": "proj"}, "say": "Fais glisser le point $x$, tourne $F$ et $G$. $p(x)$ glisse parallèlement à $G$ jusqu'à $F$ ; passe en *Symmetry* : $s(x)$ va deux fois plus loin."}, {"t": "idea", "h": "Tout vecteur se coupe en deux", "b": "Si $E=F\\oplus G$, tout $x$ s'écrit de façon unique $x=x_F+x_G$. Le projecteur garde $x_F$ : $p(x)=x_F$. La symétrie retourne $x_G$ : $s(x)=x_F-x_G$. Donc $s=2p-\\mathrm{id}$."}, {"t": "formal", "b": "$p$ est un projecteur $\\iff p\\circ p=p$, et alors $E=\\operatorname{Im}p\\oplus\\ker p$ avec $\\operatorname{Im}p=\\ker(p-\\mathrm{id})$.\n\n$s$ est une symétrie $\\iff s\\circ s=\\mathrm{id}$."}, {"t": "mcq", "q": "Que vaut $s(s(x))$ ?", "o": ["$x_F$", "$x$", "$-x$"], "a": 1, "why": "$s(s(x))=s(x_F-x_G)=x_F+x_G=x$."}, {"t": "explain", "q": "Pourquoi un projecteur autre que l'identité n'est jamais injectif ?", "model": "Si $p\\ne\\mathrm{id}$, alors $G=\\ker p\\ne\\{0\\}$ : un vecteur non nul de $G$ est envoyé sur $0$."}]}, {"id": "b-rc", "subj": "phys", "chap": "Circuits du premier ordre", "title": "La constante de temps τ", "cards": [{"t": "hook", "q": "On double $R$ dans un circuit RC qui se charge. Le condensateur se charge…", "o": ["deux fois plus vite", "deux fois plus lentement", "à la même vitesse"], "a": 1, "why": "$\\tau=RC$ double : tout se passe deux fois plus lentement."}, {"t": "fig", "fig": {"kind": "rc"}, "say": "Change $R$ et $C$. La tangente à l'origine coupe l'asymptote $E$ en $t=\\tau$, et à $t=\\tau$ on a atteint 63 %."}, {"t": "idea", "h": "τ mesure la lenteur", "b": "$u_C(t)=E\\left(1-e^{-t/\\tau}\\right)$ avec $\\tau=RC$. À $t=\\tau$ : $1-e^{-1}\\approx 63\\,\\%$. À $t=5\\tau$ : plus de $99\\,\\%$, le régime transitoire est fini."}, {"t": "mcq", "q": "$R=10\\ \\mathrm{k\\Omega}$, $C=100\\ \\mu\\mathrm F$. $\\tau$ vaut…", "o": ["1 ms", "1 s", "0,1 s"], "a": 1, "why": "$\\tau=10^4\\times10^{-4}=1\\ \\mathrm s$."}, {"t": "explain", "q": "Pourquoi le courant est-il maximal au début de la charge ?", "model": "Au départ $u_C=0$, donc toute la tension $E$ est aux bornes de $R$ : $i=E/R$, maximal. Ensuite $u_C$ augmente et $i=(E-u_C)/R$ diminue."}]}]
-;
+  /* glide the controls to a target ("Show me") */
+  function glide(el,f,to,done){const k=FIG[f.kind];if(!k||!el._rd){done&&done();return}const ins={},from={};el.querySelectorAll('input[data-k]').forEach(i=>{if(to[i.dataset.k]!=null){ins[i.dataset.k]=i;from[i.dataset.k]=+i.value}});
+    const dx=k.drag&&Array.isArray(to[k.drag])?to[k.drag]:null,x0=el._x?el._x.slice():(f.kind==='cplx'?[1,.55]:[70,60]);
+    if(to.m!=null){el._pm=to.m?'s':'p';el.querySelectorAll('[data-pm]').forEach(z=>z.classList.toggle('on',z.dataset.pm===el._pm))}
+    const t0=performance.now(),D=750,ease=t=>t<.5?2*t*t:1-Math.pow(-2*t+2,2)/2;
+    const step=now=>{const t=Math.min(1,(now-t0)/D),e=ease(t);Object.keys(ins).forEach(kk=>{const i=ins[kk],st_=+i.step||.01;let val=from[kk]+(to[kk]-from[kk])*e;val=Math.round(val/st_)*st_;i.value=val});
+      if(dx)el._x=[x0[0]+(dx[0]-x0[0])*e,x0[1]+(dx[1]-x0[1])*e];el._rd();if(t<1)requestAnimationFrame(step);else done&&done()};requestAnimationFrame(step)}
+  /* ---- built-in units (interactive, step by step) ---- */
+  const BUILT=[{"id": "b-lim", "subj": "maths", "chap": "Suites réelles", "title": "Pourquoi ∀ε ∃N ?", "fig": {"kind": "seq", "u": "1+2*pow(-1,n)/(n+1)", "l": 1, "n": 40, "eps": [0.06, 1, 0.6]}, "steps": [{"t": "see", "say": "Une suite $(u_n)$ qui s'approche de $\\ell=1$. La bande est la tolérance $\\varepsilon$ : les points bleus y sont, les gris non. Fais glisser $\\varepsilon$."}, {"t": "goal", "say": "Rends la bande assez fine pour qu'il faille attendre au moins le rang $N=15$.", "when": "N>=15", "show": {"eps": 0.12}, "ok": "Plus $\\varepsilon$ est petit, plus il faut attendre : $N$ dépend de $\\varepsilon$."}, {"t": "goal", "say": "Va jusqu'à la bande la plus fine possible. Existe-t-il encore un rang $N$ ?", "when": "eps<=0.07", "show": {"eps": 0.06}, "ok": "Oui : aussi fine que soit la bande, la suite finit par y rester. C'est exactement ça, converger."}, {"t": "steps", "say": "La définition, lue comme un jeu", "lines": ["Un adversaire choisit $\\varepsilon>0$, aussi petit qu'il veut.", "Tu réponds par un rang $N$, en ayant le droit de regarder $\\varepsilon$.", "Tu gagnes si, pour tout $n\\ge N$, $|u_n-\\ell|\\le\\varepsilon$.", "La suite converge si tu gagnes à tous les coups."]}, {"t": "build", "say": "Remets les quantificateurs dans le bon ordre.", "parts": ["$u_n\\to\\ell$ si", {"o": ["$\\forall\\varepsilon>0$", "$\\exists N\\in\\mathbb N$"], "a": 0}, ",", {"o": ["$\\exists N\\in\\mathbb N$", "$\\forall\\varepsilon>0$"], "a": 0}, ",", {"o": ["$\\forall n\\ge N$", "$\\exists n\\ge N$"], "a": 0}, ", $|u_n-\\ell|\\le\\varepsilon$"], "ok": "Si $\\exists N$ venait avant $\\forall\\varepsilon$, un seul $N$ marcherait pour toutes les tolérances : la suite serait constante égale à $\\ell$ à partir de $N$."}, {"t": "key", "b": "$u_n$ tend vers $\\ell$ si et seulement si $$\\forall\\varepsilon>0,\\ \\exists N\\in\\mathbb N,\\ \\forall n\\ge N,\\ |u_n-\\ell|\\le\\varepsilon$$"}]}, {"id": "b-lin", "subj": "maths", "chap": "Applications linéaires", "title": "Une application linéaire déforme une grille", "fig": {"kind": "lin", "m": [1, 0.5, 0, 1]}, "steps": [{"t": "see", "say": "$f$ est donnée par sa matrice $\\begin{pmatrix}a&b\\\\c&d\\end{pmatrix}$. Les flèches sont $f(e_1)$ et $f(e_2)$, la grille suit. Bouge les quatre coefficients."}, {"t": "goal", "say": "Fais tourner le plan d'un quart de tour : $f(e_1)$ doit pointer vers le haut.", "when": "abs(a)<0.1&&abs(d)<0.1&&abs(b+1)<0.1&&abs(c-1)<0.1", "show": {"a": 0, "b": -1, "c": 1, "d": 0}, "ok": "Les colonnes de la matrice sont $f(e_1)=(0,1)$ et $f(e_2)=(-1,0)$ : connaître les images de la base, c'est connaître $f$ partout."}, {"t": "goal", "say": "Écrase tout le plan sur une droite.", "when": "abs(det)<0.05", "show": {"a": 1, "b": 2, "c": 0.5, "d": 1}, "ok": "$\\det f=0$ : $f(e_1)$ et $f(e_2)$ sont colinéaires. L'image est une droite et toute une droite, le noyau, est envoyée sur $0$."}, {"t": "goal", "say": "Retourne le plan comme dans un miroir : rends le déterminant négatif.", "when": "det<-0.3", "show": {"a": 1, "b": 0, "c": 0, "d": -1}, "ok": "Un déterminant négatif inverse l'orientation."}, {"t": "steps", "say": "Ce que la grille montre", "lines": ["Les droites restent des droites : $f(a+tu)=f(a)+t\\,f(u)$.", "Les parallèles restent parallèles et régulièrement espacées.", "L'origine ne bouge jamais : $f(0)=0$.", "Le carré unité devient un parallélogramme d'aire $|\\det f|$."]}, {"t": "key", "b": "$f$ est linéaire si $\\forall (x,y)\\in E^2,\\ \\forall\\lambda\\in\\mathbb K,\\ f(\\lambda x+y)=\\lambda f(x)+f(y)$. En dimension finie, $f$ est déterminée par l'image d'une base, et $\\operatorname{rg} f+\\dim\\ker f=\\dim E$."}]}, {"id": "b-proj", "subj": "maths", "chap": "Projecteurs et symétries", "title": "Projecteur et symétrie", "fig": {"kind": "proj"}, "steps": [{"t": "see", "say": "$F$ et $G$ sont supplémentaires : tout $x$ s'écrit $x=x_F+x_G$. Le projecteur $p$ sur $F$ parallèlement à $G$ garde $x_F$. Fais glisser le point $x$."}, {"t": "goal", "say": "Pose $x$ sur la droite $F$.", "when": "dist<5", "show": {"f": 15, "x": [86.9, 23.3]}, "ok": "Sur $F$, $p(x)=x$ : $F=\\operatorname{Im}p=\\ker(p-\\mathrm{id})$."}, {"t": "goal", "say": "Pose maintenant $x$ sur $G$.", "when": "pn<5", "show": {"g": 100, "x": [-13.9, 78.8]}, "ok": "Sur $G$, $p(x)=0$ : $G=\\ker p$."}, {"t": "goal", "say": "Passe en mode symétrie et garde $x$ sur $G$.", "when": "m==1&&pn<5", "show": {"m": 1, "g": 100, "x": [-13.9, 78.8]}, "ok": "La symétrie fixe $F$ et retourne $G$ : $s(x)=-x$ sur $G$, et $s=2p-\\mathrm{id}$."}, {"t": "steps", "say": "Pourquoi p∘p = p", "lines": ["$p(x)$ est déjà dans $F$.", "Sur $F$, $p$ ne change rien : $p(p(x))=p(x)$.", "Donc $p\\circ p=p$. De même $s\\circ s=\\mathrm{id}$.", "Réciproquement, tout $p$ linéaire avec $p^2=p$ est le projecteur sur $\\operatorname{Im}p$ parallèlement à $\\ker p$."]}, {"t": "key", "b": "$p\\in\\mathcal L(E)$ est un projecteur si $p\\circ p=p$ ; alors $E=\\operatorname{Im}p\\oplus\\ker p$. $s$ est une symétrie si $s\\circ s=\\mathrm{id}_E$ ; alors $E=\\ker(s-\\mathrm{id})\\oplus\\ker(s+\\mathrm{id})$."}]}, {"id": "b-rc", "subj": "phys", "chap": "Circuits du premier ordre", "title": "La constante de temps τ", "fig": {"kind": "rc"}, "steps": [{"t": "see", "say": "La charge d'un condensateur à travers une résistance, sur 4 secondes. Le trait vertical marque $\\tau$. Change $R$ et $C$."}, {"t": "goal", "say": "Rends la charge deux fois plus lente qu'au départ : vise $\\tau=2$ s.", "when": "abs(tau-2)<0.1", "show": {"R": 20, "C": 100}, "ok": "$\\tau=RC$ : doubler $R$ ou $C$ double le temps de charge."}, {"t": "goal", "say": "Charge le condensateur le plus vite possible.", "when": "tau<=0.011", "show": {"R": 1, "C": 10}, "ok": "Petit $R$, petit $C$ : $\\tau=10$ ms, la charge est quasi instantanée à cette échelle."}, {"t": "steps", "say": "D'où vient la courbe", "lines": ["Loi des mailles : $RC\\dfrac{du_C}{dt}+u_C=E$, avec $u_C(0)=0$.", "Solution : $u_C(t)=E\\left(1-e^{-t/\\tau}\\right)$ avec $\\tau=RC$.", "À $t=\\tau$ : $u_C=E(1-e^{-1})\\approx 0{,}63\\,E$.", "À $t=5\\tau$ : plus de $99\\,\\%$ de $E$, le régime permanent est atteint en pratique."]}, {"t": "key", "b": "Circuit RC série soumis à un échelon $E$ : $\\tau=RC$ et $u_C(t)=E\\left(1-e^{-t/\\tau}\\right)$. Le régime permanent est atteint en pratique au bout de $5\\tau$."}]}, {"id": "b-cplx", "subj": "maths", "chap": "Nombres complexes", "title": "Les racines n-ièmes de l'unité", "fig": {"kind": "cplx"}, "steps": [{"t": "see", "say": "Le point $z$ et ses puissances $z^2,\\dots,z^n$, reliées depuis $1$. Fais glisser $z$ et change $n$."}, {"t": "goal", "say": "Fais en sorte que toutes les puissances restent à la même distance de $0$.", "when": "abs(r-1)<0.04", "show": {"z": [0.766, 0.643]}, "ok": "$|z^k|=|z|^k$ : avec $|z|=1$, toutes les puissances restent sur le cercle unité."}, {"t": "goal", "say": "Avec $n=6$, ramène $z^6$ exactement sur $1$.", "when": "n==6&&abs(r-1)<0.05&&cos(6*th*PI/180)>0.97", "show": {"n": 6, "z": [0.5, 0.866]}, "ok": "$z^6=1$ pour $z=e^{i\\pi/3}$ : la ligne brisée forme un hexagone régulier."}, {"t": "steps", "say": "Résoudre $z^n=1$", "lines": ["On écrit $z=re^{i\\theta}$, donc $z^n=r^ne^{in\\theta}$.", "$z^n=1$ impose $r^n=1$, donc $r=1$.", "Et $n\\theta\\equiv0\\ [2\\pi]$, soit $\\theta=\\dfrac{2k\\pi}{n}$.", "Les valeurs $k=0,\\dots,n-1$ donnent $n$ racines distinctes, sommets d'un polygone régulier."]}, {"t": "key", "b": "$\\mathbb U_n=\\{z\\in\\mathbb C,\\ z^n=1\\}=\\left\\{e^{2ik\\pi/n},\\ k\\in[\\![0,n-1]\\!]\\right\\}$ ; $\\operatorname{card}\\mathbb U_n=n$."}]}, {"id": "b-area", "subj": "maths", "chap": "Intégration", "title": "L'intégrale comme limite de rectangles", "fig": {"kind": "area", "f": "x*x", "x": [0, 1]}, "steps": [{"t": "see", "say": "L'aire sous $f(x)=x^2$ entre $0$ et $1$, approchée par $n$ rectangles. Augmente $n$."}, {"t": "goal", "say": "Rends l'erreur inférieure à $0{,}01$.", "when": "err<0.01", "show": {"n": 51}, "ok": "L'erreur des rectangles est en $O(1/n)$ : pour diviser l'erreur par $10$, il faut $10$ fois plus de rectangles."}, {"t": "steps", "say": "Le calcul exact", "lines": ["Avec $n$ rectangles de largeur $\\dfrac1n$ : $S_n=\\dfrac1n\\sum_{k=0}^{n-1}\\left(\\dfrac kn\\right)^2$.", "Or $\\sum_{k=0}^{n-1}k^2=\\dfrac{(n-1)n(2n-1)}{6}$, d'où $S_n=\\dfrac{(n-1)(2n-1)}{6n^2}$.", "Quand $n\\to+\\infty$, $S_n\\to\\dfrac13=\\int_0^1x^2\\,dx$.", "Pour toute $f$ continue sur $[a,b]$, ces sommes convergent vers $\\int_a^bf$."]}, {"t": "key", "b": "Si $f$ est continue sur $[a,b]$ : $$\\frac{b-a}{n}\\sum_{k=0}^{n-1}f\\left(a+k\\frac{b-a}{n}\\right)\\xrightarrow[n\\to+\\infty]{}\\int_a^b f(t)\\,dt$$"}]}, {"id": "b-tay", "subj": "maths", "chap": "Développements limités", "title": "Un DL est une information locale", "fig": {"kind": "taylor", "f": "sin"}, "steps": [{"t": "see", "say": "La courbe de $\\sin$ et son polynôme de Taylor en $0$ à l'ordre $k$. Monte l'ordre."}, {"t": "goal", "say": "Fais coller le polynôme à $\\sin$ sur toute la fenêtre $[-\\pi,\\pi]$, avec une erreur maximale inférieure à $0{,}01$.", "when": "err<0.01", "show": {"k": 9}, "ok": "Plus l'ordre est élevé, plus le polynôme colle loin de 0."}, {"t": "goal", "say": "Redescends à l'ordre $3$. Où le polynôme reste-t-il fidèle ?", "when": "k==3", "show": {"k": 3}, "ok": "Près de $0$ il colle parfaitement, au bord il décroche : $\\sin x=x-\\dfrac{x^3}{6}+o(x^3)$ ne dit rien loin de $0$."}, {"t": "steps", "say": "Ce que dit Taylor-Young", "lines": ["Le polynôme d'ordre $k$ a les mêmes dérivées que $f$ en $0$ jusqu'à l'ordre $k$.", "L'erreur est un $o(x^k)$ : négligeable devant $x^k$ quand $x\\to0$.", "Ce n'est pas une majoration de l'erreur loin de 0.", "Un DL sert à calculer des limites et des équivalents, pas des valeurs lointaines."]}, {"t": "key", "b": "Taylor-Young : si $f$ est de classe $\\mathcal C^n$ au voisinage de $0$, $$f(x)=\\sum_{k=0}^{n}\\frac{f^{(k)}(0)}{k!}x^k+o(x^n)$$"}]}];
   const K='p_und',mine=()=>jl(K,{}),putMine=o=>js(K,o),done=()=>jl('p_undd',{});
   const all=()=>Object.values(mine()).concat(BUILT);
   const one=id=>all().find(u=>u.id===id);
-  const SYS="Tu es un professeur de MPSI qui conçoit une leçon interactive façon Brilliant, à partir du cours de l'élève. But : faire COMPRENDRE l'idée centrale avant la formule. Réponds UNIQUEMENT en JSON : {\"title\":\"titre court\",\"cards\":[...]} avec 6 à 8 cartes dans cet ordre : une carte {\"t\":\"hook\",\"q\":\"question où l'élève prédit\",\"o\":[\"3 réponses\"],\"a\":index,\"why\":\"explication\"} ; une carte {\"t\":\"fig\",\"fig\":FIG,\"say\":\"ce qu'il faut manipuler et observer\"} ; une ou deux cartes {\"t\":\"idea\",\"h\":\"titre\",\"b\":\"l'intuition en 2-4 phrases, LaTeX entre $...$\"} ; une carte {\"t\":\"formal\",\"b\":\"l'énoncé exact du cours en LaTeX\"} ; une carte {\"t\":\"mcq\",\"q\":\"\",\"o\":[\"3 réponses\"],\"a\":index,\"why\":\"\"} ; une carte {\"t\":\"explain\",\"q\":\"question à expliquer avec ses mots\",\"model\":\"bonne réponse courte\"}. FIG est UN de : {\"kind\":\"seq\",\"u\":\"expression JS en n\",\"l\":limite,\"eps\":[min,max,défaut]} ; {\"kind\":\"fn\",\"f\":\"expression JS en x et a\",\"x\":[xmin,xmax],\"a\":[amin,amax,défaut],\"al\":\"nom du paramètre\"} ; {\"kind\":\"lin\",\"m\":[a,b,c,d]} ; {\"kind\":\"proj\"} ; {\"kind\":\"rc\"}. Expressions : seulement n, x, a, nombres, + - * / ( ) et sin cos tan exp log sqrt abs pow PI (puissance avec pow). Choisis la figure qui montre vraiment l'idée ; si aucune ne convient, utilise fn. Respecte les notations du cours. Pas de markdown autour du JSON.";
+  const FIGDOC='FIG est UN de : {"kind":"seq","u":"expression JS en n","l":limite,"eps":[min,max,défaut]} (valeurs testables : eps, N = rang à partir duquel tout est dans la bande) ; {"kind":"fn","f":"expression JS en x et a","x":[xmin,xmax],"a":[amin,amax,défaut],"al":"nom du paramètre"} (valeur : a) ; {"kind":"lin","m":[a,b,c,d]} (valeurs : a,b,c,d,det) ; {"kind":"proj"} (droites F, G d\'angles f et g en degrés, point x à faire glisser ; valeurs : f, g, m (0 projection, 1 symétrie), dist = distance de x à p(x) en pixels (0 quand x est sur F), pn = longueur de p(x) en pixels (0 quand x est sur G)) ; {"kind":"rc"} (valeurs : R en kΩ de 1 à 20, C en µF de 10 à 200, tau en s) ; {"kind":"area","f":"expression en x","x":[a,b]} (rectangles à gauche ; valeurs : n, S, I, err) ; {"kind":"taylor","f":"sin|cos|exp|log1p|geo|atan"} (valeurs : k ordre de 0 à 9, err erreur max sur la fenêtre) ; {"kind":"cplx"} (point z à faire glisser, puissances jusqu\'à z^n ; valeurs : n, r=|z|, th=arg z en degrés de 0 à 360, x, y, znx, zny = partie réelle et imaginaire de z^n). Expressions : seulement n, x, a, nombres, + - * / ( ) et sin cos tan exp log sqrt abs pow PI.';
+  const SYS="Tu es un professeur de MPSI qui conçoit une leçon INTERACTIVE façon Brilliant à partir du cours de l'élève. On ne pose PAS de questions à choix et on ne demande PAS d'écrire : l'élève comprend en MANIPULANT une figure, en atteignant des objectifs, puis en suivant un raisonnement ligne par ligne. Réponds UNIQUEMENT en JSON : {\"title\":\"titre court\",\"fig\":FIG,\"steps\":[...]} avec 6 à 8 étapes, de 2 phrases maximum chacune, dans cet esprit : 1) {\"t\":\"see\",\"say\":\"ce que montre la figure et quoi bouger\"} ; 2) deux ou trois {\"t\":\"goal\",\"say\":\"un défi concret à réaliser sur la figure\",\"when\":\"condition JS sur les valeurs testables, ex. N>=15 ou abs(det)<0.05\",\"show\":{\"variable\":valeur qui réalise le défi},\"ok\":\"ce que ça montre, 1 ou 2 phrases\"} ; 3) un {\"t\":\"steps\",\"say\":\"titre\",\"lines\":[\"3 à 5 lignes courtes d'un raisonnement ou d'une preuve, une idée par ligne\"]} ; 4) éventuellement un {\"t\":\"build\",\"say\":\"consigne\",\"parts\":[\"texte\",{\"o\":[\"2 ou 3 morceaux\"],\"a\":index du bon},\"texte\"...],\"ok\":\"pourquoi\"} pour reconstituer un énoncé (ordre des quantificateurs, hypothèse, conclusion) en touchant les cases ; 5) pour finir {\"t\":\"key\",\"b\":\"l'énoncé exact du cours\"}. Une étape see ou goal peut avoir son propre \"fig\" si une autre figure montre mieux. "+FIGDOC+" Les objectifs doivent être atteignables avec les curseurs (vérifie que show réalise when). Choisis la figure qui montre vraiment l'idée ; si aucune ne convient, utilise fn. Tout le texte en français, LaTeX entre $...$ (jamais de LaTeX sans dollars). Respecte les notations du cours. Pas de markdown autour du JSON.";
+  /* keep only what the engine can run: unknown figures dropped, goals that cannot be tested become free play */
+  function clean(j){const g0=j.fig&&FIG[j.fig.kind]?j.fig:null;const steps=[];
+    (j.steps||[]).forEach(s=>{if(!s||!s.t)return;s=Object.assign({},s);if(s.fig&&!FIG[s.fig.kind])delete s.fig;const fg=s.fig||g0;
+      if(s.t==='see'){if(fg||s.say)steps.push(s);return}
+      if(s.t==='goal'){if(!fg){if(s.say)steps.push({t:'see',say:s.say+(s.ok?' '+s.ok:'')});return}if(!cond(s.when,FIG[fg.kind].vars)){steps.push({t:'see',say:s.say,fig:s.fig});return}steps.push(s);return}
+      if(s.t==='steps'){const L=(s.lines||[]).filter(x=>typeof x==='string'&&x.trim());if(L.length){s.lines=L.slice(0,7);steps.push(s)}return}
+      if(s.t==='build'){const P=(s.parts||[]).filter(p=>typeof p==='string'||(p&&Array.isArray(p.o)&&p.o.length>1&&p.a>=0&&p.a<p.o.length));if(P.some(p=>typeof p!=='string'))steps.push(Object.assign(s,{parts:P}));return}
+      if(s.t==='key'&&s.b)steps.push(s)});
+    return{fig:g0,steps}}
   function list(){const D=done(),a=all();
-    return '<div class="cf-new"><button class="btn primary" data-und="pick">＋ From a lesson</button></div><div class="card">'+a.map(u=>'<button class="lrw'+(D[u.id]?' on':'')+'" data-und="open" data-id="'+u.id+'"><span class="lrw-i und-i">'+E((SUBJ[u.subj]||{}).n?(SUBJ[u.subj].n[0]):'◆')+'</span><span class="lrw-t"><b>'+E(u.title)+'</b><small>'+E([(SUBJ[u.subj]||{}).n,u.chap,(u.cards||[]).length+' steps'].filter(Boolean).join(' · '))+'</small></span><span class="lrw-c">'+(D[u.id]?'✓':'›')+'</span></button>').join('')+'</div>'}
-  function page(id){const u=one(id);if(!u){setTimeout(()=>{st.stack.pop();render()},0);return ''}
-    const i=Math.min(st.undi||0,u.cards.length-1),c=u.cards[i];
-    let h=backBar(u.title)+'<div class="und-dots">'+u.cards.map((_,k)=>'<i class="'+(k<i?'d':k===i?'c':'')+'"></i>').join('')+'</div><div class="card und-card" data-und-card="'+i+'">'+card(c,i,u)+'</div>';
-    h+='<div class="und-nav">'+(i?'<button class="btn" data-und="prev">Back</button>':'<span></span>')+(i<u.cards.length-1?'<button class="btn primary" data-und="next" '+((c.t==='hook'||c.t==='mcq')&&!(st.unda&&st.unda[i]!=null)?'disabled':'')+'>Continue</button>':'<button class="btn primary" data-und="finish">Finish</button>')+'</div>';
-    setTimeout(()=>{const f=document.querySelector('.und-card .und-fig');if(f&&c.fig)mount(f,c.fig);math()},0);return h}
+    return '<div class="cf-new"><button class="btn primary" data-und="pick">＋ From a lesson</button></div><div class="card">'+a.map(u=>'<button class="lrw'+(D[u.id]?' on':'')+'" data-und="open" data-id="'+u.id+'"><span class="lrw-i und-i">'+E((SUBJ[u.subj]||{}).n?(SUBJ[u.subj].n[0]):'◆')+'</span><span class="lrw-t"><b>'+E(u.title)+'</b><small>'+E([(SUBJ[u.subj]||{}).n,u.chap,((u.steps||u.cards)||[]).length+' steps'].filter(Boolean).join(' · '))+'</small></span><span class="lrw-c">'+(D[u.id]?'✓':'›')+'</span></button>').join('')+'</div>'}
   const md=t=>{try{return C.md(String(t||''))}catch(e){return E(t)}};
-  let kOnce=false;async function math(){if(window.katex||kOnce)return;kOnce=true;try{await C.loadKatex();render('card')}catch(e){}}
+  let kOnce=false;async function math(){if(window.katex||kOnce)return;kOnce=true;try{await C.loadKatex();if(window.katex)render('card')}catch(e){}}
+  const reset=()=>{st.undi=0;st.unda={};st.undx={};st.undv={};st.undg={};st.undr={};st.undb={}};
+  /* ---- v376 interactive page ---- */
+  const KIND={see:'Explore',goal:'Your move',steps:'Step by step',build:'Build it',key:'In the course'};
+  function ok2(u,i){const s=u.steps[i];if(!s)return true;if(s.t==='goal')return !!(st.undg||{})[i];if(s.t==='steps')return ((st.undr||{})[i]||1)>=s.lines.length;if(s.t==='build')return bOk(s,i);return true}
+  function bSel(s,i){const b=(st.undb=st.undb||{})[i]||(st.undb[i]={});return s.parts.map((p,k)=>typeof p==='string'?null:(b[k]!=null?b[k]:(p.a+1)%p.o.length))}
+  function bOk(s,i){const sel=bSel(s,i);return s.parts.every((p,k)=>typeof p==='string'||sel[k]===p.a)}
+  function figOf(u,s){return s.fig||u.fig||null}
+  function page2(u){const n=u.steps.length,i=Math.min(st.undi||0,n-1),s=u.steps[i],fg=figOf(u,s),okd=ok2(u,i);
+    let c='<div class="und-k k-'+s.t+'">'+(KIND[s.t]||'')+'</div>';
+    if(s.t==='key')c+='<div class="und-b und-f">'+md(s.b)+'</div>';
+    else{if(s.say)c+='<div class="und-say2">'+md(s.say)+'</div>'}
+    if((s.t==='see'||s.t==='goal')&&fg)c+='<div class="und-fig" data-fk="'+E(fg.kind)+'"></div>';
+    if(s.t==='goal')c+='<div class="und-ok'+(okd?' on':'')+'" id="und-ok"><i></i><div>'+md(s.ok||'')+'</div></div>'+(okd?'':'<button class="und-show" data-und="show">Show me</button>');
+    if(s.t==='steps'){const r=Math.min(s.lines.length,(st.undr||{})[i]||1);c+='<ol class="und-ln">'+s.lines.slice(0,r).map((l,k)=>'<li class="'+(k===r-1?'new':'')+'"><b>'+(k+1)+'</b><div>'+md(l)+'</div></li>').join('')+'</ol>'+(r<s.lines.length?'<button class="und-more" data-und="more">Next line<span>'+r+' / '+s.lines.length+'</span></button>':'')}
+    if(s.t==='build'){const sel=bSel(s,i),good=bOk(s,i);c+='<div class="und-bd'+(good?' good':'')+'">'+s.parts.map((p,k)=>typeof p==='string'?'<span class="und-bt">'+md(p)+'</span>':'<button class="und-slot'+(good?' ok':'')+'" data-und="slot" data-p="'+k+'">'+md(p.o[sel[k]])+'</button>').join(' ')+'</div>'+(good?'<div class="und-ok on"><i></i><div>'+md(s.ok||'')+'</div></div>':'')}
+    let h=backBar(u.title)+'<div class="und-dots">'+u.steps.map((_,k)=>'<i class="'+(k<i?'d':k===i?'c':'')+'"></i>').join('')+'</div><div class="card und-card und2" data-und-card="'+i+'">'+c+'</div>';
+    h+='<div class="und-nav">'+(i?'<button class="btn" data-und="prev">Back</button>':'<span></span>')+(i<n-1?'<button class="btn primary" data-und="next" id="und-next"'+(okd?'':' disabled')+'>Continue</button>':'<button class="btn primary" data-und="finish">Finish</button>')+'</div>';
+    setTimeout(()=>{const f=document.querySelector('.und-card .und-fig');if(f&&fg){const key=fg.kind;const init=((st.undv||{})[key])||{};
+      mount(f,fg,init,(o,vals)=>{(st.undv=st.undv||{})[key]=vals;if(s.t!=='goal'||(st.undg||{})[i])return;const fn=cond(s.when,FIG[key].vars);if(!fn)return;
+        if(fn(...FIG[key].vars.map(v=>o[v]))){(st.undg=st.undg||{})[i]=1;const b=document.getElementById('und-ok');if(b)b.classList.add('on');const nx=document.getElementById('und-next');if(nx)nx.disabled=false;
+          const sh=document.querySelector('.und-show');if(sh)sh.remove();try{navigator.vibrate&&navigator.vibrate(14)}catch(_){}try{SFX.play('ok')}catch(_){}}})}math()},0);
+    return h}
+  /* legacy units (made before v376) keep their card format */
   function card(c,i,u){const ans=(st.unda||{})[i];
     if(c.t==='hook'||c.t==='mcq')return '<div class="und-k">'+(c.t==='hook'?'Predict':'Check')+'</div><div class="und-q">'+md(c.q)+'</div><div class="und-o">'+c.o.map((o,k)=>'<button data-und="ans" data-k="'+k+'" class="'+(ans!=null?(k===c.a?'ok':k===ans?'ko':''):'')+'"'+(ans!=null?' disabled':'')+'>'+md(o)+'</button>').join('')+'</div>'+(ans!=null?'<div class="und-why '+(ans===c.a?'ok':'ko')+'"><b>'+(ans===c.a?'Yes.':'Not quite.')+'</b> '+md(c.why||'')+'</div>':'');
     if(c.t==='fig')return '<div class="und-k">Play</div><div class="und-say">'+md(c.say||'')+'</div><div class="und-fig"></div>';
@@ -11467,30 +11560,39 @@ const UND=(function(){
     if(c.t==='formal')return '<div class="und-k">In the course</div><div class="und-b und-f">'+md(c.b)+'</div>';
     if(c.t==='explain'){const m=(st.undx||{})[i];return '<div class="und-k">In your words</div><div class="und-q">'+md(c.q)+'</div><textarea class="und-ta" rows="4" placeholder="Explain it simply" id="und-ta">'+E(m&&m.t||'')+'</textarea><div class="two" style="margin-top:8px"><button class="btn" data-und="model">Show answer</button><button class="btn" data-und="grade">Check with AI</button></div>'+(m&&m.fb?'<div class="und-why">'+md(m.fb)+'</div>':'')+(m&&m.show?'<div class="und-why ok"><b>Answer.</b> '+md(c.model)+'</div>':'')}
     return ''}
+  function page(id){const u=one(id);if(!u){setTimeout(()=>{st.stack.pop();render()},0);return ''}
+    if(Array.isArray(u.steps)&&u.steps.length)return page2(u);
+    const i=Math.min(st.undi||0,u.cards.length-1),c=u.cards[i];
+    let h=backBar(u.title)+(u.lid||u.qid||/^q.+_\d+$/.test(u.id)?'<button class="und-rb" data-und="rebuild">Rebuild as interactive</button>':'')+'<div class="und-dots">'+u.cards.map((_,k)=>'<i class="'+(k<i?'d':k===i?'c':'')+'"></i>').join('')+'</div><div class="card und-card" data-und-card="'+i+'">'+card(c,i,u)+'</div>';
+    h+='<div class="und-nav">'+(i?'<button class="btn" data-und="prev">Back</button>':'<span></span>')+(i<u.cards.length-1?'<button class="btn primary" data-und="next" '+((c.t==='hook'||c.t==='mcq')&&!(st.unda&&st.unda[i]!=null)?'disabled':'')+'>Continue</button>':'<button class="btn primary" data-und="finish">Finish</button>')+'</div>';
+    setTimeout(()=>{const f=document.querySelector('.und-card .und-fig');if(f&&c.fig)mount(f,c.fig);math()},0);return h}
   async function fromLesson(lid){if(!needKey())return;const l=S.lessons.find(x=>x.id===lid);if(!l)return;
     await run('UND'+lid,'Designing the lesson',async()=>{const tx=((await C.getText('LC'+lid))||(await C.getText('L'+lid))||'').slice(0,24000);
-      const pc=UND.prepCtx?await UND.prepCtx(l).catch(()=>''):'';const r=await C.ai({system:SYS,content:[{type:'text',text:'Leçon : '+l.title+' ('+((SUBJ[l.subj]||{}).n||l.subj)+')\n\n'+(tx||'(pas de texte : utilise le titre et le programme de MPSI)')+pc}],max:5000,subj:l.subj});
-      const m=String(r.text).match(/\{[\s\S]*\}/);if(!m)throw new C.AIError('Unreadable answer, try again.');const j=JSON.parse(m[0]);
-      const cards=(j.cards||[]).filter(c=>c&&c.t).map(c=>{if(c.t==='fig'&&(!c.fig||!FIG[c.fig.kind]))return null;if((c.t==='hook'||c.t==='mcq')&&(!Array.isArray(c.o)||c.a==null))return null;return c}).filter(Boolean);
-      if(cards.length<3)throw new C.AIError('Not enough steps, try again.');
-      const o=mine();o['u'+lid]={id:'u'+lid,lid,subj:l.subj,title:j.title||l.title,chap:l.title,cards};putMine(o)});
-    const u=one('u'+lid);if(u){st.undi=0;st.unda={};st.undx={};go('undu',u.id)}}
-  function forLesson(lid){const u=one('u'+lid);if(u){st.undi=0;st.unda={};st.undx={};go('undu',u.id)}else fromLesson(lid)}
+      const pc=UND.prepCtx?await UND.prepCtx(l).catch(()=>''):'';const r=await C.ai({system:SYS,content:[{type:'text',text:'Leçon : '+l.title+' ('+((SUBJ[l.subj]||{}).n||l.subj)+')\n\n'+(tx||'(pas de texte : utilise le titre et le programme de MPSI)')+pc}],max:6000,subj:l.subj});
+      const m=String(r.text).match(/\{[\s\S]*\}/);if(!m)throw new C.AIError('Unreadable answer, try again.');const j=JSON.parse(m[0]);const cl=clean(j);
+      if(cl.steps.length<3)throw new C.AIError('Not enough steps, try again.');
+      const o=mine();o['u'+lid]={id:'u'+lid,lid,subj:l.subj,title:j.title||l.title,chap:l.title,fig:cl.fig,steps:cl.steps,v:2};putMine(o)});
+    const u=one('u'+lid);if(u&&u.steps){reset();go('undu',u.id)}}
+  function forLesson(lid){const u=one('u'+lid);if(u){reset();go('undu',u.id)}else fromLesson(lid)}
   function pick(){const L=S.lessons.slice().sort((a,b)=>String(b.date||'').localeCompare(String(a.date||''))).slice(0,30);
     openSheet('<h2 class="sh">Understand a lesson</h2>'+(L.length?L.map(l=>'<button class="lrw" data-und="lesson" data-id="'+l.id+'"><span class="lrw-t"><b>'+E(l.title)+'</b><small>'+E((SUBJ[l.subj]||{}).n||'')+'</small></span><span class="lrw-c">›</span></button>').join(''):'<div class="sub">No lesson yet</div>'))}
-  function random(){const a=all(),D=done(),nd=a.filter(u=>!D[u.id]),u=(nd.length?nd:a)[Math.floor(Math.random()*(nd.length||a.length))];if(!u)return;try{show('prepa')}catch(e){}st.undi=0;st.unda={};st.undx={};go('undu',u.id)}
+  function random(){const a=all(),D=done(),nd=a.filter(u=>!D[u.id]),u=(nd.length?nd:a)[Math.floor(Math.random()*(nd.length||a.length))];if(!u)return;try{show('prepa')}catch(e){}reset();go('undu',u.id)}
   document.addEventListener('click',async e=>{const b=e.target.closest&&e.target.closest('[data-und]');if(!b)return;e.preventDefault();e.stopPropagation();const a=b.dataset.und,top=st.stack[st.stack.length-1],u=top&&top.v==='undu'?one(top.id):null;
-    if(a==='open'){st.undi=0;st.unda={};st.undx={};go('undu',b.dataset.id)}
+    if(a==='open'){reset();go('undu',b.dataset.id)}
     else if(a==='pick')pick();else if(a==='lesson'){closeSheet();forLesson(b.dataset.id)}
     else if(!u)return;
+    else if(a==='rebuild'){if(u.lid){const o=mine();delete o[u.id];putMine(o);st.stack.pop();fromLesson(u.lid)}else if(UND.rebuildQ)UND.rebuildQ(u)}
+    else if(a==='show'){const s=u.steps[st.undi||0],f=document.querySelector('.und-card .und-fig');if(s&&s.show&&f){b.disabled=true;glide(f,figOf(u,s),s.show)}}
+    else if(a==='more'){st.undr=st.undr||{};const i=st.undi||0;st.undr[i]=(st.undr[i]||1)+1;try{navigator.vibrate&&navigator.vibrate(8)}catch(_){}render('card')}
+    else if(a==='slot'){const i=st.undi||0,s=u.steps[i],k=+b.dataset.p,p=s.parts[k],sel=bSel(s,i);st.undb[i][k]=(sel[k]+1)%p.o.length;const good=bOk(s,i);try{navigator.vibrate&&navigator.vibrate(good?[12,30,12]:6)}catch(_){}if(good)try{SFX.play('ok')}catch(_){}render('card')}
     else if(a==='ans'){st.unda=st.unda||{};st.unda[st.undi||0]=+b.dataset.k;const ok=+b.dataset.k===u.cards[st.undi||0].a;try{navigator.vibrate&&navigator.vibrate(ok?12:[10,40,10])}catch(_){}try{SFX.play(ok?'ok':'fail')}catch(_){}render('card')}
     else if(a==='next'){st.undi=(st.undi||0)+1;render('card');window.scrollTo(0,0)}
     else if(a==='prev'){st.undi=Math.max(0,(st.undi||0)-1);render('card')}
     else if(a==='model'){st.undx=st.undx||{};const m=st.undx[st.undi]=st.undx[st.undi]||{};m.t=($('und-ta')||{}).value||m.t;m.show=1;render('card')}
     else if(a==='grade'){const ta=$('und-ta'),t=ta&&ta.value.trim();if(!t){toast('Write your explanation first');return}if(!needKey())return;st.undx=st.undx||{};const m=st.undx[st.undi]=st.undx[st.undi]||{};m.t=t;b.disabled=true;b.textContent='…';
       try{const c=u.cards[st.undi],r=await C.ai({system:'Tu es professeur de MPSI. Évalue en 2 ou 3 phrases, en français, l\'explication de l\'élève : ce qui est juste, ce qui manque ou est faux, sans réécrire toute la réponse. Termine par une note sur 5 au format « Note : x/5 ».',content:[{type:'text',text:'Question : '+c.q+'\nRéponse attendue : '+c.model+'\nExplication de l\'élève : '+t}],max:400,subj:u.subj});m.fb=String(r.text||'').trim()}catch(x){toast(x.message||'AI error')}render('card')}
-    else if(a==='finish'){const D=done(),first=!D[u.id];D[u.id]=Date.now();js('p_undd',D);if(first)try{(window.__xs="Understand",gain)(15,innerWidth/2,innerHeight/2,null,u.subj)}catch(_){}try{SFX.play('win')}catch(_){}back()}},true);
-  return window.UND={list,page,one,forLesson,random,FIG,mount,SYS}
+    else if(a==='finish'){const D=done(),first=!D[u.id];D[u.id]=Date.now();js('p_undd',D);if(first)try{(window.__xs="Understand",window.__xl=u.title,gain)(15,innerWidth/2,innerHeight/2,null,u.subj)}catch(_){}try{SFX.play('win')}catch(_){}back()}},true);
+  return window.UND={list,page,one,forLesson,random,FIG,mount,SYS,clean,cond,reset}
 })();
 
 /* ================= workspace tabs: keep several lessons / categories open and switch between them ================= */
@@ -11684,7 +11786,8 @@ const DSC=(function(){
     const pass=J('p_bnpass',{});const pOn=pass.end>now;const man=c.on&&c.until>now;
     const W2={always:'Always on',night:'Night',focus:'Focus session',plan:'Week plan block',study:'Study hours'};
     let st,sub,ring='';
-    if(pOn){st='pass';sub='Screen time · '+Math.max(1,Math.round((pass.end-now)/6e4))+' min left'}
+    if(w==='lock'){st='on';sub='Locked · until '+hhmm(BOUNCE.lockEnd())}
+    else if(pOn){st='pass';sub='Screen time · '+Math.max(1,Math.round((pass.end-now)/6e4))+' min left'}
     else if(man){st='on';const left=c.until-now,tot=Math.max(left,(c.until0&&c.until>c.until0?c.until-c.until0:36e5));const m=Math.ceil(left/6e4);sub='Until '+hhmm(c.until);
       const r=21,C=2*Math.PI*r;ring='<svg class="bnh-rg" viewBox="0 0 50 50"><circle cx="25" cy="25" r="'+r+'" class="t"/><circle cx="25" cy="25" r="'+r+'" class="p" stroke-dasharray="'+C+'" stroke-dashoffset="'+(C*(1-Math.min(1,left/tot)))+'" transform="rotate(-90 25 25)"/></svg><em>'+(m>=60?Math.floor(m/60)+'h'+String(m%60).padStart(2,'0'):m+'′')+'</em>'}
     else if(w){st='auto';sub=W2[w]||'On'}else{st='off';sub='Off'}
@@ -11693,7 +11796,7 @@ const DSC=(function(){
   window.BNH=html;
   window.BNST=function(){const c=Object.assign({on:0,until:0},J('p_bn',{})),now=Date.now();let w=null;try{w=BOUNCE.why()}catch(e){}const pass=J('p_bnpass',{}),pOn=pass.end>now,man=c.on&&c.until>now;
     const W2={always:'Always on',night:'On · night',focus:'On · focus',plan:'On · week plan',study:'On · study hours'};
-    return{pass:pOn,man,on:man||!!w,sub:pOn?'Screen time · '+Math.max(1,Math.round((pass.end-now)/6e4))+' min':man?'Until '+hhmm(c.until):w?(W2[w]||'On'):'Off'}};
+    if(w==='lock')return{pass:false,man,on:true,sub:'Locked · until '+hhmm(BOUNCE.lockEnd())};return{pass:pOn,man,on:man||!!w,sub:pOn?'Screen time · '+Math.max(1,Math.round((pass.end-now)/6e4))+' min':man?'Until '+hhmm(c.until):w?(W2[w]||'On'):'Off'}};
   function paint(){const old=document.getElementById('bncard');if(old)old.remove();try{DBF.paintHome()}catch(e){}return;const home=document.getElementById('home');if(!home)return;let el=document.getElementById('bncard');
     if(!el){el=document.createElement('div');el.className='card';el.id='bncard';const a=document.getElementById('dscd')||document.getElementById('hero');if(a&&a.parentElement===home)a.after(el);else home.appendChild(el)}
     const h=html();if(el._h!==h){el._h=h;el.innerHTML='<div class="lbl" style="display:none">Bounce</div>'+h}}
@@ -12202,15 +12305,15 @@ const QCD=(function(){
 
 /* Understand: built from the prep material too (the programme's questions de cours and the prep sheet's answers) */
 (function(){
-  const SYSQ=()=>UND.SYS+' CIBLE PARTICULIÈRE : il ne s\'agit pas d\'une leçon entière mais d\'UNE question de cours de colle (énoncé + démonstration). Les cartes doivent faire comprendre pourquoi le résultat est vrai, pourquoi chaque hypothèse sert (idéalement avec un contre-exemple dans une carte mcq), le squelette de la preuve et son idée clé ; la carte formal donne l\'énoncé exact, la carte explain demande de redonner la preuve avec ses mots.';
-  UND.fromQuestion=async function(p,i,answer){if(!needKey())return;const id='q'+p.id+'_'+i;if(UND.one(id)){st.undi=0;st.unda={};st.undx={};go('undu',id);return}
+  const SYSQ=()=>UND.SYS+' CIBLE PARTICULIÈRE : il ne s\'agit pas d\'une leçon entière mais d\'UNE question de cours de colle (énoncé + démonstration). Les objectifs sur la figure doivent faire voir pourquoi le résultat est vrai et pourquoi chaque hypothèse sert (un objectif qui casse une hypothèse montre le contre-exemple) ; l\'étape steps déroule le squelette de la preuve ligne par ligne ; une étape build peut faire reconstituer l\'énoncé ; l\'étape key donne l\'énoncé exact.';
+  UND.rebuildQ=function(u){let pid,qi;if(u.qid)[pid,qi]=String(u.qid).split('|');else{const k=String(u.id).lastIndexOf('_');pid=String(u.id).slice(1,k);qi=String(u.id).slice(k+1)}const p=S.progs.find(x=>x.id===pid);if(!p)return;const o=jl('p_und',{});delete o[u.id];js('p_und',o);st.stack.pop();UND.fromQuestion(p,+qi,'')};
+  UND.fromQuestion=async function(p,i,answer){if(!needKey())return;const id='q'+p.id+'_'+i;if(UND.one(id)){UND.reset();go('undu',id);return}
     let ok=false;await run('UNDQ','Designing it',async()=>{const ctx=await courseFor(p).catch(()=>({txt:''}));
       const r=await C.ai({subj:p.subj,system:SYSQ(),content:[{type:'text',text:'Question de cours : '+p.cours[i]+'\n\nRÉPONSE ATTENDUE (fiche de prépa) :\n'+(answer||'(à reconstituer)')+'\n\nCOURS DE L\'ÉLÈVE :'+String(ctx.txt||'').slice(0,20000)}],max:5000});
       const m=String(r.text).match(/\{[\s\S]*\}/);if(!m)throw new C.AIError('Unreadable answer, try again.');const j=JSON.parse(m[0]);
-      const cards=(j.cards||[]).filter(c=>c&&/^(hook|fig|idea|formal|mcq|explain)$/.test(c.t)).filter(c=>!(c.t==='fig'&&(!c.fig||!UND.FIG[c.fig.kind]))&&!((c.t==='hook'||c.t==='mcq')&&(!Array.isArray(c.o)||c.a==null)));
-      if(cards.length<3)throw new C.AIError('Not enough steps, try again.');
-      const o=jl('p_und',{});o[id]={id,lid:'',subj:p.subj,title:j.title||p.cours[i],chap:'Question de cours',cards};js('p_und',o);ok=true});
-    if(ok&&UND.one(id)){st.undi=0;st.unda={};st.undx={};go('undu',id)}};
+      const cl=UND.clean(j);if(cl.steps.length<3)throw new C.AIError('Not enough steps, try again.');
+      const o=jl('p_und',{});o[id]={id,lid:'',qid:p.id+'|'+i,subj:p.subj,title:j.title||p.cours[i],chap:'Question de cours',fig:cl.fig,steps:cl.steps,v:2};js('p_und',o);ok=true});
+    if(ok&&UND.one(id)){UND.reset();go('undu',id)}};
   /* lesson units: add the programme's questions de cours and the prep sheet answers that match the lesson */
   UND.prepCtx=async function(l){const w=t=>new Set((String(t).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').match(/[a-z]{5,}/g)||[]));const lw=w(l.title);
     const P=S.progs.filter(p=>p.subj===l.subj&&(p.cours||[]).length&&(p.chapters||[]).some(c=>[...w(c.title)].some(x=>lw.has(x))));if(!P.length)return '';
@@ -23538,8 +23641,9 @@ const XPCAT=[
   ['exam','Colles & DS','#ff9f0a',['Colle FR','Oral interview','Colle simulator','Question de cours','DS prep','Debrief','Mistake redo','Mistake mastered','Mistake fixed','Weekly review'],'<path d="M9 3h6l1 3h3v15H5V6h3z"/><path d="M9 13l2 2 4-4"/>'],
   ['tasks','Tasks & plans','#34c759',['Task','Routine','Commitment kept','Promise kept','Day plan','Coach goal','Perfect week'],'<rect x="3" y="3" width="18" height="18" rx="4"/><path d="M8 12l3 3 5-6"/>'],
   ['journal','Journal','#bf5af2',['Journal','Night ritual'],'<path d="M6 3h11a2 2 0 0 1 2 2v16H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z"/><path d="M8 7h7M8 11h7"/>'],
-  ['habits','Habits','#64d2ff',['Screen balance','Bounce','Fuel','Companion'],'<path d="M12 21s-7-4.5-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 11c0 5.5-7 10-7 10z"/>'],
+  ['habits','Habits','#64d2ff',['Screen balance','Bounce','Face down','Fuel','Companion'],'<path d="M12 21s-7-4.5-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 11c0 5.5-7 10-7 10z"/>'],
   ['bonus','Bonuses','#ffcc00',['Chest','Daily challenge','Weekly challenge','Bonus','Daily goal bonus','Full day bonus'],'<path d="M12 2l3 6.5 7 .9-5.2 4.8 1.4 7L12 17.8 5.8 21.2l1.4-7L2 9.4l7-.9z"/>'],
+  ['early','Before tracking','#8e8e93',['Before tracking','Earlier, not itemised','Before itemising started'],'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>'],
   ['other','Other','#8e8e93',[],'<circle cx="6" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="18" cy="12" r="1.6"/>']];
 const XPI=(d,c)=>'<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="'+(c||'currentColor')+'" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">'+d+'</svg>';
 const xpCatOf=s=>{for(const c of XPCAT)if(c[3].includes(s))return c[0];if(/journal/i.test(s))return 'journal';if(/focus|opal/i.test(s))return 'focus';return 'other'};
@@ -23556,7 +23660,10 @@ function xpDay(d){
   if(gap>0){const tl=gains.filter(x=>x.s==='Task').reduce((a,x)=>a+x.n,0),dl=donelog.filter(x=>x.d===d);const tx=Math.max(0,xeTaskXP(d)-tl);
     if(tx>0){const n=Math.min(gap,tx);const lst=dl.filter(x=>x.xp).map(x=>({t:x.t||x.ts||0,n:x.xp,s:'Task',l:x.title||x.text||x.name||''}));if(tl)lst.length=0;
       add('tasks',{n,s:'Task',t:0,items:lst});if(!tl&&lst.length)cats.tasks.items=lst;gap-=n}
-    if(gap>0)add('other',{n:gap,s:all.length?'Earlier, not itemised':'Before itemising started',t:0})}
+    /* v376: rebuild what came before the ledger from the focus and Opal history (same rate: 1 XP per 2 min) */
+    if(gap>0){const ts=gains.filter(x=>x.t).map(x=>x.t),first=ts.length?Math.min(...ts):Infinity;let fh=[];try{fh=(fhist||[]).filter(h=>h&&h.ts&&h.min&&h.ts<first&&iso(new Date(h.ts))===d)}catch(e){}
+      fh.sort((a,b)=>a.ts-b.ts).forEach(h=>{if(gap<=0)return;const op=h.mode==='opal',n=Math.min(gap,op?Math.min(180,Math.round(h.min*.5)):Math.round(h.min*.5));if(n<1)return;add('focus',{n,s:op?'Opal':'Focus session',t:h.ts,l:(op?'':(h.task&&h.task!=='Focus'?h.task+' · ':''))+h.min+' min',j:h.subj||''});gap-=n})}
+    if(gap>0)add('early',{n:gap,s:'Before tracking',t:0,l:'Earned before v375, the source was not recorded'})}
   const o=xeL(),r=o.days[d]||{};
   const pen=pens.reduce((a,x)=>a+x.n,0)||(r.pen?-r.pen:0);
   const bonus=bon.reduce((a,x)=>a+x.n,0)||((r.gb||0)+(r.fb||0));
@@ -23824,7 +23931,7 @@ document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest
   function run(i,id){
     closeSheet();let e=document.getElementById('dsr');if(!e){e=document.createElement('div');e.id='dsr';document.body.appendChild(e)}
     const x=IDEAS[i],end=Date.now()+300000;e.innerHTML='<div class="e">'+x[0]+'</div><div class="t" id="dsr-t">5:00</div><p>'+esc(x[3])+'</p><button data-dsr="stop">Stop</button>';e.classList.add('on');
-    clearInterval(run.t);run.t=setInterval(()=>{const l=Math.max(0,Math.round((end-Date.now())/1000)),t=document.getElementById('dsr-t');if(t)t.textContent=fmt(l);if(l<=0){clearInterval(run.t);e.classList.remove('on');const o=rd(),r=o.log.find(y=>y.id===id);if(!r||!r.r){if(r)r.r=1;wr(o);try{xeApply(5);xpd[iso()]=(xpd[iso()]||0)+5;sv()}catch(_e){}}toast('Well done · +5 XP');try{vib(20)}catch(_e){}}},500)}
+    clearInterval(run.t);run.t=setInterval(()=>{const l=Math.max(0,Math.round((end-Date.now())/1000)),t=document.getElementById('dsr-t');if(t)t.textContent=fmt(l);if(l<=0){clearInterval(run.t);e.classList.remove('on');const o=rd(),r=o.log.find(y=>y.id===id);if(!r||!r.r){if(r)r.r=1;wr(o);try{xeApply(5);xpd[iso()]=(xpd[iso()]||0)+5;try{xpLog(5,'DS prep')}catch(_x){}sv()}catch(_e){}}toast('Well done · +5 XP');try{vib(20)}catch(_e){}}},500)}
   function ask(){
     openSheet('<h2 class="sh">Log a distraction</h2><div class="sub" style="margin:0 0 6px">How long did you lose on distracting apps? You lose '+RATE+' XP per minute.</div><div class="ds-g">'+[5,10,15,30,45,60].map(m=>'<button data-dsm="'+m+'">'+m+' min<small>−'+pen(m)+' XP</small></button>').join('')+'</div>')}
   function away(min){addDist(Math.round(min),1)}
@@ -24793,7 +24900,7 @@ document.addEventListener('input',e=>{if(e.target.matches&&e.target.matches('.vr
 let tm;try{new MutationObserver(()=>{clearTimeout(tm);tm=setTimeout(all,30)}).observe(document.body,{childList:true,subtree:true})}catch(e){}
 window.addEventListener('resize',all);})();
 </script>
-<script>window.AETHER_BUILD='aether-v375';(function(){
+<script>window.AETHER_BUILD='aether-v376';(function(){
 async function chk(){try{if(!navigator.serviceWorker||location.protocol==='file:')return;const t=await (await fetch('sw.js?'+Date.now(),{cache:'no-store'})).text(),m=/CACHE\s*=\s*'([^']+)'/.exec(t);if(!m||m[1]===window.AETHER_BUILD)return;
  let g='';try{g=sessionStorage.getItem('aeth_upd')||''}catch(e){}if(g===m[1])return;try{sessionStorage.setItem('aeth_upd',m[1])}catch(e){}
  /* v373: install the new version in the background (only changed files download) instead of wiping everything; hard reset only if that stalls */
@@ -25543,7 +25650,9 @@ window.BOUNCE=(function(){
   const inWin=(a,b)=>{const t=nowM(),x=mn(a),y=mn(b);if(x===y)return false;return x<y?(t>=x&&t<y):(t>=x||t<y)};
   const featOn=()=>!(window.FEAT&&!FEAT.on('bounce'));
   /* v364: settings lock (stricter is always allowed, weaker is not) and paid screen time */
-  function locked(){const c=ld();if(!c.lock)return false;if(c.lock<=Date.now()||(c.unl&&c.unl<=Date.now())){c.lock=0;c.unl=0;sv(c);return false}return true}
+  function locked(){const c=ld();if(!c.lock)return false;if(c.lock<=Date.now()||(c.unl&&c.unl<=Date.now())){c.lock=0;c.unl=0;c.lkh=0;sv(c);return false}return true}
+  function lockEnd(){const c=ld();return c.unl&&c.unl<c.lock?c.unl:c.lock}
+  function hard(){return locked()&&!!ld().lkh}
   const hm=t=>{const d=new Date(t);return d.toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short'})+' · '+String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')};
   function nope(){const c=ld();try{toast('Locked until '+hm(c.unl&&c.unl<c.lock?c.unl:c.lock))}catch(e){}try{navigator.vibrate&&navigator.vibrate([30,40,30])}catch(e){}}
   const passOn=()=>{const p=J('p_bnpass',{});return p.end>Date.now()};
@@ -25552,7 +25661,7 @@ window.BOUNCE=(function(){
   function focusLeft(){try{if(typeof F!=='undefined'&&F&&F.status==='run'){const r=F.end?Math.max(0,Math.round((F.end-Date.now())/60000)):null;return{left:r,task:F.task||''}}}catch(e){}return null}
   function planNow(){try{const B=tbLoad().blocks,d=td(),t=nowM();const c=(typeof evOn==='function'?evOn(d):cal.filter(x=>x.date===d)).find(x=>B[x.id]&&!B[x.id].done&&!B[x.id].prop&&x.time&&mn(x.time)<=t&&mn(x.endTime||x.time)>t);return c?{t:String(c.title).replace(/^✓ /,''),e:c.endTime||''}:null}catch(e){return null}}
   /* why is the shield up right now? null = down */
-  function why(){const c=ld();if(!c.on||!featOn()||passOn())return null;if(c.until>Date.now())return'manual';if(c.mode==='always')return night()&&c.night?'night':'always';
+  function why(){const c=ld();if(!c.on||!featOn())return null;if(hard())return'lock';if(passOn())return null;if(c.until>Date.now())return'manual';if(c.mode==='always')return night()&&c.night?'night':'always';
     if(c.focus&&focusLeft())return'focus';if(c.plan&&planNow())return'plan';
     if(c.study&&(c.sd||[]).includes(new Date().getDay())&&inWin(c.sa,c.sb))return'study';if(c.night&&night())return'night';return null}
   const isD=app=>{try{return (J('appcls',{})[app]||'d')!=='n'}catch(e){return true}};
@@ -25619,9 +25728,9 @@ window.BOUNCE=(function(){
   document.addEventListener('visibilitychange',()=>{if(!document.hidden)setTimeout(()=>check(),350)});setTimeout(()=>check(),3000);
   /* ---------- manual shield ---------- */
   function shieldSheet(){const c=ld(),w=why(),act=c.until>Date.now();
-    openSheet('<h2 class="sh">Shield</h2><div class="bn-state'+(w?' on':'')+'"><i></i><span>'+(w?{manual:'On until '+new Date(c.until).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'}),always:'Always on',focus:'On · focus session',plan:'On · Week plan block',study:'On · study hours',night:'On · night'}[w]:'Off right now')+'</span></div>'+
+    openSheet('<h2 class="sh">Shield</h2><div class="bn-state'+(w?' on':'')+'"><i></i><span>'+(w?{lock:'Locked on · until '+hm(lockEnd()),manual:'On until '+new Date(c.until).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'}),always:'Always on',focus:'On · focus session',plan:'On · Week plan block',study:'On · study hours',night:'On · night'}[w]:'Off right now')+'</span></div>'+
       '<div class="bn-dur">'+[[30,'30 min'],[60,'1 h'],[120,'2 h'],[240,'4 h'],['eod','Until tonight']].map(x=>'<button class="chip" data-bnd="'+x[0]+'">'+x[1]+'</button>').join('')+'</div>'+
-      (act?'<button class="btn" data-bnd="off" style="margin-top:10px">Stop the manual shield</button>':'')+'<button class="btn" data-bnd="set" style="margin-top:10px">Settings</button>')}
+      (act?'<button class="btn" data-bnd="off" style="margin-top:10px">Stop the manual shield</button>':'')+'<div class="two" style="margin-top:10px"><button class="btn" data-fdn="sheet">Face down</button><button class="btn" data-bnd="set">Settings</button></div>')}
   document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-bnd]');if(!b)return;e.preventDefault();e.stopPropagation();const v=b.dataset.bnd,o=ld();
     if(v==='set'){closeSheet();setTimeout(sheet,300);return}
     if(v==='off'){if(locked()){nope();return}o.until=0}else{const prev=o.until;o.on=1;if(v==='eod'){const d=new Date();d.setHours(23,59,0,0);o.until=d.getTime()}else o.until=Date.now()+v*60000;if(locked()&&prev>o.until){nope();return}}
@@ -25634,10 +25743,12 @@ window.BOUNCE=(function(){
     const DN=['S','M','T','W','T','F','S'];
     const lk=locked(),dis=lk?' disabled':'';
     const left=t=>{const m=Math.max(0,Math.round((t-Date.now())/6e4)),d=Math.floor(m/1440),h=Math.floor(m%1440/60),mi=m%60;return d?d+' d '+h+' h':h?h+' h '+mi+' min':mi+' min'};
-    const lock=lk?'<div class="bn-lk2'+(c.unl?' opening':'')+'"><div class="bn-lk2-top"><div class="bn-lk2-i"><svg viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2.5"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg></div><div class="bn-lk2-t"><b>'+left(c.unl&&c.unl<c.lock?c.unl:c.lock)+'</b><span>'+(c.unl?'until unlock · '+hm(c.unl):'locked · until '+hm(c.lock))+'</span></div></div>'+
+    const lock=lk?'<div class="bn-lk2'+(c.unl?' opening':'')+'"><div class="bn-lk2-top"><div class="bn-lk2-i"><svg viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2.5"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg></div><div class="bn-lk2-t"><b>'+left(c.unl&&c.unl<c.lock?c.unl:c.lock)+'</b><span>'+(c.unl?'until unlock · '+hm(c.unl):(c.lkh?'shield up · until ':'locked · until ')+hm(c.lock))+'</span></div></div>'+
       '<div class="bn-lk2-bar"><i style="width:'+Math.round(Math.max(0,Math.min(1,(Date.now()-(c.lk0||Date.now()))/Math.max(1,(c.unl&&c.unl<c.lock?c.unl:c.lock)-(c.lk0||Date.now()))))*100)+'%"></i></div>'+
-      '<button class="bn-lk2-b" data-bnl="'+(c.unl?'keep':'ask')+'">'+(c.unl?'Keep it locked':'Ask to unlock · 24 h wait')+'</button></div>'
-      :'<div class="field"><label>Lock settings</label><div class="chips" id="bn-lkc">'+[[1,'1 day'],[3,'3 days'],[7,'1 week'],[30,'1 month']].map(x=>'<button class="chip" data-bnl="'+x[0]+'">'+x[1]+'</button>').join('')+'</div></div>';
+      (c.unl?'<button class="bn-lk2-b" data-bnl="keep">Keep it locked</button>':c.lock-Date.now()>864e5?'<button class="bn-lk2-b" data-bnl="ask">Ask to unlock · 24 h wait</button>':'')+'</div>'
+      :'<div class="field bn-lkp" id="bn-lkc"><label>Lock settings</label>'+sw('lkp',c.lkp!==0,'Shield up the whole time','No manual or automatic switch-off, no screen time').replace('data-bnc=','data-bnk=')+
+      '<div class="bn-lkr"><span>Hours</span><div class="chips">'+[1,2,3,4,6,8,12,16].map(h=>'<button class="chip" data-bnl="'+h+'">'+h+' h</button>').join('')+'</div></div>'+
+      '<div class="bn-lkr"><span>Days</span><div class="chips">'+[[24,'1 day'],[72,'3 days'],[168,'1 week'],[720,'1 month']].map(x=>'<button class="chip" data-bnl="'+x[0]+'">'+x[1]+'</button>').join('')+'</div></div></div>';
     openSheet('<h2 class="sh">Bounce</h2>'+sw('on',c.on,'Bounce','')+lock+
       '<div class="field"><label>When</label><div class="chips" id="bn-mode"><button class="chip'+(c.mode==='always'?' on':'')+'" data-v="always">Always</button><button class="chip'+(c.mode==='auto'?' on':'')+'" data-v="auto">Automatic</button></div></div>'+
       '<div id="bn-auto"'+(c.mode==='auto'?'':' hidden')+'>'+sw('focus',c.focus,'During focus sessions','')+sw('plan',c.plan,'During Week plan blocks','')+sw('study',c.study,'Study hours','')+
@@ -25655,9 +25766,10 @@ window.BOUNCE=(function(){
     $('bn-sd').onclick=e=>{const b=e.target.closest('.chip');if(!b)return;const o=ld(),d=+b.dataset.v;if(locked()&&(o.sd||[]).includes(d)){nope();return}o.sd=(o.sd||[]).includes(d)?o.sd.filter(x=>x!==d):(o.sd||[]).concat(d);sv(o);b.classList.toggle('on')};
     $('bn-free').onclick=e=>{const b=e.target.closest('.chip');if(!b)return;const o=ld();if(locked()&&+b.dataset.v>o.free){nope();return}o.free=+b.dataset.v;sv(o);[...$('bn-free').children].forEach(x=>x.classList.toggle('on',x===b))};
     [['bn-bed','bed'],['bn-wake','wake'],['bn-sa','sa'],['bn-sb','sb']].forEach(([id,k])=>$(id).onchange=()=>{const o=ld();if(locked()){$(id).value=o[k];nope();return}o[k]=$(id).value;sv(o)});
-    if($('bn-lkc'))$('bn-lkc').onclick=async e=>{const b=e.target.closest('[data-bnl]');if(!b)return;const n=+b.dataset.bnl;
-      if(!await ask({title:'Lock Bounce for '+b.textContent+'?',msg:'Stricter: yes. Weaker: no. Early unlock: 24 h wait.',ok:'Lock',cancel:'Cancel'}))return;
-      const o=ld();o.on=1;o.lk0=Date.now();o.lock=Date.now()+n*864e5;o.unl=0;sv(o);icon();try{navigator.vibrate&&navigator.vibrate(20)}catch(_){}sheet()};
+    if($('bn-lkc'))$('bn-lkc').onclick=async e=>{const k=e.target.closest('[data-bnk]');if(k){const o=ld();o.lkp=o.lkp===0?1:0;sv(o);k.querySelector('.pop-sw').classList.toggle('on',o.lkp!==0);return}
+      const b=e.target.closest('[data-bnl]');if(!b)return;const n=+b.dataset.bnl,hd=ld().lkp!==0,end=new Date(Date.now()+n*36e5);
+      if(!await ask({title:'Lock Bounce for '+b.textContent+'?',msg:(hd?'The shield stays up until '+hm(end)+'. No switching it off, no screen time. ':'Until '+hm(end)+'. ')+'Settings can only get stricter.'+(n>24?' Early unlock: 24 h wait.':''),ok:'Lock',cancel:'Cancel'}))return;
+      const o=ld();o.on=1;o.lk0=Date.now();o.lock=Date.now()+n*36e5;o.unl=0;o.lkh=hd?1:0;sv(o);if(hd)try{SCRT.end()}catch(_){}icon();try{BNPUB.publish(true)}catch(_){}try{DBF.paintHome(1)}catch(_){}try{navigator.vibrate&&navigator.vibrate(20)}catch(_){}sheet()};
     document.querySelectorAll('.bn-lk2 [data-bnl]').forEach(b=>b.onclick=()=>{const o=ld();o.unl=b.dataset.bnl==='ask'?Date.now()+864e5:0;sv(o);sheet()});
     if($('bn-apps'))$('bn-apps').onclick=e=>{const b=e.target.closest('.chip');if(!b)return;const cl=J('appcls',{}),a=b.dataset.v;if(locked()&&isD(a)){nope();return}cl[a]=isD(a)?'n':'d';W('appcls',cl);b.classList.toggle('on',isD(a))};
     $('bn-pv').onclick=()=>{closeSheet();setTimeout(()=>show('Instagram',1),350)};$('bn-st').onclick=()=>{closeSheet();setTimeout(stats,350)}}
@@ -25666,7 +25778,7 @@ window.BOUNCE=(function(){
     openSheet('<h2 class="sh">Bounce · 7 days</h2><div class="bn-week">'+days.map((d,i)=>'<div><i style="height:'+Math.round(mins[i]/mx*100)+'%"></i><span>'+'MTWTFSS'[(new Date(d).getDay()+6)%7]+'</span><small>'+mins[i]+'</small></div>').join('')+'</div>'+
       '<div class="bn-row"><div><b>'+(w.d===td()?w.n:0)+'</b><span>beaten today</span></div><div><b>'+(w.best||0)+'</b><span>best day</span></div><div><b>'+(g[td()]||0)+'</b><span>opened anyway</span></div></div>')}
   document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('#bnbtn');if(!b)return;e.preventDefault();e.stopPropagation();shieldSheet()},true);
-  return{check,show,sheet,shieldSheet,stats,bill,night,why,FACES,locked,nope,passOn,icon}
+  return{check,show,sheet,shieldSheet,stats,bill,night,why,FACES,locked,hard,lockEnd,nope,passOn,icon}
 })();
 </script>
 <script>
@@ -25674,6 +25786,8 @@ window.BOUNCE=(function(){
 window.FEAT=(function(){
   const L=[
     ['bounce','Bounce','Interception of distracting apps','[data-tool=bounce],#bnbtn,[data-k=bnbtn],#bncard'],
+    ['fdn','Face down','Park the phone screen-down','[data-fdn=sheet]'],
+    ['prt','Prime time','Your best focus hours','#prtcard'],
     ['opal','Opal','Opal link and its focus switch','#pv-opal,#opalc'],
     ['apptime','App time','Minutes per app, from Shortcuts','#pv-app,[data-fs=scr],[data-fs=apps]'],
     ['bal','Screen balance','','#pv-bal'],
@@ -25831,6 +25945,7 @@ window.BNPUB=(function(){
     if(!c.on||(window.FEAT&&!FEAT.on('bounce')))return W0;
     const h0=new Date();h0.setMinutes(0,0,0);const H0=h0.getTime(),END=H0+HZ*36e5;
     if(c.until>now)W0.push([H0,c.until]);
+    if(c.lkh&&c.lock>now&&!(c.unl&&c.unl<=now))W0.push([H0,c.unl&&c.unl<c.lock?c.unl:c.lock]);
     if(c.mode==='always'){W0.push([H0,END]);return W0}
     try{if(c.focus&&typeof F!=='undefined'&&F&&F.kind==='focus'&&(F.status==='run'||F.status==='pause')&&F.end>now)W0.push([F.start||H0,F.end])}catch(e){}
     let B={};try{B=tbLoad().blocks||{}}catch(e){}
@@ -25842,7 +25957,7 @@ window.BNPUB=(function(){
     return W0}
   function tokens(){const W0=windows();if(!W0.length)return[];const h0=new Date();h0.setMinutes(0,0,0);const H0=h0.getTime(),N=HZ*60,on=new Uint8Array(N);
     W0.forEach(([a,b])=>{let i=Math.max(0,Math.floor((a-H0)/60000)),j=Math.min(N,Math.ceil((b-H0)/60000));for(;i<j;i++)on[i]=1});
-    {const ps=J('p_bnpass',{});if(ps.end>Date.now()){let i=Math.max(0,Math.floor(((ps.start||Date.now())-H0)/60000)),j=Math.min(N,Math.ceil((ps.end-H0)/60000));for(;i<j;i++)on[i]=0}}
+    {const ps=J('p_bnpass',{});if(ps.end>Date.now()&&!(window.BOUNCE&&BOUNCE.hard())){let i=Math.max(0,Math.floor(((ps.start||Date.now())-H0)/60000)),j=Math.min(N,Math.ceil((ps.end-H0)/60000));for(;i<j;i++)on[i]=0}}
     const out=[];for(let h=0;h<HZ;h++){let n=0;for(let m=0;m<60;m++)n+=on[h*60+m];if(!n)continue;const d=new Date(H0+h*36e5),st=''+d.getFullYear()+p2(d.getMonth()+1)+p2(d.getDate())+p2(d.getHours());
       if(n===60)out.push('H'+st);else for(let m=0;m<60;m++)if(on[h*60+m])out.push('M'+st+p2(m))}
     return out}
@@ -25893,8 +26008,8 @@ window.SCRT=(function(){
   function html(){const p=cur(),bal=balance();
     if(p)return '<div class="stp on" id="stp"><div class="stp-h"><b>Screen time</b><span id="stp-l">'+mmss(p.end-Date.now())+'</span></div><div class="stp-bar"><i style="width:'+Math.max(0,Math.min(100,(p.end-Date.now())/(p.end-p.start)*100))+'%"></i></div><button class="btn sm" data-stp="end">End now</button></div>';
     const n=today().length,cr=credit();
-    return '<div class="stp" id="stp">'+(cr?'<button class="stp-cr" data-stp="cr"><span><b>'+cr+' min earned in flow</b><small>free · until '+new Date(J('p_bncred',{}).exp).toLocaleDateString('en-GB',{weekday:'short'})+'</small></span><em>Use</em></button>':'')+'<div class="stp-h"><b>Screen time</b><span>'+(n?n+' today':'')+'</span></div><div class="stp-g">'+OPT.map(m=>{const c=price(m),ok=bal>=c&&!fo();return '<button class="stp-o'+(ok?'':' no')+'" data-stp="'+m+'"><b>'+m+'<small> min</small></b><span>'+c+' XP</span></button>'}).join('')+'</div></div>'}
-  async function buy(m,free){if(fo()){toast('Focus session running');return}const c=free?0:price(m);if(!free&&balance()<c){toast((c-balance())+' XP to go');return}
+    return '<div class="stp" id="stp">'+(cr?'<button class="stp-cr" data-stp="cr"><span><b>'+cr+' min earned in flow</b><small>free · until '+new Date(J('p_bncred',{}).exp).toLocaleDateString('en-GB',{weekday:'short'})+'</small></span><em>Use</em></button>':'')+'<div class="stp-h"><b>Screen time</b><span>'+(n?n+' today':'')+'</span></div><div class="stp-g">'+OPT.map(m=>{const c=price(m),ok=bal>=c&&!fo()&&!(window.BOUNCE&&BOUNCE.hard());return '<button class="stp-o'+(ok?'':' no')+'" data-stp="'+m+'"><b>'+m+'<small> min</small></b><span>'+c+' XP</span></button>'}).join('')+'</div></div>'}
+  async function buy(m,free){if(window.BOUNCE&&BOUNCE.hard()){BOUNCE.nope();return}if(fo()){toast('Focus session running');return}const c=free?0:price(m);if(!free&&balance()<c){toast((c-balance())+' XP to go');return}
     if(!await ask({title:m+' min of screen time?',msg:free?'Earned in flow':'−'+c+' XP',ok:free?'Use':'Buy',cancel:'Cancel'}))return;
     if(free)W('p_bncred',{min:0,exp:0});else{spent+=c;rlog.push({id:'screen',n:'Screen time · '+m+' min',c,t:Date.now()});sv()}
     const now=Date.now(),p0=cur();const st=p0?p0.start:now,end=(p0?p0.end:now)+m*60000;W('p_bnpass',{start:st,end,m:(p0?p0.m:0)+m,c});
@@ -26321,5 +26436,183 @@ html body #pv-sheet .stn-pg .pv-card .pv-note{font-size:13px!important;color:var
   window.STN={open,home,build,reopen};
 })();
 </script>
+<style id="v376fdn">
+#fdn{position:fixed;inset:0;z-index:2147483000;background:#000;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:calc(env(safe-area-inset-top) + 20px) 24px calc(env(safe-area-inset-bottom) + 24px);opacity:0;transition:opacity .35s;font-family:inherit;-webkit-user-select:none;user-select:none;touch-action:none}
+#fdn.on{opacity:1}
+#fdn .fd-rg{position:relative;width:236px;height:236px;transition:opacity .6s}
+#fdn .fd-rg svg{width:100%;height:100%;transform:rotate(-90deg)}
+#fdn .fd-rg circle{fill:none;stroke-width:9;stroke-linecap:round}
+#fdn .fd-rg .t{stroke:rgba(255,255,255,.08)}
+#fdn .fd-rg .p{stroke:var(--fc,#35e0a1);transition:stroke-dashoffset 1s linear,stroke .4s}
+#fdn .fd-c{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px}
+#fdn .fd-c b{font-size:54px;font-weight:700;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+#fdn .fd-c small{font-size:14px;color:rgba(255,255,255,.5);font-variant-numeric:tabular-nums}
+#fdn .fd-st{display:flex;align-items:center;gap:9px;font-size:17px;font-weight:600;min-height:24px}
+#fdn .fd-st i{width:9px;height:9px;border-radius:50%;background:var(--fc,#35e0a1);box-shadow:0 0 12px var(--fc,#35e0a1)}
+#fdn .fd-row{display:flex;gap:28px;font-size:13px;color:rgba(255,255,255,.5);text-align:center}
+#fdn .fd-row b{display:block;font-size:21px;font-weight:700;color:#fff;font-variant-numeric:tabular-nums}
+#fdn .fd-x{all:unset;cursor:pointer;margin-top:10px;padding:13px 34px;border-radius:999px;background:rgba(255,255,255,.1);font-size:16px;font-weight:600}
+#fdn.dn .fd-rg,#fdn.dn .fd-row,#fdn.dn .fd-x,#fdn.done .fd-row,#fdn.done .fd-x{opacity:.18}
+#fdn.up{--fc:#ff9f0a}#fdn.wait{--fc:#8e8cff}#fdn.done{--fc:#ffd60a}
+.fd-hero{display:flex;align-items:center;gap:14px;padding:14px 16px;border-radius:18px;background:var(--surf2,rgba(255,255,255,.05));border:1px solid var(--line2,rgba(255,255,255,.08));margin:4px 0 12px}
+.fd-hero svg{flex:none;width:44px;height:44px}
+.fd-hero div{display:flex;gap:22px;flex:1}.fd-hero div span{font-size:12px;color:var(--mut,#8e8e93)}.fd-hero div b{display:block;font-size:20px;font-weight:700;font-variant-numeric:tabular-nums;color:var(--tx,inherit)}
+.fd-dur{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin:2px 0 14px}
+.fd-dur .chip{justify-content:center;text-align:center;padding-left:0;padding-right:0}
+.fd-res{text-align:center;padding:6px 0 4px}.fd-res b{display:block;font-size:52px;font-weight:750;letter-spacing:-.02em;font-variant-numeric:tabular-nums}.fd-res span{color:var(--mut,#8e8e93);font-size:14px}
+.fd-rr{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:14px 0}.fd-rr div{padding:12px 6px;border-radius:14px;background:var(--surf2,rgba(255,255,255,.05));text-align:center}.fd-rr b{display:block;font-size:20px;font-weight:700;font-variant-numeric:tabular-nums}.fd-rr span{font-size:12px;color:var(--mut,#8e8e93)}
+.fd-wk{display:flex;align-items:flex-end;gap:6px;height:74px;margin:6px 0 2px}.fd-wk div{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;height:100%;justify-content:flex-end}.fd-wk i{width:100%;max-width:26px;border-radius:6px 6px 3px 3px;background:#35e0a1;min-height:3px}.fd-wk i.z{background:var(--line2,rgba(127,127,127,.25))}.fd-wk span{font-size:11px;color:var(--mut,#8e8e93)}
+</style>
+<script>
+/* v376 FDN "Face down": park the phone screen-down. The motion sensor checks it stays there; lifting it pauses the clock and counts a pick-up. */
+window.FDN=(function(){
+  const J=(k,d)=>{try{const v=JSON.parse(localStorage.getItem(k)||'null');return v==null?d:v}catch(e){return d}},W=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+  const K='p_fd',p2=n=>String(n).padStart(2,'0');
+  const td=(t)=>{const d=t?new Date(t):new Date();return d.getFullYear()+'-'+p2(d.getMonth()+1)+'-'+p2(d.getDate())};
+  const log=()=>J(K,[]);
+  const dayMin=d=>log().filter(x=>td(x.t)===d).reduce((a,x)=>a+(x.m||0),0);
+  const best=()=>log().reduce((a,x)=>Math.max(a,x.m||0),0);
+  const PH='<svg viewBox="0 0 48 48" fill="none" stroke="#35e0a1" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect x="13" y="5" width="22" height="38" rx="5"/><path d="M5 40h38"/><path d="M21 10h6"/></svg>';
+  let S=null,wl=null,tick=0,need=0;
+  const parked=()=>S?S.acc+(S.down&&S.since?Date.now()-S.since:0):0;
+  const fmt=ms=>{const s=Math.floor(ms/1000),h=Math.floor(s/3600),m=Math.floor(s%3600/60);return h?h+':'+p2(m)+':'+p2(s%60):p2(m)+':'+p2(s%60)};
+  async function lockScreen(){try{if(navigator.wakeLock&&!document.hidden&&!wl){wl=await navigator.wakeLock.request('screen');wl.addEventListener('release',()=>{wl=null})}}catch(e){wl=null}}
+  function setDown(v){if(!S||S.down===v)return;const now=Date.now();
+    if(v){S.down=true;S.since=now;if(S.liftAt&&now-S.liftAt>2500)S.pk++;S.liftAt=0;if(!S.started)S.started=now}
+    else{S.acc+=S.since?now-S.since:0;S.down=false;S.since=0;S.liftAt=now}paint()}
+  let cand=null,candT=0;
+  function onOri(e){if(!S||e.beta==null)return;S.sensor=true;const dn=Math.abs(e.beta)>140&&Math.abs(e.gamma||0)<40;
+    if(dn!==S.down){if(cand!==dn){cand=dn;candT=Date.now()}else if(Date.now()-candT>(dn?800:1200))setDown(dn)}else cand=null}
+  /* while Aether was in the background: if a distracting app was opened, the phone was in use from that moment */
+  function onVis(){if(!S)return;const now=Date.now();
+    if(document.hidden){S.hid=now;S.hidDown=S.down;return}
+    lockScreen();if(!S.hid)return;const h0=S.hid;S.hid=0;if(!S.hidDown)return;
+    try{const op=J('appopen',{}),cl=J('appcls',{});let first=0;Object.keys(op).forEach(a=>{const t=op[a];if((cl[a]||'d')!=='n'&&t>h0&&t<=now&&(!first||t<first))first=t});
+      if(first&&S.down){S.acc+=Math.max(0,first-S.since);S.since=0;S.down=false;S.liftAt=first}}catch(e){}
+    if(!S.sensor&&!S.down)setDown(true);
+    paint()}
+  function paint(){const el=document.getElementById('fdn');if(!el||!S)return;const p=parked(),tg=S.tg*60000;
+    const st=!S.started&&!S.down?'wait':S.down?(tg&&p>=tg?'done':'dn'):'up';
+    if(tg&&p>=tg&&!S.rang){S.rang=1;try{SFX.play('ok')}catch(e){}try{navigator.vibrate&&navigator.vibrate([40,60,40])}catch(e){}}
+    el.className='on '+st;const r=108,C=2*Math.PI*r,fr=tg?Math.min(1,p/tg):(p%36e5)/36e5;
+    const pr=el.querySelector('.p');pr.setAttribute('stroke-dasharray',C);pr.setAttribute('stroke-dashoffset',C*(1-fr));
+    el.querySelector('.fd-c b').textContent=fmt(p);el.querySelector('.fd-c small').textContent=tg?(p>=tg?'Goal reached':fmt(Math.max(0,tg-p))+' left'):'Open session';
+    el.querySelector('.fd-st span').textContent={wait:'Turn your phone over',dn:'Parked',done:'Parked · goal reached',up:S.sensor?'Picked up · put it back':'Paused'}[st];
+    el.querySelector('[data-k=pk]').textContent=S.pk;el.querySelector('[data-k=pk]').nextElementSibling.textContent=S.pk===1?'pick-up':'pick-ups';
+    el.querySelector('[data-k=td]').textContent=dayMin(td())+Math.floor(p/60000)}
+  async function start(tg){
+    if(window.DeviceOrientationEvent&&typeof DeviceOrientationEvent.requestPermission==='function'){try{await DeviceOrientationEvent.requestPermission()}catch(e){}}
+    closeSheet();S={tg,t0:Date.now(),acc:0,down:false,since:0,pk:0,liftAt:0,started:0,sensor:false,rang:0,hid:0};cand=null;
+    const el=document.createElement('div');el.id='fdn';
+    el.innerHTML='<div class="fd-rg"><svg viewBox="0 0 236 236"><circle cx="118" cy="118" r="108" class="t"/><circle cx="118" cy="118" r="108" class="p"/></svg><div class="fd-c"><b>00:00</b><small></small></div></div>'+
+      '<div class="fd-st"><i></i><span></span></div><div class="fd-row"><div><b data-k="pk">0</b><span>pick-ups</span></div><div><b data-k="td">0</b><span>min today</span></div></div><button class="fd-x" data-fdx="1">Finish</button>';
+    document.body.appendChild(el);requestAnimationFrame(()=>el.classList.add('on'));
+    addEventListener('deviceorientation',onOri);document.addEventListener('visibilitychange',onVis);lockScreen();
+    clearInterval(tick);tick=setInterval(paint,1000);paint();
+    /* no motion data after 2.5 s: count the session as parked and rely on app opens */
+    clearTimeout(need);need=setTimeout(()=>{if(S&&!S.sensor){S.down=true;S.since=Date.now();S.started=Date.now();paint()}},2500)}
+  function finish(){if(!S)return;const p=parked(),m=Math.floor(p/60000),s0=S;S=null;clearInterval(tick);clearTimeout(need);
+    removeEventListener('deviceorientation',onOri);document.removeEventListener('visibilitychange',onVis);try{wl&&wl.release()}catch(e){}wl=null;
+    const el=document.getElementById('fdn');if(el){el.classList.remove('on');setTimeout(()=>el.remove(),350)}
+    if(m<1){toast('Under a minute: not saved');return}
+    const hit=s0.tg&&m>=s0.tg,xp=Math.min(60,Math.floor(m/3)+(hit&&!s0.pk?10:0));
+    const L=log();L.push({t:Date.now(),m,pk:s0.pk,tg:s0.tg});W(K,L.slice(-300));
+    try{(window.__xs="Face down",window.__xl=(s0.tg?s0.tg+' min goal':'Open session'),gain)(xp,innerWidth/2,innerHeight/2)}catch(e){}
+    setTimeout(()=>openSheet('<h2 class="sh">Face down</h2><div class="fd-res"><b>'+m+' min</b><span>'+(hit?'Goal reached':s0.tg?'Goal '+s0.tg+' min':'Open session')+'</span></div>'+
+      '<div class="fd-rr"><div><b>'+s0.pk+'</b><span>'+(s0.pk===1?'pick-up':'pick-ups')+'</span></div><div><b>+'+xp+'</b><span>XP</span></div><div><b>'+dayMin(td())+'</b><span>min today</span></div></div>'+
+      '<button class="btn" data-fdn="open">Done</button>'),380)}
+  function week(){const a=[...Array(7)].map((_,i)=>{const d=new Date();d.setDate(d.getDate()-6+i);return d}),v=a.map(d=>dayMin(td(d.getTime()))),mx=Math.max(30,...v);
+    return '<div class="fd-wk">'+a.map((d,i)=>'<div><i class="'+(v[i]?'':'z')+'" style="height:'+Math.max(4,Math.round(v[i]/mx*56))+'px"></i><span>'+'SMTWTFS'[d.getDay()]+'</span></div>').join('')+'</div>'}
+  function sheet(){const last=J('p_fdlast',45);
+    openSheet('<h2 class="sh">Face down</h2><div class="fd-hero">'+PH+'<div><p style="margin:0"><span>Today</span><b>'+dayMin(td())+' min</b></p><p style="margin:0"><span>Best</span><b>'+best()+' min</b></p></div></div>'+
+      '<div class="fd-dur">'+[[25,'25'],[45,'45'],[60,'60'],[90,'90'],[0,'Open']].map(x=>'<button class="chip'+(x[0]===last?' on':'')+'" data-fdd="'+x[0]+'">'+x[1]+'</button>').join('')+'</div>'+
+      week()+'<button class="btn primary" data-fdn="go" style="margin-top:14px">Start</button>')}
+  document.addEventListener('click',e=>{const t=e.target;if(!t.closest)return;
+    const d=t.closest('[data-fdd]');if(d){e.preventDefault();e.stopPropagation();W('p_fdlast',+d.dataset.fdd);d.parentElement.querySelectorAll('.chip').forEach(c=>c.classList.toggle('on',c===d));return}
+    const x=t.closest('[data-fdx]');if(x){e.preventDefault();e.stopPropagation();finish();return}
+    const b=t.closest('[data-fdn]');if(!b)return;e.preventDefault();e.stopPropagation();const v=b.dataset.fdn;
+    if(v==='go')start(J('p_fdlast',45));else if(v==='open'){closeSheet()}else{closeSheet();setTimeout(sheet,v==='sheet'?300:0)}},true);
+  return{sheet,start,finish,log,dayMin,parked}
+})();
+</script>
+<style id="v376prt">
+.prt-mini{display:flex;align-items:flex-end;gap:2px;height:46px;margin:10px 0 6px}.prt-mini i{flex:1;border-radius:3px 3px 1px 1px;background:var(--inset,rgba(127,127,127,.2));min-height:3px}.prt-mini i.on{background:#ff9f0a}
+.prt-top{display:flex;align-items:baseline;justify-content:space-between;gap:10px}.prt-top b{font-size:22px;font-weight:750;letter-spacing:-.01em;font-variant-numeric:tabular-nums}.prt-top span{font-size:13px;color:var(--mut,#8e8e93)}
+.prt-ax{display:flex;justify-content:space-between;font-size:10.5px;color:var(--mut,#8e8e93);font-variant-numeric:tabular-nums}
+.prt-hero{padding:16px;border-radius:18px;background:radial-gradient(120% 140% at 0 0,rgba(255,159,10,.26),rgba(255,159,10,.05) 60%),var(--surf2,rgba(255,255,255,.05));border:1px solid rgba(255,159,10,.3);margin:4px 0 14px}
+.prt-hero small{display:block;font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#ff9f0a}.prt-hero b{display:block;font-size:34px;font-weight:780;letter-spacing:-.02em;margin:4px 0 2px;font-variant-numeric:tabular-nums}.prt-hero span{font-size:14px;color:var(--mut,#8e8e93)}
+.prt-hm{display:grid;grid-template-columns:22px repeat(18,1fr);gap:2px;align-items:center}.prt-hm span{font-size:10.5px;color:var(--mut,#8e8e93)}.prt-hm i{aspect-ratio:1;border-radius:3px;background:rgba(255,159,10,var(--a,0));box-shadow:inset 0 0 0 1px rgba(127,127,127,.12)}.prt-hm i.w{box-shadow:inset 0 0 0 1.5px #ff9f0a}
+.prt-hx{display:grid;grid-template-columns:22px repeat(18,1fr);gap:2px;margin-top:3px}.prt-hx span{font-size:9.5px;color:var(--mut,#8e8e93);text-align:center}
+.prt-pr{display:flex;flex-direction:column;gap:9px;margin:16px 0}.prt-pr div{display:grid;grid-template-columns:84px 1fr auto;gap:10px;align-items:center;font-size:14px}.prt-pr u{height:8px;border-radius:4px;background:var(--inset,rgba(127,127,127,.2));overflow:hidden;text-decoration:none}.prt-pr u i{display:block;height:100%;border-radius:4px;background:#ff9f0a}.prt-pr em{font-style:normal;text-align:right;white-space:nowrap;min-width:74px;color:var(--mut,#8e8e93);font-variant-numeric:tabular-nums;font-size:13px}
+.prt-sh{font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--mut,#8e8e93);margin:16px 2px 8px}
+</style>
+<script>
+/* v376 PRT "Prime time": when do you really focus? Focus history by weekday and hour, the best 3-hour window, and one tap to guard it with Bounce. */
+window.PRT=(function(){
+  const J=(k,d)=>{try{const v=JSON.parse(localStorage.getItem(k)||'null');return v==null?d:v}catch(e){return d}};
+  const p2=n=>String(n).padStart(2,'0'),H0=6,HN=18,DN=['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
+  /* minutes per [weekday][hour] over the last 8 weeks; a session's time stamp is its end, so the minutes are spread backwards */
+  function data(){let L=[];try{L=(typeof fhist!=='undefined'&&Array.isArray(fhist))?fhist:J('fhist',[])}catch(e){L=J('fhist',[])}
+    const since=Date.now()-56*864e5,g=[...Array(7)].map(()=>new Array(24).fill(0)),per={};let tot=0,n=0,done=0;
+    L.forEach(h=>{if(!h||!h.ts||!h.min||h.ts<since||h.min>600)return;n++;if(!h.early||h.cal)done++;let end=h.ts,left=h.min;
+      while(left>0){const d=new Date(end-1),wd=(d.getDay()+6)%7,hr=d.getHours(),into=d.getMinutes()+1,m=Math.min(left,into);g[wd][hr]+=m;tot+=m;left-=m;end-=m*60000}
+      const hr=new Date(h.ts-h.min*30000).getHours(),k=hr>=6&&hr<12?'m':hr>=12&&hr<18?'a':hr>=18&&hr<22?'e':'n';per[k]=per[k]||{min:0,n:0,ok:0};per[k].min+=h.min;per[k].n++;if(!h.early||h.cal)per[k].ok++});
+    const byH=new Array(24).fill(0);g.forEach(r=>r.forEach((v,h)=>byH[h]+=v));
+    let best=null;for(let h=0;h<=21;h++){const s=byH[h]+byH[h+1]+byH[h+2];if(!best||s>best.s)best={h,s}}
+    const days=[];if(best&&best.s)g.forEach((r,wd)=>{const s=r[best.h]+r[best.h+1]+r[best.h+2];days.push([wd,s])});
+    const med=days.map(x=>x[1]).sort((a,b)=>a-b)[3]||0,bd=days.filter(x=>x[1]>0&&x[1]>=med).map(x=>x[0]);
+    return{g,byH,tot,n,done,per,best:best&&best.s?best:null,bd}}
+  const rng=b=>p2(b.h)+':00 – '+p2(b.h+3)+':00';
+  const dl=a=>a.length===7?'Every day':a.length===5&&a.every(x=>x<5)?'Weekdays':a.map(x=>DN[x]).join(' · ');
+  function card(){const D=data(),mx=Math.max(1,...D.byH.slice(H0,24));
+    return '<div class="prt-top"><div class="lbl" style="margin:0">Prime time</div>'+(D.best?'<b>'+rng(D.best)+'</b>':'<span>No focus yet</span>')+'</div>'+
+      '<div class="prt-mini">'+D.byH.slice(H0,24).map((v,i)=>'<i class="'+(D.best&&i+H0>=D.best.h&&i+H0<D.best.h+3?'on':'')+'" style="height:'+Math.max(6,Math.round(v/mx*100))+'%"></i>').join('')+'</div><div class="prt-ax"><span>06</span><span>12</span><span>18</span><span>24</span></div>'}
+  function paint(){const f=document.getElementById('focus');if(!f)return;if(window.FEAT&&!FEAT.on('prt')){const o=document.getElementById('prtcard');if(o)o.remove();return}
+    let el=document.getElementById('prtcard');if(!el){const a=f.querySelector('[data-fs="heat"]');if(!a)return;el=document.createElement('div');el.className='card';el.id='prtcard';el.dataset.prt='open';el.style.cursor='pointer';a.after(el)}
+    const h=card();if(el._h!==h){el._h=h;el.innerHTML=h}}
+  function sheet(){const D=data(),mx=Math.max(1,...D.g.flat()),bh=D.best;
+    let hm='<div class="prt-hm">';D.g.forEach((r,wd)=>{hm+='<span>'+DN[wd][0]+'</span>';for(let h=H0;h<24;h++){const v=r[h];hm+='<i class="'+(bh&&h>=bh.h&&h<bh.h+3&&D.bd.includes(wd)?'w':'')+'" style="--a:'+(v?(.15+.85*v/mx).toFixed(2):0)+'"></i>'}});hm+='</div><div class="prt-hx"><span></span>'+[...Array(HN)].map((_,i)=>'<span>'+((H0+i)%3===0?p2(H0+i):'')+'</span>').join('')+'</div>';
+    const P=[['m','Morning'],['a','Afternoon'],['e','Evening'],['n','Night']],pm=Math.max(1,...P.map(x=>(D.per[x[0]]||{}).min||0));
+    const pr='<div class="prt-pr">'+P.map(([k,lb])=>{const o=D.per[k]||{min:0,n:0,ok:0};return '<div><span>'+lb+'</span><u><i style="width:'+Math.round(o.min/pm*100)+'%"></i></u><em>'+(o.n?Math.round(o.min/60)+' h · '+Math.round(o.ok/o.n*100)+'%':'–')+'</em></div>'}).join('')+'</div>';
+    const share=bh&&D.tot?Math.round(bh.s/D.tot*100):0,c=J('p_bn',{}),guarded=bh&&c.on&&c.study&&c.sa===p2(bh.h)+':00'&&c.sb===p2(bh.h+3)+':00';
+    openSheet('<h2 class="sh">Prime time</h2>'+(bh?'<div class="prt-hero"><small>Your best hours</small><b>'+rng(bh)+'</b><span>'+dl(D.bd)+' · '+share+'% of your focus</span></div>':'<div class="prt-hero"><small>Your best hours</small><b>–</b><span>8 weeks of focus sessions</span></div>')+
+      '<div class="prt-sh">Last 8 weeks</div>'+hm+'<div class="prt-sh">When you finish what you start</div>'+pr+
+      (bh?'<button class="btn primary" data-prt="guard"'+(guarded?' disabled':'')+'>'+(guarded?'Guarded by Bounce':'Guard it with Bounce')+'</button>':''))}
+  function guard(){const D=data(),bh=D.best;if(!bh)return;const c=J('p_bn',{});
+    if(window.BOUNCE&&BOUNCE.locked()&&c.study&&!(c.sa===p2(bh.h)+':00'&&c.sb===p2(bh.h+3)+':00')){BOUNCE.nope();return}
+    c.on=1;c.study=1;c.sa=p2(bh.h)+':00';c.sb=p2(bh.h+3)+':00';c.sd=D.bd.map(x=>(x+1)%7);if(!c.mode)c.mode='auto';try{localStorage.setItem('p_bn',JSON.stringify(c))}catch(e){}
+    try{BOUNCE.icon()}catch(e){}try{BNPUB.publish(true)}catch(e){}try{navigator.vibrate&&navigator.vibrate(18)}catch(e){}try{toast('Bounce guards '+rng(bh))}catch(e){}sheet()}
+  document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-prt]');if(!b)return;e.preventDefault();e.stopPropagation();if(b.dataset.prt==='guard')guard();else sheet()},true);
+  new MutationObserver(()=>{const f=document.getElementById('focus');if(f&&!f.classList.contains('hidden'))paint()}).observe(document.getElementById('focus')||document.body,{attributes:true,attributeFilter:['class']});
+  setTimeout(paint,1500);document.addEventListener('visibilitychange',()=>{if(!document.hidden)setTimeout(paint,600)});
+  return{data,sheet,paint,guard}
+})();
+</script>
+<style id="v376und">
+.und2 .und-k.k-goal{color:#ff9f43}.und2 .und-k.k-steps{color:#8b6bff}.und2 .und-k.k-build{color:#35d07f}.und2 .und-k.k-key{color:#2ec5ff}
+.und-say2{font-size:17px;line-height:1.5;font-weight:550;margin-bottom:12px}
+.und-ok{display:none;gap:10px;align-items:flex-start;margin-top:12px;padding:12px 14px;border-radius:14px;background:rgba(53,208,127,.12);box-shadow:inset 0 0 0 1px rgba(53,208,127,.35);font-size:15px;line-height:1.5}
+.und-ok.on{display:flex;animation:undIn .4s cubic-bezier(.2,.9,.3,1)}
+.und-ok i{flex:none;width:22px;height:22px;border-radius:50%;background:#35d07f;margin-top:1px;position:relative}.und-ok i::after{content:"";position:absolute;left:7px;top:4px;width:6px;height:10px;border:solid #06240f;border-width:0 2.4px 2.4px 0;transform:rotate(45deg)}
+.und-show{all:unset;cursor:pointer;display:block;margin:12px auto 0;padding:8px 16px;border-radius:999px;font-size:14px;font-weight:600;color:#ff9f43;background:rgba(255,159,67,.12)}
+.und-show:disabled{opacity:.45}
+.und-ln{list-style:none;margin:4px 0 0;padding:0;display:flex;flex-direction:column;gap:10px}
+.und-ln li{display:flex;gap:12px;align-items:flex-start;font-size:16px;line-height:1.5}
+.und-ln li b{flex:none;width:24px;height:24px;border-radius:50%;display:grid;place-items:center;font-size:12.5px;background:rgba(139,107,255,.18);color:#a690ff;margin-top:1px}
+.und-ln li div{flex:1;min-width:0;overflow-x:auto}
+.und-ln li.new{animation:undIn .45s cubic-bezier(.2,.9,.3,1)}
+.und-more{all:unset;cursor:pointer;box-sizing:border-box;width:100%;display:flex;justify-content:space-between;align-items:center;margin-top:14px;padding:13px 16px;border-radius:14px;background:rgba(139,107,255,.14);color:#a690ff;font-weight:650;font-size:15px}
+.und-more span{font-size:13px;opacity:.75;font-variant-numeric:tabular-nums}
+.und-bd{display:flex;flex-wrap:wrap;align-items:center;gap:8px 6px;font-size:16.5px;line-height:1.6;padding:6px 0}
+.und-slot{all:unset;cursor:pointer;padding:6px 12px;border-radius:12px;background:rgba(53,208,127,.1);box-shadow:inset 0 0 0 1.5px rgba(53,208,127,.45);transition:transform .25s cubic-bezier(.3,1.6,.5,1),background .2s}
+.und-slot:active{transform:scale(.94)}.und-slot.ok{background:rgba(53,208,127,.22);box-shadow:inset 0 0 0 2px #35d07f}
+.und-rb{all:unset;cursor:pointer;display:block;margin:0 0 10px;padding:9px 14px;border-radius:12px;font-size:14px;font-weight:600;color:#2ec5ff;background:rgba(46,197,255,.12)}
+.und-rect{fill:rgba(255,159,67,.22);stroke:rgba(255,159,67,.7);stroke-width:.8}
+.und-p2{fill:none;stroke:#ff9f43;stroke-width:2.2;stroke-dasharray:6 4;stroke-linecap:round}
+.und-uc{fill:none;stroke:rgba(127,127,127,.45);stroke-width:1.2;stroke-dasharray:3 4}
+.und-pw{fill:none;stroke:rgba(46,197,255,.55);stroke-width:1.6}
+.und2 .und-fig{margin-top:2px}
+.und2 .und-f .katex-display{margin:.6em 0}
+</style>
 </body>
 </html>
