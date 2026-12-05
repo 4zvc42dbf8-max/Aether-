@@ -1578,6 +1578,57 @@ html.bgp *,html.bgp *::before,html.bgp *::after{animation-play-state:paused!impo
 .wpk-r.on i{background:var(--lime);border-color:var(--lime)}.wpk-r.on i svg{opacity:1}
 .wpk-r span{display:flex;flex-direction:column;gap:2px;min-width:0}
 .wpk-r b{font-weight:500;font-size:15px}.wpk-r small{color:var(--muted);font-size:12px}
+
+/* v390 today card, move sheet, swipe */
+#wkcard .wkl3{display:flex;flex-direction:column;gap:2px;margin-top:6px}
+#wkcard .wkr2{border-radius:14px;padding:9px 6px}
+#wkcard .wkr2 .tx,#wkcard .wkh2 .tx{cursor:pointer}
+#wkcard .wkh2{margin:4px 0}
+#wkcard .wkha{display:flex;align-items:center;gap:10px}
+#wkcard .ck{display:grid;place-items:center;width:26px;height:26px;margin:0 2px 0 6px;transition:background .2s,border-color .2s}
+#wkcard .ck svg{width:15px;height:15px;fill:none;stroke:#04210f;stroke-width:3;stroke-linecap:round;stroke-linejoin:round;opacity:0}
+#wkcard .wkr2.dn .ck{background:var(--lime);border-color:var(--lime)}#wkcard .wkr2.dn .ck svg{opacity:1}
+#wkcard .wkr2.dn .tx b{color:var(--muted)}#wkcard .wkr2.dn i{opacity:.4}
+#wkcard .wkr2.xx .tx b{text-decoration:line-through;color:var(--muted)}#wkcard .wkr2.xx{opacity:.55}#wkcard .wkr2.xx .ck{opacity:.4}
+#wkcard .wkr2.late .tm b{color:#ff9f43}
+#wkcard .wkhint{font-size:11.5px;color:var(--muted);text-align:center;margin-top:10px;opacity:.7}
+#wkcard [data-sw]{touch-action:pan-y;position:relative}
+.sw-l{background:color-mix(in srgb,#5ac8fa 22%,transparent)!important}
+.mv-t{color:var(--muted);font-size:14px;margin:-4px 0 12px}
+.mv-d{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin:0 -16px 12px;padding:0 16px}
+.mv-d::-webkit-scrollbar{display:none}
+.mv-d button{flex:none;width:52px;padding:8px 0;border-radius:14px;border:1px solid var(--line);background:none;color:var(--text);display:flex;flex-direction:column;align-items:center;gap:2px;font-family:inherit}
+.mv-d button small{font-size:11px;color:var(--muted)}.mv-d button b{font-size:18px;font-weight:650}
+.mv-d button.on{background:var(--text);color:var(--bg);border-color:var(--text)}.mv-d button.on small{color:inherit;opacity:.7}
+.mv-g{display:flex;flex-direction:column;border-radius:14px;background:color-mix(in srgb,var(--text) 6%,transparent);margin-bottom:14px}
+.mv-r{display:flex;align-items:center;justify-content:space-between;padding:6px 14px;min-height:46px}
+.mv-r+.mv-r{border-top:1px solid var(--line)}
+.mv-r span{font-size:15px}
+#sheet .mv-r input{width:auto!important;min-height:36px!important;background:none!important;border:0!important;text-align:right;color:var(--text);font-size:15px!important;padding:0!important}
+.task[data-id],.tp-r{touch-action:pan-y}
+
+/* v390 week plan editor: compact day */
+.wp-sum{display:flex;justify-content:space-between;align-items:flex-end;margin:2px 2px 10px}
+.wp-sum b{display:block;font-size:22px;font-weight:700;letter-spacing:-.3px}
+.wp-sum span{font-size:13px;color:var(--muted)}
+.wp-sh{text-align:right}
+.wp-tl{position:relative;height:30px;margin:0 2px 16px;border-radius:8px;background:color-mix(in srgb,var(--text) 6%,transparent)}
+.wp-tl i{position:absolute;top:4px;height:12px;border-radius:4px;min-width:3px}
+.wp-tl u{position:absolute;bottom:2px;font-size:9.5px;color:var(--muted);text-decoration:none;transform:translateX(0)}
+.wp-tl u[style*="33.3"],.wp-tl u[style*="66.6"]{transform:translateX(-50%)}
+.wp-tl u[style*="left:0"]{left:4px!important}.wp-tl u[style*="right:0"]{right:4px!important}
+.wp3l{display:flex;flex-direction:column;border-radius:18px;background:var(--surf);border:1px solid var(--line);overflow:hidden;margin-bottom:12px}
+.wp3l:has(> .wp2:only-child){background:none;border:0}
+.wp3{display:grid;grid-template-columns:44px 4px minmax(0,1fr) auto;align-items:center;gap:12px;width:100%;padding:11px 14px;border:0;border-bottom:1px solid var(--line);background:none;color:var(--text);text-align:left;font:inherit}
+.wp3:last-child{border-bottom:0}
+.wp3 .tm b{display:block;font-size:14px;font-weight:600;font-variant-numeric:tabular-nums}.wp3 .tm small{font-size:11.5px;color:var(--muted);font-variant-numeric:tabular-nums}
+.wp3 i{width:4px;align-self:stretch;border-radius:2px;background:var(--c)}
+.wp3 .tx{min-width:0}.wp3 .tx b{display:block;font-size:15px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.wp3 .tx small{font-size:12px;color:var(--muted)}
+.wp3 .du{font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums}
+.wp3.ov .tm b{color:var(--red)}
+.wp3l .wp2.open{margin:0;border-radius:0;border:0;border-bottom:1px solid var(--line);background:color-mix(in srgb,var(--text) 4%,var(--surf))}
+.wp3l .wp2.open:last-child{border-bottom:0}
+.wp2-nm{cursor:pointer}
 </style>
 <script>try{if(localStorage.getItem('pin_aether_hash'))document.documentElement.classList.add('locked')}catch(e){}</script>
 <style id="v145">
@@ -4355,6 +4406,22 @@ function tkNorm(t){if(!t||t.rem||t.nm)return;t.nm=1;let txt=String(t.text||''),h
     if(L.length)t.sub=L}
 }
 const TK0=new Set(tasks.map(t=>t.id));
+/* v390 move sheet: pick a day (and a time) */
+function mvSheet(o,cb){const td=iso(),D=[];for(let i=0;i<21;i++)D.push(shiftD(td,i));let sel=o.date&&o.date>=td?o.date:shiftD(td,1);
+  const dn=d=>d===td?'Today':d===shiftD(td,1)?'Tmrw':new Date(d+'T12:00:00').toLocaleDateString('en-GB',{weekday:'short'});
+  openSheet('<h2>Move</h2><div class="mv-t">'+esc(o.title||'')+'</div><div class="mv-d" id="mv-d">'+D.map(d=>'<button data-d="'+d+'" class="'+(d===sel?'on':'')+'"><small>'+dn(d)+'</small><b>'+(+d.slice(8))+'</b></button>').join('')+'</div>'+
+   '<div class="mv-g">'+(o.withTime?'<label class="mv-r"><span>Start</span><input type="time" id="mv-tm" value="'+esc(o.time||'18:00')+'"></label>':'')+'<label class="mv-r"><span>Other date</span><input type="date" id="mv-x" value="'+sel+'"></label></div>'+
+   '<button class="btn primary" id="mv-ok"></button>'+(o.noDate?'<button class="btn" id="mv-nd" style="margin-top:8px">No date</button>':''));
+  const lab=()=>{$('mv-ok').textContent='Move to '+(sel===td?'today':sel===shiftD(td,1)?'tomorrow':new Date(sel+'T12:00:00').toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'short'}))};lab();
+  const mark=()=>document.querySelectorAll('#mv-d button').forEach(x=>x.classList.toggle('on',x.dataset.d===sel));
+  setTimeout(()=>{const b=document.querySelector('#mv-d .on');if(b)b.scrollIntoView({inline:'center',block:'nearest'})},60);
+  $('mv-d').onclick=e=>{const b=e.target.closest('[data-d]');if(!b)return;sel=b.dataset.d;$('mv-x').value=sel;mark();lab();vib(8)};
+  $('mv-x').onchange=e=>{if(e.target.value){sel=e.target.value;mark();lab()}};
+  $('mv-ok').onclick=()=>{const t=o.withTime?$('mv-tm').value:'';closeSheet();cb(sel,t)};
+  if(o.noDate)$('mv-nd').onclick=()=>{closeSheet();cb('','')};
+}
+const mvLab=d=>d?(d===iso()?'today':d===shiftD(iso(),1)?'tomorrow':new Date(d+'T12:00:00').toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short'})):'no date';
+
 function tkNormAll(){for(const t of tasks)if(!t.nm&&!TK0.has(t.id))tkNorm(t)}
 if(!xpd){xpd={};ld('donelog',[]).forEach(x=>{if(x&&x.d)xpd[x.d]=(xpd[x.d]||0)+(x.xp||0)})}
 let donelog=ld('donelog',[]), F=ld('ftimer',null);
@@ -16836,7 +16903,7 @@ function freeSlots(ds,cfg,fromMin,incWork){
 }
 function tbClear(keepDone){
   const o=tbLoad(),td=iso();
-  for(let i=cal.length-1;i>=0;i--){const c=cal[i];if(String(c.id).startsWith('tb-')&&c.date>=td&&!(keepDone&&(o.blocks[c.id]||{}).done)&&!(o.blocks[c.id]||{}).flex){const bb=o.blocks[c.id];if(bb&&bb.gt){const k=tasks.findIndex(t=>t.id===bb.gt);if(k>-1)tasks.splice(k,1)}delete o.blocks[c.id];cal.splice(i,1)}}
+  for(let i=cal.length-1;i>=0;i--){const c=cal[i];if(String(c.id).startsWith('tb-')&&c.date>=td&&!(keepDone&&(o.blocks[c.id]||{}).done)&&!(o.blocks[c.id]||{}).flex&&!(o.blocks[c.id]||{}).mv&&!(o.blocks[c.id]||{}).x){const bb=o.blocks[c.id];if(bb&&bb.gt){const k=tasks.findIndex(t=>t.id===bb.gt);if(k>-1)tasks.splice(k,1)}delete o.blocks[c.id];cal.splice(i,1)}}
   tbSave(o);
 }
 function tbPlan(){
@@ -17222,8 +17289,8 @@ function pwFocusDone(taskId,min,full){
   try{pwCard()}catch(e){}try{rTP()}catch(e){}try{rHomeTasks()}catch(e){}try{if(cur==='calendar')rCal()}catch(e){}
 }
 /* v174: tick a block in the week plan → say how long it really took (skipped when a finished focus already did it) */
-function pwTime(id){
-  const o=tbLoad(),b=o.blocks[id],g=pwGet(id),c=g&&g.c;if(!b||!c||b.done)return;
+function pwTime(id,logOnly){
+  const o=tbLoad(),b=o.blocks[id],g=pwGet(id),c=g&&g.c;if(!b||!c||(b.done&&!logOnly))return;
   if(b.prop)pwAccept([id]);
   let m=Math.max(5,+(tbLoad().blocks[id].pl)||30);const ttl=c.title.replace(/^✓ /,'').replace(/^[^\p{L}\p{N}]+/u,'');
   const fmt2=n=>n>=60?Math.floor(n/60)+' h'+(n%60?' '+String(n%60).padStart(2,'0'):''):n+' min';
@@ -17237,7 +17304,7 @@ function pwTime(id){
   document.getElementById('sbody').addEventListener('click',e=>{const x=e.target.closest('[data-pt]');if(x)adj(+x.dataset.pt)});
   const fin=log=>{closeSheet();const now=Date.now(),sj=c.subj||undefined;
     if(log){try{const n0=new Date(now),e0=new Date(now-m*60000);if(iso(e0)===iso(n0)){c.time=hmS(e0.getHours()*60+e0.getMinutes());c.endTime=hmS(n0.getHours()*60+n0.getMinutes())}}catch(e){}}
-    tbDone(id,log?m:0,false);
+    if(!logOnly)tbDone(id,log?m:0,false);
     if(log)fhist.push({task:ttl||'Focus',min:m,date:fk(),ts:now,mode:'normal',early:true,cal:1,subj:sj,subjs:sj?[sj]:[],man:1});
     sv();try{pwCard()}catch(e){}try{rTP()}catch(e){}try{rHomeTasks()}catch(e){}try{if(cur==='calendar')rCal()}catch(e){}
     toast(log?'Logged '+m+' min ✓':'Ticked ✓')};
@@ -17316,38 +17383,52 @@ function pwCardOld(){
   el.innerHTML=h;
 }
 (function(){try{const sh=window.show;if(typeof sh==='function'&&!sh.__pw){const w=function(v){const r=sh.apply(this,arguments);if(v==='home'){setTimeout(()=>{try{pwCard()}catch(e){}},30);setTimeout(()=>{try{pwCard()}catch(e){}},600)}return r};w.__pw=1;window.show=w}}catch(e){}document.addEventListener('visibilitychange',()=>{if(!document.hidden)try{pwCard()}catch(e){}});setTimeout(()=>{try{pwCard()}catch(e){}},1200)})();
-/* ---------- v208: clean week plan card, simple editor, placement popup ---------- */
+/* ---------- v390: week plan card = today only; the big block walks down the day ---------- */
 function pwCard(){
   const el=document.getElementById('wkcard');if(!el)return;
   const cfg=pwCfg();if(!cfg.card){el.style.display='none';return}
   el.style.display='';
-  const o=tbLoad(),td=iso(),wk=pwMon(td),end=shiftD(wk,6);
+  const o=tbLoad(),td=iso();
   try{pwArchive()}catch(e){}
-  const all=pwAll().map(x=>x.c).filter(c=>o.blocks[c.id]),bl=c=>o.blocks[c.id];
-  const wkL=all.filter(c=>c.date>=wk&&c.date<=end&&!bl(c).prop),done=wkL.filter(c=>bl(c).done).length,pct=wkL.length?Math.round(done/wkL.length*100):0;
-  const nowM=new Date().getHours()*60+new Date().getMinutes();
-  const srt=(a,b)=>(a.date+a.time).localeCompare(b.date+b.time);
-  const upc=all.filter(c=>!bl(c).done&&!bl(c).prop&&(c.date>td||(c.date===td&&hm(c.endTime||c.time)>nowM))).sort(srt);
-  const prop=all.filter(c=>bl(c).prop&&c.date>=td);
-  const open=localStorage.p_pwx==='1';
-  const sn=c=>{const s=SUBJ[c.subj];return s?s.n:''};
-  const Wn=jl(CO.W,null),nt=c=>{try{if(!Wn||!Wn.d)return'';const x=(Wn.d[pwWd(c.date)]||[]).find(y=>y.t===c.time);if(!x)return'';const T=wpTk(x).slice(1);return T.length?'<small class="wkn">'+T.map(t=>pwEsc(t.text)).join(' · ')+'</small>':''}catch(e){return''}};
-  const dur=n=>n>=60?Math.floor(n/60)+'h'+(n%60?pad(n%60):''):n+'m';
-  let h='<div class="wkt"><b>Week plan</b>'+(wkL.length?'<span class="wks">'+done+'/'+wkL.length+'</span>':'')+'<span class="wkx"><button data-wk="add" aria-label="Add">＋</button><button data-wk="set" aria-label="Settings">⚙︎</button></span></div>';
-  if(wkL.length)h+='<div class="wkp"><i style="width:'+pct+'%"></i></div>';
+  const all=pwAll().map(x=>x.c).filter(c=>o.blocks[c.id]),bl=c=>o.blocks[c.id],srt=(a,b)=>(a.date+a.time).localeCompare(b.date+b.time);
+  const T=all.filter(c=>c.date===td&&!bl(c).prop).sort(srt),prop=all.filter(c=>bl(c).prop&&c.date>=td);
+  const nowM=new Date().getHours()*60+new Date().getMinutes(),act=T.filter(c=>!bl(c).x),dn=act.filter(c=>bl(c).done).length,pct=act.length?Math.round(dn/act.length*100):0;
+  const sn=c=>{const s=SUBJ[c.subj];return s?s.n:''},dur=n=>n>=60?Math.floor(n/60)+'h'+(n%60?pad(n%60):''):n+'m',tt=c=>pwEsc(String(c.title).replace(/^✓ /,''));
+  const Wn=jl(CO.W,null),nt=c=>{try{if(!Wn||!Wn.d)return'';const x=(Wn.d[pwWd(c.date)]||[]).find(y=>y.t===c.time);if(!x)return'';const L=wpTk(x).slice(1);return L.length?'<small class="wkn">'+L.map(t=>pwEsc(t.text)).join(' · ')+'</small>':''}catch(e){return''}};
+  const mins=act.reduce((t,c)=>t+(+bl(c).pl||0),0);
+  let h='<div class="wkt"><b>Today</b>'+(act.length?'<span class="wks">'+dn+'/'+act.length+' · '+dur(mins)+'</span>':'')+'<span class="wkx"><button data-wk="add" aria-label="Add">＋</button><button data-wk="set" aria-label="Plan my week">⚙︎</button></span></div>';
+  if(act.length)h+='<div class="wkp"><i style="width:'+pct+'%"></i></div>';
   h+=window.PDAY?PDAY.row():'';
-  if(!upc.length&&!prop.length){el.innerHTML=h+(wkL.length?'<div class="wke">Nothing left this week</div>':'<button class="wkb" data-wk="plan">Plan my week</button>');return}
-  const hero=upc.find(c=>c.date===td&&hm(c.time)<=nowM+5)||upc[0],rest=upc.filter(c=>c!==hero);
-  if(hero){const b=bl(hero),live=hero.date===td&&hm(hero.time)<=nowM+5;
-    h+='<div class="wkh2" style="--c:'+colorOf(hero)+'"><span class="tm"><b>'+hero.time+'</b><small>'+(hero.endTime||'')+'</small></span><i></i><span class="tx"><small>'+(live?'Now':hero.date===td?'Next':DAYN[pwWd(hero.date)]+' '+(+hero.date.slice(8)))+'</small><b>'+pwEsc(hero.title.replace(/^✓ /,''))+'</b><small>'+[sn(hero),dur(b.pl||30)].filter(Boolean).join(' · ')+'</small>'+nt(hero)+(window.DOC?DOC.hint(hero):'')+'</span>'+(hero.date===td?'<button class="wkgo" data-wk="start" data-i="'+hero.id+'">Start</button>':'')+'</div>'}
-  const byDay={};rest.forEach(c=>(byDay[c.date]=byDay[c.date]||[]).push(c));
-  const days=Object.keys(byDay).sort(),shown=open?days.slice(0,14):days.slice(0,2);
-  shown.forEach(d=>{const L2=byDay[d],mins=L2.reduce((t,c)=>t+(+bl(c).pl||0),0);
-    h+='<div class="wkd"><b>'+(d===td?'Today':d===shiftD(td,1)?'Tomorrow':DAYN[pwWd(d)]+' '+(+d.slice(8)))+'</b><span>'+dur(mins)+'</span></div>'+L2.map(c=>{const b=bl(c);return '<button class="wkr2" data-wk="blk" data-i="'+c.id+'" style="--c:'+colorOf(c)+'"><span class="tm"><b>'+c.time+'</b><small>'+(c.endTime||'')+'</small></span><i></i><span class="tx"><b>'+pwEsc(c.title.replace(/^✓ /,''))+'</b><small>'+[sn(c),dur(b.pl||30)].filter(Boolean).join(' · ')+'</small>'+nt(c)+'</span><span class="ck" data-wk="chk" data-i="'+c.id+'" role="checkbox" aria-label="Done"></span></button>'}).join('')});
-  if(days.length>2)h+='<button class="wkm" data-wk="more">'+(open?'Less':'All · '+(days.length-2)+' more days')+'</button>';
+  const hero=T.find(c=>!bl(c).done&&!bl(c).x&&(hm(c.endTime||c.time)||0)>nowM);
+  const ck='<svg viewBox="0 0 24 24"><path d="M5.5 12.5l4.2 4.2 8.8-9.4"/></svg>';
+  if(!T.length){const nx=all.filter(c=>c.date>td&&!bl(c).prop&&!bl(c).done).sort(srt)[0];
+    h+=all.length?'<div class="wke">Nothing planned today'+(nx?' · next '+(nx.date===shiftD(td,1)?'tomorrow':DAYN[pwWd(nx.date)])+' '+nx.time:'')+'</div>':'<button class="wkb" data-wk="plan">Plan my week</button>'}
+  h+='<div class="wkl3">'+T.map(c=>{const b=bl(c),st=b.done?' dn':b.x?' xx':(hm(c.endTime||c.time)||0)<=nowM?' late':'';
+    if(c===hero){const live=(hm(c.time)||0)<=nowM;
+      return '<div class="wkh2" data-sw="'+c.id+'" style="--c:'+colorOf(c)+'"><span class="tm"><b>'+c.time+'</b><small>'+(c.endTime||'')+'</small></span><i></i><span class="tx" data-wk="blk" data-i="'+c.id+'"><small>'+(live?'Now':'Next')+'</small><b>'+tt(c)+'</b><small>'+[sn(c),dur(b.pl||30)].filter(Boolean).join(' · ')+'</small>'+nt(c)+(window.DOC?DOC.hint(c):'')+'</span><span class="wkha"><button class="wkgo" data-wk="start" data-i="'+c.id+'">Start</button><span class="ck" data-wk="chk" data-i="'+c.id+'" role="checkbox" aria-label="Done">'+ck+'</span></span></div>'}
+    return '<div class="wkr2'+st+'" data-sw="'+c.id+'" style="--c:'+colorOf(c)+'"><span class="tm"><b>'+c.time+'</b><small>'+(c.endTime||'')+'</small></span><i></i><span class="tx" data-wk="blk" data-i="'+c.id+'"><b>'+tt(c)+'</b><small>'+[sn(c),dur(b.pl||30)].filter(Boolean).join(' · ')+'</small>'+nt(c)+'</span><span class="ck" data-wk="chk" data-i="'+c.id+'" role="checkbox" aria-checked="'+(b.done?'true':'false')+'" aria-label="Done">'+ck+'</span></div>'}).join('')+'</div>';
+  if(T.length)h+='<div class="wkhint">Swipe right to cross out · left to move</div>';
   if(prop.length)h+='<button class="wkpl" data-wk="place">'+prop.length+' new task'+(prop.length>1?'s':'')+' to place</button>';
   el.innerHTML=h;
 }
+/* ---------- v390 week plan blocks: tick (XP + tasks), cross out, move ---------- */
+window.PWX={
+  tick(id,el){const o=tbLoad(),b=o.blocks[id],g=pwGet(id),c=g&&g.c;if(!b||!c)return;if(b.done){toast('Already done');return}
+    if(b.prop)pwAccept([id]);{const o2=tbLoad();if(o2.blocks[id]&&o2.blocks[id].x){delete o2.blocks[id].x;tbSave(o2)}}
+    const ids=[b.gt,b.tid].concat(b.tks||[]).filter((x,i,a)=>x&&a.indexOf(x)===i&&tasks.some(t=>t.id===x&&!t.rep));let paid=0;
+    ids.forEach(x=>{try{const t=tasks.find(z=>z.id===x);if(t){paid+=t.xp||0;completeTask(x,el)}}catch(e){}});
+    if(!paid){const n=b.xp||20,r=el.getBoundingClientRect();window.__xs='Week plan';window.__xl=String(c.title).replace(/^✓ /,'');gain(n,r.left+r.width/2,r.top,undefined,c.subj);try{burst(r.left+r.width/2,r.top+r.height/2,16)}catch(e){}}
+    tbDone(id,0,false);vib(20);sv();pwCard();try{rHomeTasks()}catch(e){}try{rTP()}catch(e){}
+    setTimeout(()=>toast('Done',{label:'Log time',fn:()=>pwTime(id,true)}),900)},
+  sw(id,dir){const o=tbLoad(),b=o.blocks[id],g=pwGet(id),c=g&&g.c;if(!b||!c)return;
+    if(dir>0){if(b.x){const keep=JSON.parse(JSON.stringify(b)),cc=JSON.parse(JSON.stringify(c));pwRemove(id);pwCard();vib(20);toast('Deleted',{label:'Undo',fn:()=>{const o2=tbLoad();o2.blocks[id]=keep;delete keep.gt;tbSave(o2);if(!cal.some(z=>z.id===id))cal.push(cc);sv();pwCard()}})}
+      else{b.x=1;tbSave(o);vib(14);pwCard()}return}
+    if(b.x){delete b.x;tbSave(o);vib(10);pwCard();return}
+    if(b.done){toast('Already done');return}
+    mvSheet({title:String(c.title).replace(/^✓ /,''),date:c.date,time:c.time,withTime:true},(d,tm)=>{const o2=tbLoad(),b2=o2.blocks[id],c2=cal.find(z=>z.id===id);if(!b2||!c2)return;
+      const len=Math.max(5,(hm(c2.endTime||c2.time)||0)-(hm(c2.time)||0)||+b2.pl||30);c2.date=d;if(tm){c2.time=tm;c2.endTime=hmS(Math.min(1439,hm(tm)+len))}b2.mv=1;b2.prop=0;
+      if(b2.gt){const t=tasks.find(z=>z.id===b2.gt);if(t)t.due=d}tbSave(o2);sv();pwCard();try{if(cur==='calendar')rCal()}catch(e){}toast('Moved to '+mvLab(d)+(tm?' · '+tm:''))})}
+};
 /* ---------- perfect day: everything planned today done → +400 XP once ---------- */
 window.PDAY=(function(){
   const K='p_pday',KD='p_pdd',PAY=400;
@@ -17359,7 +17440,7 @@ window.PDAY=(function(){
   function status(){
     const d=xday(),o=tbLoad(),D=rdd(d),nowM=d===iso()?new Date().getHours()*60+new Date().getMinutes():1440;
     cal.forEach(c=>{const b=o.blocks[c.id];if(String(c.id).startsWith('tb-')&&c.date===d&&b&&!b.prop&&!b.arc)D.be[c.id]=hm(c.endTime||c.time)||0});wd(D);
-    let bd=0,bl=0;Object.keys(D.be).forEach(id=>{const b=o.blocks[id],has=cal.some(c=>c.id===id);if(b&&b.done)bd++;else if(has&&b&&!b.arc)bl++;else if(!has&&D.be[id]<=nowM)bl++});
+    let bd=0,bl=0;Object.keys(D.be).forEach(id=>{const b=o.blocks[id],has=cal.some(c=>c.id===id);if(b&&b.x)return;if(b&&b.done)bd++;else if(has&&b&&!b.arc)bl++;else if(!has&&D.be[id]<=nowM)bl++});
     const P=dpL(d),pt=new Set(P.filter(x=>x.tid).map(x=>x.tid)),pd=P.filter(x=>x.d||(x.tid&&!tasks.some(t=>t.id===x.tid))).length;
     const T=tasks.filter(t=>!t.rem&&!t.rep&&!t.gen&&t.due===d&&!inBlock(o,t.id)&&!pt.has(t.id)),left=T.length+bl+(P.length-pd),done=bd+pd+D.ids.filter(id=>!pt.has(id)).length;
     return{d,left,done,total:left+done,got:jl(K,'')===d,pay:PAY};
@@ -17436,10 +17517,10 @@ function pwBlock(id){
   g('pb-c').onclick=()=>{closeSheet();show('calendar')};
   g('pb-x').onclick=()=>{pwRemove(id);closeSheet();pwCard();toast('Removed')};
 }
-document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-wk]');if(!b||!b.closest('#wkcard'))return;e.stopPropagation();hv();const a=b.dataset.wk;
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-wk]');if(!b||!b.closest('#wkcard'))return;e.stopPropagation();if(Date.now()-(window.__swT||0)<400){e.preventDefault();return}hv();const a=b.dataset.wk;
   if(a==='set'){try{wpOpen()}catch(_){pwOpen()}}else if(a==='flex')pwFlex();else if(a==='plan')pwRun();else if(a==='all'){const n=pwAccept('all');pwCard();toast(n+' blocks accepted · they are now tasks in “Generated”');try{rHomeTasks()}catch(_){}}
   else if(a==='add')pwSimple();else if(a==='place')pwPlaceUI(true);else if(a==='more'){localStorage.p_pwx=localStorage.p_pwx==='1'?'0':'1';pwCard()}
-  else if(a==='chk')pwTime(b.dataset.i);else if(a==='blk')pwBlock(b.dataset.i);else if(a==='start')pwPlayBlock(b.dataset.i)},true);
+  else if(a==='chk')PWX.tick(b.dataset.i,b);else if(a==='blk')pwBlock(b.dataset.i);else if(a==='start')pwPlayBlock(b.dataset.i)},true);
 const PWH='p_pwh';let pwNoH=false;
 const pwhGet=()=>{const d=jl(PWH,null)||{};return{hrs:Object.assign({maths:5,phys:4,chim:2,ang:2,fr:1,ipt:2},d.hrs||{}),xtra:d.xtra==null?2:d.xtra}};
 function pwAsk(){
@@ -17930,11 +18011,11 @@ const coProf=()=>Object.assign({sit:CO_SIT0},jl(CO.P,{}));
 const wkMon=ds=>{const wd=new Date(ds+'T12:00:00').getDay();return shiftD(ds,-((wd+6)%7))};
 const wkOf=ds=>wkMon(shiftD(ds,1)); /* Sunday already belongs to next week: it is when you plan it */
 /* ---------- the weekly plan: you write subject, hours and start time for each day ---------- */
-const WP_K={cur:'Current lesson',prev:'Previous lessons',ex:'Exercises',td:'TD',catch:'Catch-up',review:'Day review',learn:'Current lesson',rev:'Previous lessons',colle:'Previous lessons',exam:'Previous lessons'};
-const WP_KS=[['cur','Lesson'],['prev','Previous'],['ex','Exercises'],['td','TD'],['catch','Catch-up'],['review','Review']];
-const wpNorm=x=>{if(x.k==='learn')x.k='cur';else if(x.k==='rev'||x.k==='colle'||x.k==='exam')x.k='prev';return x};
+const WP_K={cur:'Current lesson',prev:'Previous lessons',ex:'Exercises',td:'TD',catch:'Catch-up',review:'Day review',ds:'DS',dsr:'DS review',tp:'TP',learn:'Current lesson',rev:'Previous lessons',colle:'Previous lessons',exam:'DS'};
+const WP_KS=[['cur','Lesson'],['prev','Previous'],['ex','Exercises'],['td','TD'],['tp','TP'],['ds','DS'],['dsr','DS review'],['catch','Catch-up'],['review','Review']];
+const wpNorm=x=>{if(x.k==='learn')x.k='cur';else if(x.k==='exam')x.k='ds';else if(x.k==='rev'||x.k==='colle')x.k='prev';return x};
 const wpTk=x=>(x.tk||[]).map(id=>tasks.find(t=>t.id===id)).filter(Boolean);
-const wpAuto=x=>{if(x.k==='review')return'Day review';if(x.k==='catch')return'Catch-up'+(x.n&&/^(DM|TD)$/.test(x.n)?' · '+x.n:x.s?' - '+((window.DOC&&DOC.SC[x.s])||pwSj(x.s)):'');let n='';try{n=window.DOC&&DOC.wpName?DOC.wpName(x.s,x.k):''}catch(e){}const pre={cur:'Cours',prev:'Cours',ex:'Exos',td:'TD'}[x.k]||'Work';return n||(x.s?pre+' - '+((window.DOC&&DOC.SC[x.s])||pwSj(x.s)):pre)};
+const wpAuto=x=>{if(x.k==='review')return'Day review';if(x.k==='catch')return'Catch-up'+(x.n&&/^(DM|TD)$/.test(x.n)?' · '+x.n:x.s?' - '+((window.DOC&&DOC.SC[x.s])||pwSj(x.s)):'');let n='';try{n=window.DOC&&DOC.wpName?DOC.wpName(x.s,x.k):''}catch(e){}const pre={cur:'Cours',prev:'Cours',ex:'Exos',td:'TD',tp:'TP',ds:'DS',dsr:'DS'}[x.k]||'Work',suf=x.k==='dsr'?' · review':'';return n||((x.s?pre+' - '+((window.DOC&&DOC.SC[x.s])||pwSj(x.s)):pre)+suf)};
 const wpTitle=x=>{const T=wpTk(x);return T.length?T[0].text+(T.length>1?' +'+(T.length-1):''):wpAuto(x)};
 function wpSeed(){
   const d={};
@@ -17957,7 +18038,7 @@ function pwRefs(o,days,nowM){
     if(ds===td&&e<=nowM)return;
     const id='tb-'+ds+'-'+pad(Math.floor(a/60))+pad(a%60);if(cal.some(c=>c.id===id)||(o.blocks[id]&&o.blocks[id].done))return;
     if(evOn(ds).some(y=>y.time&&y.kind!=='focus'&&hm(y.time)<e&&(y.endTime?hm(y.endTime):hm(y.time)+60)>a))return;
-    wpNorm(x);const TK=wpTk(x);const title=wpTitle(x),ex=x.k==='ex'||x.k==='td',plain=x.k==='review'||x.k==='catch'||!x.s,xp=pwXp(ex?'ex':plain?'task':'rev',len);
+    wpNorm(x);const TK=wpTk(x);const title=wpTitle(x),ex=x.k==='ex'||x.k==='td'||x.k==='ds'||x.k==='tp',plain=x.k==='review'||x.k==='catch'||!x.s,xp=pwXp(ex?'ex':plain?'task':'rev',len);
     const m={id:'w:ref:'+ds+':'+pad(Math.floor(a/60))+pad(a%60),type:ex?'mock':plain?'task':'read',subj:x.s||'',min:len,why:(x.n&&x.s&&x.k!=='catch'?x.n:'My weekly plan'),xp,title,go:ex?{k:'tab',id:'exams'}:plain?{k:'tab',id:'tasks'}:{k:'lessons'}};
     cal.push({id,title,date:ds,time:hmS(a),endTime:hmS(e),kind:'work',subj:x.s||'',color:pwSc(x.s),prop:1,desc:pwDesc(m)+(x.n&&x.s&&x.k!=='catch'?'\n'+x.n:'')});
     o.blocks[id]={ms:[m],done:0,wk:'wp',tid:TK[0]?TK[0].id:'',tks:TK.map(t=>t.id),pl:len,hr:a,xp,prop:1,snap:{title,date:ds,time:hmS(a),endTime:hmS(e),subj:x.s||'',color:pwSc(x.s)}};made.push(id);
@@ -18002,10 +18083,13 @@ function wpDraw(){
   const mOpt=v=>{const a=[];for(let m=15;m<=300;m+=15)a.push(m);if(!a.includes(+v))a.push(+v);a.sort((x,y)=>x-y);return a.map(m=>'<option value="'+m+'"'+(m===+v?' selected':'')+'>'+(m<60?m+' min':(m/60)+' h')+'</option>').join('')};
   const sc=k=>{try{return k&&SUBJ[k]?C.sc(k):'var(--muted)'}catch(_){return'var(--muted)'}};
   const ck='<svg viewBox="0 0 24 24"><path d="M5 13l4 4L19 7"/></svg>',xs='<svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg>';
+  if(wpS.ld!==wpS.d){wpS.ld=wpS.d;wpS.ed=null}
+  const H2=m=>m>=60?Math.floor(m/60)+'h'+(m%60?pad(m%60):''):m+'m';
   const rows=list.map((x,i)=>{const ov=list.some((y,j)=>j!==i&&(hm(y.t)||0)<wpEnd(x)&&wpEnd(y)>(hm(x.t)||0)),T=wpTk(x),nw=x.nw||[];
     const nm=T.length?T[0].text:nw.length?nw[0]:wpAuto(x),auto=!T.length&&!nw.length;
-    return '<div class="wp2'+(ov?' ov':'')+'" data-i="'+i+'" style="--c:'+sc(x.s)+'">'+
-     '<div class="wp2-top"><span class="wp2-nm'+(auto?' auto':'')+'">'+esc(nm)+'</span><button class="wp2-x" data-f="x" aria-label="Delete">'+xs+'</button></div>'+
+    if(wpS.ed!==i){const nT=T.length+nw.length;return '<button class="wp3'+(ov?' ov':'')+'" data-wpe="'+i+'" style="--c:'+sc(x.s)+'"><span class="tm"><b>'+esc(x.t||'')+'</b><small>'+hmS(wpEnd(x))+'</small></span><i></i><span class="tx"><b>'+esc(nm)+'</b><small>'+[WP_K[x.k]||'',x.s&&SUBJ[x.s]?SUBJ[x.s].n:'',nT>1?nT+' tasks':''].filter(Boolean).join(' · ')+'</small></span><span class="du">'+H2(+x.m||0)+'</span></button>'}
+    return '<div class="wp2 open'+(ov?' ov':'')+'" data-i="'+i+'" style="--c:'+sc(x.s)+'">'+
+     '<div class="wp2-top"><span class="wp2-nm'+(auto?' auto':'')+'" data-wpe="'+i+'">'+esc(nm)+'</span><button class="wp2-x" data-f="x" aria-label="Delete">'+xs+'</button></div>'+
      '<div class="wp2-tm"><input type="time" data-f="t" value="'+esc(x.t||'18:00')+'"><select data-f="m">'+mOpt(x.m||60)+'</select></div>'+
      '<div class="wp2-seg">'+WP_KS.map(([k,l])=>'<button class="'+(x.k===k?'on':'')+'" data-wpk="'+k+'">'+l+'</button>').join('')+'</div>'+
      (x.k==='review'?'':'<div class="wp2-sj">'+Object.keys(SUBJ).map(k=>'<button class="'+(x.s===k?'on':'')+'" data-wps="'+k+'" style="--sc:'+sc(k)+'">'+esc(SUBJ[k].n)+'</button>').join('')+'</div>')+
@@ -18016,7 +18100,9 @@ function wpDraw(){
   const bar=(o,lab)=>{const mx=Math.max(60,...Object.values(o));return Object.keys(o).filter(k=>o[k]).sort((a,b)=>o[b]-o[a]).map(k=>'<div class="cs-h"><span>'+esc(lab(k))+'</span><i><u style="width:'+Math.round(100*o[k]/mx)+'%"></u></i><b>'+H(o[k])+'</b></div>').join('')};
   e.innerHTML='<div class="v-h"><div><b>Plan my week</b><small>'+(wpS.fresh?'Start from my usual week, then change what you want.':'Sessions repeat each week. Tasks are for this week.')+'</small></div><button class="v-x" data-co="wpx">Close</button></div>'+
    '<div class="wp-t">'+WP_D.map(d=>'<button class="'+(d===wpS.d?'on':'')+'" data-wd="'+d+'"><b>'+WP_DN[d]+'</b><small>'+(tot(d)?H(tot(d)):'-')+'</small></button>').join('')+'</div>'+
-   '<div class="v-b" id="wp-l">'+rows+'<div class="wp2-btns"><button class="btn" data-co="wpadd">Add a session</button><button class="btn" data-co="wpcp">Copy to weekdays</button></div>'+
+   '<div class="v-b" id="wp-l">'+(()=>{const m=tot(wpS.d),wk=WP_D.reduce((a,d)=>a+tot(d),0),A=6*60,B=24*60;
+      return '<div class="wp-sum"><div><b>'+['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'][wpS.d]+'</b><span>'+list.length+' session'+(list.length===1?'':'s')+'</span></div><div class="wp-sh"><b>'+(m?H2(m):'0h')+'</b><span>week '+H2(wk)+'</span></div></div>'+
+       '<div class="wp-tl">'+list.map(x=>{const a=Math.max(A,hm(x.t)||0),e=Math.min(B,wpEnd(x));return e>a?'<i style="left:'+((a-A)/(B-A)*100).toFixed(2)+'%;width:'+((e-a)/(B-A)*100).toFixed(2)+'%;background:'+sc(x.s)+'"></i>':''}).join('')+'<u style="left:0">6</u><u style="left:33.3%">12</u><u style="left:66.6%">18</u><u style="right:0">24</u></div>'})()+'<div class="wp3l">'+rows+'</div>'+'<div class="wp2-btns"><button class="btn" data-co="wpadd">Add a session</button><button class="btn" data-co="wpcp">Copy to weekdays</button></div>'+
    '<div class="lbl" style="margin:18px 0 6px">This week by type</div>'+(bar(kin,k=>WP_K[k]||k)||'<div class="sub">Nothing yet.</div>')+
    '<div class="lbl" style="margin:18px 0 6px">By subject</div>'+(bar(sub,k=>SUBJ[k]?SUBJ[k].n:k)||'<div class="sub">Nothing yet.</div>')+'</div>'+
    '<div class="v-f"><button class="btn primary" data-co="wpok">Confirm my week</button><button class="btn" data-co="wpask">Ask me to review it</button></div>';
@@ -18038,6 +18124,7 @@ document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest
   else if(t.dataset.wpt==='rmn'){(x.nw||[]).splice(+t.dataset.j,1)}
   else if(t.dataset.wpt==='pick'){wpPick(R2.i);return}
   vib(6);wpDraw()},true);
+document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('#wpscr [data-wpe]');if(!t)return;e.stopPropagation();const i=+t.dataset.wpe;wpS.ed=wpS.ed===i?null:i;vib(6);wpDraw();setTimeout(()=>{const r=document.querySelector('#wpscr .wp2.open');if(r)r.scrollIntoView({behavior:'smooth',block:'nearest'})},40)},true);
 document.addEventListener('keydown',e=>{if(e.key!=='Enter'||!e.target.matches||!e.target.matches('#wpscr .wp-n'))return;e.preventDefault();const R2=wpRow(e.target),v=e.target.value.trim();if(!R2||!R2.x)return;e.target.value='';if(v){(R2.x.nw=R2.x.nw||[]).push(v);wpS.fi=R2.i;wpDraw()}},true);
 function wpConfirm(){
   let nT=0;const k2={ipt:'info',fr:'philo'};
@@ -18209,8 +18296,8 @@ document.addEventListener('click',async e=>{
     else if(x.a==='opal'){const s=coShorts().find(y=>y.k===x.k);if(s)oplGo(s.n)}
     else if(x.a==='plan'){ovClose('coscr');wpOpen()}
     else if(x.a==='checkin')ciSheet();}
-  else if(a==='wpadd'){const L=wpS.p[wpS.d]=wpS.p[wpS.d]||[];const last=L.length?Math.max(...L.map(wpEnd)):17*60+30;L.push({s:'maths',k:'ex',t:hmS(Math.min(last,22*60)),m:60});wpDraw();setTimeout(()=>{const r=document.querySelectorAll('#wpscr .wp2');if(r.length)r[r.length-1].scrollIntoView({behavior:'smooth',block:'center'})},60)}
-  else if(a==='wpcp'){const src=JSON.parse(JSON.stringify(wpS.p[wpS.d]||[])).map(x=>{delete x.tk;delete x.nw;return x});[1,2,3,4,5].forEach(d=>{if(d!==wpS.d)wpS.p[d]=JSON.parse(JSON.stringify(src))});toast('Copied to the other weekdays');wpDraw()}
+  else if(a==='wpadd'){const L=wpS.p[wpS.d]=wpS.p[wpS.d]||[];const last=L.length?Math.max(...L.map(wpEnd)):17*60+30;L.push({s:'maths',k:'ex',t:hmS(Math.min(last,22*60)),m:60});wpS.ed=L.length-1;wpDraw();setTimeout(()=>{const r=document.querySelectorAll('#wpscr .wp2');if(r.length)r[r.length-1].scrollIntoView({behavior:'smooth',block:'center'})},60)}
+  else if(a==='wpcp'){wpS.ed=null;const src=JSON.parse(JSON.stringify(wpS.p[wpS.d]||[])).map(x=>{delete x.tk;delete x.nw;return x});[1,2,3,4,5].forEach(d=>{if(d!==wpS.d)wpS.p[d]=JSON.parse(JSON.stringify(src))});toast('Copied to the other weekdays');wpDraw()}
   else if(a==='wpok')wpConfirm();
   else if(a==='wpask'){js(CO.W,{d:wpS.p,at:Date.now()});ovClose('wpscr');coOpen('Voici mon planning de la semaine prochaine. Regarde-le : équilibre des matières, mes retards, mes colles et DS. Dis-moi quoi changer.')}
 },true);
@@ -20547,21 +20634,32 @@ function dec(c){
 }
 let t=0;const run=()=>{clearTimeout(t);t=setTimeout(()=>{['dpcard','sheet'].forEach(i=>{const c=document.getElementById(i);if(c&&c.querySelector('.dp-l'))dec(c)})},0)};
 new MutationObserver(run).observe(document.body,{childList:true,subtree:true});run();
-let g=null,sup=0;
+let g=null,sup=0;const SEL='.dp-r,.tp-r,#htasks .task,.task[data-id],.ch-r,#wkcard [data-sw]';
 const dayOf=r=>r.querySelector('[data-rv]')?(window._dpD||iso()):iso();
-document.addEventListener('pointerdown',e=>{const r=e.target.closest&&e.target.closest('.dp-r,.tp-r,#htasks .task,.ch-r');if(!r||e.target.closest('input,form'))return;g={r,x:e.clientX,y:e.clientY,dx:0,on:false}},true);
+const rf=()=>{try{if(cur==='home')rHomeTasks();else rTasks()}catch(e){}};
+function tSw(id,dir){const i=tasks.findIndex(z=>z.id===id);if(i<0)return;const t=tasks[i];
+  if(dir>0){if(t.x){tasks.splice(i,1);sv();vib(20);rf();toast('Deleted',{label:'Undo',fn:()=>{tasks.splice(Math.min(i,tasks.length),0,t);sv();rf()}})}else{t.x=1;sv();vib(14);rf()}return}
+  if(t.x){delete t.x;sv();vib(10);rf();return}
+  if(t.rep){toast('Repeating task: it comes back on its own');return}
+  mvSheet({title:t.text,date:t.due,noDate:true},d=>{t.due=d;sv();rf();toast('Moved to '+mvLab(d))})}
+function dSw(r,dir){const b=r.querySelector('[data-id]');const id=b&&b.dataset.id,d=dayOf(r),o=rd(),L=(o[d]&&o[d].p)||[],k=L.findIndex(z=>z.id===id),y=L[k];if(!y)return;
+  const done=()=>{localStorage.setItem('p_dp',JSON.stringify(o));if(r.closest('#sheet'))try{dpReview(d)}catch(e){}dpPaint()};
+  if(dir>0){if(y.s){L.splice(k,1);o[d]={p:L};vib(20);done();toast('Deleted',{label:'Undo',fn:()=>{const o2=rd(),L2=(o2[d]&&o2[d].p)||[];L2.splice(k,0,y);o2[d]={p:L2};localStorage.setItem('p_dp',JSON.stringify(o2));dpPaint()}})}else{y.s=1;y.d=0;o[d]={p:L};vib(14);done()}return}
+  if(y.s){y.s=0;o[d]={p:L};vib(10);done();return}
+  mvSheet({title:y.t,date:shiftD(d,1)},nd=>{if(!nd||nd===d)return;const o2=rd(),L1=(o2[d]&&o2[d].p)||[],q=L1.findIndex(z=>z.id===y.id);if(q>-1)L1.splice(q,1);o2[d]={p:L1};const L2=(o2[nd]&&o2[nd].p)||[];L2.push(Object.assign({},y,{d:0,s:0}));o2[nd]={p:L2};localStorage.setItem('p_dp',JSON.stringify(o2));
+    if(y.tid){const t=tasks.find(z=>z.id===y.tid);if(t&&!t.rep){t.due=nd;sv()}}dpPaint();toast('Moved to '+mvLab(nd))})}
+document.addEventListener('pointerdown',e=>{if(e.clientX<24)return;const r=e.target.closest&&e.target.closest(SEL);if(!r||e.target.closest('input,form,select,textarea')||r.closest('#sheet .tsb'))return;g={r,x:e.clientX,y:e.clientY,dx:0,on:false}},true);
 document.addEventListener('pointermove',e=>{if(!g)return;const dx=e.clientX-g.x,dy=e.clientY-g.y;
-  if(!g.on){if(Math.abs(dy)>12&&Math.abs(dy)>Math.abs(dx)){g=null;return}if(dx>10&&dx>Math.abs(dy)*1.4)g.on=true;else return}
-  g.dx=Math.max(0,Math.min(dx,200));g.r.style.transition='none';g.r.style.transform='translateX('+g.dx+'px)';g.r.classList.toggle('dp-arm',g.dx>90)},true);
-const end=()=>{if(!g)return;const {r,dx,on}=g;g=null;if(!on)return;sup=Date.now();r.style.transition='transform .22s var(--ease)';
-  if(dx>90&&!r.classList.contains('dp-r')){const id=r.dataset.id||r.dataset.cx||(r.querySelector('[data-id]')||{}).dataset.id;
-    if(r.dataset.cx){const o=JSON.parse(localStorage.getItem('p_cx')||'{}'),y=o[id]||(o[id]={});y.s=y.s?0:1;if(y.s)y.h=0;if(!y.s&&!y.h)delete o[id];localStorage.setItem('p_cx',JSON.stringify(o));vib(14);try{chRefresh()}catch(x){}return}
-    const t=tasks.find(z=>z.id===id);if(t){t.x=t.x?0:1;if(!t.x)delete t.x;sv();vib(14);if(cur==='home')rHomeTasks();else rTasks();return}}
-  if(dx>90){const b=r.querySelector('[data-id]');const id=b&&b.dataset.id,d=dayOf(r),o=rd(),L=(o[d]&&o[d].p)||[],y=L.find(z=>z.id===id);
-    if(y){y.s=y.s?0:1;if(y.s)y.d=0;o[d]={p:L};localStorage.setItem('p_dp',JSON.stringify(o));vib(14);if(r.closest('#sheet'))dpReview(d);dpPaint();return}}
-  r.style.transform='';r.classList.remove('dp-arm')};
+  if(!g.on){if(Math.abs(dy)>12&&Math.abs(dy)>Math.abs(dx)){g=null;return}if(Math.abs(dx)>10&&Math.abs(dx)>Math.abs(dy)*1.4)g.on=true;else return}
+  g.dx=Math.max(-200,Math.min(dx,200));g.r.style.transition='none';g.r.style.transform='translateX('+g.dx+'px)';g.r.classList.toggle('dp-arm',g.dx>90);g.r.classList.toggle('sw-l',g.dx<-90)},true);
+const end=()=>{if(!g)return;const {r,dx,on}=g;g=null;if(!on)return;sup=Date.now();window.__swT=sup;r.style.transition='transform .22s var(--ease)';r.style.transform='';r.classList.remove('dp-arm','sw-l');
+  const dir=dx>90?1:dx<-90?-1:0;if(!dir)return;
+  if(r.dataset.sw){try{window.PWX&&PWX.sw(r.dataset.sw,dir)}catch(x){}return}
+  if(r.dataset.cx){if(dir<0)return;const id=r.dataset.cx,o=JSON.parse(localStorage.getItem('p_cx')||'{}'),y=o[id]||(o[id]={});y.s=y.s?0:1;if(y.s)y.h=0;if(!y.s&&!y.h)delete o[id];localStorage.setItem('p_cx',JSON.stringify(o));vib(14);try{chRefresh()}catch(x){}return}
+  if(r.classList.contains('dp-r')){dSw(r,dir);return}
+  const id=r.dataset.id||(r.querySelector('[data-id]')||{}).dataset.id;if(id)tSw(id,dir)};
 document.addEventListener('pointerup',end,true);document.addEventListener('pointercancel',end,true);
-document.addEventListener('click',e=>{if(Date.now()-sup<350&&e.target.closest&&e.target.closest('.dp-r,.tp-r,#htasks .task,.ch-r')){e.stopPropagation();e.preventDefault()}},true);
+document.addEventListener('click',e=>{if(Date.now()-sup<350&&e.target.closest&&e.target.closest(SEL)){e.stopPropagation();e.preventDefault()}},true);
 const st=document.createElement('style');st.textContent='#dpcard .dp-l,#sheet .dp-l{display:flex;flex-direction:column;gap:8px;overflow:hidden;border-radius:22px;padding:2px 0}.dp-r{position:relative;gap:12px!important;padding:11px 14px!important;border:1px solid var(--line2)!important;border-radius:20px!important;background:linear-gradient(180deg,rgba(255,255,255,.09),rgba(255,255,255,.03))!important;touch-action:pan-y;-webkit-user-select:none;user-select:none;box-shadow:0 1px 0 rgba(255,255,255,.1) inset,0 8px 14px -10px rgba(0,0,0,.8)}.dp-r:last-child{border-bottom:1px solid var(--line2)!important}.dp-r>span{flex:1;font-size:16px;font-weight:600;line-height:1.3}.dp-r::before{content:"✕";position:absolute;left:-52px;top:50%;transform:translateY(-50%);width:36px;height:36px;border-radius:50%;display:grid;place-items:center;background:var(--inset);border:1px solid var(--line2);color:var(--muted);font-size:15px}.dp-r.sk::before{content:"↺"}.dp-r.dp-arm::before{background:#fff;color:#0a0b10}.dp-c{width:30px!important;height:30px!important}.dp-r.sk .dp-c svg{display:none}.dp-r.sk .dp-c::after{content:"✕";font-size:13px;color:var(--muted)}.dp-r.sk{opacity:.7}.dp-r.on{background:linear-gradient(180deg,rgba(77,141,255,.22),rgba(77,141,255,.07))!important;border-color:rgba(77,141,255,.5)!important}.dp-xh{margin:14px 4px 6px;font-size:12px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--dim)}.dp-cl{opacity:.9}.dp-bar{height:6px!important;border-radius:6px}';document.head.appendChild(st);
 })();
 
@@ -24210,7 +24308,7 @@ const XPCAT=[
   ['focus','Focus','#5e5ce6',['Focus session','Opal','Flow bonus'],'<circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2M9 2h6"/>'],
   ['study','Study','#0a84ff',['Flashcards','Vocabulary','Vocab test','Autopilot','Lessons','Key methods','Lesson recall','Understand','Python','Workspace','Exercise training','Exercise solved','TP','Mental maths','Mental challenge','Scan','Drill'],'<path d="M3 5.5A2.5 2.5 0 0 1 5.5 3H11v17H5.5A2.5 2.5 0 0 0 3 22.5zM21 5.5A2.5 2.5 0 0 0 18.5 3H13v17h5.5a2.5 2.5 0 0 1 2.5 2.5z"/>'],
   ['exam','Colles & DS','#ff9f0a',['Colle FR','Oral interview','Colle simulator','Question de cours','DS prep','Debrief','Mistake redo','Mistake mastered','Mistake fixed','Weekly review'],'<path d="M9 3h6l1 3h3v15H5V6h3z"/><path d="M9 13l2 2 4-4"/>'],
-  ['tasks','Tasks & plans','#34c759',['Task','Routine','Routine bonus','Goal milestone','Hours bonus','Commitment kept','Promise kept','Day plan','Coach goal','Perfect week','Perfect day','Subtask'],'<rect x="3" y="3" width="18" height="18" rx="4"/><path d="M8 12l3 3 5-6"/>'],
+  ['tasks','Tasks & plans','#34c759',['Task','Routine','Routine bonus','Goal milestone','Hours bonus','Commitment kept','Promise kept','Day plan','Coach goal','Perfect week','Perfect day','Subtask','Week plan'],'<rect x="3" y="3" width="18" height="18" rx="4"/><path d="M8 12l3 3 5-6"/>'],
   ['journal','Journal','#bf5af2',['Journal','Night ritual'],'<path d="M6 3h11a2 2 0 0 1 2 2v16H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z"/><path d="M8 7h7M8 11h7"/>'],
   ['habits','Habits','#64d2ff',['Screen balance','Bounce','Face down','Fuel','Companion'],'<path d="M12 21s-7-4.5-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 11c0 5.5-7 10-7 10z"/>'],
   ['bonus','Bonuses','#ffcc00',['Chest','Daily challenge','Weekly challenge','Bonus','Daily goal bonus','Full day bonus'],'<path d="M12 2l3 6.5 7 .9-5.2 4.8 1.4 7L12 17.8 5.8 21.2l1.4-7L2 9.4l7-.9z"/>'],
@@ -25231,6 +25329,9 @@ window.DOC=(function(){
     if(k==='cur'||k==='learn')return L[0]?lcode(L[0]):'';
     if(k==='prev'||k==='rev'||k==='colle'||k==='exam'){const P=L.slice(1,3);return P.length?'Cours - '+P.map(l=>(SC[sj]||'?')+(lnum(l)?'-'+p2(lnum(l)):'')).join(', '):''}
     if(k==='ex'){const x=exos(sj,1)[0];return x?exName(x.t,x.e,x.i):''}
+    if(k==='tp'){const T=(S.tds||[]).filter(t=>t.subj===sj&&t.kind==='tp').sort((a,b)=>String(b.date||'').localeCompare(String(a.date||'')));return T[0]?code(T[0]):''}
+    if(k==='ds'||k==='dsr'){const td=iso(),E=(typeof cal!=='undefined'?cal:[]).filter(c=>c.kind==='ds'&&c.subj===sj),e=k==='ds'?E.filter(c=>c.date>=td).sort((a,b)=>a.date.localeCompare(b.date))[0]:E.filter(c=>c.date<td).sort((a,b)=>b.date.localeCompare(a.date))[0];
+      if(!e)return'';const m=String(e.title||'').match(/\b(\d{1,2})\b/),y0=(e.date.slice(5)<'08-15'?+e.date.slice(0,4)-1:+e.date.slice(0,4))+'-08-15',n=m?+m[1]:E.filter(c=>c.date>=y0&&c.date<=e.date).length;return 'DS - '+(SC[sj]||'?')+(n?'-'+p2(n):'')+(k==='dsr'?' · review':'')}
     if(k==='td'){const T=(S.tds||[]).filter(t=>t.subj===sj&&(t.kind||'td')==='td'&&(t.exos||[]).some(e=>!e.done)).sort((a,b)=>String(b.date||'').localeCompare(String(a.date||'')));return T[0]?code(T[0]):''}
     return''}
   return{tdFor,findDoc,exSet,wpName,code,lcode,exName,exN,lnum,dnum,progCard,plan,hint,session,cut,grid,exGrid,fill,PROG,KN,SC,chapters,exos,_x:()=>({S,save,st,go,render,setText:C.setText})}
@@ -25570,7 +25671,7 @@ document.addEventListener('input',e=>{if(e.target.matches&&e.target.matches('.vr
 let tm;try{new MutationObserver(()=>{clearTimeout(tm);tm=setTimeout(all,30)}).observe(document.body,{childList:true,subtree:true})}catch(e){}
 window.addEventListener('resize',all);})();
 </script>
-<script>window.AETHER_BUILD='aether-v388';(function(){
+<script>window.AETHER_BUILD='aether-v390';(function(){
 async function chk(){try{if(!navigator.serviceWorker||location.protocol==='file:')return;const t=await (await fetch('sw.js?'+Date.now(),{cache:'no-store'})).text(),m=/CACHE\s*=\s*'([^']+)'/.exec(t);if(!m||m[1]===window.AETHER_BUILD)return;
  let g='';try{g=sessionStorage.getItem('aeth_upd')||''}catch(e){}if(g===m[1])return;try{sessionStorage.setItem('aeth_upd',m[1])}catch(e){}
  /* v373: install the new version in the background (only changed files download) instead of wiping everything; hard reset only if that stalls */
