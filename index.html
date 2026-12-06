@@ -2327,6 +2327,22 @@ html:not(#_):not(#__):not(#___) body :is(#htabs .ht,#tmode button,#fseg button,#
 #home.harr>#ph-more,#home.harr>.lazycard{display:none!important}
 #home.harr>:not(.card):not(#htabs):not(#harr-bar){display:none!important}
 #home.harr #harr-bar{top:calc(70px + env(safe-area-inset-top))}
+
+/* v415 tiles view */
+#pbody .pxg.pb-tv{grid-template-columns:repeat(3,1fr)!important;gap:10px;grid-auto-flow:row dense!important}
+#pbody .pb-tv .pbtv{height:104px;cursor:pointer;position:relative}
+#pbody .pb-tv .pbtv:active{transform:scale(.96)}
+#pbody .pb-tv .pbtv .pbt-ic{margin-left:0}
+#pbody .pb-tv .pbt-v{position:absolute;top:13px;right:12px;font-size:17px;font-weight:800;letter-spacing:-.02em;color:var(--c);max-width:58%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-variant-numeric:tabular-nums}
+#pbody .pb-tv .pbtv b{font-size:13px}
+#pbody .pb-tv .pxb.pb-open{grid-column:1/-1!important;animation:pbop .25s cubic-bezier(.2,.9,.3,1)}
+@keyframes pbop{from{opacity:.3;transform:scale(.96)}to{opacity:1;transform:none}}
+#pbody .pb-cls{position:absolute;top:10px;right:10px;z-index:7;width:26px;height:26px;border-radius:50%;background:color-mix(in srgb,var(--text) 12%,transparent);display:grid;place-items:center;cursor:pointer}
+#pbody .pb-cls i{position:relative;width:11px;height:11px}#pbody .pb-cls i:before,#pbody .pb-cls i:after{content:'';position:absolute;left:5px;top:-1px;width:1.8px;height:13px;border-radius:1px;background:var(--text);transform:rotate(45deg)}#pbody .pb-cls i:after{transform:rotate(-45deg)}
+#pbody .pb-open .pb-h{padding-right:30px}
+#pbody .pbv-sw{display:flex;align-items:center;justify-content:center;gap:4px}
+#pbody .pbv{padding:5px 12px;border-radius:9px;font-size:13.5px;font-weight:650;color:var(--dim,var(--muted));cursor:pointer}#pbody .pbv.on{background:color-mix(in srgb,var(--text) 9%,transparent);color:var(--text)}
+#pbody .pbv-sw i{font-style:normal;opacity:.4;margin:0 6px}#pbody .pbv-sw .px-in{font-size:13.5px}
 /* v410: tiles while editing, rows without holes */
 #pbody .pxg{grid-auto-flow:row!important}
 #pbody .pxb.pb-full{grid-column:span 2;min-height:0}
@@ -4290,7 +4306,7 @@ html:not(#_) body .tk-sadd input:focus,html:not(#_) body .tk-add input:focus{out
 .tk-dn i{flex:none;width:22px;height:22px;border-radius:50%;background:#30d158;position:relative}.tk-dn i:after{content:'';position:absolute;left:8px;top:4px;width:5px;height:10px;border:solid #fff;border-width:0 2px 2px 0;transform:rotate(45deg)}
 .tk-dn s{flex:1;color:var(--muted);font-size:15px}.tk-dn em{font-style:normal;font-size:12.5px;color:var(--acc,#6aa4ff);font-weight:600}
 .tk-new{margin:0 4px 10px;text-align:right;font-size:14px}.tk-new .px-in{color:var(--acc,#6aa4ff);font-weight:600;cursor:pointer}
-</style><style id="v412wp">.qol-r{display:flex!important;align-items:center;gap:12px;width:100%;text-align:left}.qol-r>span{flex:1;min-width:0}.qol-r b{display:block;font-size:16px;font-weight:600}.qol-r small{display:block;font-size:12.5px;color:var(--muted);margin-top:2px}
+</style><style id="v412wp">.q-p{font-size:14px;line-height:1.45;color:var(--muted);margin:6px 2px 10px}#sheet .q-ol code,.q-p code{font-size:12.5px;padding:1px 5px;border-radius:5px;background:color-mix(in srgb,var(--text) 9%,transparent)}.qol-r{display:flex!important;align-items:center;gap:12px;width:100%;text-align:left}.qol-r>span{flex:1;min-width:0}.qol-r b{display:block;font-size:16px;font-weight:600}.qol-r small{display:block;font-size:12.5px;color:var(--muted);margin-top:2px}
 .qol-sw{position:relative;flex:none;width:51px;height:31px;border-radius:16px;background:color-mix(in srgb,var(--text) 16%,transparent);transition:background .25s}.qol-sw:after{content:'';position:absolute;top:2px;left:2px;width:27px;height:27px;border-radius:50%;background:#fff;box-shadow:0 2px 6px rgba(0,0,0,.3);transition:transform .25s}.qol-sw.on{background:#30d158}.qol-sw.on:after{transform:translateX(20px)}
 .qol-n{font-size:13px;line-height:1.45;color:var(--muted);margin:14px 6px 4px}
 /* v412 week plan: compact checks, move-only bar, length line */
@@ -5895,6 +5911,16 @@ async function inboxSync(force){
           if(j.total_min!=null&&j.total_min>=0&&j.total_min<=1440){const a=lj('appledays',{});a[d]=Math.round(j.total_min);sj('appledays',a);const sa=lj('scrapps',{});sa[d]=j.apps||{};sj('scrapps',sa);try{toast('Screen time read: '+Math.round(j.total_min)+' min')}catch(e){}}
           done.add(key);
         }catch(e){fails[key]=(fails[key]||0)+1;if(/JSON|Unexpected/.test(String(e&&e.message)))done.add(key)}
+      }else if(/^\d{6}-t-.+\.json$/.test(f.name)){
+        /* Siri: "Aether task" drops HHmmss-t-<task text>.json → add the task */
+        let text='';try{text=decodeURIComponent(f.name.slice(9,-5))}catch(e){text=f.name.slice(9,-5)}text=text.replace(/\s+/g,' ').trim().slice(0,120);
+        if(text&&!tasks.some(t=>t.inbox===key)){tasks.push({id:uid(),text,xp:20,due:d>=iso()?d:iso(),inbox:key});sv();try{rTasks()}catch(e){}try{toast('Added from Siri · '+text.slice(0,40))}catch(e){}}
+        done.add(key);
+      }else if(/^\d{6}-a-[a-z]+\.json$/.test(f.name)){
+        /* Siri: an action (start, done, plan, quest, err) — run it only if it is fresh */
+        const a=/^(\d{2})(\d{2})(\d{2})-a-([a-z]+)\.json$/.exec(f.name),age=Date.now()-ts(a[1],a[2],a[3]);
+        if(age<10*60000&&window.AETHERDO)setTimeout(()=>{try{AETHERDO(a[4])}catch(e){}},400);
+        done.add(key);
       }else done.add(key);
     }
     sj('appopen',opens);sj('apptime',apps);sj('opaldays',opal);sj('inboxfail',fails);sj('inboxdone',[...done].slice(-800));
@@ -5904,7 +5930,7 @@ async function inboxSync(force){
 }
 let inboxIdle=0;
 function inboxPlan(){clearTimeout(inboxTimer);if(!inboxOn()||document.hidden)return;inboxTimer=setTimeout(()=>inboxSync(),(inboxIdle>=3?15:5)*60000)}
-setTimeout(()=>inboxSync(true),3500);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')setTimeout(()=>inboxSync(),1200);else clearTimeout(inboxTimer)});
+setTimeout(()=>inboxSync(true),3500);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')setTimeout(()=>inboxSync(true),900);else clearTimeout(inboxTimer)});
 function appTimeHelp(){
   const r=inboxRepo(),a=(()=>{try{return JSON.parse(localStorage.getItem('apptime')||'{}')[iso()]||{}}catch(e){return{}}})(),u='https://api.github.com/repos/'+r+'/contents/inbox/<yyyy-MM-dd>/<HHmmss>-o-<APP>.json';
   openSheet('<h2>Count apps by themselves</h2>'+
@@ -14049,10 +14075,36 @@ function pbTile(id,c){const sz=pbSize(id,c),al=PXB[id][3],ic=pbIcon(id);
 function pxPage(sp){const c=pbCfg(),ed=!!st.pxEd;let ids=pbIds(sp,c);
   if(ed)return '<div class="pbe-bar"><span class="pbe-add" data-a="pxAdd">'+PX_SV(PX_IC.plus)+'</span><small>Hold and drag. Drop on a space above to send a block there. Tap the size to change it.</small><span class="pbe-done" data-a="pxDone">Done</span></div><div class="pxg pb-ed" id="pxg">'+ids.map(id=>pbTile(id,c)).join('')+'</div><p class="px-arrl"><span class="px-in" data-a="pxAdd">Add blocks</span></p>';
   if(c.adapt){const B=pbBoost();ids=ids.filter(id=>B[id]).concat(ids.filter(id=>!B[id]))}
+  const vsw='<p class="px-arrl pbv-sw"><span class="pbv'+(c.view!=='t'?' on':'')+'" data-a="pxView" data-i="b">Blocks</span><span class="pbv'+(c.view==='t'?' on':'')+'" data-a="pxView" data-i="t">Tiles</span><i>·</i><span class="px-in" data-a="pxEdit">Edit</span></p>';
+  if(c.view==='t'){const op=st.pxOpen;return '<div class="pxg pb-tv" id="pxg">'+ids.map(id=>{if(id===op){let b=pbBlock(id,c,0);return b.replace('class="pxb ','class="pxb pb-open ').replace('>','><span class="pb-cls" data-a="pxTile" data-i="'+id+'" aria-label="Close"><i></i></span>')}return pbTileV(id,c)}).join('')+'</div>'+vsw}
   /* pack in order: a small block left alone on its row takes the full width, so there is never a hole */
   const sz=ids.map(id=>pbSize(id,c));let col=0,h='';ids.forEach((id,i)=>{let b=pbBlock(id,c,0);
     if(sz[i]==='s'){if(col===0&&sz[i+1]!=='s'){b=b.replace('class="pxb pb-s','class="pxb pb-s pb-full');col=0}else col=col?0:1}else col=0;h+=b});
-  return '<div class="pxg" id="pxg">'+h+'</div><p class="px-arrl"><span class="px-in" data-a="pxEdit">Edit blocks</span></p>'}
+  return '<div class="pxg" id="pxg">'+h+'</div>'+vsw}
+/* tiles view: small tiles with one live value; a tap opens the full block right there */
+function pbVal(id){try{let r=null;if(id.startsWith('t_')){const k=id.slice(2);r=PXT_ST[k]?PXT_ST[k]():null;return r?String(r[0]):''}
+  const G=()=>pbGrades();switch(id){
+    case 'next':{const e=pxUp(30)[0];return e?pbUntil(e):''}
+    case 'cards':return String(dueCards().length);case 'mist':return String(NXT.mDue().length);
+    case 'study':return pbHM([6,5,4,3,2,1,0].reduce((a,i)=>a+pbMin(pbDay(-i)),0));
+    case 'cont':{const id2=localStorage.getItem('p_lastL'),l=S.lessons.find(x=>x.id===id2);return l?pxLc(l).replace(/^Cours - /,''):''}
+    case 'week':return String(pxUp(10).length);case 'coming':return String(pxUp(28,['ds','colle','vt']).length);case 'recent':return String(pxPast().length);
+    case 'map':{const t=S.lessons.length;return t?Math.round(S.lessons.reduce((a,l)=>a+Math.max(0,pxLv(l)),0)/(t*4)*100)+'%':''}
+    case 'need':{const n=pxNeed()[0];return n?pxLc(n.l).replace(/^Cours - /,''):''}
+    case 'ready':return S.lessons.filter(l=>pxLv(l)>=4).length+'/'+S.lessons.length;
+    case 'chapters':return String(pxLessonsOf(pxCurSj()).length);case 'work':return String(S.tds.filter(t=>t.subj===pxCurSj()).length);
+    case 'session':{const o=pxSess();return o.i>=o.steps.length?'Done':o.steps.slice(o.i).reduce((a,x)=>a+x.m,0)+'′'}
+    case 'streak':{let n=0;for(let i=0;i<400;i++){if(pbMin(pbDay(-i))>0)n++;else if(i>0)break}return n+'d'}
+    case 'qcd':return String((S.progs||[]).filter(p=>p.date>=pbDay(-7)).reduce((a,p)=>a+((p.qc||[]).length),0));
+    case 'avg':{const g=G();return g.length?(g.reduce((a,x)=>a+x.g,0)/g.length).toFixed(1):''}
+    case 'last':{const g=G();return g.length?String(g[g.length-1].g):''}
+    case 'trend':{const g=G();if(g.length<2)return '';const d=g[g.length-1].g-g[g.length-2].g;return (d>=0?'+':'')+d.toFixed(1)}
+    case 'todo':return String(pbTodo().length);
+    case 'f_fx':return String(pbFx());case 'f_hy':return String(pbHy());case 'f_meth':return String(pbMe());case 'f_wr':{const w=jl('p_wrl',null);return w?w.n+'/20':''}}
+  }catch(e){}return ''}
+function pbTileV(id,c){const ic=pbIcon(id),v=pbVal(id);return '<div class="pxb pbt pbtv" data-a="pxTile" data-i="'+id+'" style="--c:'+ic[1]+'"><i class="pbt-ic">'+ic[0]+'</i>'+(v?'<span class="pbt-v">'+esc(v)+'</span>':'')+'<b>'+PXB[id][0]+'</b></div>'}
+A.pxView=v=>{const c=pbCfg();c.view=v==='t'?'t':'b';pbPut(c);st.pxOpen=null;vib(6);render('card')};
+A.pxTile=id=>{st.pxOpen=st.pxOpen===id?null:id;vib(6);render('card');if(st.pxOpen)setTimeout(()=>{const e=document.querySelector('.pxb.pb-open');if(e)e.scrollIntoView({block:'nearest',behavior:'smooth'})},40)};
 
 /* gallery: every block that is not on this page */
 A.pxAdd=()=>{const c=pbCfg(),sp=st.tab;c.show=c.show||[];const here=pbIds(sp,c);const L=Object.keys(PXB).filter(id=>!here.includes(id));
@@ -27031,9 +27083,18 @@ window.QST=(function(){
     let p=Notification.permission;if(p!=='granted'){try{p=await Notification.requestPermission()}catch(e){}}
     if(p!=='granted'){toast('Notifications are blocked in Settings → Notifications → Aether');return}localStorage.setItem('p_blkal','1');draw();toast('Block alerts on · while Aether is open or in the background')}
   function notify(t,b){if(localStorage.getItem('p_blkal')!=='1')return;try{navigator.serviceWorker.ready.then(r=>r.showNotification(t,{body:b,tag:'aether-blk',renotify:true,icon:'icon-192.png'})).catch(()=>{try{new Notification(t,{body:b})}catch(e){}})}catch(e){}}
-  function siri(){const base=location.origin+location.pathname,U=[['Start my next block','?do=start'],['I finished my block','?do=done'],['Add a task','?do=add&t=Text'],['Plan my week','?do=plan'],['Open Quest','?do=quest'],['Log a mistake','?do=err']];
-    openSheet('<h2>Siri and Shortcuts</h2><ol class="q-ol"><li>Open the <b>Shortcuts</b> app, tap <b>+</b>.</li><li>Add the action <b>Open URLs</b> and paste one link below. For "Add a task", replace Text with <b>Ask for Input</b>.</li><li>Name the shortcut, for example "Start my block". Then say "Hey Siri, start my block".</li></ol>'+
-      U.map(([n,q])=>'<div class="q-url"><span><b>'+n+'</b><small>'+E(base+q)+'</small></span><button class="q-lnk" data-u="'+E(base+q)+'">Copy</button></div>').join(''));
+  function siri(){let rp='';try{rp=inboxRepo()}catch(e){}const on=(()=>{try{return inboxOn()}catch(e){return false}})(),web='webapp://'+location.host+location.pathname,api='https://api.github.com/repos/'+rp+'/contents/inbox/';
+    const A=[['Start my block','start'],['Block done','done'],['Plan my week','plan'],['Open Quest','quest'],['Log a mistake','err']];
+    const cp=(lbl,v)=>'<div class="q-url"><span><b>'+lbl+'</b><small>'+E(v)+'</small></span><button class="q-lnk" data-u="'+E(v)+'">Copy</button></div>';
+    openSheet('<h2>Siri and Shortcuts</h2>'+
+      (on?'':'<p class="q-p" style="color:#ff9f43">Your inbox is off. Turn it on in Settings → Screen Time → Count apps by themselves (the same inbox your app-time shortcuts use).</p>')+
+      '<p class="q-p">A shortcut cannot pass anything to the Aether app on your Home Screen directly. So it drops a tiny file in your GitHub inbox, then opens Aether, which reads it at once.</p>'+
+      '<div class="pbg-h">Aether task</div><ol class="q-ol"><li><b>Ask for Input</b> · prompt "Which task?"</li><li><b>URL Encode</b> · Provided Input</li><li><b>Format Date</b> · Current Date · Custom <code>yyyy-MM-dd</code></li><li><b>Format Date</b> · Current Date · Custom <code>HHmmss</code></li>'+
+      '<li><b>Get Contents of URL</b> · paste the link below, then put the two dates and the URL Encoded Text where it says DAY, TIME and TASK. Method <b>PUT</b>. Headers: <b>Authorization</b> = <code>Bearer</code> + your token (the one in your app-time shortcuts). Request body JSON: <b>message</b> = <code>task</code>, <b>content</b> = <code>MQ==</code></li></ol>'+
+      cp('Task link',api+'DAY/TIME-t-TASK.json')+'<p class="q-p">No need to open Aether: the task appears the next time you do.</p>'+
+      '<div class="pbg-h">Actions</div><ol class="q-ol"><li>The two <b>Format Date</b> actions, as above.</li><li><b>Get Contents of URL</b> with the action link below (same PUT, headers and body).</li><li><b>Open URLs</b> · <code>'+E(web)+'</code></li></ol>'+
+      A.map(([n,a])=>cp(n,api+'DAY/TIME-a-'+a+'.json')).join('')+cp('Open Aether',web)+
+      '<p class="q-p">Name each shortcut with the phrase you will say, for example "Start my block". Avoid "Add a task": Siri keeps that one for Reminders.</p>');
     document.querySelectorAll('#sheet [data-u]').forEach(b=>b.onclick=async()=>{try{await navigator.clipboard.writeText(b.dataset.u);b.textContent='Copied';vib(8)}catch(e){toast(b.dataset.u)}})}
   function heroBlock(){const o=tbLoad(),now=new Date(),nowM=now.getHours()*60+now.getMinutes();return cal.filter(c=>c.date===iso()&&o.blocks[c.id]&&!o.blocks[c.id].done&&!o.blocks[c.id].x&&!o.blocks[c.id].prop&&(hm(c.endTime||c.time)||0)+30>nowM).sort((a,b)=>a.time.localeCompare(b.time))[0]}
   function url(){let q;try{q=new URLSearchParams(location.search)}catch(e){return}const a=q.get('do');if(!a)return;try{history.replaceState(null,'',location.pathname)}catch(e){}
@@ -27042,6 +27103,10 @@ window.QST=(function(){
       else if(a==='done'){const c=heroBlock();if(c){show('home');PWX.tick(c.id,document.body)}else toast('No block to tick')}
       else if(a==='add'){const t=(q.get('t')||'').trim();if(t&&t!=='Text'){tasks.push({id:uid(),text:t.slice(0,120),xp:20,due:iso()});sv();try{rTasks()}catch(e){}toast('Added · '+t.slice(0,40))}else{show('tasks');setTimeout(()=>editTask(),200)}}
       else if(a==='plan'){try{wpOpen()}catch(e){}}else if(a==='quest')open();else if(a==='err')errAdd()},1600)}
+  window.AETHERDO=a=>{try{closeSheet()}catch(e){}
+    if(a==='start'){const c=heroBlock();if(c){try{pwPlayBlock(c.id)}catch(e){}}else toast('No block left today')}
+    else if(a==='done'){const c=heroBlock();if(c){show('home');PWX.tick(c.id,document.body)}else toast('No block to tick')}
+    else if(a==='plan'){try{wpOpen()}catch(e){}}else if(a==='quest')open();else if(a==='err')errAdd()};
   let lastN={};
   setInterval(()=>{try{if(localStorage.getItem('p_blkal')!=='1')return;const o=tbLoad(),now=new Date(),nowM=now.getHours()*60+now.getMinutes();
     cal.forEach(c=>{const b=o.blocks[c.id];if(!b||c.date!==iso()||b.done||b.x||b.prop||!String(c.id).startsWith('tb-'))return;const s=hm(c.time)||0,e=hm(c.endTime||c.time)||0,t=String(c.title).replace(/^✓ /,'');
@@ -27688,7 +27753,7 @@ document.addEventListener('input',e=>{if(e.target.matches&&e.target.matches('.vr
 let tm;try{new MutationObserver(()=>{clearTimeout(tm);tm=setTimeout(all,30)}).observe(document.body,{childList:true,subtree:true})}catch(e){}
 window.addEventListener('resize',all);})();
 </script>
-<script>window.AETHER_BUILD='aether-v413';(function(){
+<script>window.AETHER_BUILD='aether-v415';(function(){
 async function chk(){try{if(!navigator.serviceWorker||location.protocol==='file:')return;const t=await (await fetch('sw.js?'+Date.now(),{cache:'no-store'})).text(),m=/CACHE\s*=\s*'([^']+)'/.exec(t);if(!m||m[1]===window.AETHER_BUILD)return;
  let g='';try{g=sessionStorage.getItem('aeth_upd')||''}catch(e){}if(g===m[1])return;try{sessionStorage.setItem('aeth_upd',m[1])}catch(e){}
  /* v373: install the new version in the background (only changed files download) instead of wiping everything; hard reset only if that stalls */
