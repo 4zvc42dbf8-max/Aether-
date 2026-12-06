@@ -2092,6 +2092,45 @@ html:not(#_):not(#__):not(#___) body :is(#htabs .ht,#tmode button,#fseg button,#
 #home.harr #htabs .hg{display:none}
 #home.harr #htabs .ht.arr-over{outline:2px solid var(--acc,#6aa4ff)}
 .harr-in{font:inherit;font-size:15px;font-weight:700;width:96px;padding:6px 10px;border-radius:10px;border:1px solid var(--acc,#6aa4ff);background:var(--surf);color:var(--text)}
+/* v406 Subjects map + Train runner */
+#pbody .px-key{float:right;display:inline-flex;align-items:center;gap:5px;font-size:11px;font-weight:600;letter-spacing:0;text-transform:none;color:var(--dim,var(--muted))}
+#pbody .px-key i{width:9px;height:9px;border-radius:3px;margin-left:6px;background:color-mix(in srgb,var(--text) 22%,transparent)}#pbody .px-key .k2{background:color-mix(in srgb,var(--text) 50%,transparent)}#pbody .px-key .k4{background:var(--text)}
+#pbody .px-map{display:flex;flex-direction:column;gap:10px;margin:0 4px}
+#pbody .px-mr{display:flex;align-items:center;gap:12px;padding:6px 0;border-radius:12px;transition:background .2s}
+#pbody .px-ml{flex:0 0 40px;font-size:15px;font-weight:800;color:var(--c);cursor:pointer;opacity:.75}
+#pbody .px-mr.on .px-ml{opacity:1;text-decoration:underline;text-underline-offset:5px;text-decoration-thickness:2px}
+#pbody .px-mc{flex:1;min-width:0;display:flex;flex-wrap:wrap;gap:5px}
+#pbody .px-mc i{display:grid;place-items:center;width:28px;height:28px;border-radius:8px;font-style:normal;font-size:11px;font-weight:700;color:color-mix(in srgb,var(--text) 55%,transparent);cursor:pointer;background:color-mix(in srgb,var(--c) 10%,transparent);transition:transform .15s}
+#pbody .px-mc i:active{transform:scale(.88)}
+#pbody .px-mc i.v-1{background:none;border:1.5px dashed color-mix(in srgb,var(--c) 40%,transparent)}
+#pbody .px-mc i.v1{background:color-mix(in srgb,var(--c) 28%,transparent);color:var(--text)}
+#pbody .px-mc i.v2{background:color-mix(in srgb,var(--c) 48%,transparent);color:var(--text)}
+#pbody .px-mc i.v3{background:color-mix(in srgb,var(--c) 72%,transparent);color:#fff}
+#pbody .px-mc i.v4{background:var(--c);color:#fff;box-shadow:0 0 12px -3px var(--c)}
+#pbody .px-mc em{font-size:13px;color:var(--dim,var(--muted));font-style:normal}
+#pbody .px-mr>b{flex:0 0 40px;text-align:right;font-size:14px;font-weight:750;font-variant-numeric:tabular-nums}
+#pbody .px-bk2{margin:0 0 10px}#pbody .px-bk2 b{font-size:17.5px}
+#pbody .px-cl{list-style:none;margin:0;padding:0}
+#pbody .px-cl li{display:flex;align-items:center;gap:14px;padding:12px 4px;border-bottom:1px solid var(--line);cursor:pointer}#pbody .px-cl li:last-child{border-bottom:0}
+#pbody .px-num{flex:0 0 26px;font-size:15px;font-weight:800;color:var(--c);font-variant-numeric:tabular-nums}
+#pbody .px-cl li>div{flex:1;min-width:0}#pbody .px-cl b{display:block;font-size:16px;font-weight:600}#pbody .px-cl small{font-size:13px;color:var(--muted)}
+#pbody .px-mtr{display:flex;gap:3px}#pbody .px-mtr i{width:5px;height:16px;border-radius:2px;background:color-mix(in srgb,var(--text) 12%,transparent)}#pbody .px-mtr i.on{background:var(--c)}
+#pbody .px-run{display:flex;gap:4px;margin:0 4px 20px}
+#pbody .px-run>div{min-width:0;display:flex;flex-direction:column;gap:6px}
+#pbody .px-run>div>i{height:10px;border-radius:5px;background:color-mix(in srgb,var(--c) 22%,transparent)}
+#pbody .px-run>div.ok>i{background:var(--c)}
+#pbody .px-run>div.cur>i{background:linear-gradient(90deg,var(--c),color-mix(in srgb,var(--c) 30%,transparent));box-shadow:0 0 14px -3px var(--c)}
+#pbody .px-run small{font-size:12px;font-weight:650;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#pbody .px-run .cur small{color:var(--text)}#pbody .px-run .ok small{text-decoration:line-through;color:var(--dim,var(--muted))}
+#pbody .px-run em{font-style:normal;font-size:11px;color:var(--dim,var(--muted));margin-top:-4px}
+#pbody .px-nextc{margin:0 4px 30px;padding:18px 0 0;border-top:1px solid var(--line)}
+#pbody .px-nextc small{font-size:12px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--c)}
+#pbody .px-nextc b{display:block;font-size:24px;font-weight:800;letter-spacing:-.025em;margin:4px 0}
+#pbody .px-nextc>p{margin:0 0 16px;font-size:15px;color:var(--muted)}
+#pbody .px-say{margin:0 4px;font-size:21px;line-height:1.6;font-weight:600;letter-spacing:-.01em}
+#pbody .px-say>.px-in{text-decoration:none;font-weight:750}
+#pbody .px-selw{position:relative;display:inline-block}
+#pbody .px-selw select{position:absolute;inset:0;width:100%;height:100%;opacity:0;font-size:16px;-webkit-appearance:none;appearance:none}
+#pbody .px-selw span{color:var(--acc,#6aa4ff);border-bottom:2px dotted color-mix(in srgb,var(--acc,#6aa4ff) 55%,transparent);padding-bottom:1px}
 /* ===== v402 Prépa, content-first (px-) ===== */
 #ptabs .px-bar{display:flex;align-items:center;gap:22px;padding:2px 6px 0;overflow-x:auto;scrollbar-width:none}
 #ptabs .px-bar::-webkit-scrollbar{display:none}
@@ -2210,6 +2249,39 @@ html:not(#_):not(#__):not(#___) body :is(#htabs .ht,#tmode button,#fseg button,#
 #pbody .px-jr ul li.ok>i{background:#30d158;border-color:#30d158}
 #pbody .px-jr ul b{font-size:15.5px;font-weight:600}#pbody .px-jr ul small{font-size:13px;color:var(--muted)}#pbody .px-jr ul li.px-stp{color:var(--acc,#6aa4ff);font-size:14.5px;font-weight:600;border-bottom:0}
 :root[data-theme="light"] #pbody .px-it:before{box-shadow:0 0 0 4px var(--bg)}
+/* v407: calm cards, small titles, small buttons */
+#pbody .px-sec,#pbody .px-lead,#pbody .px-book:not(.px-bk2),#pbody .px-arr .px-el{background:var(--surf);border:1px solid var(--line);border-radius:22px;padding:14px 16px;margin:0 0 12px!important;box-shadow:0 1px 0 rgba(255,255,255,.04) inset}
+#pbody .px-sec .px-h2{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin:0 0 10px!important;font-size:12px!important;letter-spacing:.09em!important}
+#pbody .px-h2r{font-size:12.5px;font-weight:600;letter-spacing:0;text-transform:none;color:var(--muted)}
+#pbody .px-sec .px-h2 .px-in{margin-left:auto;float:none!important}
+#pbody .px-lead small{font-size:11.5px!important}
+#pbody .px-lead .px-h1{font-size:20px!important;line-height:1.25!important;font-weight:750!important;letter-spacing:-.015em!important;margin:4px 0 4px!important}
+#pbody .px-lead p{font-size:14.5px!important}
+#pbody .px-book{border-left:0!important;padding:12px 14px!important;border-radius:22px!important;background:linear-gradient(90deg,color-mix(in srgb,var(--c) 14%,var(--surf)),var(--surf) 70%)!important}
+#pbody .px-book b{font-size:17px!important}#pbody .px-book p{font-size:13.5px!important}
+#pbody .px-bk2{background:none!important;border:0!important;padding:10px 0!important;border-radius:0!important;margin:0!important;border-bottom:1px solid var(--line)!important}#pbody .px-bk2:last-child{border-bottom:0!important}
+#pbody .px-bk2 .px-ring{width:44px;height:44px}#pbody .px-bk2 b{font-size:16px!important}
+#pbody .px-tline{padding-left:0}#pbody .px-tline:before{left:54px}#pbody .px-it:before{left:46px}#pbody .px-it time{flex:0 0 38px}
+#pbody .px-path li,#pbody .px-list li,#pbody .px-cl li,#pbody .px-sess li{padding-left:0;padding-right:0}
+#pbody .px-sum{margin:-4px 0 12px;font-size:14px;font-weight:600;color:var(--muted)}
+#pbody .px-map{margin:0;gap:8px}
+#pbody .px-key{float:none;display:flex;flex-wrap:wrap;align-items:center;margin-top:12px;gap:4px 6px;font-size:11.5px;color:var(--dim,var(--muted))}
+#pbody .px-key i{display:inline-block;width:9px;height:9px;border-radius:3px;margin-left:8px;background:var(--text)}#pbody .px-key i:first-child{margin-left:0}
+#pbody .px-key .k-1{background:none;border:1.2px dashed var(--line2)}#pbody .px-key .k1{background:color-mix(in srgb,var(--text) 25%,transparent)}#pbody .px-key .k3{background:color-mix(in srgb,var(--text) 60%,transparent)}
+#pbody .px-run{margin:2px 0 14px}#pbody .px-run>div>i{height:8px}
+#pbody .px-nextc{display:flex;align-items:center;gap:12px;margin:0;padding:12px 14px;border:0;border-radius:16px;background:color-mix(in srgb,var(--c) 10%,transparent)}
+#pbody .px-nextc>div{flex:1;min-width:0}#pbody .px-nextc b{font-size:16px!important;font-weight:700;margin:0!important;letter-spacing:-.01em}#pbody .px-nextc small{display:block;font-size:13px;font-weight:400;letter-spacing:0;text-transform:none;color:var(--muted);margin-top:2px}
+#pbody .px-pill{flex:none;display:inline-flex;align-items:center;height:34px;padding:0 16px;border-radius:17px;font-size:14.5px;font-weight:700;color:#fff;background:var(--c);cursor:pointer;transition:transform .15s}#pbody .px-pill:active{transform:scale(.94)}
+#pbody .px-foot{margin:10px 2px 0;font-size:13.5px;color:var(--muted)}#pbody .px-foot i{font-style:normal;margin:0 8px;opacity:.5}#pbody .px-foot .px-in{text-decoration:none}
+#pbody .px-say{margin:0;font-size:17px;line-height:1.7}
+#pbody .px-idx{margin:0!important;font-size:14.5px;line-height:1.95}
+#pbody .px-avg{display:flex;align-items:baseline;gap:4px;margin:0 0 12px}#pbody .px-avg b{font-size:34px;font-weight:800;letter-spacing:-.03em}#pbody .px-avg span{color:var(--muted);font-weight:600}
+#pbody .px-bars{margin:0!important}
+#pbody .px-arrl{margin:2px 0 18px}
+#pbody .px-arr .px-el{padding:0 16px}#pbody .px-arr .px-e{background:none}#pbody .px-arr .px-e:last-child{border-bottom:0}
+#pbody .px-arr .px-arrh b{font-size:20px}#pbody .px-ad{background:var(--surf);border:1px solid var(--line)!important;border-radius:22px;padding:12px 16px;margin:0 0 12px}
+#pbody .px-shd{background:var(--surf);border:1px solid var(--line);border-radius:22px;padding:14px 16px;margin:0 0 12px}
+#pbody .px-note{border-radius:16px!important;border-left:0!important}
 :root[data-theme="light"] #sheet .tn-tm button{background:rgba(0,0,0,.55)}
 :root[data-theme="light"] #sheet .tn-seg button.on{background:#fff;box-shadow:0 2px 8px -2px rgba(0,0,0,.2)}
 .ev-go{background:linear-gradient(120deg,rgba(255,69,58,.18),rgba(255,159,67,.1))!important}
@@ -13546,20 +13618,16 @@ function pxsCont(){let ll=null;try{const id=localStorage.getItem('p_lastL');ll=S
   return '<article class="px-book" data-a="pxL" data-i="'+ll.id+'" style="--c:'+C.sc(ll.subj)+'">'+pxRing(+ll.prog||0,4,pxNum(ll)?String(pxNum(ll)).padStart(2,'0'):pxCode(ll.subj))+'<div><small>Continue · '+esc(pxLc(ll))+'</small><b>'+esc(ll.title)+'</b><p>Next: '+esc(pxStep(ll))+'</p></div></article>'}
 function pxsWeek(){return '<section class="px-sec"><div class="px-h2">This week</div>'+pxTl(pxUp(10),{empty:'No colle or exam in the next ten days.'})+'</section>'}
 function pxsAsk(){try{return window.__askCard?window.__askCard():''}catch(e){return ''}}
-function pxsNowIdx(){return '<p class="px-idx">'+[pxOff('map')?'':pxIn('Week map','tab','map'),pxOff('boards')?'':pxIn('Boards','tab','boards'),pxIn('Full plan','tab','today'),pxIn('Add a lesson','qaLesson'),pxIn('Add a programme','qaProg')].filter(Boolean).join('<i>·</i>')+'</p>'}
+function pxsNowIdx(){return '<section class="px-sec"><div class="px-h2">Shortcuts</div><p class="px-idx">'+[pxOff('map')?'':pxIn('Week map','tab','map'),pxOff('boards')?'':pxIn('Boards','tab','boards'),pxIn('Full plan','tab','today'),pxIn('Add a lesson','qaLesson'),pxIn('Add a programme','qaProg')].filter(Boolean).join('<i>·</i>')+'</p></section>'}
 /* SUBJECTS */
 function pxsSjHead(){const ks=pxSubjs(),sj=pxCurSj(),c=C.sc(sj),L=S.lessons.filter(l=>l.subj===sj).sort((a,b)=>pxNum(a)-pxNum(b));
   const ready=L.filter(l=>(+l.prog||0)>=4).length,nx=pxUp(30,['colle','ds']).find(e=>e.subj===sj),mo=mistOpen(sj).length;
   return '<nav class="px-sj">'+ks.map(k=>'<span role="tab" tabindex="0" class="'+(k===sj?'on':'')+'" data-a="pxSj" data-i="'+k+'" style="--c:'+C.sc(k)+'">'+pxCode(k)+'</span>').join('')+'</nav>'+
     '<div class="px-shd" style="--c:'+c+'"><div class="px-h1">'+esc(SUBJ[sj].n)+'</div><div class="px-mstrip">'+(L.length?L.map(l=>'<i class="p'+(l.status==='done'?(+l.prog||0):'x')+'" title="'+esc(l.title)+'"></i>').join(''):'<i class="px"></i>')+'</div><p>'+ready+' of '+L.length+' chapter'+(L.length===1?'':'s')+' colle-ready'+(mo?' · '+pxIn(mo+' open mistake'+(mo>1?'s':''),'tab','mists'):'')+(nx?' · '+pxIn(pxKind(nx)+' '+pxDays(nx.date).toLowerCase(),'evOpen',nx.id):'')+'</p></div>'}
-function pxsChapters(){const sj=pxCurSj(),c=C.sc(sj),L=S.lessons.filter(l=>l.subj===sj).sort((a,b)=>pxNum(a)-pxNum(b)||String(a.date||'').localeCompare(String(b.date||'')));
-  return '<section class="px-sec"><div class="px-h2">Chapters'+pxIn('Add','qaLesson',null,' style="float:right"')+'</div>'+(L.length?'<ol class="px-path" style="--c:'+c+'">'+L.map(l=>{const p=+l.prog||0,rd=l.status==='done',nt=(()=>{try{return lessonTDs(l).length}catch(e){return 0}})(),nm=S.mist.filter(m=>!m.done&&m.lid===l.id).length;
-    const meta=[rd?PXL[p]:'Not read yet',nt?nt+' TD':'',nm?'<span class="px-r">'+nm+' mistake'+(nm>1?'s':'')+'</span>':''].filter(Boolean).join(' · ');
-    return '<li class="'+(rd?'p'+p:'px0')+'" data-a="pxL" data-i="'+l.id+'"><span class="px-nd">'+(pxNum(l)||'')+'</span><div><b>'+esc(l.title)+'</b><small>'+meta+'</small></div></li>'}).join('')+'</ol>':'<p class="px-quiet">No chapter yet. '+pxIn('Add your first lesson','qaLesson')+'.</p>')+'</section>'}
 function pxsWork(){const sj=pxCurSj(),c=C.sc(sj),T=S.tds.filter(t=>t.subj===sj).sort((a,b)=>String(b.date||'').localeCompare(String(a.date||''))).slice(0,5);if(!T.length)return '';
   return '<section class="px-sec"><div class="px-h2">TD, DM and exercises'+pxIn('All','tab','work',' style="float:right"')+'</div><ul class="px-list">'+T.map(t=>{let cd='';try{cd=DOC.code(t)}catch(e){}const n=(t.exos||[]).length,dn=(t.exos||[]).filter(e=>e.done).length;
     return '<li data-a="pxT" data-i="'+t.id+'" style="--c:'+c+'"><div><small>'+esc(cd)+'</small><b>'+esc(t.title||'TD')+'</b></div>'+(n?'<span class="px-frac"><span class="px-rd"><i style="width:'+Math.round(dn/n*100)+'%"></i></span>'+dn+'/'+n+'</span>':'')+'</li>'}).join('')+'</ul></section>'}
-function pxsAcross(){return '<div class="px-idxh">Across subjects</div><p class="px-idx">'+['lcs','vcs','mths','mists','cards','und','teach','lit','tp'].filter(k=>!pxOff(k)).map(k=>pxIn(k==='lcs'?'Completed courses':k==='vcs'?'Visual courses':TLAB[k],'tab',k)).join('<i>·</i>')+'</p>'}
+function pxsAcross(){return '<section class="px-sec"><div class="px-h2">Across subjects</div><p class="px-idx">'+['lcs','vcs','mths','mists','cards','und','teach','lit','tp'].filter(k=>!pxOff(k)).map(k=>pxIn(k==='lcs'?'Completed courses':k==='vcs'?'Visual courses':TLAB[k],'tab',k)).join('<i>·</i>')+'</p></section>'}
 /* TRAIN */
 function pxsSession(){let dc=0,md=0;try{dc=dueCards().length}catch(e){}try{md=NXT.mDue().length}catch(e){}
   const S1=[];if(md)S1.push(['data-nx="mfirst"',Math.min(20,md*6),'Redo '+md+' mistake'+(md>1?'s':''),'They come back until you get them right','#ff453a']);
@@ -13578,17 +13646,65 @@ const pxsWays=k=>()=>{const g=PX_WAYS[k];const L=g[1].filter(x=>!(x[0]==='tab'&&
 /* RESULTS */
 function pxsOverview(){const G={};cal.forEach(e=>{if((e.kind!=='ds'&&e.kind!=='colle')||!e.subj)return;const x=(e.kind==='ds'?S.exams:S.colles)[e.id];if(!x||x.grade==null||x.grade==='')return;(G[e.subj]=G[e.subj]||[]).push(+x.grade)});
   const ks=Object.keys(G),all=[].concat(...Object.values(G)),av=all.length?all.reduce((a,b)=>a+b,0)/all.length:null,m=k=>G[k].reduce((x,y)=>x+y,0)/G[k].length;
-  return '<div class="px-lead"><small>Results</small><div class="px-h1">'+(av!=null?'Average '+av.toFixed(1)+'/20.':'No grade yet.')+'</div><p>'+(av!=null?all.length+' marks across '+ks.length+' subject'+(ks.length>1?'s':'')+'.':'Your marks from DS and colles will show here.')+'</p></div>'+
-    (ks.length?'<div class="px-bars">'+ks.sort((a,b)=>m(b)-m(a)).map(k=>'<div style="--c:'+C.sc(k)+'"><span>'+pxCode(k)+'</span><i><i style="width:'+(m(k)/20*100).toFixed(1)+'%"></i></i><b>'+m(k).toFixed(1)+'</b></div>').join('')+'</div>':'')}
+  return '<section class="px-sec"><div class="px-h2">Average<span class="px-h2r">'+(av!=null?all.length+' mark'+(all.length>1?'s':''):'')+'</span></div>'+(av!=null?'<div class="px-avg"><b>'+av.toFixed(1)+'</b><span>/20</span></div><div class="px-bars">'+ks.sort((a,b)=>m(b)-m(a)).map(k=>'<div style="--c:'+C.sc(k)+'"><span>'+pxCode(k)+'</span><i><i style="width:'+(m(k)/20*100).toFixed(1)+'%"></i></i><b>'+m(k).toFixed(1)+'</b></div>').join('')+'</div>':'<p class="px-quiet">Your marks from DS and colles will show here.</p>')+'</section>'}
 const pxPast=()=>{const td=iso();return cal.filter(e=>(e.kind==='ds'||e.kind==='colle')&&e.date<td&&e.date>=iso(addD(new Date(),-21))).sort((a,b)=>b.date.localeCompare(a.date)).slice(0,6)};
 function pxsRecent(){const P=pxPast();return P.length?'<section class="px-sec"><div class="px-h2">Recently</div>'+pxTl(P,{past:1})+'</section>':''}
 function pxsNext(){return '<section class="px-sec"><div class="px-h2">Next</div>'+pxTl(pxUp(28,['ds','colle','vt']),{empty:'Nothing in the next four weeks.'})+'</section>'}
-function pxsResIdx(){return '<p class="px-idx">'+['exams','colles','grades','dbf'].filter(k=>!pxOff(k)).map(k=>pxIn(k==='dbf'?'Debriefs':TLAB[k],'tab',k)).join('<i>·</i>')+'</p>'}
+function pxsResIdx(){return '<section class="px-sec"><div class="px-h2">More</div><p class="px-idx">'+['exams','colles','grades','dbf'].filter(k=>!pxOff(k)).map(k=>pxIn(k==='dbf'?'Debriefs':TLAB[k],'tab',k)).join('<i>·</i>')+'</p></section>'}
 
+/* ---------- v406 SUBJECTS: every chapter of every subject on one map ---------- */
+const pxLv=l=>l.status==='done'?(+l.prog||0):-1;
+const pxLessonsOf=k=>S.lessons.filter(l=>l.subj===k).sort((a,b)=>pxNum(a)-pxNum(b)||String(a.date||'').localeCompare(String(b.date||'')));
+function pxNeed(){const out=[];S.lessons.forEach(l=>{const lv=pxLv(l),nm=S.mist.filter(m=>!m.done&&m.lid===l.id).length,ev=pxUp(10,['colle','ds']).find(e=>e.subj===l.subj);
+    const dd=ev?Math.max(0,Math.round((D(ev.date)-D(iso()))/864e5)):99;let sc=(4-Math.max(lv,0))*2+nm*1.5+(dd<99?Math.max(0,8-dd):0)+(lv<0&&dd<99?3:0);
+    const why=[ev?pxKind(ev)+' '+pxDays(ev.date).toLowerCase():'',lv<0?'not read yet':PXL[lv],nm?nm+' open mistake'+(nm>1?'s':''):''].filter(Boolean).join(' · ');
+    out.push({l,sc,why})});return out.sort((a,b)=>b.sc-a.sc)}
+function pxsSjLead(){return ''}
+function pxsMap(){const ks=pxSubjs(),sel=pxCurSj(),act=ks.filter(k=>pxLessonsOf(k).length);
+  const r=k=>{const L=pxLessonsOf(k);return L.length?L.reduce((a,l)=>a+Math.max(0,pxLv(l)),0)/(L.length*4):0},srt=act.slice().sort((a,b)=>r(b)-r(a)),rd=S.lessons.filter(l=>pxLv(l)>=4).length;
+  const sum=act.length>1&&r(srt[0])!==r(srt[srt.length-1])?'<span style="color:'+C.sc(srt[0])+'">'+pxCode(srt[0])+'</span> strongest · <span style="color:'+C.sc(srt[srt.length-1])+'">'+pxCode(srt[srt.length-1])+'</span> needs you most':'';
+  return '<section class="px-sec"><div class="px-h2">Map<span class="px-h2r">'+rd+'/'+S.lessons.length+' colle-ready</span></div>'+(sum?'<p class="px-sum">'+sum+'</p>':'')+'<div class="px-map">'+ks.map(k=>{const L=pxLessonsOf(k),c=C.sc(k),pc=Math.round(r(k)*100);
+    return '<div class="px-mr'+(k===sel?' on':'')+'" style="--c:'+c+'"><span class="px-ml" data-a="pxSj" data-i="'+k+'">'+pxCode(k)+'</span><div class="px-mc">'+(L.length?L.map(l=>'<i class="v'+pxLv(l)+'" data-a="pxL" data-i="'+l.id+'" title="'+esc(pxLc(l)+' · '+l.title)+'">'+(pxNum(l)||'')+'</i>').join(''):'<em>no chapter yet</em>')+'</div><b>'+(L.length?pc+'%':'')+'</b></div>'}).join('')+'</div><div class="px-key"><i class="k-1"></i>not read<i class="k1"></i>read<i class="k3"></i>learned<i class="k4"></i>colle-ready</div></section>'}
+function pxsFocus(){const N=pxNeed().slice(0,3);if(!N.length)return '';
+  return '<section class="px-sec"><div class="px-h2">Needs you</div>'+N.map(x=>{const l=x.l;return '<article class="px-book px-bk2" data-a="pxL" data-i="'+l.id+'" style="--c:'+C.sc(l.subj)+'">'+pxRing(Math.max(0,pxLv(l)),4,pxNum(l)?String(pxNum(l)).padStart(2,'0'):pxCode(l.subj))+'<div><small>'+esc(pxLc(l))+'</small><b>'+esc(l.title)+'</b><p>'+esc(x.why)+'</p></div></article>'}).join('')+'</section>'}
+function pxsChapters(){const sj=pxCurSj(),c=C.sc(sj),L=pxLessonsOf(sj);
+  return '<section class="px-sec"><div class="px-h2" style="color:'+c+'">'+esc(SUBJ[sj].n)+' chapters'+pxIn('Add','qaLesson',null,' style="float:right"')+'</div>'+(L.length?'<ul class="px-cl" style="--c:'+c+'">'+L.map(l=>{const lv=pxLv(l),nm=S.mist.filter(m=>!m.done&&m.lid===l.id).length;
+    return '<li data-a="pxL" data-i="'+l.id+'"><span class="px-num">'+(pxNum(l)?String(pxNum(l)).padStart(2,'0'):'·')+'</span><div><b>'+esc(l.title)+'</b><small>'+(lv<0?'Not read yet':PXL[lv])+(nm?' · <span class="px-r">'+nm+' mistake'+(nm>1?'s':'')+'</span>':'')+'</small></div><span class="px-mtr">'+[1,2,3,4].map(i=>'<i'+(i<=lv?' class="on"':'')+'></i>').join('')+'</span></li>'}).join('')+'</ul>':'<p class="px-quiet">No chapter yet in '+esc(SUBJ[sj].n)+'.</p>')+'</section>'}
+
+/* ---------- v406 TRAIN: one session that runs step by step, or pick exactly what to work on ---------- */
+const PXT='p_trs';
+function pxBuildSess(){let dc=0,md=0;try{dc=dueCards().length}catch(e){}try{md=NXT.mDue().length}catch(e){}const S1=[];
+  if(md)S1.push({nx:'mfirst',m:Math.min(20,md*6),t:'Mistakes',l:'Redo '+md+' mistake'+(md>1?'s':''),s:'They come back until you get them right',c:'#ff453a'});
+  if(dc)S1.push({a:'tab',i:'cards',m:Math.max(3,Math.min(20,Math.round(dc/3))),t:'Cards',l:dc+' cards due',s:'Spaced repetition',c:TICO.cards[0]});
+  const wk=S.lessons.filter(l=>l.status==='done').sort((a,b)=>(+a.prog||0)-(+b.prog||0)||String(b.date||'').localeCompare(String(a.date||'')))[0];
+  if(wk)S1.push({a:'lessonQuiz',i:wk.id,m:10,t:'Quiz',l:'Quiz on '+pxLc(wk),s:wk.title+' · your weakest chapter',c:C.sc(wk.subj)});
+  const co=pxUp(7,['colle']).find(e=>e.subj);if(co&&!pxOff('sim'))S1.push({a:'tab',i:'sim',m:20,t:'Colle',l:'Colle simulation · '+pxCode(co.subj),s:'Before your colle '+pxDays(co.date).toLowerCase(),c:TICO.sim[0]});
+  if(S1.length<2)S1.push({a:'pxMix',m:15,t:'Mixed',l:'Mixed session',s:'Several chapters shuffled',c:'#6a8dff'});
+  return{d:iso(),steps:S1,i:0,go:0}}
+function pxSess(){let o=jl(PXT,null);if(!o||o.d!==iso()||!o.go){o=pxBuildSess();try{localStorage.setItem(PXT,JSON.stringify(o))}catch(e){}}return o}
+function pxsSession(){const o=pxSess(),St=o.steps,tot=St.reduce((a,x)=>a+x.m,0),left=St.slice(o.i).reduce((a,x)=>a+x.m,0),cur=St[o.i],done=o.i>=St.length;
+  let h='<section class="px-sec"><div class="px-h2">Tonight<span class="px-h2r">'+(done?'done':o.go?'step '+(o.i+1)+' of '+St.length+' · '+left+' min left':tot+' min')+'</span></div>';
+  h+='<div class="px-run">'+St.map((x,j)=>'<div class="'+(j<o.i?'ok':j===o.i&&!done?'cur':'')+'" style="--c:'+x.c+';flex:'+x.m+'"><i></i><small>'+esc(x.t)+' · '+x.m+'′</small></div>').join('')+'</div>';
+  if(cur)h+='<div class="px-nextc" style="--c:'+cur.c+'"><div><b>'+esc(cur.l)+'</b><small>'+esc(cur.s)+'</small></div><span class="px-pill" data-a="pxRun" role="button">'+(o.go?'Continue':'Start')+'</span></div><p class="px-foot">'+pxIn('Skip','pxSkip')+(o.go?'<i>·</i>'+pxIn('Start over','pxSessNew'):'')+'</p>';
+  else h+='<p class="px-foot">All done for tonight. '+pxIn('Build another','pxSessNew')+'</p>';
+  return h+'</section>'}
+const PX_MODES=[['quiz','a quiz'],['cards','flashcards'],['xq','an exercise quiz'],['hy','hypothesis questions'],['fx','the formula sheet'],['wr','checking my writing'],['ex','explaining it back']];
+function pxsCompose(){const L=S.lessons.filter(l=>l.status==='done');if(!L.length)return '';const ks=pxSubjs();let pick=jl('p_trp',{});
+  const def=(pxNeed().find(x=>x.l.status==='done')||{l:L[0]}).l,lid=L.some(l=>l.id===pick.l)?pick.l:def.id,md=PX_MODES.some(m=>m[0]===pick.m)?pick.m:'quiz';
+  return '<section class="px-sec"><div class="px-h2">Or choose</div><p class="px-say">Work on <span class="px-selw"><select id="px-trl" aria-label="Chapter">'+ks.filter(k=>L.some(l=>l.subj===k)).map(k=>'<optgroup label="'+esc(SUBJ[k].n)+'">'+pxLessonsOf(k).filter(l=>l.status==='done').map(l=>'<option value="'+l.id+'"'+(l.id===lid?' selected':'')+'>'+esc(pxLc(l))+' · '+esc(l.title)+'</option>').join('')+'</optgroup>').join('')+'</select><span>'+esc(pxLc(S.lessons.find(l=>l.id===lid)))+'</span></span> with <span class="px-selw"><select id="px-trm" aria-label="How">'+PX_MODES.map(m=>'<option value="'+m[0]+'"'+(m[0]===md?' selected':'')+'>'+m[1]+'</option>').join('')+'</select><span>'+PX_MODES.find(m=>m[0]===md)[1]+'</span></span>. '+pxIn('Go','pxCompose')+'</p></section>'}
+function pxsTools(){const T=[['tab','cards','Cards'],['tab','qcd','Questions de cours'],['tab','sim','Colle simulator'],['tab','oral','Oral'],['tab','cfr','Colle FR'],['tab','work','TD and exercises'],['tab','phub','Drills'],['tab','tests','Tests'],['tab','circ','Circuits'],['tab','calc','Mental calculation'],['tab','py','Python'],['pxMix',null,'Mixed session'],['pxMeth',null,'Methods notebook'],['pxWr',null,'Check my writing']].filter(x=>!(x[0]==='tab'&&pxOff(x[1])));
+  return '<section class="px-sec"><div class="px-h2">Everything else</div><p class="px-idx">'+T.map(x=>pxIn(x[2],x[0],x[1])).join('<i>·</i>')+'</p></section>'}
+A.pxRun=()=>{const o=pxSess(),x=o.steps[o.i];if(!x)return;o.go=1;o.i++;try{localStorage.setItem(PXT,JSON.stringify(o))}catch(e){}
+  if(x.nx){const t=document.createElement('span');t.dataset.nx=x.nx;document.body.appendChild(t);t.click();t.remove()}else if(A[x.a])A[x.a](x.i)};
+A.pxSkip=()=>{const o=pxSess();o.go=1;o.i++;try{localStorage.setItem(PXT,JSON.stringify(o))}catch(e){}render('card')};
+A.pxSessNew=()=>{try{localStorage.removeItem(PXT)}catch(e){}render('card')};
+A.pxCompose=()=>{const l=($('px-trl')||{}).value,m=($('px-trm')||{}).value;if(!l)return;try{localStorage.setItem('p_trp',JSON.stringify({l,m}))}catch(e){}
+  ({quiz:()=>A.lessonQuiz(l),cards:()=>A.makeCards(l),xq:()=>A.lessonXQ(l),hy:()=>A.pxHy(l),fx:()=>A.pxFx(l),wr:()=>A.pxWrL(l),ex:()=>A.pxExpl()}[m]||(()=>{}))()};
+document.addEventListener('change',e=>{const s=e.target;if(!s||!s.closest||!s.closest('.px-selw'))return;const o=s.options[s.selectedIndex];s.nextElementSibling.textContent=s.id==='px-trl'?String(o.textContent).split(' · ')[0]:o.textContent;try{const p=jl('p_trp',{});p[s.id==='px-trl'?'l':'m']=s.value;localStorage.setItem('p_trp',JSON.stringify(p))}catch(_){}});
 /* registry: id → [name, home space, render, fixed (stays on top of its home space), context-bound (cannot leave its space)] */
 const PXS={lead:['Headline','x_now',pxsLead,1,1],cont:['Continue','x_now',pxsCont],week:['This week','x_now',pxsWeek],ask:['Ask my course','x_now',pxsAsk],nowidx:['Shortcuts','x_now',pxsNowIdx],
-  sjhead:['Subject','x_lib',pxsSjHead,1,1],chapters:['Chapters','x_lib',pxsChapters,0,1],work:['TD, DM and exercises','x_lib',pxsWork,0,1],across:['Across subjects','x_lib',pxsAcross],
-  session:['Tonight\'s session','x_tr',pxsSession],rem:['Remember','x_tr',pxsWays('rem')],loud:['Out loud','x_tr',pxsWays('loud')],solve:['Solve','x_tr',pxsWays('solve')],write:['Write','x_tr',pxsWays('write')],
+  sjlead:['Headline','x_lib',pxsSjLead,1,1],map:['Map','x_lib',pxsMap],focus:['Needs you','x_lib',pxsFocus],chapters:['Chapters of the open subject','x_lib',pxsChapters,0,1],work:['TD, DM and exercises','x_lib',pxsWork,0,1],across:['Across subjects','x_lib',pxsAcross],
+  session:['Tonight\'s session','x_tr',pxsSession],compose:['Or choose','x_tr',pxsCompose],tools:['Everything else','x_tr',pxsTools],
   overview:['Overview','x_res',pxsOverview],recent:['Recently','x_res',pxsRecent],next:['Next','x_res',pxsNext],residx:['Shortcuts','x_res',pxsResIdx]};
 const pxHome=(id,c)=>{const d=PXS[id];if(d[4])return d[1];const a=(c||pxCfg()).at[id];return a&&PX_SP.some(x=>x[0]===a)?a:d[1]};
 /* adaptive: what matters right now rises (only when "Adapt to the moment" is on) */
@@ -27154,7 +27270,7 @@ document.addEventListener('input',e=>{if(e.target.matches&&e.target.matches('.vr
 let tm;try{new MutationObserver(()=>{clearTimeout(tm);tm=setTimeout(all,30)}).observe(document.body,{childList:true,subtree:true})}catch(e){}
 window.addEventListener('resize',all);})();
 </script>
-<script>window.AETHER_BUILD='aether-v405';(function(){
+<script>window.AETHER_BUILD='aether-v407';(function(){
 async function chk(){try{if(!navigator.serviceWorker||location.protocol==='file:')return;const t=await (await fetch('sw.js?'+Date.now(),{cache:'no-store'})).text(),m=/CACHE\s*=\s*'([^']+)'/.exec(t);if(!m||m[1]===window.AETHER_BUILD)return;
  let g='';try{g=sessionStorage.getItem('aeth_upd')||''}catch(e){}if(g===m[1])return;try{sessionStorage.setItem('aeth_upd',m[1])}catch(e){}
  /* v373: install the new version in the background (only changed files download) instead of wiping everything; hard reset only if that stalls */
