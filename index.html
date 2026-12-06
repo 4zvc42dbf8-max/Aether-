@@ -4239,7 +4239,13 @@ html:not(#_) body :is(.addf,.pmini){border-radius:999px!important;background:col
 html[data-theme="light"]:not(#_) body :is(.card,.q-card):not([style*="background"]):not(.ds):not(.hero):not(.lazycard){background:#fff!important}
 html[data-theme="light"]:not(#_):not(#__) body :is(.seg2,.seg3,.hb-seg):not(#cseg)>button.on{background:#fff!important;box-shadow:0 2px 8px -2px rgba(0,0,0,.2)!important}
 </style>
-<style id="v411tasks">html:not(#_) body .tk-sadd input:focus,html:not(#_) body .tk-add input:focus{outline:none!important;box-shadow:none!important;border-color:transparent!important}html:not(#_) body .tk-sadd input:focus{border-bottom:1px solid var(--c)!important}#tasks #tsortb{display:none!important}html:not(#_):not(#__) body #tmode [data-m=rem]{display:none!important}/* ===== v411 Tasks ===== */
+<style id="v411tasks">html:not(#_):not(#__) body .tk-add input{border:0!important;background:none!important;box-shadow:none!important;outline:none!important;margin:0!important;min-height:0!important}.tk-ord{display:inline-flex;align-items:center;gap:4px;margin:0 4px 10px;padding:3px;border-radius:11px;background:color-mix(in srgb,var(--text) 7%,transparent);font-size:12.5px}
+.tk-ord span{padding:0 6px 0 8px;color:var(--muted);font-weight:600}
+.tk-ord b{padding:5px 11px;border-radius:8px;font-weight:650;color:var(--muted);cursor:pointer}.tk-ord b.on{background:var(--surf2,#2a2e3b);color:var(--text)}
+.tk-top{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 0 10px}.tk-top .tk-ord{margin:0}.tk-top .px-in{font-size:14px;color:var(--acc,#6aa4ff);font-weight:600;cursor:pointer}
+.tk-g{display:flex;align-items:center;gap:7px;padding:12px 2px 2px;font-size:12px;font-weight:800;color:var(--c);letter-spacing:.02em}.tk-g i{width:7px;height:7px;border-radius:50%;background:var(--c)}.tk-g em{font-style:normal;font-weight:600;color:var(--muted);margin-left:auto}
+.tk-g+.tk-r{border-top:0!important}
+html:not(#_) body .tk-sadd input:focus,html:not(#_) body .tk-add input:focus{outline:none!important;box-shadow:none!important;border-color:transparent!important}html:not(#_) body .tk-sadd input:focus{border-bottom:1px solid var(--c)!important}#tasks #tsortb{display:none!important}html:not(#_):not(#__) body #tmode [data-m=rem]{display:none!important}/* ===== v411 Tasks ===== */
 #tasks>.card:first-child{display:none!important}
 #tasks.tk2>.card:nth-child(2){background:none!important;border:0!important;box-shadow:none!important;padding:0!important}
 #tasks.tk2 #tlbl,#tasks.tk2 #tsortb,#tasks.tk2 #thint,#tasks.tk2 #tfrow{display:none!important}
@@ -4284,7 +4290,10 @@ html[data-theme="light"]:not(#_):not(#__) body :is(.seg2,.seg3,.hb-seg):not(#cse
 .tk-dn i{flex:none;width:22px;height:22px;border-radius:50%;background:#30d158;position:relative}.tk-dn i:after{content:'';position:absolute;left:8px;top:4px;width:5px;height:10px;border:solid #fff;border-width:0 2px 2px 0;transform:rotate(45deg)}
 .tk-dn s{flex:1;color:var(--muted);font-size:15px}.tk-dn em{font-style:normal;font-size:12.5px;color:var(--acc,#6aa4ff);font-weight:600}
 .tk-new{margin:0 4px 10px;text-align:right;font-size:14px}.tk-new .px-in{color:var(--acc,#6aa4ff);font-weight:600;cursor:pointer}
-</style><style id="v412wp">/* v412 week plan: compact checks, move-only bar, length line */
+</style><style id="v412wp">.qol-r{display:flex!important;align-items:center;gap:12px;width:100%;text-align:left}.qol-r>span{flex:1;min-width:0}.qol-r b{display:block;font-size:16px;font-weight:600}.qol-r small{display:block;font-size:12.5px;color:var(--muted);margin-top:2px}
+.qol-sw{position:relative;flex:none;width:51px;height:31px;border-radius:16px;background:color-mix(in srgb,var(--text) 16%,transparent);transition:background .25s}.qol-sw:after{content:'';position:absolute;top:2px;left:2px;width:27px;height:27px;border-radius:50%;background:#fff;box-shadow:0 2px 6px rgba(0,0,0,.3);transition:transform .25s}.qol-sw.on{background:#30d158}.qol-sw.on:after{transform:translateX(20px)}
+.qol-n{font-size:13px;line-height:1.45;color:var(--muted);margin:14px 6px 4px}
+/* v412 week plan: compact checks, move-only bar, length line */
 .wpc2{display:flex;align-items:center;gap:6px;margin:0 0 12px;overflow-x:auto;scrollbar-width:none;padding:2px 0}.wpc2::-webkit-scrollbar{display:none}
 .wpc2>svg{flex:none;width:16px;height:16px;fill:none;stroke:#ff9f43;stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
 .wpc2-c{flex:none;border:0;border-radius:999px;padding:4px 10px;font:inherit;font-size:12px;font-weight:650;white-space:nowrap;color:#ff9f43;background:color-mix(in srgb,#ff9f43 14%,transparent)}
@@ -27087,7 +27096,7 @@ window.QST=(function(){
     try{if(!localStorage.getItem('p_qst_hdr')){let l=J('p_hdr2',null);if(Array.isArray(l)){if(!l.includes('qstbtn'))l.unshift('qstbtn');W('p_hdr2',l)}localStorage.setItem('p_qst_hdr','1')}}catch(e){}
     card();bossPay();url()}
   setTimeout(boot,1800);setInterval(()=>{const hm0=document.getElementById('home');if(hm0&&hm0.offsetParent!==null&&!document.hidden){card();bossPay()}},60000);
-  return{open,close,card,draw,errAdd,drill,explain,colle,recap,nextB,boss,dsMode,sleepS,radar,monthStats,weekly,drop,lootUse,badgesOn,badgeCheck,mastered,bossSvg,attack,bestiary,imps};
+  return{open,close,card,draw,errAdd,drill,explain,colle,recap,nextB,boss,dsMode,sleepS,radar,monthStats,weekly,drop,lootUse,badgesOn,badgeCheck,mastered,bossSvg,attack,bestiary,imps,siri,alerts};
 })();
 
 /* ================= v399 TRAIN: mixed sessions, hypotheses, methods, formulas, writing check, DS eve, cahier de prépa ================= */
@@ -27304,6 +27313,13 @@ P.boot();
       (subs.length?'<span class="tk-x" data-tkx="'+t.id+'" aria-label="Subtasks"><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></span>':'')+'</div>';
     if(op&&subs.length)h+='<div class="tk-subs" style="--c:'+c+'">'+subs.map(x=>'<div class="tk-sr'+(x.done?' on':'')+'" data-act="sub" data-id="'+t.id+'" data-s="'+x.id+'"><i></i><span>'+E(short(t,x))+'</span></div>').join('')+'<form class="tk-sadd" data-tks="'+t.id+'"><input placeholder="Add a step'+(/^(TD|DM|TP|DS)\b/.test(t.text||'')?' (Ex.'+(subs.length+1)+')':'')+'" maxlength="80" enterkeyhint="done"></form></div>';
     return h}
+  const ORD=['maths','phys','chim','philo','fr','ang','si','info','ipt'];
+  const tkOrd=()=>localStorage.getItem('p_tkord')||'time';
+  const tkTime=t=>{const e=t.lk?(cal||[]).find(c=>c.id===t.lk):null;return (e&&e.time?e.date+' '+e.time:'')||(t.due?t.due+' 99':'9999')};
+  const srt=L=>{const a=L.slice();a.sort((x,y)=>(y.pin?1:0)-(x.pin?1:0)||tkTime(x).localeCompare(tkTime(y)));return a};
+  const rows=L=>{L=srt(L);if(tkOrd()!=='subj')return L.map(row).join('');const g={};L.forEach(t=>{const k=sidsOf(t)[0]||'_';(g[k]=g[k]||[]).push(t)});
+    return Object.keys(g).sort((a,b)=>(ORD.indexOf(a)<0?99:ORD.indexOf(a))-(ORD.indexOf(b)<0?99:ORD.indexOf(b))).map(k=>'<div class="tk-g" style="--c:'+(k==='_'?'var(--muted)':sCol(k))+'"><i></i>'+(k==='_'?'No subject':E((subjList().find(z=>z[0]===k)||[0,CODE[k]||k])[1]))+'<em>'+g[k].length+'</em></div>'+g[k].map(row).join('')).join('')};
+  const ordBar=()=>'<div class="tk-ord"><span>Order</span><b data-tko="time" class="'+(tkOrd()!=='subj'?'on':'')+'">Time</b><b data-tko="subj" class="'+(tkOrd()==='subj'?'on':'')+'">Subject</b></div>';
   const card=(title,right,body,cls)=>'<section class="tk-card'+(cls?' '+cls:'')+'"><div class="tk-h"><span>'+title+'</span>'+(right?'<em>'+right+'</em>':'')+'</div>'+body+'</section>';
   const addForm=()=>'<form class="tk-add tp-add" data-tp="f"><input placeholder="Add a task for today" maxlength="120" enterkeyhint="done"><button type="submit" aria-label="Add"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button></form>';
   function vToday(){const T=td(),all=tfF(sortedTasks()).filter(t=>!t.rem),open=all.filter(isOpen),norep=open.filter(t=>!t.rep);
@@ -27311,21 +27327,21 @@ P.boot();
     const od=norep.filter(t=>t.due&&t.due<T),today=norep.filter(t=>t.due===T||dpT.has(t.id)).concat(open.filter(t=>t.rep&&inTd.has(t.id))),rts=open.filter(t=>t.rep&&!t.any&&!inTd.has(t.id)),anys=open.filter(t=>t.any&&!inTd.has(t.id));
     const dn=rd('p_tdone',[]).filter(x=>x.d===T),dl=donelog.filter(x=>x.d===T),xp=dl.reduce((a,x)=>a+(x.xp||0),0),mins=today.concat(od).reduce((a,t)=>a+(taskMin(t)||0),0),left=today.length+od.length,tot=left+dl.length;
     let h='<section class="tk-sum"><div><b>'+left+'</b><span>'+(left===1?'task left':'tasks left')+'</span></div><div class="tk-kv"><span><b>'+dl.length+'</b> done</span>'+(mins?'<span><b>'+(mins>=60?Math.floor(mins/60)+'h'+(mins%60?String(mins%60).padStart(2,'0'):''):mins+'m')+'</b> planned</span>':'')+'<span><b>+'+xp+'</b> XP</span></div><i class="tk-pb"><i style="width:'+(tot?Math.round(dl.length/tot*100):0)+'%"></i></i></section>';
-    h+=addForm();
-    if(od.length)h+=card('Overdue',od.length,od.map(row).join(''),'tk-od');
-    h+=card('Today',today.length?today.length:'',today.length?today.map(row).join(''):'<p class="tk-q">Nothing due today. Add one above, or pull one in from Upcoming.</p>');
+    h+=addForm()+ordBar();
+    if(od.length)h+=card('Overdue',od.length,rows(od),'tk-od');
+    h+=card('Today',today.length?today.length:'',today.length?rows(today):'<p class="tk-q">Nothing due today. Add one above, or pull one in from Upcoming.</p>');
     if(dn.length)h+=card('Done today',dn.length,dn.map(x=>'<div class="tk-dn" data-pf="un" data-id="'+E(x.o.id)+'"><i></i><s>'+E(x.o.text)+'</s><em>Undo</em></div>').join(''),'tk-dc');
-    const fold=(k,n,l)=>l.length?'<details class="tk-card tk-fold"'+(rd('p_tkf',{})[k]?' open':'')+' data-tkf="'+k+'"><summary class="tk-h"><span>'+n+'</span><em>'+l.length+'</em></summary>'+l.map(row).join('')+'</details>':'';
+    const fold=(k,n,l)=>l.length?'<details class="tk-card tk-fold"'+(rd('p_tkf',{})[k]?' open':'')+' data-tkf="'+k+'"><summary class="tk-h"><span>'+n+'</span><em>'+l.length+'</em></summary>'+rows(l)+'</details>':'';
     h+=fold('rt','Routines',rts)+fold('any','Anytime',anys);
     return h}
   function vUp(){const T=td(),all=tfF(sortedTasks()),open=all.filter(isOpen),norep=open.filter(t=>!t.rep&&!t.rem);let h='';
     const days=[...new Set(norep.filter(t=>t.due&&t.due>T).map(t=>t.due))].sort();const near=days.filter(d=>d<=shiftD(T,14)),later=norep.filter(t=>t.due>shiftD(T,14)),nod=norep.filter(t=>!t.due&&!t.any),rem=open.filter(t=>t.rem);
-    near.forEach(d=>{const L=norep.filter(t=>t.due===d);h+=card(dayLbl(d),L.length,L.map(row).join(''))});
-    if(later.length)h+=card('Later',later.length,later.sort((a,b)=>a.due.localeCompare(b.due)).map(row).join(''));
-    if(nod.length)h+=card('No date',nod.length,nod.map(row).join(''));
-    if(rem.length)h+=card('Reminders',rem.length,rem.map(row).join(''));
+    near.forEach(d=>{const L=norep.filter(t=>t.due===d);h+=card(dayLbl(d),L.length,rows(L))});
+    if(later.length)h+=card('Later',later.length,rows(later));
+    if(nod.length)h+=card('No date',nod.length,rows(nod));
+    if(rem.length)h+=card('Reminders',rem.length,rows(rem));
     if(!h)h='<section class="tk-card"><p class="tk-q">Nothing coming up. Tasks with a date after today show here, day by day.</p></section>';
-    return '<p class="tk-new"><span class="px-in" data-tknew="1">New task with a date</span></p>'+h}
+    return '<div class="tk-top">'+ordBar()+'<span class="px-in" data-tknew="1">New task with a date</span></div>'+h}
   const _tmb=tmodeBar;
   tmodeBar=function(){_tmb();const b=$('tmode');if(b&&!b.dataset.v2){b.dataset.v2=1;b.innerHTML='<button data-m="plan">Today</button><button data-m="up">Upcoming</button><button data-m="goal">Goals</button><button data-m="sub">Subjects</button><button data-m="rem" hidden aria-hidden="true">R</button>'}
     if(b){const L={plan:'Today',up:'Upcoming',goal:'Goals',sub:'Subjects'};b.querySelectorAll('[data-m]').forEach(c=>{if(L[c.dataset.m]&&c.textContent!==L[c.dataset.m])c.textContent=L[c.dataset.m]})}
@@ -27335,6 +27351,7 @@ P.boot();
     if(!mine)return _rT.apply(this,arguments);tmodeBar();$('tlst').innerHTML=tmode==='plan'?vToday():vUp();try{rLevel(anim)}catch(e){}};
   /* expand / collapse subtasks; add a step; remember folds */
   document.addEventListener('click',e=>{const x=e.target.closest&&e.target.closest('[data-tkx]');if(x){e.preventDefault();e.stopPropagation();const s=xOpen(),id=x.dataset.tkx;s.has(id)?s.delete(id):s.add(id);wr('p_tkx',[...s].slice(-60));vib(6);rTasks();return}
+    const o=e.target.closest&&e.target.closest('[data-tko]');if(o){e.preventDefault();e.stopPropagation();try{localStorage.setItem('p_tkord',o.dataset.tko)}catch(_){}vib(6);rTasks();return}
     const n=e.target.closest&&e.target.closest('[data-tknew]');if(n){e.preventDefault();try{editTask()}catch(_){}}},true);
   document.addEventListener('toggle',e=>{const d=e.target;if(!d||!d.dataset||!d.dataset.tkf)return;const f=rd('p_tkf',{});f[d.dataset.tkf]=d.open?1:0;wr('p_tkf',f)},true);
   document.addEventListener('submit',e=>{const f=e.target.closest&&e.target.closest('form[data-tks]');if(!f)return;e.preventDefault();e.stopPropagation();const t=tasks.find(x=>x.id===f.dataset.tks),i=f.querySelector('input');let v=(i.value||'').trim();if(!t||!v)return;
@@ -27671,7 +27688,7 @@ document.addEventListener('input',e=>{if(e.target.matches&&e.target.matches('.vr
 let tm;try{new MutationObserver(()=>{clearTimeout(tm);tm=setTimeout(all,30)}).observe(document.body,{childList:true,subtree:true})}catch(e){}
 window.addEventListener('resize',all);})();
 </script>
-<script>window.AETHER_BUILD='aether-v412';(function(){
+<script>window.AETHER_BUILD='aether-v413';(function(){
 async function chk(){try{if(!navigator.serviceWorker||location.protocol==='file:')return;const t=await (await fetch('sw.js?'+Date.now(),{cache:'no-store'})).text(),m=/CACHE\s*=\s*'([^']+)'/.exec(t);if(!m||m[1]===window.AETHER_BUILD)return;
  let g='';try{g=sessionStorage.getItem('aeth_upd')||''}catch(e){}if(g===m[1])return;try{sessionStorage.setItem('aeth_upd',m[1])}catch(e){}
  /* v373: install the new version in the background (only changed files download) instead of wiping everything; hard reset only if that stalls */
@@ -29179,6 +29196,7 @@ html body #pv-sheet .pv-box:not([data-cat]) .pv-top b{margin-left:4px}
 html body #pv-sheet .pv-box[data-cat] .pv-top b{font-size:28px!important}
 html body #pv-sheet .pv-box>.pvs{display:none!important}
 html body #pv-sheet .stn-pg{display:none}
+html body #pv-sheet .pv-box[data-cat="qol"] .stn-pg[data-c="qol"]{display:block;animation:stnin .3s cubic-bezier(.2,.9,.3,1)}
 html body #pv-sheet .pv-box[data-cat] .stn-root{display:none}
 html body #pv-sheet .pv-box[data-cat="look"] .stn-pg[data-c="look"],html body #pv-sheet .pv-box[data-cat="home"] .stn-pg[data-c="home"],html body #pv-sheet .pv-box[data-cat="wid"] .stn-pg[data-c="wid"],html body #pv-sheet .pv-box[data-cat="focus"] .stn-pg[data-c="focus"],html body #pv-sheet .pv-box[data-cat="st"] .stn-pg[data-c="st"],html body #pv-sheet .pv-box[data-cat="notif"] .stn-pg[data-c="notif"],html body #pv-sheet .pv-box[data-cat="feat"] .stn-pg[data-c="feat"],html body #pv-sheet .pv-box[data-cat="tools"] .stn-pg[data-c="tools"],html body #pv-sheet .pv-box[data-cat="sec"] .stn-pg[data-c="sec"],html body #pv-sheet .pv-box[data-cat="bk"] .stn-pg[data-c="bk"],html body #pv-sheet .pv-box[data-cat="sync"] .stn-pg[data-c="sync"],html body #pv-sheet .pv-box[data-cat="more"] .stn-pg[data-c="more"]{display:block;animation:stnin .32s cubic-bezier(.2,.9,.3,1)}
 @keyframes stnin{from{opacity:0;transform:translateX(26px)}to{opacity:1;transform:none}}
@@ -29239,11 +29257,12 @@ html body #pv-sheet .stn-pg .pv-card .pv-note{font-size:13px!important;color:var
     feat:SV('<path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/>'),
     tools:SV('<path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.5 2.5-2.4-.6-.6-2.4z"/>'),
     sec:SV('<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>'),
+    qol:SV('<path d="M13 3 5 13h6l-1 8 8-10h-6z"/>'),
     bk:SV('<path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/><path d="M12 7v5l3 2"/>'),
     sync:SV('<path d="M7 18a5 5 0 0 1-.6-10A7 7 0 0 1 20 9.5a4.5 4.5 0 0 1-1 8.5H7z"/>'),
     more:SV('<circle cx="5" cy="12" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="19" cy="12" r="1.5"/>')};
-  const CAT={look:['Appearance','#0a84ff'],home:['Home Screen & Widgets','#5e5ce6'],wid:['Widgets','#30b0c7'],focus:['Focus','#5856d6'],st:['Screen Time','#af52de'],notif:['Notifications','#ff3b30'],feat:['Features','#34c759'],tools:['Study Tools','#ff9500'],sec:['Privacy & Security','#0a84ff'],bk:['Backup & Sync','#8e8e93'],sync:['Sync','#32ade6'],more:['More','#636366']};
-  const GROUPS=[['look','home'],['focus','st','notif'],['feat','tools'],['sec','bk']];
+  const CAT={look:['Appearance','#0a84ff'],home:['Home Screen & Widgets','#5e5ce6'],wid:['Widgets','#30b0c7'],focus:['Focus','#5856d6'],st:['Screen Time','#af52de'],notif:['Notifications','#ff3b30'],feat:['Features','#34c759'],tools:['Study Tools','#ff9500'],qol:['Shortcuts & Alerts','#ff2d55'],sec:['Privacy & Security','#0a84ff'],bk:['Backup & Sync','#8e8e93'],sync:['Sync','#32ade6'],more:['More','#636366']};
+  const GROUPS=[['look','home'],['focus','st','notif','qol'],['feat','tools'],['sec','bk']];
   const box=()=>document.querySelector('#pv-sheet .pv-box');
   const val=c=>{try{
     if(c==='look'){const m=localStorage.getItem('theme')||'dark';return {light:'Light',dark:'Dark',auto:'Auto',bw:'Mono',bwl:'Mono'}[m]||''}
@@ -29286,6 +29305,15 @@ html body #pv-sheet .stn-pg .pv-card .pv-note{font-size:13px!important;color:var
     /* anything left over (added by later modules) goes to More */
     secs.forEach(s=>{[...s.children].forEach(ch=>{if(ch.classList.contains('pv-h'))return;if(!ch.textContent.trim()&&!ch.querySelector('input,button'))return;page('more').appendChild(ch)})});
     b.querySelectorAll('.stn-pg .pv-btn').forEach(x=>{if(!x.querySelector('.stn-cv'))x.insertAdjacentHTML('beforeend','<i class="stn-cv"></i>')});
+    {const qp=page('qol'),al=localStorage.getItem('p_blkal')==='1';qp.insertAdjacentHTML('beforeend',
+      '<div class="stn-h">On your iPhone</div><div class="pv-g qol-g">'+
+      '<button class="pv-btn qol-r" data-qol="alerts"><span><b>Block alerts</b><small>A notification when a block starts and ends</small></span><i class="qol-sw'+(al?' on':'')+'"></i></button>'+
+      '<button class="pv-btn qol-r" data-qol="siri"><span><b>Siri and Shortcuts</b><small>"Start my next block", "Add a task", "Plan my week"…</small></span><i class="stn-cv"></i></button>'+
+      '<button class="pv-btn qol-r" data-qol="home"><span><b>Add to Home Screen</b><small>Needed for alerts, and opens full screen</small></span><i class="stn-cv"></i></button></div>'+
+      '<div class="stn-h">Automatic</div><div class="pv-g qol-g">'+
+      '<button class="pv-btn qol-r" data-qol="cdp"><span><b>Cahier de prépa</b><small>Colle programmes synced every week</small></span><i class="stn-cv"></i></button>'+
+      '<button class="pv-btn qol-r" data-qol="bk"><span><b>Back up to Files</b><small>Save everything to iCloud Drive</small></span><i class="stn-cv"></i></button></div>'+
+      '<p class="qol-n">Live Activities (the timer on the Lock Screen and in the Dynamic Island) are only open to App Store apps. Aether is a web app, so iOS does not let it show one. Block alerts are the closest it can do.</p>')}
     const root=document.createElement('div');root.className='stn-root';b.insertBefore(root,b.querySelector('.stn-pg'));
     paint();
     /* later additions straight into the sheet */
@@ -29463,6 +29491,16 @@ window.PRT=(function(){
   setTimeout(paint,1500);document.addEventListener('visibilitychange',()=>{if(!document.hidden)setTimeout(paint,600)});
   return{data,sheet,paint,guard}
 })();
+
+/* v413: Shortcuts & Alerts in Settings */
+document.addEventListener('click',async e=>{const b=e.target.closest&&e.target.closest('[data-qol]');if(!b)return;e.preventDefault();e.stopPropagation();const a=b.dataset.qol;
+  if(a==='alerts'){const sw=b.querySelector('.qol-sw');if(localStorage.getItem('p_blkal')==='1'){localStorage.setItem('p_blkal','0');sw.classList.remove('on');toast('Block alerts off');return}
+    if(!('Notification' in window)){toast('Add Aether to your Home Screen first (Share → Add to Home Screen)');return}let p=Notification.permission;if(p!=='granted'){try{p=await Notification.requestPermission()}catch(_){}}
+    if(p!=='granted'){toast('Notifications are off in iPhone Settings → Notifications → Aether');return}localStorage.setItem('p_blkal','1');sw.classList.add('on');toast('Block alerts on');return}
+  if(a==='siri'){try{QST.siri()}catch(_){toast('Open Quest → Recap → Tools')}return}
+  if(a==='home'){openSheet('<h2>Add to Home Screen</h2><ol class="q-ol"><li>Open Aether in <b>Safari</b>.</li><li>Tap <b>Share</b>, then <b>Add to Home Screen</b>.</li><li>Open Aether from its icon. Alerts and full screen work from there.</li></ol>');return}
+  if(a==='cdp'){try{TRAIN.cdp()}catch(_){}return}
+  if(a==='bk'){try{document.getElementById('pv-exportf').click()}catch(_){}}},true);
 </script>
 <style id="v376und">
 .und2 .und-k.k-goal{color:#ff9f43}.und2 .und-k.k-steps{color:#8b6bff}.und2 .und-k.k-build{color:#35d07f}.und2 .und-k.k-key{color:#2ec5ff}
