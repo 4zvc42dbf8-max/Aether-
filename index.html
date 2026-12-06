@@ -4324,7 +4324,7 @@ html:not(#_) body .tk-sadd input:focus,html:not(#_) body .tk-add input:focus{out
 .wp-du.act .wp-dul em{transform:scale(1.3)}.wp-du.act .wp-dul{height:4px}
 .wp-du b{flex:none;min-width:44px;text-align:right;font-size:13.5px;font-weight:750;font-variant-numeric:tabular-nums;color:var(--c)}
 #wpscr .wp-tlh{margin:2px 0 14px!important}
-</style><style id="v416qst">#pbody .px-sjb{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin:0 0 6px;padding-bottom:2px}#pbody .px-sjb::-webkit-scrollbar{display:none}
+</style><style id="v416qst">.rnrest{margin-top:8px!important;opacity:.85}#pbody .px-sjb{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin:0 0 6px;padding-bottom:2px}#pbody .px-sjb::-webkit-scrollbar{display:none}
 #pbody .px-sjb span{flex:none;padding:6px 12px;border-radius:999px;font-size:13px;font-weight:750;color:var(--muted);background:color-mix(in srgb,var(--text) 6%,transparent);cursor:pointer}
 #pbody .px-sjb span.on{color:#fff;background:var(--c,var(--u-acc,#5b8cff))}
 #pbody .px-cgh{display:flex;align-items:center;gap:7px;padding:14px 0 2px;font-size:12px;font-weight:800;color:var(--c);letter-spacing:.02em}#pbody .px-cgh i{width:7px;height:7px;border-radius:50%;background:var(--c)}#pbody .px-cgh em{margin-left:auto;font-style:normal;color:var(--muted);font-weight:600}
@@ -6683,14 +6683,16 @@ function hhSheet(){
 /* ----- Routine ----- */
 const RNK='p_rn';
 function rnLoad(){let r;try{r=JSON.parse(localStorage.getItem(RNK))}catch(e){}r=r&&typeof r==='object'?r:{};r.items=Array.isArray(r.items)?r.items:[];if(r.d!==iso()){r.d=iso();r.done=[];r.paid=[];r.bonus=false}r.done=r.done||[];r.paid=r.paid||[];return r}
-function rnSave(r){try{localStorage.setItem(RNK,JSON.stringify(r))}catch(e){}}
+function rnSave(r){try{localStorage.setItem(RNK,JSON.stringify(r));if(r&&r.items&&r.items.length)localStorage.setItem('p_rnbak',JSON.stringify(r.items))}catch(e){}}
 /* v378: a real reward for doing the whole routine: half of its XP (10 minimum), +10 % per day of streak (up to double) */
 function rnStreak(){let h={};try{h=JSON.parse(localStorage.getItem('p_rnh')||'{}')}catch(e){}let n=0,d=shiftD(iso(),-1);while(n<60){const x=h[d];if(!x||!x.n||(x.done||[]).length<x.n)break;n++;d=shiftD(d,-1)}return n}
 function rnBonus(r){const sum=r.items.reduce((a,i)=>a+(+i.xp||0),0),st=rnStreak();return{xp:Math.round(Math.max(10,sum*.5)*(1+Math.min(1,st*.1))),st}}
 function rRN(){
   const el=$('rncard');if(!el)return;
   const r=rnLoad();
-  if(!r.items.length){el.innerHTML='<button class="rnadd" data-rn="edit">＋ Build your routine</button>';return}
+  if(!r.items.length){let bk=[];try{bk=JSON.parse(localStorage.getItem('p_rnbak')||'[]')}catch(e){}
+    if(!bk.length){try{const it=JSON.parse(localStorage.getItem('p_rnit')||'{}');bk=Object.keys(it).filter(k=>it[k]).map(k=>({id:k,t:it[k],xp:2}))}catch(e){}}
+    el.innerHTML='<button class="rnadd" data-rn="edit">+ Build your routine</button>'+(bk.length?'<button class="rnadd rnrest" data-rn="restore">Restore my routine · '+bk.length+' step'+(bk.length>1?'s':'')+'</button>':'');return}
   const n=r.items.filter(i=>r.done.includes(i.id)).length,all=n===r.items.length;
   const bo=rnBonus(r);
   el.innerHTML=`<div class="rnh"><div class="lbl">Routine</div><button class="lnk" data-rn="edit">${n}/${r.items.length} · Edit</button></div><div class="rnb${all?' on':''}"><i style="width:${Math.round(n/r.items.length*100)}%"></i><span>${all?'Done':'Full routine'} · +${bo.xp} XP${bo.st?' · '+bo.st+'-day streak':''}</span></div>`+r.items.map(i=>`<button class="rnr ${r.done.includes(i.id)?'d':''}" data-rn="tick" data-id="${i.id}"><span class="rnc-c">${r.done.includes(i.id)?'✓':''}</span><span class="rnt">${esc(i.t)}</span><span class="rnx">+${i.xp}</span></button>`).join('');
@@ -6708,13 +6710,19 @@ function rnSheet(){
   const r=rnLoad();
   const row=i=>`<div class="rne" data-id="${i.id}"><input type="text" value="${esc(i.t)}" placeholder="e.g. Make my bed" maxlength="60"><select>${[1,2,3,5,8].map(v=>`<option ${v===i.xp?'selected':''}>${v}</option>`).join('')}</select><button class="btn sm danger" data-rd="1" style="flex:none">✕</button></div>`;
   openSheet(`<h2>Routine</h2><div id="rn-l">${r.items.map(row).join('')}</div><button class="btn sm" id="rn-add">＋ Add</button><button class="btn primary" id="rn-ok" style="margin-top:14px">Done</button>`);
-  const B=$('sbody'),keep=()=>{const q=rnLoad();q.items=[...B.querySelectorAll('.rne')].map(e=>({id:e.dataset.id,t:e.querySelector('input').value.trim(),xp:+e.querySelector('select').value||1})).filter(x=>x.t);rnSave(q);rRN()};
-  B.addEventListener('input',keep);B.addEventListener('change',keep);
-  B.addEventListener('click',e=>{const d=e.target.closest('[data-rd]');if(d){d.closest('.rne').remove();keep()}});
+  /* v417 fix: these listeners used to stay on the shared sheet after it closed, so typing in ANY later sheet saved an empty routine.
+     Now they only act while the routine editor is on screen. */
+  const B=$('sbody'),keep=()=>{if(!B.querySelector('#rn-l'))return;const q=rnLoad();q.items=[...B.querySelectorAll('.rne')].map(e=>({id:e.dataset.id,t:e.querySelector('input').value.trim(),xp:+e.querySelector('select').value||1})).filter(x=>x.t);rnSave(q);rRN()};
+  B.oninput=keep;B.onchange=keep;
+  $('rn-l').addEventListener('click',e=>{const d=e.target.closest('[data-rd]');if(d){d.closest('.rne').remove();keep()}});
+  try{if(r.items.length)localStorage.setItem('p_rnbak',JSON.stringify(r.items))}catch(e){}
   $('rn-add').onclick=()=>{const id='r'+Date.now().toString(36)+Math.floor(Math.random()*99);$('rn-l').insertAdjacentHTML('beforeend',row({id,t:'',xp:2}));$('rn-l').lastElementChild.querySelector('input').focus()};
   $('rn-ok').onclick=()=>{keep();closeSheet()};
 }
-document.addEventListener('click',e=>{const b=e.target.closest('#rncard [data-rn]');if(!b)return;e.stopPropagation();if(b.dataset.rn==='tick')rnTick(b.dataset.id);else rnSheet()},true);
+document.addEventListener('click',e=>{const b=e.target.closest('#rncard [data-rn]');if(!b)return;e.stopPropagation();if(b.dataset.rn==='tick')rnTick(b.dataset.id);
+  else if(b.dataset.rn==='restore'){let bk=[];try{bk=JSON.parse(localStorage.getItem('p_rnbak')||'[]')}catch(_){}if(!bk.length){try{const it=JSON.parse(localStorage.getItem('p_rnit')||'{}');bk=Object.keys(it).filter(k=>it[k]).map(k=>({id:k,t:it[k],xp:2}))}catch(_){}}
+    const q=rnLoad();q.items=bk;rnSave(q);rRN();toast('Routine restored · check it in Edit');vib(10)}
+  else rnSheet()},true);
 /* ----- rewards ----- */
 const lifeXP=()=>{let s=xp;for(let l=1;l<lv;l++)s+=needed(l);return s};
 const balance=()=>Math.max(0,lifeXP()-spent);
@@ -27789,7 +27797,7 @@ document.addEventListener('input',e=>{if(e.target.matches&&e.target.matches('.vr
 let tm;try{new MutationObserver(()=>{clearTimeout(tm);tm=setTimeout(all,30)}).observe(document.body,{childList:true,subtree:true})}catch(e){}
 window.addEventListener('resize',all);})();
 </script>
-<script>window.AETHER_BUILD='aether-v416';(function(){
+<script>window.AETHER_BUILD='aether-v417';(function(){
 async function chk(){try{if(!navigator.serviceWorker||location.protocol==='file:')return;const t=await (await fetch('sw.js?'+Date.now(),{cache:'no-store'})).text(),m=/CACHE\s*=\s*'([^']+)'/.exec(t);if(!m||m[1]===window.AETHER_BUILD)return;
  let g='';try{g=sessionStorage.getItem('aeth_upd')||''}catch(e){}if(g===m[1])return;try{sessionStorage.setItem('aeth_upd',m[1])}catch(e){}
  /* v373: install the new version in the background (only changed files download) instead of wiping everything; hard reset only if that stalls */
