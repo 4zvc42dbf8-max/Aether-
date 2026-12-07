@@ -4444,6 +4444,24 @@ html:not(#_) .tp-r.sw-l,html:not(#_) #htasks .task.sw-l{box-shadow:inset 3px 0 0
 html:not(#_) .tp-r.sw-mv,html:not(#_) #htasks .task.sw-mv{box-shadow:inset 3px 0 0 #5b8cff!important}
 .tk-ord span{padding:0 4px 0 6px;color:var(--muted);font-weight:600}
 </style>
+<style id="v423">
+/* no glass lens when switching tabs and menus */
+html:not(#_) .lgl{display:none!important}html:not(#_) .sl-hv{transform:none!important}
+.rd-svg{flex:none;display:block}.rd-b{fill:none;stroke:color-mix(in srgb,var(--c) 18%,transparent);stroke-width:11}.rd-f{fill:none;stroke:var(--c);stroke-width:11}
+.rd-t{fill:var(--text);font:800 32px -apple-system,system-ui,sans-serif;letter-spacing:-1px}.rd-t tspan{font-size:17px;fill:var(--muted);font-weight:700}.rd-t.sm{font-size:38px}
+.rd-ck{fill:none;stroke:var(--c);stroke-width:10;stroke-linecap:round;stroke-linejoin:round}.rd-svg.ok .rd-b{stroke:var(--c)}
+.qx-rd{padding:16px!important}.rd-top{display:flex;align-items:center;gap:16px}.rd-m{flex:1;min-width:0}.rd-m small{display:block;font-size:12.5px;color:var(--muted);font-weight:600}
+.rd-m>b{display:block;font-size:21px;font-weight:800;letter-spacing:-.02em;margin:2px 0 4px}.rd-m p{margin:0;font-size:13.5px;line-height:1.4;color:var(--muted)}.rd-m p em{font-style:normal;color:var(--c);font-weight:700}
+.rd-ps{margin-top:14px;border-top:1px solid var(--line)}.rd-p{display:flex;align-items:center;gap:12px;padding:11px 0;border-bottom:1px solid var(--line);cursor:pointer}.rd-p:last-child{border-bottom:0}
+.rd-p span{flex:1;min-width:0;display:flex;flex-direction:column}.rd-p span b{font-size:14.5px;font-weight:700}.rd-p span small{font-size:12.5px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rd-p i{flex:none;width:58px;height:5px;border-radius:3px;background:color-mix(in srgb,var(--c) 16%,transparent);overflow:hidden}.rd-p i u{display:block;height:100%;background:var(--c);border-radius:3px}
+.rd-p em{flex:none;width:40px;text-align:right;font-style:normal;font-weight:800;font-size:15px;font-variant-numeric:tabular-nums}.rd-p em small{font-size:11px;color:var(--muted);font-weight:600}
+.rd-row .rd-svg{margin-right:2px}
+html:not(#_) .bs-hp.rdh u{background:var(--c)!important}
+html:not(#_) #qatk.rq-on{inset:auto 12px calc(env(safe-area-inset-bottom) + 92px) 12px;background:var(--surf,#15161c);border:1px solid var(--line2,rgba(255,255,255,.12));border-radius:24px;padding:12px 16px;box-shadow:0 18px 40px -12px rgba(0,0,0,.7);flex-direction:row;justify-content:flex-start;animation:rqIn .35s cubic-bezier(.2,.9,.25,1)}
+.rq{display:flex;align-items:center;gap:14px}.rq-m{display:flex;flex-direction:column}.rq-m small{font-size:12px;color:var(--muted);font-weight:600}.rq-m b{font-size:20px;font-weight:800;color:var(--text)}.rq-m span{font-size:12.5px;color:var(--muted)}
+@keyframes rqIn{from{transform:translateY(30px);opacity:0}}
+</style>
 </head>
 <body><script>(function(){var seen={};function show(m){m=String(m).slice(0,160);if(seen[m])return;seen[m]=1;var d=document.createElement('div');d.textContent='⚠ '+m+'  (tap to copy)';d.style.cssText='position:fixed;left:8px;right:8px;top:calc(env(safe-area-inset-top,0px) + 6px);z-index:99999;background:#7a1f1f;color:#fff;font:600 12px/1.3 system-ui;padding:8px 12px;border-radius:12px;opacity:.95';d.onclick=function(){try{navigator.clipboard.writeText(m)}catch(e){}d.remove()};(document.body||document.documentElement).appendChild(d)}
 window.addEventListener('error',function(e){if(e.target&&e.target!==window)return;if(!e.lineno||/^Script error/i.test(e.message||''))return;show((e.message||'error')+' @'+e.lineno)});setTimeout(function(){if(window.__aeReady)return;var d=document.createElement('div');d.innerHTML='⚠ The app did not start. <b style="text-decoration:underline">Tap here to refresh it</b> (your data is kept).';d.style.cssText='position:fixed;left:8px;right:8px;bottom:calc(env(safe-area-inset-bottom,0px) + 90px);z-index:99999;background:#7a1f1f;color:#fff;font:600 13px/1.35 system-ui;padding:12px 14px;border-radius:14px';d.onclick=function(){var go=function(){location.reload()};try{(navigator.serviceWorker?navigator.serviceWorker.getRegistrations():Promise.resolve([])).then(function(rs){return Promise.all(rs.map(function(r){return r.unregister()}))}).then(function(){return window.caches?caches.keys():[]}).then(function(ks){return Promise.all(ks.map(function(k){return caches.delete(k)}))}).then(go,go)}catch(e){go()}};document.body.appendChild(d)},6000);
@@ -27052,102 +27070,63 @@ window.QST=(function(){
   function cnSet(){const c=CN();openSheet('<h2>Concours</h2><div class="mv-g"><label class="mv-r"><span>Written exams start</span><input type="date" id="cn-d" value="'+c.date+'"></label><label class="mv-r"><span>Prépa started</span><input type="date" id="cn-s" value="'+c.start+'"></label></div><button class="btn primary" id="cn-ok">Save</button>');
     $('cn-ok').onclick=()=>{W('p_cnc',{date:$('cn-d').value||c.date,start:$('cn-s').value||c.start});closeSheet();draw();card()}}
 
-  /* ---------------- bosses ---------------- */
-  const BOSS={maths:['The Abyssal Integral','∫'],phys:['Storm Titan','ϟ'],chim:['Alchemist Wyrm','pH'],ipt:['Glitch Golem','{}'],si:['Iron Colossus','Ω'],ang:['Sphinx of Babel','Aa'],fr:['Ink Wraith','¶']};
-  const HPM=360;/* 6h of work on the subject defeats it */
+  /* ---------------- readiness (v423, replaces the bosses): how ready you are for each DS and colle ---------------- */
+  const HPM=360;/* 6h of work on the subject before a DS, 2h before a colle */
   const dsList=()=>cal.filter(c=>c.kind==='ds'&&c.subj).sort((a,b)=>a.date.localeCompare(b.date));
-  function boss(c){const all=dsList().filter(x=>x.subj===c.subj),prev=all.filter(x=>x.date<c.date).pop();let from=shiftD(c.date,-14);if(prev&&prev.date>=from)from=shiftD(prev.date,1);
-    const to=c.date>td()?td():shiftD(c.date,-1),m=wmin(from,to,c.subj),er=errs().filter(e=>e.subj===c.subj&&e.lr&&e.lr>=from&&e.lr<=to).length,dmg=m+er*15;
-    return{c,id:c.id,sj:c.subj,from,m,er,hp:Math.max(0,Math.round(100-dmg/HPM*100)),left:Math.max(0,HPM-dmg),name:(BOSS[c.subj]||['Shadow'])[0],sym:(BOSS[c.subj]||[0,'?'])[1],col:SCC(c.subj),n:dd(td(),c.date)}}
+  const CNAME=c=>{const t=String(c.title||'').replace(/\s*\([^)]*\)\s*$/,'').trim(),k=c.kind==='ds'?'DS':'Colle';return !t?k+' '+SNM(c.subj):/\b(colle|ds|devoir|exam\w*|interro\w*)\b/i.test(t)?t:k+' '+t};
+  function boss(c){const sj=c.subj,isC=c.kind==='colle',prev=cal.filter(x=>x.kind===c.kind&&x.subj===sj&&x.date<c.date).sort((a,b)=>a.date.localeCompare(b.date)).pop();
+    let from=shiftD(c.date,isC?-7:-14);if(prev&&prev.date>=from)from=shiftD(prev.date,1);
+    const to=c.date>td()?td():shiftD(c.date,-1),m=wmin(from,to,sj),tgt=isC?120:HPM;
+    const L=(S.lessons||[]).filter(l=>l.subj===sj).sort((a,b)=>String(b.date||'').localeCompare(String(a.date||''))).slice(0,3);
+    const lv=l=>l.status==='done'?Math.min(4,+l.prog||0):0,lw=L.slice().sort((a,b)=>lv(a)-lv(b))[0],vL=L.length?L.reduce((a,l)=>a+lv(l),0)/(L.length*4):0;
+    const t=(typeof tasks!=='undefined'?tasks:[]).find(x=>x.evk===c.id),sub=(t&&t.sub)||[],sd=sub.filter(x=>x.done).length,nx=sub.find(x=>!x.done);
+    let vP,tP;if(sub.length){vP=sd/sub.length;tP=sd+' of '+sub.length+' steps'+(nx?' · next: '+String(nx.text).slice(0,48):'')}
+    else{const ex=(S.tds||[]).filter(x=>x.subj===sj).slice(-2).reduce((a,x)=>a.concat(x.exos||[]),[]),dn=ex.filter(e=>e.done).length;vP=ex.length?dn/ex.length:0;tP=ex.length?dn+' of '+ex.length+' TD exercises':'Nothing to practise yet'}
+    const op=errs().filter(e=>e.subj===sj&&!e.done),fx=errs().filter(e=>e.subj===sj&&e.lr&&e.lr>=from&&e.lr<=to).length,vM=op.length?Math.max(0,1-op.length/6):1,vT=Math.min(1,m/tgt);
+    const parts=[{k:'les',n:'Lessons',w:30,v:vL,txt:L.length?(lw&&lv(lw)<4?pxLc(lw)+' at level '+lv(lw)+'/4':'All at level 4'):'No lesson yet',a:lw?'les:'+lw.id:'les'},
+      {k:'pr',n:isC?'Proofs and exercises':'Practice',w:30,v:vP,txt:tP,a:'tasks'},
+      {k:'mi',n:'Mistakes',w:15,v:vM,txt:op.length?op.length+' open'+(fx?' · '+fx+' fixed':''):'None open',a:'drill'},
+      {k:'tm',n:'Time',w:25,v:vT,txt:H(m)+' of '+H(tgt),a:'focus'}];
+    const r=Math.round(parts.reduce((a,p)=>a+p.w*p.v,0)),gap=parts.slice().sort((a,b)=>(1-b.v)*b.w-(1-a.v)*a.w)[0];
+    return{c,id:c.id,sj,from,m,er:fx,r,hp:100-r,left:Math.max(0,tgt-m),parts,gap:r>=100?null:gap,name:CNAME(c),sym:'',col:SCC(sj),n:dd(td(),c.date)}}
   const nextB=()=>{const c=dsList().find(x=>x.date>=td());return c?boss(c):null};
-  function bossSvg(b,sz){const c=b.col,hp=b.hp,dead=hp<=0,id='bg'+String(b.id).replace(/\W/g,'').slice(-8)+(sz||''),G='url(#'+id+')',K='#0b0d14',W='rgba(255,255,255,.22)';
-    const eye=(x,y,r,sl)=>'<circle cx="'+x+'" cy="'+y+'" r="'+(r*2.4)+'" fill="url(#'+id+'e)" class="bs-eg"/><ellipse cx="'+x+'" cy="'+y+'" rx="'+r+'" ry="'+(sl?r*.45:r*.7)+'" fill="#fff"/>';
-    const cr=hp<70?'<path d="M50 52l5 8-4 6 6 9" class="bs-cr"/>':'',cr2=hp<40?'<path d="M72 56l-5 8 5 6-4 10" class="bs-cr"/><path d="M58 90l-3 7 4 4" class="bs-cr"/>':'';
-    const A={
-      maths:/* a serpent shaped like an integral sign, symbols orbiting */
-        '<g class="bs-orb"><text x="18" y="34" font-size="13" fill="'+c+'" opacity=".8">∑</text><text x="96" y="46" font-size="12" fill="'+c+'" opacity=".8">π</text><text x="14" y="86" font-size="11" fill="'+c+'" opacity=".7">∞</text><text x="98" y="90" font-size="12" fill="'+c+'" opacity=".7">∂</text></g>'+
-        '<path d="M82 22c-10-10-26-6-28 10l-6 50c-2 16-16 22-28 14" fill="none" stroke="'+K+'" stroke-width="20" stroke-linecap="round"/>'+
-        '<path d="M82 22c-10-10-26-6-28 10l-6 50c-2 16-16 22-28 14" fill="none" stroke="'+G+'" stroke-width="16" stroke-linecap="round"/>'+
-        '<path d="M82 22c-10-10-26-6-28 10l-6 50c-2 16-16 22-28 14" fill="none" stroke="'+W+'" stroke-width="2" stroke-dasharray="3 6"/>'+
-        '<path d="M74 14c8-2 16 2 18 10s-4 14-12 14-14-6-12-12z" fill="'+G+'" stroke="'+K+'" stroke-width="2"/>'+eye(78,23,2.6,1)+eye(86,26,2.2,1)+
-        '<path d="M78 32l3 3 3-3" fill="none" stroke="#fff" stroke-width="1.4"/><path d="M14 96c4 4 10 4 12 0" fill="none" stroke="'+c+'" stroke-width="3" stroke-linecap="round"/>',
-      phys:/* a storm cloud with a face, lightning arms */
-        '<path class="bs-bolt" d="M26 70l-12 14h9l-8 16" fill="none" stroke="#ffe066" stroke-width="3" stroke-linejoin="round"/><path class="bs-bolt b2" d="M94 70l12 14h-9l8 16" fill="none" stroke="#ffe066" stroke-width="3" stroke-linejoin="round"/>'+
-        '<path d="M24 76c-12 0-16-16-6-22-4-14 10-24 22-18 4-14 26-18 34-4 12-6 26 4 22 18 12 4 10 26-4 26z" fill="'+G+'" stroke="'+K+'" stroke-width="2.4" stroke-linejoin="round"/>'+
-        '<path d="M34 46c4-6 12-8 18-4M66 40c6-4 14-2 18 4" fill="none" stroke="'+W+'" stroke-width="2" stroke-linecap="round"/>'+
-        '<path d="M40 52l12 4M80 52l-12 4" stroke="'+K+'" stroke-width="3" stroke-linecap="round"/>'+eye(47,60,3.2)+eye(73,60,3.2)+
-        '<path d="M48 70l4 4 4-4 4 4 4-4 4 4 4-4" fill="none" stroke="'+K+'" stroke-width="2.6" stroke-linejoin="round"/><path d="M46 84l-4 10M60 86v12M74 84l4 10" stroke="'+c+'" stroke-width="2" opacity=".6" stroke-linecap="round"/>',
-      chim:/* a wyrm coiled in a round-bottom flask */
-        '<path d="M50 14h20M53 14v24c-18 6-28 20-28 36 0 20 16 32 35 32s35-12 35-32c0-16-10-30-28-36V14" fill="rgba(255,255,255,.06)" stroke="#cfd6e4" stroke-width="3" stroke-linejoin="round"/>'+
-        '<path d="M28 76c6 4 16 6 32 2s26-4 32-2c-2 18-16 28-32 28S30 94 28 76z" fill="'+G+'" opacity=".95"/>'+
-        '<g class="bs-bub"><circle cx="44" cy="88" r="2.4" fill="#fff" opacity=".6"/><circle cx="72" cy="92" r="1.8" fill="#fff" opacity=".5"/><circle cx="60" cy="84" r="1.4" fill="#fff" opacity=".6"/></g>'+
-        '<path d="M58 80c-8-10-6-22 4-28 10-6 22-2 24 8" fill="none" stroke="'+K+'" stroke-width="12" stroke-linecap="round"/><path d="M58 80c-8-10-6-22 4-28 10-6 22-2 24 8" fill="none" stroke="'+c+'" stroke-width="8" stroke-linecap="round"/>'+
-        '<path d="M80 50c6-4 16-2 18 6s-6 12-12 10l-8-4z" fill="'+c+'" stroke="'+K+'" stroke-width="2"/><path d="M84 48l4-8 2 8M92 50l6-6v8" fill="#cfd3dc" stroke="'+K+'" stroke-width="1.4"/>'+eye(90,56,2.2,1)+
-        '<path d="M98 60l6 2-6 2" fill="#ff6b4a"/>',
-      ipt:/* a golem built from blocks, a screen for a face, glitching */
-        '<g class="bs-gl"><rect x="34" y="40" width="52" height="48" rx="4" fill="'+G+'" stroke="'+K+'" stroke-width="2.4"/><rect x="40" y="46" width="40" height="26" rx="3" fill="#07110f" stroke="'+c+'" stroke-width="1.6"/>'+
-        '<text x="60" y="64" text-anchor="middle" font-size="12" font-weight="800" fill="'+c+'" font-family="ui-monospace,Menlo,monospace">{ }</text>'+
-        '<rect x="44" y="52" width="6" height="5" fill="#fff"/><rect x="70" y="52" width="6" height="5" fill="#fff"/></g>'+
-        '<rect x="44" y="22" width="32" height="18" rx="3" fill="'+G+'" stroke="'+K+'" stroke-width="2.2"/><rect x="50" y="28" width="6" height="5" fill="#fff"/><rect x="64" y="28" width="6" height="5" fill="#fff"/><path d="M60 22v-8M56 12h8" stroke="'+c+'" stroke-width="2"/>'+
-        '<rect x="18" y="44" width="14" height="30" rx="3" fill="'+G+'" stroke="'+K+'" stroke-width="2"/><rect x="88" y="44" width="14" height="30" rx="3" fill="'+G+'" stroke="'+K+'" stroke-width="2"/>'+
-        '<rect x="38" y="90" width="16" height="16" rx="2" fill="'+G+'" stroke="'+K+'" stroke-width="2"/><rect x="66" y="90" width="16" height="16" rx="2" fill="'+G+'" stroke="'+K+'" stroke-width="2"/>'+
-        '<rect class="bs-px" x="86" y="30" width="6" height="6" fill="'+c+'"/><rect class="bs-px p2" x="24" y="32" width="4" height="4" fill="'+c+'"/><rect x="40" y="76" width="40" height="3" fill="'+c+'" opacity=".5"/>',
-      si:/* a colossus whose chest is a turning gear */
-        '<path d="M30 40h60l8 50H22z" fill="'+G+'" stroke="'+K+'" stroke-width="2.4" stroke-linejoin="round"/>'+
-        '<rect x="42" y="14" width="36" height="26" rx="6" fill="'+G+'" stroke="'+K+'" stroke-width="2.2"/><rect x="46" y="22" width="28" height="7" rx="3.5" fill="#1a0505"/><rect class="bs-scan" x="48" y="23" width="10" height="5" rx="2.5" fill="#ff453a"/>'+
-        '<g class="bs-gear" style="transform-origin:60px 66px"><circle cx="60" cy="66" r="15" fill="#2a2f3a" stroke="'+c+'" stroke-width="3" stroke-dasharray="6 3.4"/><circle cx="60" cy="66" r="6" fill="'+c+'"/></g>'+
-        '<circle cx="34" cy="48" r="1.8" fill="'+W+'"/><circle cx="86" cy="48" r="1.8" fill="'+W+'"/><circle cx="30" cy="82" r="1.8" fill="'+W+'"/><circle cx="90" cy="82" r="1.8" fill="'+W+'"/>'+
-        '<path d="M22 46l-10 26 8 6M98 46l10 26-8 6" fill="none" stroke="'+K+'" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><path d="M22 46l-10 26 8 6M98 46l10 26-8 6" fill="none" stroke="'+c+'" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>'+
-        '<rect x="34" y="90" width="18" height="16" rx="2" fill="'+G+'" stroke="'+K+'" stroke-width="2"/><rect x="68" y="90" width="18" height="16" rx="2" fill="'+G+'" stroke="'+K+'" stroke-width="2"/>',
-      ang:/* a sphinx head with a striped headdress, letters drifting */
-        '<g class="bs-orb"><text x="14" y="30" font-size="11" font-weight="700" fill="'+c+'" opacity=".75" font-family="Georgia,serif">Ω</text><text x="98" y="34" font-size="11" font-weight="700" fill="'+c+'" opacity=".75" font-family="Georgia,serif">ß</text><text x="12" y="96" font-size="10" fill="'+c+'" opacity=".6" font-family="Georgia,serif">ñ</text><text x="100" y="94" font-size="11" fill="'+c+'" opacity=".6" font-family="Georgia,serif">Æ</text></g>'+
-        '<path d="M60 12C38 12 28 30 26 46L18 104h84l-8-58C92 30 82 12 60 12z" fill="#d9b56a" stroke="'+K+'" stroke-width="2.4" stroke-linejoin="round"/>'+
-        '<path d="M30 54l-6 44M38 50l-4 50M82 50l4 50M90 54l6 44" stroke="'+c+'" stroke-width="4"/>'+
-        '<path d="M40 40c0-14 10-20 20-20s20 6 20 20v26c0 12-9 20-20 20s-20-8-20-20z" fill="'+G+'" stroke="'+K+'" stroke-width="2.2"/>'+
-        '<path d="M42 38h36" stroke="#d9b56a" stroke-width="4"/>'+eye(51,52,2.8,1)+eye(69,52,2.8,1)+
-        '<path d="M51 52h-6M69 52h6" stroke="'+K+'" stroke-width="1.6"/><path d="M60 56v10M55 72h10" stroke="'+K+'" stroke-width="2" stroke-linecap="round"/><path d="M56 86h8v14h-8z" fill="'+c+'" stroke="'+K+'" stroke-width="1.6"/>',
-      fr:/* a wraith of ink with a quill, dripping */
-        '<path d="M60 14c-20 0-30 16-30 34v40c4 6 6 14 10 4 4 8 8 12 10 2 4 10 8 10 10 0 2 10 6 10 10 0 2 10 6 6 10-2 4 10 8 4 10-6V48c0-18-10-34-30-34z" fill="'+G+'" stroke="'+K+'" stroke-width="2.2" stroke-linejoin="round"/>'+
-        '<g class="bs-drip"><path d="M44 98v6a2.4 2.4 0 0 0 4 0v-4" fill="'+c+'"/><path d="M72 100v8a2.4 2.4 0 0 0 4 0v-6" fill="'+c+'"/></g>'+
-        '<path d="M34 40c6-10 16-16 26-16" fill="none" stroke="'+W+'" stroke-width="2.4" stroke-linecap="round"/>'+eye(50,46,3,1)+eye(70,46,3,1)+
-        '<path d="M50 62c4 4 16 4 20 0" fill="none" stroke="'+K+'" stroke-width="2.6" stroke-linecap="round"/>'+
-        '<path d="M96 18c-10 10-20 26-24 44l3 1c6-16 14-30 24-42z" fill="#f2efe6" stroke="'+K+'" stroke-width="1.6"/><path d="M73 62l-2 8 5-6" fill="'+K+'"/><path d="M92 24c-4 6-8 12-12 20" stroke="'+K+'" stroke-width="1" opacity=".5"/>'
-    };
-    const art=A[b.sj]||('<path d="M28 104c-4-30 2-60 32-68 30 8 36 38 32 68-10 4-21 6-32 6s-22-2-32-6z" fill="'+G+'" stroke="'+K+'" stroke-width="2"/>'+eye(47,60,3.4)+eye(73,60,3.4));
-    return '<svg class="bs-svg bs-'+E(b.sj||'x')+(dead?' dead':'')+'" viewBox="0 0 120 120" width="'+(sz||120)+'" height="'+(sz||120)+'"><defs><linearGradient id="'+id+'" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="'+c+'"/><stop offset="1" stop-color="#151826"/></linearGradient><radialGradient id="'+id+'e"><stop offset="0" stop-color="#fff" stop-opacity=".9"/><stop offset=".4" stop-color="'+c+'" stop-opacity=".7"/><stop offset="1" stop-color="'+c+'" stop-opacity="0"/></radialGradient></defs>'+
-      '<ellipse cx="60" cy="111" rx="34" ry="4.5" fill="rgba(0,0,0,.45)"/>'+art+cr+cr2+'</svg>'}
-  function bossPay(){const L=J('p_boss',{});dsList().forEach(c=>{if(L[c.id]||c.date<shiftD(td(),-1))return;const b=boss(c);if(b.hp<=0&&c.date>=td()){L[c.id]=td();W('p_boss',L);xg(150,'Boss defeated',b.name);drop(b)}})}
-  /* ---------------- attack: your trait figure hits the boss ---------------- */
+  function bossSvg(b,sz){sz=sz||120;const r=b.r!=null?b.r:Math.max(0,100-(b.hp||0)),P=b.parts||[{w:100,v:r/100}],Rr=50,Ln=2*Math.PI*Rr,gp=P.length>1?5:0,tot=P.reduce((a,p)=>a+p.w,0);let off=0,g='';
+    P.forEach(p=>{const seg=Ln*p.w/tot-gp,f=Math.max(0,Math.min(1,p.v))*seg;g+='<circle cx="60" cy="60" r="'+Rr+'" class="rd-b" stroke-dasharray="'+seg.toFixed(1)+' '+(Ln-seg).toFixed(1)+'" stroke-dashoffset="'+(-off).toFixed(1)+'"/>'+(f>0.5?'<circle cx="60" cy="60" r="'+Rr+'" class="rd-f" stroke-dasharray="'+f.toFixed(1)+' '+(Ln-f).toFixed(1)+'" stroke-dashoffset="'+(-off).toFixed(1)+'"/>':'');off+=Ln*p.w/tot});
+    const sm=sz<56;
+    return '<svg class="rd-svg'+(r>=100?' ok':'')+'" viewBox="0 0 120 120" width="'+sz+'" height="'+sz+'" style="--c:'+b.col+'"><g transform="rotate(-90 60 60)">'+g+'</g>'+(r>=100?'<path d="M40 61l13 13 27-28" class="rd-ck"/>':'<text x="60" y="'+(sm?73:70)+'" text-anchor="middle" class="rd-t'+(sm?' sm':'')+'">'+(b.nt?'–':r+(sm?'':'<tspan>%</tspan>'))+'</text>')+'</svg>'}
+  function bossPay(){const L=J('p_boss',{}),Rd=J('p_rdy',{});let ch=0;
+    cal.filter(c=>(c.kind==='ds'||c.kind==='colle')&&c.subj&&c.date>=td()&&c.date<=shiftD(td(),21)).forEach(c=>{const b=boss(c);if(Rd[c.id]!==b.r){Rd[c.id]=b.r;ch=1}
+      if(c.kind==='ds'&&!L[c.id]&&b.r>=100){L[c.id]=td();W('p_boss',L);xg(150,'Ready',b.name);drop(b)}});if(ch)W('p_rdy',Rd)}
+  /* ---------------- after a session: how much readier you are ---------------- */
   let atkT=0;
-  function attack(sj,min){if(!sj||!(min>0)||Date.now()-atkT<5000)return;const c=dsList().find(x=>x.subj===sj&&x.date>=td()&&x.date<=shiftD(td(),21));if(!c)return;const b=boss(c),dmg=Math.max(1,Math.round(min/HPM*100)),hp0=Math.min(100,b.hp+dmg);if(hp0<=0)return;atkT=Date.now();
-    let fig='';try{fig=TRAITS.topFig().html}catch(e){}let el=document.getElementById('qatk');if(!el){el=document.createElement('div');el.id='qatk';document.body.appendChild(el)}
-    el.innerHTML='<div class="qa-st"><div class="qa-f">'+fig+'</div><div class="qa-b" style="--c:'+b.col+'">'+bossSvg(Object.assign({},b,{hp:b.hp}),150)+'<em class="qa-d">−'+dmg+' HP</em></div></div><div class="qa-n"><b>'+E(b.name)+'</b><div class="bs-hp"><u style="width:'+hp0+'%"></u><span>'+b.hp+' HP</span></div><small>'+H(min)+' of '+E(SNM(sj))+' · DS '+dlab(c.date)+'</small></div>';
-    el.className='in';requestAnimationFrame(()=>{el.classList.add('go');setTimeout(()=>{const u=el.querySelector('.bs-hp u');if(u)u.style.width=b.hp+'%'},650)});
-    try{setTimeout(()=>vib([12,40,24]),560)}catch(e){}
-    clearTimeout(el._t);el._t=setTimeout(()=>{el.className=''},2600);el.onclick=()=>{el.className=''};if(b.hp<=0)setTimeout(bossPay,2700)}
+  function attack(sj,min){if(!sj||!(min>0)||Date.now()-atkT<5000)return;const c=cal.filter(x=>(x.kind==='ds'||x.kind==='colle')&&x.subj===sj&&x.date>=td()&&x.date<=shiftD(td(),21)).sort((a,b)=>a.date.localeCompare(b.date))[0];if(!c)return;
+    const b=boss(c),Rd=J('p_rdy',{}),r0=Rd[c.id]!=null?Math.min(Rd[c.id],b.r):Math.max(0,b.r-Math.round(Math.min(min,b.m)/(c.kind==='colle'?120:HPM)*25));if(b.r<=r0)return;atkT=Date.now();
+    let el=document.getElementById('qatk');if(!el){el=document.createElement('div');el.id='qatk';document.body.appendChild(el)}
+    el.innerHTML='<div class="rq">'+bossSvg(b,64)+'<div class="rq-m"><small>'+H(min)+' of '+E(SNM(sj))+'</small><b>+'+(b.r-r0)+'% ready</b><span>'+E(b.name)+' '+dlab(c.date)+(b.gap?' · next: '+E(b.gap.n.toLowerCase()):'')+'</span></div></div>';
+    el.className='in rq-on';try{vib(12)}catch(e){}Rd[c.id]=b.r;W('p_rdy',Rd);
+    clearTimeout(el._t);el._t=setTimeout(()=>{el.className=''},3200);el.onclick=()=>{el.className='';open('j')};if(b.r>=100)setTimeout(bossPay,800)}
   {let n0=(fhist||[]).length;setInterval(()=>{try{const n=(fhist||[]).length;if(n>n0){const h=fhist[n-1];if(h&&h.subj&&+h.min>=10)attack(NK(h.subj),+h.min)}n0=n}catch(e){}},2000)}
   /* ---------------- bestiary ---------------- */
   function grade(c){try{const r=Object.values(S.exams||{}).find(x=>x.subj===c.subj&&x.date&&Math.abs(dd(x.date,c.date))<=1&&x.grade!=null&&x.grade!=='');return r?+r.grade:null}catch(e){return null}}
-  function bestiary(){const B=J('p_boss',{}),up=dsList().filter(c=>c.date>=td()).slice(0,3),past=dsList().filter(c=>c.date<td()).reverse(),row=c=>{const b=boss(c),g=grade(c),past=c.date<td(),st=B[c.id]?'Defeated before the DS':past?(b.hp>0?'Survived with '+b.hp+' HP':'Defeated'):(b.hp<=0?'Defeated':b.hp+' HP');
-      return '<div class="bt-r'+(past&&!B[c.id]&&b.hp>0?' lost':'')+'" style="--c:'+b.col+'">'+bossSvg(Object.assign({},b,{hp:B[c.id]?0:b.hp}),52)+'<span><b>'+E(b.name)+'</b><small>DS '+E(SNM(c.subj))+' · '+new Date(c.date+'T12:00').toLocaleDateString('en-GB',{day:'numeric',month:'short'})+' · '+st+'</small></span>'+(g!=null?'<i class="bt-g">'+(Math.round(g*10)/10)+'<small>/20</small></i>':'')+'</div>'};
-    openSheet('<h2>Bestiary</h2>'+(up.length?'<div class="bt-h">Coming</div><div class="bt-l">'+up.map(row).join('')+'</div>':'')+'<div class="bt-h">Met</div><div class="bt-l">'+(past.length?past.map(row).join(''):'<p class="q-sub">No DS behind you yet.</p>')+'</div>')}
+  function bestiary(){const Rd=J('p_rdy',{}),up=dsList().filter(c=>c.date>=td()).slice(0,4),past=dsList().filter(c=>c.date<td()).reverse().slice(0,12);
+    const row=c=>{const p=c.date<td(),b=boss(c),r=p?(Rd[c.id]!=null?Rd[c.id]:null):b.r,g=grade(c),x=p?Object.assign({},b,{parts:null,r:r||0,nt:r==null}):b;
+      return '<div class="bt-r rd-row" style="--c:'+b.col+'">'+bossSvg(x,44)+'<span><b>'+E(b.name)+'</b><small>'+new Date(c.date+'T12:00').toLocaleDateString('en-GB',{day:'numeric',month:'short'})+' · '+(r==null?'not tracked':p?r+'% ready the day before':r+'% ready · '+dlab(c.date))+'</small></span>'+(g!=null?'<i class="bt-g">'+(Math.round(g*10)/10)+'<small>/20</small></i>':'')+'</div>'};
+    const pr=past.filter(c=>Rd[c.id]!=null&&grade(c)!=null),hi=pr.filter(c=>Rd[c.id]>=70),lo=pr.filter(c=>Rd[c.id]<70),av=a=>Math.round(a.reduce((x,c)=>x+grade(c),0)/a.length*10)/10;
+    const ins=hi.length&&lo.length?'<p class="q-sub">At 70% ready or more: '+av(hi)+'/20 on average. Below: '+av(lo)+'/20.</p>':'<p class="q-sub">Your readiness the day before each DS, next to the grade you got.</p>';
+    openSheet('<h2>DS readiness</h2>'+ins+(up.length?'<div class="bt-h">Coming</div><div class="bt-l">'+up.map(row).join('')+'</div>':'')+'<div class="bt-h">Done</div><div class="bt-l">'+(past.length?past.map(row).join(''):'<p class="q-sub">No DS behind you yet.</p>')+'</div>')}
   /* ---------------- colle imps ---------------- */
   function impSvg(col,hp,sz){const dead=hp<=0;return '<svg class="bs-svg imp'+(dead?' dead':'')+'" viewBox="0 0 60 60" width="'+(sz||44)+'" height="'+(sz||44)+'"><ellipse cx="30" cy="55" rx="14" ry="2.5" fill="rgba(0,0,0,.4)"/><path d="M20 20l-6-12 10 8M40 20l6-12-10 8" fill="#cfd3dc" stroke="#0b0d14" stroke-width="1.4" stroke-linejoin="round"/><path d="M14 50c-2-16 4-30 16-32 12 2 18 16 16 32-5 2-10 3-16 3s-11-1-16-3z" fill="'+col+'" stroke="#0b0d14" stroke-width="1.8"/><circle cx="24" cy="32" r="3" fill="#fff"/><circle cx="36" cy="32" r="3" fill="#fff"/><circle cx="24.6" cy="32.4" r="1.3" fill="#0b0d14"/><circle cx="36.6" cy="32.4" r="1.3" fill="#0b0d14"/><path d="M24 41q6 4 12 0" fill="none" stroke="#0b0d14" stroke-width="1.8" stroke-linecap="round"/><path d="M46 38l7-4-2 7" fill="'+col+'" stroke="#0b0d14" stroke-width="1.2"/>'+(hp<50?'<path d="M28 22l3 5-2 4" class="bs-cr"/>':'')+'</svg>'}
-  function imps(){const H2=J('p_qhit',{}),R=J('p_cls',[]);return cal.filter(c=>c.kind==='colle'&&c.subj&&c.date>=td()&&c.date<=shiftD(td(),7)).sort((a,b)=>a.date.localeCompare(b.date)).map(c=>{
-      const prev=cal.filter(x=>x.kind==='colle'&&x.subj===c.subj&&x.date<c.date).map(x=>x.date).sort().pop();let from=shiftD(c.date,-7);if(prev&&prev>=from)from=shiftD(prev,1);
-      let q=0;Object.keys(H2).forEach(d=>{if(d>=from&&d<=td())q+=+(H2[d][c.subj]||0)});const cs=R.filter(r=>r.subj===c.subj&&r.res&&(r.date||'')>=from).length,qd=J('p_qdc',{});const qc=Object.keys(qd).filter(d=>d>=from).reduce((a,d)=>a+(+(qd[d][c.subj]||0)),0);
-      const hp=Math.max(0,100-q*8-cs*20-qc*15);return{c,hp,q,cs,qc,col:SCC(c.subj),n:dd(td(),c.date)}})}
-  function impHTML(){const L=imps();if(!L.length)return'';const P=J('p_imp',{});
-    L.forEach(x=>{if(x.hp<=0&&!P[x.c.id]){P[x.c.id]=td();W('p_imp',P);xg(40,'Colle imp',SNM(x.c.subj));setTimeout(()=>toast('Colle imp '+SNM(x.c.subj)+' beaten · +40 XP'),400)}});
-    return '<div class="q-card qx-imp"><div class="q-h"><b>Colle imps</b><span>beat them with questions de cours</span></div>'+L.map(x=>'<div class="imp-r" style="--c:'+x.col+'">'+impSvg(x.col,x.hp)+'<span><b>Colle '+E(SNM(x.c.subj))+' · '+dlab(x.c.date)+'</b><div class="bs-hp sm"><u style="width:'+x.hp+'%"></u><span>'+(x.hp<=0?'Beaten':x.hp+' HP')+'</span></div><small>'+x.q+' open question'+(x.q===1?'':'s')+' right · '+x.qc+' question de cours · '+x.cs+' colle sim</small></span><button class="q-lnk" data-q="impgo" data-k="'+x.c.subj+'">Fight</button></div>').join('')+'</div>'}
+  function imps(){return cal.filter(c=>c.kind==='colle'&&c.subj&&c.date>=td()&&c.date<=shiftD(td(),7)).sort((a,b)=>a.date.localeCompare(b.date)).map(boss)}
+  function impHTML(){const L=imps();if(!L.length)return'';
+    return '<div class="q-card qx-imp"><div class="q-h"><b>Colles</b><span>next 7 days</span></div>'+L.map(x=>'<div class="imp-r rd-row" style="--c:'+x.col+'">'+bossSvg(x,44)+'<span><b>'+E(x.name)+' · '+dlab(x.c.date)+'</b><small>'+(x.gap?E(x.gap.n)+': '+E(x.gap.txt):'Ready')+'</small></span><button class="q-lnk" data-q="impgo" data-k="'+x.c.subj+'">Train</button></div>').join('')+'</div>'}
   function impGo(sj){close();colle(sj)}
   /* ---------------- loot ---------------- */
   const LT=()=>J('p_loot',[]),LW=a=>W('p_loot',a);
   const LIC={potion:'<path d="M9 3h6M10 3v5l-4 7a4 4 0 0 0 3.5 6h5a4 4 0 0 0 3.5-6l-4-7V3"/><path d="M7.5 14h9"/>',crystal:'<path d="M12 2l6 7-6 13-6-13z"/><path d="M6 9h12M12 2v20"/>',aura:'<circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M5 19l2-2M17 7l2-2"/>'};
-  function drop(b){const L=LT(),r=Math.random(),it=r<.5?{k:'potion',n:'XP potion',v:60,d:'+60 XP when you drink it'}:r<.8?{k:'crystal',n:'Time crystal',v:15,d:'15 minutes of free screen time'}:{k:'aura',n:'Aura of '+b.name.replace(/^The /,''),col:b.col,d:'A glow around your trait figure'};
+  function drop(b){const L=LT(),r=Math.random(),it=r<.5?{k:'potion',n:'XP potion',v:60,d:'+60 XP when you drink it'}:r<.8?{k:'crystal',n:'Time crystal',v:15,d:'15 minutes of free screen time'}:{k:'aura',n:'Aura · '+SNM(b.sj),col:b.col,d:'A glow around your trait figure'};
     it.id=uid();it.at=td();it.col=it.col||b.col;L.push({id:uid(),k:'trophy',n:b.name,sj:b.sj,col:b.col,sym:b.sym,at:td()},it);LW(L);
     setTimeout(()=>{openSheet('<div class="zlt"><div class="zlt-c" style="--c:'+b.col+'"><svg viewBox="0 0 120 100" class="zlt-ch"><path d="M14 44h92v46H14z" fill="#7a4a24" stroke="#2a160a" stroke-width="3"/><path d="M14 44c0-22 18-32 46-32s46 10 46 32z" fill="#93592b" stroke="#2a160a" stroke-width="3" class="zlt-lid"/><path d="M14 58h92M54 50h12v18H54z" stroke="#e9b949" stroke-width="4" fill="#e9b949"/></svg><i class="zlt-g"></i></div>'+
-      '<small>'+E(b.name)+' defeated</small><h2>'+E(it.n)+'</h2><p class="q-sub">'+E(it.d)+'. The trophy goes on your shelf.</p><button class="btn primary" id="lt-ok">Take it</button></div>');$('lt-ok').onclick=()=>{closeSheet();draw()}},700)}
+      '<small>Ready for '+E(b.name)+'</small><h2>'+E(it.n)+'</h2><p class="q-sub">'+E(it.d)+'. The trophy goes on your shelf.</p><button class="btn primary" id="lt-ok">Take it</button></div>');$('lt-ok').onclick=()=>{closeSheet();draw()}},700)}
   function lootUse(id){const L=LT(),it=L.find(x=>x.id===id);if(!it)return;
     if(it.k==='potion'){it.used=td();LW(L);xg(it.v||60,'Loot','XP potion');toast('+'+(it.v||60)+' XP')}
     else if(it.k==='crystal'){it.used=td();LW(L);try{SCRT.grant(it.v||15,'Time crystal')}catch(e){toast('Time crystal: '+(it.v||15)+' min')}}
@@ -27155,7 +27134,7 @@ window.QST=(function(){
     vib(14);draw();card()}
   function lootHTML(){const L=LT(),tr=L.filter(x=>x.k==='trophy'),it=L.filter(x=>x.k!=='trophy'&&!x.used),au=localStorage.getItem('p_aura');
     return '<div class="q-card qx-lt"><div class="q-h"><b>Loot</b><span>'+tr.length+' troph'+(tr.length===1?'y':'ies')+'</span></div>'+
-      '<div class="zlt-shelf">'+(tr.length?tr.slice(-8).map(x=>'<div class="zlt-t" style="--c:'+x.col+'" title="'+E(x.n)+'">'+bossSvg({id:x.id,col:x.col,hp:0,sym:x.sym||'',sj:x.sj},40).replace('bs-svg dead','bs-svg tro')+'<small>'+E(SNM(x.sj))+'</small></div>').join(''):'<p class="q-sub">Defeat a boss to win its trophy and a random item.</p>')+'</div>'+
+      '<div class="zlt-shelf">'+(tr.length?tr.slice(-8).map(x=>'<div class="zlt-t" style="--c:'+x.col+'" title="'+E(x.n)+'">'+bossSvg({id:x.id,col:x.col,hp:0,sym:x.sym||'',sj:x.sj},40).replace('bs-svg dead','bs-svg tro')+'<small>'+E(SNM(x.sj))+'</small></div>').join(''):'<p class="q-sub">Reach 100% before a DS to win a trophy and a random item.</p>')+'</div>'+
       (it.length?'<div class="zlt-items">'+it.map(x=>'<div class="zlt-i" style="--c:'+x.col+'"><i><svg viewBox="0 0 24 24">'+(LIC[x.k]||'')+'</svg></i><span><b>'+E(x.n)+'</b><small>'+E(x.d||'')+'</small></span><button data-q="use" data-id="'+x.id+'">'+(x.k==='aura'?(au===x.col?'Unequip':'Equip'):'Use')+'</button></div>').join('')+'</div>':'')+'</div>'}
   /* ---------------- chapter badges ---------------- */
   function mastered(l){let T=[];try{T=lessonTDs(l)||[]}catch(e){}const ex=T.reduce((a,t)=>a.concat(t.exos||[]),[]);if(!ex.length||ex.some(e=>!e.done))return false;
@@ -27173,20 +27152,24 @@ window.QST=(function(){
     const nm=shiftD(a,7),nb=dsList().filter(c=>c.date>=nm&&c.date<=shiftD(nm,6)).map(boss),M=J('p_mast',{}),bw=Object.keys(M).filter(k=>M[k]>=a).length;
     openSheet('<h2>Your week</h2><p class="q-sub">'+new Date(a+'T12:00').toLocaleDateString('en-GB',{day:'numeric',month:'short'})+' – today</p>'+
       '<div class="zwr-g"><div><b>'+H(h)+'</b><small>worked</small></div><div><b>'+pd+'</b><small>perfect day'+(pd===1?'':'s')+'</small></div><div><b>'+xpw+'</b><small>XP</small></div></div>'+
-      '<div class="zwr-s"><small>Bosses hit</small>'+(bos.length?bos.map(x=>'<div class="zwr-r" style="--c:'+x.col+'">'+bossSvg(x,34)+'<span><b>'+E(x.name)+'</b><small>'+H(x.w)+' this week · '+x.hp+' HP left · DS '+dlab(x.c.date)+'</small></span></div>').join(''):'<p class="q-sub">No DS in the next 3 weeks.</p>')+'</div>'+
+      '<div class="zwr-s"><small>Readiness</small>'+(bos.length?bos.map(x=>'<div class="zwr-r" style="--c:'+x.col+'">'+bossSvg(x,34)+'<span><b>'+E(x.name)+'</b><small>'+x.r+'% ready · '+H(x.w)+' this week · '+dlab(x.c.date)+'</small></span></div>').join(''):'<p class="q-sub">No DS in the next 3 weeks.</p>')+'</div>'+
       '<div class="zwr-s"><small>Mistakes</small><p>'+lg+' logged · '+fx+' fixed in drills'+(due().length?' · '+due().length+' waiting':'')+'</p></div>'+
       (weak?'<div class="zwr-s"><small>Weakest chapter</small><p><b>'+E(weak.code)+'</b> · '+E(SNM(weak.sj))+' · '+E(weak.why)+'</p></div>':'')+
       (bw?'<div class="zwr-s"><small>Badges</small><p>'+bw+' chapter'+(bw>1?'s':'')+' mastered this week</p></div>':'')+
-      '<div class="zwr-s zqnb"><small>Next week</small>'+(nb.length?nb.map(x=>'<p><b>'+E(x.name)+'</b> · DS '+E(SNM(x.sj))+' '+new Date(x.c.date+'T12:00').toLocaleDateString('en-GB',{weekday:'long'})+'. DS mode will be offered 3 days before.</p>').join(''):'<p>No boss. A good week to push the programme.</p>')+'</div>'+
+      '<div class="zwr-s zqnb"><small>Next week</small>'+(nb.length?nb.map(x=>'<p><b>'+E(x.name)+'</b> · '+new Date(x.c.date+'T12:00').toLocaleDateString('en-GB',{weekday:'long'})+'. DS mode will be offered 3 days before.</p>').join(''):'<p>No DS. A good week to push the programme.</p>')+'</div>'+
       '<button class="btn primary" id="wr-plan">Plan my week</button>');
     $('wr-plan').onclick=()=>{closeSheet();close();setTimeout(()=>{try{wpOpen()}catch(e){}},300)};W('p_wrep',a)}
   setInterval(()=>{try{const n=new Date();if(n.getDay()===0&&n.getHours()>=18&&J('p_wrep','')!==weekDays(xday())[0]&&!document.hidden&&!document.getElementById('sheet').classList.contains('show'))weekly()}catch(e){}},60000);
-  function bossHTML(){const b=nextB();if(!b)return '<div class="q-card qx-bs bs-e"><b>No DS on the map</b><span>Add your DS to the calendar and each one becomes a boss.</span></div>';
+  function bossHTML(){const b=nextB();if(!b)return '<div class="q-card qx-bs bs-e"><b>No DS on the calendar</b><span>Add your DS to the calendar to see how ready you are for each one.</span></div>';
     const up=dsList().filter(x=>x.date>b.c.date).slice(0,3).map(boss),dsm=b.n>=1&&b.n<=3,on=J('p_dsm',{})[b.id];
-    return '<div class="q-card qx-bs" style="--c:'+b.col+'"><div class="bs-top">'+bossSvg(b)+'<div class="bs-m"><small>Next boss · DS '+E(SNM(b.sj))+' '+dlab(b.c.date)+'</small><b>'+E(b.name)+'</b>'+
-      '<div class="bs-hp"><u style="width:'+b.hp+'%"></u><span>'+(b.hp<=0?'Defeated':b.hp+' HP')+'</span></div><p>'+(b.hp<=0?'Beaten before the fight. Keep it down.':'Every minute of '+E(SNM(b.sj))+' work hits it. '+H(b.m)+' dealt'+(b.er?' · '+b.er+' errors drilled':'')+' · '+H(b.left)+' to go.')+'</p></div></div>'+
+    return '<div class="q-card qx-rd" style="--c:'+b.col+'"><div class="rd-top">'+bossSvg(b,100)+'<div class="rd-m"><small>Next DS · '+dlab(b.c.date)+(b.c.time?' · '+E(b.c.time):'')+'</small><b>'+E(b.name)+'</b><p>'+(b.r>=100?'Ready. Keep it warm until the day.':'Biggest gap: <em>'+E(b.gap.n.toLowerCase())+'</em>. '+E(b.gap.txt)+'.')+'</p></div></div>'+
+      '<div class="rd-ps">'+b.parts.map(p=>'<div class="rd-p" data-q="rdgo" data-a="'+E(p.a)+'" data-k="'+b.sj+'"><span><b>'+p.n+'</b><small>'+E(p.txt)+'</small></span><i><u style="width:'+Math.round(p.v*100)+'%"></u></i><em>'+Math.round(p.v*p.w)+'<small>/'+p.w+'</small></em></div>').join('')+'</div>'+
       (dsm?'<div class="bs-dsm"><div><b>DS mode</b><span>'+(on?'On: lesson blocks until the DS are revision now.':'Turn the new-lesson blocks before the DS into revision.')+'</span></div>'+(on?'':'<button data-q="dsm">Apply</button>')+'</div>':'')+
-      (up.length?'<div class="bs-up">'+up.map(x=>'<div class="bs-u" style="--c:'+x.col+'">'+bossSvg(x,38)+'<span><b>'+E(SNM(x.sj))+'</b><small>'+dlab(x.c.date)+' · '+x.hp+' HP</small></span></div>').join('')+'</div>':'')+'</div>'}
+      (up.length?'<div class="bs-up">'+up.map(x=>'<div class="bs-u" style="--c:'+x.col+'">'+bossSvg(x,38)+'<span><b>'+E(SNM(x.sj))+'</b><small>'+dlab(x.c.date)+' · '+x.r+'% ready</small></span></div>').join('')+'</div>':'')+'</div>'}
+  function rdGo(a,sj){if(!a)return;if(a.startsWith('les:')){close();setTimeout(()=>{try{show('prepa');const x=P._t;x.st.stack=[];x.go('lesson',a.slice(4))}catch(e){}},250)}
+    else if(a==='les'){close();setTimeout(()=>{try{show('prepa')}catch(e){}},250)}
+    else if(a==='tasks'){close();setTimeout(()=>{try{tmode='plan';show('tasks');rTasks(true)}catch(e){}},250)}
+    else if(a==='drill')drill(sj);else if(a==='focus'){close();setTimeout(()=>{try{show('focus')}catch(e){}},250)}}
   function dsMode(){const b=nextB();if(!b)return;const o=tbLoad();let n=0;const code=(()=>{try{return DOC.wpName(b.sj,'ds')||('DS - '+(DOC.SC[b.sj]||''))}catch(e){return 'DS'}})();
     cal.forEach(c=>{const x=o.blocks[c.id];if(!x||x.done||x.x||!String(c.id).startsWith('tb-')||c.date<td()||c.date>=b.c.date)return;if(!/^Cours\b/.test(String(c.title)))return;
       c.title=code+' · revise';c.subj=b.sj;x.mv=1;x.dsm=1;if(x.snap)x.snap.title=c.title;if(x.gt){const t=tasks.find(z=>z.id===x.gt);if(t){t.text=c.title;t.nm=1;t.sid=NK2(b.sj)}}n++});
@@ -27323,7 +27306,7 @@ window.QST=(function(){
       ['#0e3b2a','#03140d','<small>Best subject</small><b class="rc-l">'+E(sj[0]?SNM(sj[0][0]):'—')+'</b><div class="rc-bars">'+sj.slice(0,5).map(([k,v])=>'<div><span>'+E(SNM(k))+'</span><i><u style="width:'+Math.round(v/mx*100)+'%;background:'+SCC(k)+'"></u></i><b>'+H(v)+'</b></div>').join('')+'</div>'],
       ['#4a1020','#14030a','<small>Longest streak</small><b class="rc-xl">'+R.st+'<span> days</span></b><p>In a row with at least an hour of work.</p>'],
       ['#3a2a1a','#100a05','<small>On the stone</small><b class="rc-xl">'+R.hs+'<span> hits</span></b><p>'+R.cr+' crack'+(R.cr===1?'':'s')+' this month. '+R.xp+' XP earned.</p>'],
-      ['#1a1a3a','#05050f','<small>Bosses and mistakes</small><b class="rc-l">'+R.bd+' boss'+(R.bd===1?'':'es')+' defeated</b><p>'+R.er+' mistake'+(R.er===1?'':'s')+' logged, '+R.erf+' fixed in drills.</p><button class="btn" data-rc="share">Share</button>']];
+      ['#1a1a3a','#05050f','<small>DS and mistakes</small><b class="rc-l">'+R.bd+' DS ready in time</b><p>'+R.er+' mistake'+(R.er===1?'':'s')+' logged, '+R.erf+' fixed in drills.</p><button class="btn" data-rc="share">Share</button>']];
     let el=document.getElementById('qrc');if(!el){el=document.createElement('div');el.id='qrc';document.body.appendChild(el)}let i=0;
     const paint=()=>{const s=S2[i];el.style.background='linear-gradient(160deg,'+s[0]+','+s[1]+')';el.innerHTML='<div class="rc-p">'+S2.map((_,k)=>'<i class="'+(k<i?'f':k===i?'on':'')+'"></i>').join('')+'</div><button class="rc-x" data-rc="x" aria-label="Close">✕</button><div class="rc-s">'+s[2]+'</div>'};
     paint();el.classList.add('in');
@@ -27385,7 +27368,7 @@ window.QST=(function(){
     if(tb&&tc&&tc.parentNode!==tb){holder.t=holder.t||{p:tc.parentNode,n:tc.nextSibling};tc.classList.remove('hg-off');tb.appendChild(tc)}}
   function undock(){if(!document.getElementById('hitcard')){const h=document.getElementById('home');if(h){const c=document.createElement('div');c.className='card';c.id='hitcard';h.appendChild(c)}}['h','t'].forEach(k=>{const x=holder[k],el=document.getElementById(k==='h'?'hitcard':'trtblock');if(x&&el&&x.p){try{x.p.insertBefore(el,x.n&&x.n.parentNode===x.p?x.n:null)}catch(e){x.p.appendChild(el)}}holder[k]=null})}
   function body(){if(tab==='j')return (window.TRAIN&&TRAIN.eveOn()?'<button class="zq-wk ev-go" data-q="treve"><span><small>DS tomorrow</small><b>Tonight\'s checklist</b></span><i class="cv"></i></button>':'')+bossHTML()+(()=>{const m=dsList().filter(c=>c.date<td()).length,dB=Object.keys(J('p_boss',{})).length,H=J('p_hits',{});let wk=0;for(let i=0;i<7;i++){const x=new Date();x.setDate(x.getDate()-i);const k=x.getFullYear()+'-'+String(x.getMonth()+1).padStart(2,'0')+'-'+String(x.getDate()).padStart(2,'0');Object.values(H[k]||{}).forEach(v=>wk+=v)}
-      return '<div class="zq-qk"><button data-q="best" style="--c:#ff9f43"><small>Bestiary</small><b>'+dB+'<span>/'+m+'</span></b><em>bosses defeated</em></button><button data-q="week" style="--c:#30d1a0"><small>This week</small><b>'+wk+'</b><em>hits · weekly report</em></button></div>'})()+impHTML()+lootHTML()+cnHTML()+'<div id="q-hits"></div>';
+      return '<div class="zq-qk"><button data-q="best" style="--c:#ff9f43"><small>DS readiness</small><b>'+dB+'<span>/'+m+'</span></b><em>ready in time</em></button><button data-q="week" style="--c:#30d1a0"><small>This week</small><b>'+wk+'</b><em>hits · weekly report</em></button></div>'})()+impHTML()+lootHTML()+cnHTML()+'<div id="q-hits"></div>';
     if(tab==='t')return sleepHTML()+'<div id="q-trt"></div><button class="btn" data-q="trtall" style="width:100%;margin-top:10px">All traits</button>';
     if(tab==='m')return radarHTML()+errHTML()+(window.TRAIN&&TRAIN.card?TRAIN.card():'');
     const d=new Date(),cur=[d.getFullYear(),d.getMonth()],prev=d.getMonth()?[d.getFullYear(),d.getMonth()-1]:[d.getFullYear()-1,11],ml=x=>new Date(x[0],x[1],1).toLocaleDateString('en-GB',{month:'long'});
@@ -27395,7 +27378,7 @@ window.QST=(function(){
     const b=nextB(),n=dd(td(),CN().date),dn=due().length,bd=Object.keys(J('p_mast',{})).length,au=localStorage.getItem('p_aura')||'';let L=0,pc=0;try{L=lv;pc=Math.round(Math.max(0,Math.min(1,xp/needed(lv)))*100)}catch(e){}
     return '<div class="zqh zqh2"><button class="xbtn zqh-x" data-q="x" aria-label="Close">'+XI+'</button>'+
       '<div class="zqh-top"><div class="zqh-fig'+(au?' au':'')+'" style="--a:'+(au||'transparent')+'">'+fig+'</div><div class="zqh-t"><small>Level '+L+' · '+E(ti)+'</small><b>Quest</b><i class="zqh-xp"><u style="width:'+pc+'%"></u></i><span>'+pc+'% to level '+(L+1)+'</span></div><div class="zqh-cd"><b>'+Math.max(0,n)+'</b><span>days to the concours</span><em>'+E(phase(n)[0])+'</em></div></div>'+
-      '<div class="zqh-ln"><span data-q="tab" data-t="j"><i style="background:'+(b?b.col:'var(--muted)')+'"></i>'+(b?(b.hp<=0?'Boss down':E(b.name)+' · '+b.hp+' HP'):'No boss')+'</span><span data-q="tab" data-t="m"><b>'+dn+'</b> to drill</span><span data-q="badges"><b>'+bd+'</b> badge'+(bd===1?'':'s')+'</span></div></div>'}
+      '<div class="zqh-ln"><span data-q="tab" data-t="j"><i style="background:'+(b?b.col:'var(--muted)')+'"></i>'+(b?E(b.name)+' · '+(b.r>=100?'ready':b.r+'% ready'):'No DS')+'</span><span data-q="tab" data-t="m"><b>'+dn+'</b> to drill</span><span data-q="badges"><b>'+bd+'</b> badge'+(bd===1?'':'s')+'</span></div></div>'}
   function draw(){const el=document.getElementById('qst');if(!el||!el.classList.contains('in'))return;undock();try{badgeCheck()}catch(e){}
     const sc=(el.querySelector('.q-b')||{}).scrollTop||0;
     el.innerHTML='<div class="q-b">'+heroHTML()+'<div class="q-tabs">'+TABS.map(t=>'<button class="'+(t[0]===tab?'on':'')+'" data-q="tab" data-t="'+t[0]+'"><svg viewBox="0 0 24 24">'+TIC[t[0]]+'</svg>'+t[1]+'</button>').join('')+'</div><div class="zq-in">'+body()+'</div></div>';
@@ -27409,7 +27392,7 @@ window.QST=(function(){
     else if(a==='rsj'){rSj=t.dataset.k;draw()}else if(a==='expl')explain(t.dataset.id);else if(a==='colle')colle();
     else if(a==='trtall'){try{TRAITS.open()}catch(_){}}else if(a==='rc')recap(+t.dataset.y,+t.dataset.m);
     else if(a==='alerts')alerts();else if(a==='siri')siri();else if(a==='backup'){try{document.getElementById('pv-exportf').click()}catch(_){toast('Open Settings → Backup')}}
-    else if(a==='open')open(t.dataset.t);else if(a==='use')lootUse(t.dataset.id);else if(a==='week')weekly();else if(a==='badges')badgeList();else if(a==='best')bestiary();else if(a==='impgo')impGo(t.dataset.k);
+    else if(a==='open')open(t.dataset.t);else if(a==='use')lootUse(t.dataset.id);else if(a==='week')weekly();else if(a==='badges')badgeList();else if(a==='best')bestiary();else if(a==='impgo')impGo(t.dataset.k);else if(a==='rdgo')rdGo(t.dataset.a,t.dataset.k);
     else if(a.startsWith('tr')&&window.TRAIN){const f={trmix:'mix',trhyp:'hyp',trmeth:'meth',trfx:'fx',trwr:'writing',trcdp:'cdp',treve:'eve'}[a];if(f)TRAIN[f]()}},true);
   document.addEventListener('change',e=>{if(e.target&&e.target.id==='q-bed'){localStorage.setItem('p_bed',e.target.value||'23:00');draw()}});
 
@@ -27418,7 +27401,7 @@ window.QST=(function(){
     if(!el){el=document.createElement('div');el.className='card';el.id='qstcard';el.setAttribute('role','button');const h=document.getElementById('hitcard');if(h&&h.parentNode===home)home.insertBefore(el,h);else home.appendChild(el)}
     const b=nextB(),c=CN(),n=dd(td(),c.date),s=sleepS(),dn=due().length;let fig='';try{fig=TRAITS.topFig().html}catch(e){}let p=0;try{p=Math.round(Math.max(0,Math.min(1,xp/needed(lv)))*100)}catch(e){}
     el.innerHTML='<div class="cardhead"><div class="lbl">Quest</div><span class="sub">'+E(phase(n)[0])+' · '+Math.max(0,n)+' d</span></div>'+
-      '<div class="qk">'+(b?'<div class="qk-b" style="--c:'+b.col+'">'+bossSvg(b,64)+'</div><div class="qk-m"><small>DS '+E(SNM(b.sj))+' '+dlab(b.c.date)+'</small><b>'+E(b.name)+'</b><div class="bs-hp sm"><u style="width:'+b.hp+'%"></u><span>'+(b.hp<=0?'Defeated':b.hp+' HP')+'</span></div></div>':'<div class="qk-m"><b>No boss yet</b><small>Add a DS to the calendar.</small></div>')+'<div class="qk-f'+(localStorage.getItem('p_aura')?' au':'')+'" style="--a:'+(localStorage.getItem('p_aura')||'transparent')+'">'+fig+'</div></div>'+
+      '<div class="qk">'+(b?'<div class="qk-b" style="--c:'+b.col+'">'+bossSvg(b,64)+'</div><div class="qk-m"><small>DS '+E(SNM(b.sj))+' '+dlab(b.c.date)+'</small><b>'+E(b.name)+'</b><div class="bs-hp sm rdh" style="--c:'+b.col+'"><u style="width:'+b.r+'%"></u><span>'+(b.r>=100?'Ready':b.r+'% ready')+'</span></div></div>':'<div class="qk-m"><b>No DS yet</b><small>Add a DS to the calendar.</small></div>')+'<div class="qk-f'+(localStorage.getItem('p_aura')?' au':'')+'" style="--a:'+(localStorage.getItem('p_aura')||'transparent')+'">'+fig+'</div></div>'+
       '<div class="qk-c"><span>Stone '+p+'%</span>'+(dn?'<span class="y">'+dn+' mistake'+(dn>1?'s':'')+' to drill</span>':'')+(s.low||s.late.length?'<span class="r">Sleep guard</span>':'')+(b&&b.n>=1&&b.n<=3&&!J('p_dsm',{})[b.id]?'<span class="y">DS mode</span>':'')+(window.TRAIN&&TRAIN.eveOn()?'<span class="r">DS tomorrow · checklist</span>':'')+'</div>'}
   function boot(){try{const o=J('p_hgrp',null)||{};o.map=o.map||{};if(!o.map.qstcard){o.map.qstcard=o.map.hitcard||'w';W('p_hgrp',o)}}catch(e){}
     try{HCARDS.qstcard='Quest';if(!ALWAYS.includes('qstcard'))ALWAYS.push('qstcard');Object.keys(KEEP).forEach(k=>{if(Array.isArray(KEEP[k])&&!KEEP[k].includes('qstcard'))KEEP[k].push('qstcard')})}catch(e){}
@@ -28027,7 +28010,7 @@ document.addEventListener('input',e=>{if(e.target.matches&&e.target.matches('.vr
 let tm;try{new MutationObserver(()=>{clearTimeout(tm);tm=setTimeout(all,30)}).observe(document.body,{childList:true,subtree:true})}catch(e){}
 window.addEventListener('resize',all);})();
 </script>
-<script>window.AETHER_BUILD='aether-v422';(function(){
+<script>window.AETHER_BUILD='aether-v424';(function(){
 async function chk(){try{if(!navigator.serviceWorker||location.protocol==='file:')return;const t=await (await fetch('sw.js?'+Date.now(),{cache:'no-store'})).text(),m=/CACHE\s*=\s*'([^']+)'/.exec(t);if(!m||m[1]===window.AETHER_BUILD)return;
  let g='';try{g=sessionStorage.getItem('aeth_upd')||''}catch(e){}if(g===m[1])return;try{sessionStorage.setItem('aeth_upd',m[1])}catch(e){}
  /* v373: install the new version in the background (only changed files download) instead of wiping everything; hard reset only if that stalls */
@@ -29947,11 +29930,14 @@ window.EVT=(function(){
       L.forEach(e=>{let t=tasks.find(x=>x.evk===e.id);
         if(!t){if(made.has(e.id))return;t={id:'ev-'+e.id,text:title(e),xp:40,due:e.date,evk:e.id,sid:SID[e.subj]||e.subj,nm:1,sub:[]};tasks.push(t);made.add(e.id);ch=1;
 }
-        const W=want(e),S=t.sub=t.sub||[];
-        W.forEach(w=>{const s=S.find(x=>x.k===w.k);if(!s){S.push({id:uid(),text:w.t,k:w.k});ch=1}else if(!s.done&&s.text!==w.t){s.text=w.t;ch=1}});
-        for(let j=S.length-1;j>=0;j--){const s=S[j];if(s.k&&!s.done&&!W.some(w=>w.k===s.k)){S.splice(j,1);ch=1}}
-        const ord=W.map(w=>S.find(x=>x.k===w.k)).filter(Boolean).concat(S.filter(x=>!x.k||!W.some(w=>w.k===x.k)));if(ord.some((x,i)=>x!==S[i]))t.sub=ord;
-        if(t.due!==e.date){t.due=e.date;ch=1}});
+        /* his edits win: a renamed step is never rewritten, a deleted step never comes back, a moved date stays */
+        const W=want(e),S=t.sub=t.sub||[],gk=t.gk||S.filter(x=>x.k).map(x=>x.k),xk=new Set(t.xk||[]);
+        gk.forEach(k=>{if(!S.some(x=>x.k===k))xk.add(k)});
+        S.forEach(x=>{if(x.k&&x.gt==null)x.gt=x.text});
+        W.forEach(w=>{if(xk.has(w.k))return;const s=S.find(x=>x.k===w.k);if(!s){S.push({id:uid(),text:w.t,k:w.k,gt:w.t});ch=1}else if(!s.done&&s.text===s.gt&&s.text!==w.t){s.text=w.t;s.gt=w.t;ch=1}});
+        for(let j=S.length-1;j>=0;j--){const s=S[j];if(s.k&&!s.done&&s.text===s.gt&&!W.some(w=>w.k===s.k)){S.splice(j,1);ch=1}}
+        const nk=S.filter(x=>x.k).map(x=>x.k),nx=[...xk];if(String(nk)!==String(t.gk||'')||String(nx)!==String(t.xk||'')){t.gk=nk;t.xk=nx;ch=1}
+        if(t.ed!==e.date){if(t.ed||!t.due)t.due=e.date;t.ed=e.date;ch=1}});
       if(ch){wr('p_evmade',[...made].slice(-200));sv()}}catch(err){}finally{busy=0}
     return ch}
   function when(t){const e=cal.find(c=>c.id===t.evk);if(!e)return '';const n=dd(iso(),e.date),tm=e.time?' '+e.time:'';
