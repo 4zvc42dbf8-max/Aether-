@@ -4793,6 +4793,34 @@ html:not(#_) .doc del.tc-x{text-decoration:line-through;text-decoration-color:#f
 html body #sheet #wkdoc.doc h2,html body #wkdoc.doc h2{font-size:18px!important;line-height:1.3!important;margin:22px 0 10px!important}
 html body #wkdoc.doc h2:first-child{margin-top:6px!important}
 html:not(#_) .wk-doc h2{font-size:17px!important;margin:20px 0 8px!important;padding-bottom:6px;border-bottom:1px solid color-mix(in srgb,var(--text) 10%,transparent)!important}
+html body #sheet .btn.xb-cmw,html body .btn.xb-cmw,html:not(#_) .xb-cmw{display:flex;border:0!important;color:#ff6b6b!important;background:color-mix(in srgb,#ff6b6b 14%,transparent)!important;align-items:center;justify-content:center;gap:8px;width:100%;height:46px;margin:12px 0 0;border:0;border-radius:14px;font-size:15px;font-weight:650;color:#ff6b6b;background:color-mix(in srgb,#ff6b6b 14%,transparent)}
+html:not(#_) .xb-cmw:active{opacity:.7}
+html:not(#_) .xb-img[data-pvf]{cursor:zoom-in}
+html:not(#_) .lrw-wr{position:relative}
+html:not(#_) .lrw-wr .lrw{padding-right:52px}
+html:not(#_) .lrw-wr .lrw-c{display:none}
+html:not(#_) .lrw-x{position:absolute;top:50%;right:8px;transform:translateY(-50%);display:grid;place-items:center;width:36px;height:36px;border-radius:50%;color:#ff6b6b;background:color-mix(in srgb,#ff6b6b 12%,transparent);cursor:pointer;z-index:2}
+html:not(#_) .lrw-x:active{opacity:.6}
+html:not(#_) .lgrp-b .lrw-wr+.lrw-wr .lrw,html:not(#_) .lgrp-b .lrw-wr+.lrw{border-top:1px solid var(--line)}
+html:not(#_) .wk-ps{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 0}
+html:not(#_) .wk-p{display:flex;align-items:center;gap:2px;height:36px;padding:0 4px 0 12px;border-radius:12px;background:color-mix(in srgb,var(--text) 7%,transparent);font-size:13.5px;font-weight:600}
+html:not(#_) .wk-pv{cursor:zoom-in}
+html:not(#_) .wk-px{display:grid;place-items:center;width:28px;height:28px;border-radius:50%;color:#ff6b6b;cursor:pointer}
+html:not(#_) .xb-fds{display:flex;flex-direction:column;gap:8px;padding:10px 12px 12px}
+html:not(#_) .xb-fd{border-radius:16px;overflow:hidden;background:color-mix(in srgb,var(--gc,#8e8e93) 9%,transparent);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--gc,#8e8e93) 20%,transparent)}
+html:not(#_) .xb-fdh{display:flex;align-items:center;gap:10px;min-height:52px;padding:0 12px;cursor:pointer;-webkit-tap-highlight-color:transparent}
+html:not(#_) .xb-fdh:active{background:color-mix(in srgb,var(--gc) 10%,transparent)}
+html:not(#_) .xb-fdi{flex:none;display:grid;place-items:center;width:32px;height:32px;border-radius:10px;color:var(--gc);background:color-mix(in srgb,var(--gc) 18%,transparent)}
+html:not(#_) .xb-fdi svg{width:18px;height:18px}
+html:not(#_) .xb-fdh b{flex:1;font-size:15px;font-weight:700}
+html:not(#_) .xb-fdh span{display:flex;align-items:center;gap:8px;font-size:12.5px;color:var(--muted)}
+html:not(#_) .xb-fdh span em{font-style:normal;min-width:22px;height:22px;padding:0 6px;display:inline-grid;place-items:center;border-radius:11px;font-size:12px;font-weight:700;color:var(--gc);background:color-mix(in srgb,var(--gc) 16%,transparent)}
+html:not(#_) .xb-fd .xb-cv{transition:transform .2s}html:not(#_) .xb-fd.open .xb-cv{transform:rotate(180deg)}
+html:not(#_) .xb-fdb{border-top:1px solid color-mix(in srgb,var(--gc) 18%,transparent);animation:xbfd .25s ease}
+@keyframes xbfd{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:none}}
+html:not(#_) .xb-fdb .xb-r{background:transparent}
+html:not(#_) #pbody .exs-sh{display:flex;align-items:baseline;justify-content:space-between;margin:16px 2px 0}html:not(#_) #pbody .exs-sh b{font-size:15px;color:var(--c)}html:not(#_) #pbody .exs-sh span{font-size:12.5px;color:var(--muted)}
+html:not(#_) #pbody .pxb .xb-fds{padding:10px 0 0}
 /* exercise groups */
 html:not(#_) .xb-src b{display:flex;align-items:center;gap:7px}
 html:not(#_) .xb-src b:before{content:'';width:6px;height:6px;border-radius:50%;background:var(--gc,var(--muted))}
@@ -5748,6 +5776,8 @@ const $=id=>document.getElementById(id);
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const pad=n=>String(n).padStart(2,'0');
 const iso=(d=new Date())=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+/* v436: for tasks the day ends at 5 am: until then, yesterday's tasks are still "today", never overdue */
+const tday=()=>window.xday?xday():iso(new Date(Date.now()-5*3600e3));
 /* v376: the XP day ends at 5 am — what you do between midnight and 5 am counts for the day before */
 const XDH=5,xdOf=t=>iso(new Date(t-XDH*36e5)),xday=()=>xdOf(Date.now());window.xday=xday;window.xdOf=xdOf;
 const fk=(d=new Date())=>d.toLocaleDateString();
@@ -6752,7 +6782,7 @@ const holBridge=(t,c)=>{const h=[...hols].filter(x=>x.e<iso()).sort((a,b)=>a.e<b
 const streakOf=t=>{if(!t.rep||!t.hk)return 0;const c=pkey(t.rep,iso());return(t.hk===c||t.hk===pprev(t.rep,c)||holBridge(t,c))?(t.streak||0):0};
 const nextTxt=t=>t.rep==='daily'?'back tomorrow':t.rep==='weekly'?'back next Monday':t.rep==='biweekly'?'back in 2 weeks':'back next month';
 /* overdue tasks pay less: -10% per day late, never below 30% of the reward (habits have no due date, so they are not affected) */
-function daysLate(t){if(t.rep||!t.due||t.due>=iso())return 0;return Math.round((new Date(iso()+'T12:00:00')-new Date(t.due+'T12:00:00'))/864e5)}
+function daysLate(t){if(t.rep||!t.due||t.due>=tday())return 0;return Math.round((new Date(tday()+'T12:00:00')-new Date(t.due+'T12:00:00'))/864e5)}
 function xpFor(t){const b=t.xp||20,d=daysLate(t);return d?Math.max(1,Math.round(b*Math.max(.3,1-.1*d))):b}
 function xpPill(t){const e=xpFor(t),b=t.xp||20,m=hhMult();if(m>1)return `<span class="pill xp hhp">+<s>${e}</s><b>${Math.round(e*m)}</b> XP</span>`;return e<b?`<span class="pill xp" style="color:#ff9f0a;background:rgba(255,159,10,.14)">+${e} XP <s style="opacity:.6;margin-left:3px">${b}</s></span>`:`<span class="pill xp">+${b} XP</span>`}
 let tsort=(()=>{try{return localStorage.getItem('tsort')||'def'}catch(e){return'def'}})();
@@ -6764,7 +6794,7 @@ function sortedTasks(){
 }
 function dueBadge(t){
   if(t.rep){const s=streakOf(t);return `<span class="pill hab">↻ ${REPL[t.rep]}</span>${isDone(t)?`<span class="pill">Done · ${nextTxt(t)}</span>`:''}${s>1?`<span class="pill str">🔥 ${s}</span>`:''}`}
-  if(!t.due)return '<span class="pill nodate">No date</span>';const td=iso();
+  if(!t.due)return '<span class="pill nodate">No date</span>';const td=tday();
   if(t.due<td)return '<span class="pill over">Overdue</span>';
   if(t.due===td)return '<span class="pill today">Today</span>';
   return '<span class="pill">'+esc(new Date(t.due+'T12:00:00').toLocaleDateString('en-GB',{day:'numeric',month:'short'}))+'</span>';
@@ -10061,7 +10091,7 @@ function mathHtml(m){
 function airyChunks(q){q=String(q||'');if(q.length<230)return [q];const S=q.split(/(?<=[.!?…])\s+(?=[A-ZÀ-ÖØ-Þ«\u0001])/),out=[];let a='';S.forEach(x=>{a=a?a+' '+x:x;if(a.length>=150){out.push(a);a=''}});if(a){if(out.length&&a.length<60)out[out.length-1]+=' '+a;else out.push(a)}return out}
 window.airyChunks=airyChunks;
 function inline(t){
-  t=t.replace(/~~([^~\n]+)~~/g,'<del class="tc-x">$1</del>').replace(/\{([rgbo])\|([^{}\n]+)\}/g,'<span class="tc tc-$1">$2</span>');
+  t=t.replace(/~~([^~\n]+)~~/g,'<del class="tc-x">$1</del>').replace(/\u0005([rgbo])([^\u0006]*)\u0006/g,'<span class="tc tc-$1">$2</span>').replace(/\{([rgbo])\|([^{}\n]+)\}/g,'<span class="tc tc-$1">$2</span>');
   t=t.replace(/==([^=\n]+)==/g,'<mark class="hi">$1</mark>').replace(/__([^_\n]+)__/g,'<u class="ul">$1</u>').replace(/\[\[([^\]\n]+)\]\]/g,'<span class="bx">$1</span>').replace(/^\s*(Rqes?|Rque|Rem|Csq|Rappel|Attention|Prop|Ex|Astuce|Cf|NB)\s?:\s*/,(m,g)=>'<span class="nt nt-'+({Rqe:'b',Rqes:'b',Rque:'b',Rem:'b',Csq:'g',Rappel:'o',Attention:'r',Prop:'r',Ex:'g',Astuce:'o',Cf:'b',NB:'o'}[g]||'b')+'">'+g+'</span> ');
   return t.replace(/\[K(\d{1,2})\]/g,(m,n)=>'<b class="kb k'+(n%6)+'">K'+n+'</b>').replace(/`([^`]+)`/g,'<code>$1</code>').replace(/\*\*([^*]+)\*\*/g,'<b>$1</b>').replace(/(^|[^*\w])\*([^*\n]+)\*(?!\w)/g,'$1<i>$2</i>');
 }
@@ -11018,7 +11048,8 @@ window.LAB=(function(){
 function md(src){
   let csK='';
   const M=[];
-  src=window.greekFix(fixBare(String(src||''))).replace(/\r/g,'');try{if(window.sciFix)src=window.sciFix(src)}catch(e){}
+  src=String(src||'').replace(/\{([rgbo])\|((?:[^{}\n]|\{(?:[^{}\n]|\{[^{}\n]*\})*\})+)\}/g,'\u0005$1$2\u0006');
+  src=window.greekFix(fixBare(src)).replace(/\r/g,'');try{if(window.sciFix)src=window.sciFix(src)}catch(e){}
   src=src
     .replace(/\$\$([\s\S]+?)\$\$|\\\[([\s\S]+?)\\\]/g,(m,a,b)=>{M.push({t:(a||b).trim(),d:true});return '\u0001'+(M.length-1)+'\u0002'})
     .replace(/\\\(([\s\S]+?)\\\)|\$(?!\s)([^\n$]+?)(?<!\s)\$(?!\d)/g,(m,a,b)=>{M.push({t:(a||b).trim(),d:false});return '\u0001'+(M.length-1)+'\u0002'});
@@ -11370,7 +11401,9 @@ async function view(x){
   if(typeof x==='string'){fid=x;rec=await C.dbGet('blobs',fid);if(!rec){await reattach(fid);return}}
   else if(x instanceof Blob){rec={blob:x,name:x.name||'file',type:x.type&&x.type!=='application/octet-stream'?x.type:C.guessType(x.name),size:x.size}}
   else rec=x;
-  if(!rec)return;
+  /* v432: a file record without its data (own exercises, my work…) is loaded from storage first */
+  if(rec&&!(rec.blob instanceof Blob)&&rec.id){const r2=await C.dbGet('blobs',rec.id);if(!r2||!r2.blob){await reattach(rec.id);return}rec=Object.assign({},r2,{name:rec.name||r2.name,type:rec.type||r2.type})}
+  if(!rec||!(rec.blob instanceof Blob)){toast('This file is no longer on this phone');return}
   const v=$('pview'),vb=$('pvb');
   rvReset(v);const token=v._t=Math.random();
   $('pvt').textContent=rec.name;$('pvn').textContent=C.kb?C.kb(rec.size||(rec.blob&&rec.blob.size)||0):'';
@@ -12617,8 +12650,8 @@ const TS_SYS="Tu recopies l'énoncé d'un exercice de classe préparatoire (MPSI
       h+='<div class="xb-chp"><span>Lesson</span><select data-cxl="'+id+'"><option value="">None</option>'+L.map(l=>'<option value="'+l.id+'"'+(l.id===cur?' selected':'')+'>'+esc((window.DOC?DOC.lcode(l)+' · ':'')+l.title)+'</option>').join('')+'</select></div>';
       if(window.EXB){const f=EXB.find('cx:'+id),cc=f?f.cat:'train';h+='<div class="xb-chp"><span>Group</span><select data-xbk="cx:'+id+'">'+EXB.CATO.map(c=>'<option value="'+c+'"'+(c===cc?' selected':'')+'>'+EXB.CATN[c]+'</option>').join('')+'</select></div>'}}
     h+='<div class="lgrp"><div class="lgrp-h">Statement</div>'+liveBox('CXS'+id)+errBox('CXS'+id)+'<div id="cx-st" class="cx-box"><div class="shimmer" style="height:90px;border-radius:14px"></div></div></div>';
-    h+=grp('',F.map((f,i)=>row('data-cxa="vf" data-id="'+id+'" data-s="files" data-i="'+i+'"','file',esc((n=>!n||/^[0-9a-f]{8}-[0-9a-f]{4}-/i.test(n)||/^(IMG|image)[_ -]?\d*\.\w+$/i.test(n)?(/pdf$/i.test(n||'')?'PDF ':'Photo ')+(i+1):n)((x.filesN||[])[i]).slice(0,40)))).concat(F.length&&!live['CXS'+id]?[row('data-cxa="ts" data-id="'+id+'"','redo',x.typed?'Type the statement again':'Type the statement from the file')]:[]).concat([row('data-cxa="add" data-id="'+id+'" data-s="files"','cam','Add photo or PDF')]));
-    h+=grp('My work',M.map((f,i)=>row('data-cxa="vf" data-id="'+id+'" data-s="mine" data-i="'+i+'"','file',esc(((x.mineN||[])[i]||'Page '+(i+1)).slice(0,40)))).concat([row('data-cxa="add" data-id="'+id+'" data-s="mine"','cam','Add my work')]));
+    h+=grp('',F.map((f,i)=>'<div class="lrw-wr">'+row('data-cxa="vf" data-id="'+id+'" data-s="files" data-i="'+i+'"','file',esc((n=>!n||/^[0-9a-f]{8}-[0-9a-f]{4}-/i.test(n)||/^(IMG|image)[_ -]?\d*\.\w+$/i.test(n)?(/pdf$/i.test(n||'')?'PDF ':'Photo ')+(i+1):n)((x.filesN||[])[i]).slice(0,40)))+'<span class="lrw-x" data-cxa="rmf" data-id="'+id+'" data-s="files" data-i="'+i+'" role="button" aria-label="Delete"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M9 7V4.5h6V7M6.5 7l1 13h9l1-13M10 11v5M14 11v5"/></svg></span></div>').concat(F.length&&!live['CXS'+id]?[row('data-cxa="ts" data-id="'+id+'"','redo',x.typed?'Type the statement again':'Type the statement from the file')]:[]).concat([row('data-cxa="add" data-id="'+id+'" data-s="files"','cam','Add photo or PDF')]));
+    h+=grp('My work',M.map((f,i)=>'<div class="lrw-wr">'+row('data-cxa="vf" data-id="'+id+'" data-s="mine" data-i="'+i+'"','file',esc(((x.mineN||[])[i]||'Page '+(i+1)).slice(0,40)))+'<span class="lrw-x" data-cxa="rmf" data-id="'+id+'" data-s="mine" data-i="'+i+'" role="button" aria-label="Delete"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M9 7V4.5h6V7M6.5 7l1 13h9l1-13M10 11v5M14 11v5"/></svg></span></div>').concat([row('data-cxa="add" data-id="'+id+'" data-s="mine"','cam','Add my work'),row('data-cxa="cmw" data-id="'+id+'"','check','Correct my work',M.length?'Your copy rewritten properly, then marked like a teacher':'Add photos of your work, then it is corrected')]));
     h+='<div class="lgrp"><div class="lgrp-h">Correction</div>'+liveBox(k)+errBox(k)+(live[k]?'':(x.done?'<div class="doc cx-doc cx-box" id="cx-co"><span class="spin2"></span></div>'+grp('',[row('data-cxa="go" data-id="'+id+'"','redo','Correct again')]):grp('',[row('data-cxa="go" data-id="'+id+'"','check',M.length?'Correct my work':'Correct')])))+'</div>';
     setTimeout(()=>fill(id),0);return h}
   function editor(id,t){
@@ -12674,8 +12707,10 @@ const TS_SYS="Tu recopies l'énoncé d'un exercice de classe préparatoire (MPSI
     if(a==='cat'){upd(id,y=>{y.cat=b.dataset.v});[...b.parentNode.children].forEach(z=>z.classList.toggle('on',z===b));vib(6);return}
     if(a==='new')create();else if(a==='open')go('cx',id);else if(a==='edit'){ED[id]=true;fill(id)}
     else if(a==='cancel'){ED[id]=false;try{localStorage.removeItem('p_cxd_'+id)}catch(_){}fill(id)}
-    else if(a==='save')save(id);else if(a==='go')correct(id);else if(a==='wck'){try{EXB.check('cx:'+id)}catch(e){}}
+    else if(a==='save')save(id);else if(a==='go')correct(id);else if(a==='cmw'){(async()=>{const y=one(id);if(!y)return;if(!(y.mine||[]).length){await addFiles(id,'mine');const y2=one(id);if(!y2||!(y2.mine||[]).length)return}correct(id);setTimeout(()=>{const k=document.getElementById('cx-co')||document.querySelector('.lgrp-h~*');try{(document.querySelector('[id^="live"],.live')||k||{}).scrollIntoView&&(document.querySelector('[id^="live"],.live')||k).scrollIntoView({block:'center',behavior:'smooth'})}catch(_){}},300)})()}else if(a==='wck'){try{EXB.check('cx:'+id)}catch(e){}}
     else if(a==='del'){if(!confirm('Delete this exercise?'))return;put(get().filter(x=>x.id!==id));C.setText('CX'+id,'');C.setText('CXR'+id,'');st.stack.pop();render('tab');toast('Deleted')}
+    else if(a==='rmf'){(async()=>{const sl=b.dataset.s,k=+b.dataset.i,y=one(id),f=y&&(y[sl]||[])[k];if(!f)return;if(!await ask({title:sl==='mine'?'Delete this page of your work?':'Delete this photo?',ok:'Delete',danger:1}))return;
+      upd(id,z=>{z[sl]=(z[sl]||[]).filter((_,q)=>q!==k);if(z[sl+'N'])z[sl+'N']=z[sl+'N'].filter((_,q)=>q!==k)});try{await C.delFile(f.id)}catch(_){}vib(10);toast('Deleted');render('card')})()}
     else if(a==='add')addFiles(id,b.dataset.s);else if(a==='vf')viewFile(id,b.dataset.s,+b.dataset.i);
     else if(a==='lc'||a==='ls'){const ta=$('cx-ta');caret=ta?ta.selectionStart:null;LAB.open(a==='lc'?'circuit':'signal',null,{onSave:m=>{const t=$('cx-ta');if(!t)return;const p=caret!=null?caret:t.value.length;const blk=(p&&t.value[p-1]!=='\n'?'\n':'')+m.trim()+'\n';t.value=t.value.slice(0,p)+blk+t.value.slice(p);t.dispatchEvent(new Event('input',{bubbles:true}))}})}
     else if(a==='nc')LAB.open('circuit');else if(a==='ns')LAB.open('signal');
@@ -14911,7 +14946,7 @@ PXB.z_lx=['Lessons and exercises','Every subject at once. Tap a lesson for its e
     h+='<div class="lx-s" style="--c:'+C.sc(b.sj)+'">'+(window.__pxSj?'<div class="lx-sh" hidden>':'<div class="lx-sh">')+'<b>'+esc((SUBJ[b.sj]||{}).n||b.sj)+'</b><span>'+(b.todo?b.todo+' to do':G.length+' lesson'+(G.length===1?'':'s'))+'</span></div>';
     sh.concat(lost&&(more||G.length<=3)?[lost]:[]).forEach(g=>{const op=st.lxO===g.k,lv=g.l?pxLv(g.l):0,n=g.l?pxNum(g.l):0;
       h+='<div class="lx-l'+(op?' open':'')+'"><div class="lx-lh" data-a="lxT" data-i="'+g.k+'">'+(g.l?pxRing(Math.max(0,lv),4,n?String(n).padStart(2,'0'):pxCode(b.sj)):'<span class="lx-o"></span>')+'<span class="lx-t"><b>'+(g.l?esc(g.l.title):'Not linked to a lesson')+'</b><small>'+(g.l?esc(pxLc(g.l)):'')+(g.why?'<em>'+esc(g.why)+'</em>':'')+'</small></span><span class="lx-n'+(!g.L.length?' lx-n0':g.todo?'':' lx-ok')+'">'+(!g.L.length?'No exercise':g.todo?g.todo+' to do':'Done')+'</span><i class="xb-cv"></i></div>';
-      if(op)h+='<div class="lx-b">'+(g.L.length?EXB.rows(g.L,8):'<p class="xb-none">No exercise yet.</p>')+'<p class="lx-a">'+(g.l?'<span data-a="pxL" data-i="'+g.l.id+'">Open the lesson</span>':'')+(g.L.length>8&&g.l?'<span data-xb="goL" data-i="'+g.l.id+'">All '+g.L.length+' exercises</span>':'')+'</p></div>';
+      if(op)h+='<div class="lx-b">'+(g.L.length?EXB.rows(g.L,0,'lx'+g.k):'<p class="xb-none">No exercise yet.</p>')+'<p class="lx-a">'+(g.l?'<span data-a="pxL" data-i="'+g.l.id+'">Open the lesson</span>':'')+(g.L.length>8&&g.l?'<span data-xb="goL" data-i="'+g.l.id+'">All '+g.L.length+' exercises</span>':'')+'</p></div>';
       h+='</div>'});
     if(G.length>3)h+='<p class="lx-m"><span data-a="lxM" data-i="'+b.sj+'">'+(more?'Only the latest':'All '+G.length+' lessons')+'</span></p>';
     h+='</div>'});
@@ -14946,8 +14981,8 @@ setTimeout(()=>{try{const c=pbCfg();if(1)return;c.v4=1;c.show=c.show||[];
   try{if(window.P&&document.querySelector('#pbody #pxg'))render('card')}catch(e){}}catch(e){}},60);
 /* the gallery, by category; tap to add, tap a ticked one to remove */
 const PZ_CAT=[['one','Everything in one block','One per category',['z_lx','z_les','z_ex','z_tr','z_ev','z_mk']],['now','Today','',['next','due','cont','focus','study','streak','week','ask','t_today','t_map','t_boards']],
-  ['les','Lessons','',['scan','map','need','ready','chapters','courses','across','t_lessons','t_h_lib','t_h_meth','f_fx','f_hy','f_meth']],['tr','Training','',['session','review','cards','qcd','mist','mistakes','compose','tools','f_mix','f_ex','t_h_rev','t_h_mist']],
-  ['ex','Exercises','',['work','practice','f_wr','t_h_prac']],['ev','Exams and colles','',['colle','timeline','coming','recent','t_h_colle']],['mk','Marks','',['results','avg','trend','last','todo','t_h_res']]];
+  ['les','Lessons','',['les_s','scan','map','need','ready','chapters','courses','across','t_lessons','t_h_lib','t_h_meth','f_fx','f_hy','f_meth']],['tr','Training','',['session','review','cards','qcd','mist','mistakes','compose','tools','f_mix','f_ex','t_h_rev','t_h_mist']],
+  ['ex','Exercises','',['ex_s','work','practice','f_wr','t_h_prac']],['ev','Exams and colles','',['colle','timeline','coming','recent','t_h_colle']],['mk','Marks','',['results','avg','trend','last','todo','t_h_res']]];
 A.pxAdd=()=>{const sp=st.tab;st.pzG=st.pzG||{one:1};
   const draw=()=>{const c=pbCfg();c.show=c.show||[];const here=pbIds(sp,c),seen=new Set(),cats=PZ_CAT.map(x=>[x[0],x[1],x[2],x[3].filter(id=>PXB[id]&&!seen.has(id)&&(seen.add(id),1))]),rest=Object.keys(PXB).filter(id=>!seen.has(id));if(rest.length)cats.push(['oth','Other','',rest]);
     const row=id=>{const ic=pbIcon(id),on=here.includes(id),el=!on&&pbOn(id,c)?pbHome(id,c):'';return '<div class="pzg-r'+(on?' on':'')+'" data-pbadd="'+id+'"><span class="hg-ic" style="background:color-mix(in srgb,'+ic[1]+' 20%,transparent);color:'+ic[1]+'">'+ic[0]+'</span><div><b>'+PXB[id][0]+'</b><small>'+(el?'In '+TLAB[el]+' · tap to move it here':esc(PXB[id][1]))+'</small></div><i class="pzg-s"></i></div>'};
@@ -14962,8 +14997,20 @@ A.pxAdd=()=>{const sp=st.tab;st.pzG=st.pzG||{one:1};
     if(o&&o.dataset.pbopt==='adapt'){c2.adapt=c2.adapt?0:1;if(c2.adapt)c2.man={};pbPut(c2);o.classList.toggle('on',!!c2.adapt);vib(6);return}
     if(o&&o.dataset.pbopt==='reset'){delete c2.ord[sp];if(c2.man)delete c2.man[sp];Object.keys(PXB).forEach(id=>{if(pbHome(id,c2)===sp||PXB[id][2]===sp){delete c2.at[id];delete c2.sz[id];c2.hide=c2.hide.filter(x=>x!==id);c2.show=c2.show.filter(x=>x!==id)}});pbPut(c2);closeSheet();render('card');toast('Reset')}}};
 
+/* v435: Exercises on their own (every type, in folders) and Lessons on their own; both can be added once per subject */
+PXB.ex_s=['Exercises','Every exercise, in folders by type: Cours, TD, DM, DS, Colle, Training','x_lib','l',()=>{let A=[];try{A=EXB.order(EXB.all())}catch(e){}const sj=window.__pxSj;if(sj)A=A.filter(x=>x.sj===sj);
+  const td=A.filter(x=>!x.done).length,c='#ff9f0a';if(!A.length)return{c,h:'<p class="pb-q">Your TD, lessons and prep sheets add their exercises here.</p>'};
+  const subs=[...new Set(A.map(x=>x.sj))];let h='<div class="pb-big" style="color:'+c+'">'+td+'</div><small class="pb-s">to do · '+(A.length-td)+' done</small>';
+  subs.forEach(k=>{const X=A.filter(x=>x.sj===k);if(!sj)h+='<div class="exs-sh" style="--c:'+C.sc(k)+'"><b>'+esc((SUBJ[k]||{}).n||k)+'</b><span>'+X.filter(x=>!x.done).length+' to do</span></div>';h+=EXB.rows(X,0,'xs'+k)});
+  return{c,m:A.length+' in all',h}}];
+PXB.les_s=['Lessons','Every lesson in chapter order, where you are in each','x_lib','l',()=>{const sj=window.__pxSj,ks=(sj?[sj]:pxSubjs()).filter(k=>pxLessonsOf(k).length),c='#6a8dff';if(!ks.length)return{c,h:'<p class="pb-q">Add lessons to see them here.</p>'};
+  let h='';ks.forEach(k=>{const L=pxLessonsOf(k).slice().sort((a,b)=>(pxNum(a)||99)-(pxNum(b)||99)||String(a.date||'').localeCompare(String(b.date||'')));
+    h+='<div class="lx-s" style="--c:'+C.sc(k)+'">'+(sj?'':'<div class="lx-sh"><b>'+esc((SUBJ[k]||{}).n||k)+'</b><span>'+L.length+' lesson'+(L.length>1?'s':'')+'</span></div>')+L.map(l=>{const lv=pxLv(l),n=pxNum(l);return '<div class="lx-l"><div class="lx-lh" data-a="pxL" data-i="'+l.id+'">'+pxRing(Math.max(0,lv),4,n?String(n).padStart(2,'0'):pxCode(k))+'<span class="lx-t"><b>'+esc(l.title)+'</b><small>'+esc(pxLc(l))+'</small></span><span class="lx-n">'+(['Not started','Read','Understood','Learned','Colle-ready'][Math.max(0,Math.min(4,lv))]||'')+'</span></div></div>'}).join('')+'</div>'});
+  const nL=ks.reduce((a,k)=>a+pxLessonsOf(k).length,0);return{c,m:nL+' lesson'+(nL>1?'s':''),h}}];
+Object.assign(PXB_IC,{ex_s:[null,'work'],les_s:['lib','#6a8dff']});Object.assign(PX_DED,{ex_s:'work',les_s:'lessons'});
+
 /* v428: the same block more than once, one per subject ("Lessons and exercises · Maths", "· Physique"…). Id: base~subject */
-const PX_SJB=['z_lx','map','chapters','need','work'];
+const PX_SJB=['ex_s','les_s','z_lx','map','chapters','need','work'];
 const pxWithSj=(sj,f)=>{const o=window.__pxSj;window.__pxSj=sj;try{return f()}finally{window.__pxSj=o}};
 function pxInst(id){if(PXB[id]||String(id).indexOf('~')<0)return!!PXB[id];const[b,sj]=id.split('~');const B=PXB[b];if(!B||!SUBJ[sj])return false;
   PXB[id]=[SUBJ[sj].n+' · '+B[0],'Only '+SUBJ[sj].n+': '+String(B[1]||'').replace(/^./,x=>x.toLowerCase()),B[2],B[3],sz=>pxWithSj(sj,()=>{const r=Object.assign({},B[4](sz)||{});r.c=C.sc(sj);return r}),B[5],1];
@@ -15962,7 +16009,7 @@ function planItems(){
   // tasks: overdue, due today, pinned, or linked to something coming up
   tasks.filter(isOpen).forEach(t=>{
     if(t.gen)return;let pri=0,sub='';const lk=t.lk&&cal.find(c=>c.id===t.lk);
-    if(t.due&&t.due<td){pri=90;sub='Overdue'}else if(t.due===td){pri=84;sub='Due today'}else if(t.pin){pri=66;sub='Pinned'}
+    if(t.due&&t.due<tday()){pri=90;sub='Overdue'}else if(t.due===td){pri=84;sub='Due today'}else if(t.pin){pri=66;sub='Pinned'}
     const gen=t.gen&&lk,nm=s=>String(s).replace(/^[^\p{L}\p{N}]+/u,'').replace(/^✓\s*/,'').replace(/\s*\([^)]*\)\s*$/,'').trim().toLowerCase();
     if(lk&&lk.date>=td){const d=dd(lk.date),p2=70+Math.max(0,8-d)*3+boost(lk);if(p2>pri){pri=p2;sub=gen?(lk.date===td?'Planned today':'Planned '+fd(lk.date)):(nm(lk.title)===nm(t.text)?'':'For '+String(lk.title).replace(/\s*\([^)]*\)\s*$/,''))}}
     let mn=25,fix=null;try{if(window.PW&&PW.playMin)mn=PW.playMin(t);if(gen&&lk.date===td&&lk.time)fix=lk.time+' – '+(lk.endTime||lk.time)}catch(e){}
@@ -21131,7 +21178,7 @@ function chSvg(i,k,sz,locked,acc){
   return '<svg class="chv" viewBox="0 0 120 130" width="'+sz+'" height="'+(sz*130/120).toFixed(0)+'" aria-hidden="true"><defs><linearGradient id="'+id+'" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="'+a+'"/><stop offset="1" stop-color="'+b+'"/></linearGradient></defs><g class="bob">'+bk+'<circle cx="'+cx+'" cy="'+cy+'" r="'+r+'" fill="url(#'+id+')"/><ellipse cx="'+(cx-r*.34)+'" cy="'+(cy-r*.52)+'" rx="'+(r*.34)+'" ry="'+(r*.2)+'" fill="#fff" opacity=".3" transform="rotate(-24 '+(cx-r*.34)+' '+(cy-r*.52)+')"/>'+(locked||!acc?'':chAcc(acc,cx,cy,r,dk))+(locked?'':'<g class="eyes">'+eye+'</g>'+br+mo)+fr+'</g></svg>';
 }
 function chWishes(){
-  const td=iso(),h=new Date().getHours(),m=chMood(),W=[];
+  const td=tday(),h=new Date().getHours(),m=chMood(),W=[];
   const open=tasks.filter(t=>!t.done&&!t.gen&&!t.rem&&t.gid!=='g-gen');
   const late=open.filter(t=>t.due&&t.due<td).sort((a,b)=>a.due<b.due?-1:1),today=open.filter(t=>t.due===td);
   const g=coG(),gd=(g.d[td]||[]),gdo=gd.filter(x=>!x.done),gw=(g.w[wkOf(td)]||[]).filter(x=>!x.done);
@@ -21180,7 +21227,7 @@ function chPaint(){
   let evo='';if(s.i>d.stg){evo='<div class="ch-evo-b">✨ I evolved: '+esc(s.n)+'</div>';d.stg=s.i;chS(d)}
   const days=d.born?Math.max(1,Math.round((new Date(iso()+'T12:00:00')-new Date(d.born+'T12:00:00'))/864e5)+1):1;
   const say=CH_SAY[m.k][(new Date().getDate()+new Date().getHours())%2];
-  const W=chWishes(),td=iso(),g=coG(),gd=g.d[td]||[],gw=g.w[wkOf(td)]||[];
+  const W=chWishes(),td=tday(),g=coG(),gd=g.d[td]||[],gw=g.w[wkOf(td)]||[];
   const open=tasks.filter(t=>!t.done&&!t.gen&&!t.rem&&t.gid!=='g-gen').sort((a,b)=>((a.due||'9')<(b.due||'9')?-1:1)).slice(0,5);
   const gl=(L,sc)=>L.map(x=>'<div class="ch-r'+(x.done?' on':'')+'"><button class="ch-c" data-ch="gtog" data-id="'+x.id+'" aria-label="Tick"></button><span>'+esc(x.t)+'</span></div>').join('');
   const dl=t=>!t.due?'':t.due<td?'<em class="late">Late</em>':t.due===td?'<em>Today</em>':'<em>'+t.due.slice(5)+'</em>';
@@ -21823,7 +21870,7 @@ chPaint=function(){
   const d=d0,s=chStage(),m=chMood();
   if(d.stg<0){d.stg=s.i;chS(d)}
   let evo='';if(s.i>d.stg){evo='<div class="ch-evo-b">✨ I evolved: '+esc(s.n)+'</div>';d.stg=s.i;chS(d)}
-  const W=chWishes(),td=iso(),g=coG(),gd=g.d[td]||[],gw=g.w[wkOf(td)]||[];
+  const W=chWishes(),td=tday(),g=coG(),gd=g.d[td]||[],gw=g.w[wkOf(td)]||[];
   const open=tasks.filter(t=>!t.done&&!t.gen&&!t.rem&&t.gid!=='g-gen').sort((a,b)=>((a.due||'9')<(b.due||'9')?-1:1)).slice(0,5);
   const row=(x,k)=>'<div class="ch-r'+(x.done?' on':'')+'"><button class="ch-c" data-ch="gtog" data-id="'+x.id+'" aria-label="Tick"></button><span>'+esc(x.t)+'</span></div>';
   const dl=t=>!t.due?'':t.due<td?'<em class="late">Late</em>':t.due===td?'<em>Today</em>':'<em>'+t.due.slice(5)+'</em>';
@@ -22199,14 +22246,14 @@ const _tmb=tmodeBar;tmodeBar=function(){_tmb.apply(this,arguments);const b=$('tm
 let tpf=(()=>{try{return localStorage.getItem('tpf')||'today'}catch(e){return'today'}})();
 const TPF=[['today','Today'],['week','Upcoming'],['all','All']];
 function tpRow(t,i){
-  const g=goalOf(t),sj=sidsOf(t)[0],col=taskCol(t)||(g&&vcol(g.color))||'var(--lime)',td=iso();
+  const g=goalOf(t),sj=sidsOf(t)[0],col=taskCol(t)||(g&&vcol(g.color))||'var(--lime)',td=tday();
   const dl=t.any?'↻ Anytime':t.rep?'↻ '+REPL[t.rep]:!t.due?'':t.due<td?'<b class="late">Overdue</b>':t.due===td?'':t.due===shiftD(td,1)?'Tomorrow':new Date(t.due+'T12:00:00').toLocaleDateString('en-GB',{day:'numeric',month:'short'});
   const sjn=sj?((subjList().find(x=>x[0]===sj)||[])[1]||''):'',gen=g&&g.id==='g-gen';
   const meta=[gen?'<span class="tp-gen">✦ Suggested</span>':g?'<span><i style="background:'+col+'"></i>'+esc(g.name)+'</span>':'',sjn&&!(g&&g.name===sjn)?'<span>'+esc(sjn)+'</span>':'',dl?'<span>'+dl+'</span>':'',taskMin(t)?'<span>⏱ '+taskMin(t)+' min</span>':'',''].filter(Boolean).join('');
   return '<div class="tp-r'+(isDone(t)?' done':'')+(gen?' tp-sg':'')+'" style="--i:'+i+';--c:'+(gen?'var(--muted)':col)+'" data-tp="e" data-id="'+t.id+'"><button class="tp-c" data-act="done" data-id="'+t.id+'" aria-label="Complete"><svg viewBox="0 0 24 24"><path d="M5 13l4 4L19 7"/></svg></button><div class="tp-m"><div class="tp-t">'+esc(t.text)+'</div><div class="tp-s">'+meta+subPill(t)+'</div>'+subList(t)+'</div></div>';
 }
 function rTasksPlan(anim){
-  const el=$('tlst'),td=iso(),w7=shiftD(td,7);
+  const el=$('tlst'),td=tday(),w7=shiftD(td,7);
   const all=tfF(sortedTasks()).filter(t=>!t.rem);
   const open=all.filter(isOpen),done=all.filter(isDone);
   const f='today';let secs=[];const dpT=(()=>{try{return new Set((((JSON.parse(localStorage.p_dp)||{})[td]||{}).p||[]).filter(x=>x.tid).map(x=>x.tid))}catch(e){return new Set()}})();
@@ -22259,7 +22306,7 @@ function rTasksPlan(anim){
   const CH='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg>';
   const OK='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 13l4 4L19 7"/></svg>';
   rTasksPlan=function(anim){
-    const el=$('tlst'),td=iso();$('tlbl').textContent='Tasks';$('thint').textContent='';
+    const el=$('tlst'),td=tday();$('tlbl').textContent='Tasks';$('thint').textContent='';
     const all=tfF(sortedTasks()).filter(t=>!t.rem),open=all.filter(isOpen);
     const dpT=(()=>{try{return new Set((((JSON.parse(localStorage.p_dp)||{})[td]||{}).p||[]).filter(x=>x.tid).map(x=>x.tid))}catch(e){return new Set()}})();
     const inTd=new Set(tdSet()),fo=rd(FO,{});
@@ -28262,7 +28309,12 @@ window.EXB=(function(){
   function order(L){L.forEach(x=>{x.key2=keyEx(x)});return L.sort((a,b)=>(CATO.indexOf(a.cat||'train')-CATO.indexOf(b.cat||'train'))||((a.sn||0)-(b.sn||0))||String(a.date).localeCompare(String(b.date))||String(a.sg||'').localeCompare(String(b.sg||''))||((a.i||0)-(b.i||0))||String(a.date).localeCompare(String(b.date)))}
   function smart(L){return order(L).sort((a,b)=>(a.done-b.done)||((b.soon?1:0)-(a.soon?1:0))||(b.key2-a.key2)||(a.s-b.s))}
   /* rows with a small heading per sheet when a lesson has exercises from more than one */
-  function rows(L,max){let last=null,h='';L.slice(0,max||L.length).forEach(x=>{const c=x.cat||'train';if(c!==last){last=c;const sub=L.filter(y=>(y.cat||'train')===c),d=sub.filter(y=>y.done).length;h+='<div class="xb-src xb-cat-'+c+'"><b>'+CATN[c]+'</b><span>'+(d===sub.length?'All done':(sub.length-d)+' to do')+'</span></div>'}h+=row(x)});return h}
+  /* v435: inside a lesson, each group is a folder (Cours, TD, DM, DS, Colle, Training) holding its exercises; tap a folder to open it */
+  const FDI='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"><path d="M3.5 7.5A1.5 1.5 0 0 1 5 6h4.2l2 2H19a1.5 1.5 0 0 1 1.5 1.5v8A1.5 1.5 0 0 1 19 19H5a1.5 1.5 0 0 1-1.5-1.5z"/></svg>';
+  function rows(L,max,fk){fk=fk||((L[0]&&L[0].lid)||'_');st.xbF=st.xbF||{};const cats=CATO.filter(c=>L.some(x=>(x.cat||'train')===c));let h='<div class="xb-fds">';
+    cats.forEach(c=>{const sub=L.filter(x=>(x.cat||'train')===c),td=sub.filter(x=>!x.done).length,k=fk+'|'+c,op=st.xbF[k]!=null?!!st.xbF[k]:cats.length===1;
+      h+='<div class="xb-fd xb-cat-'+c+(op?' open':'')+'"><div class="xb-fdh" data-xb="fd" data-i="'+k+'"><i class="xb-fdi">'+FDI+'</i><b>'+CATN[c]+'</b><span>'+(td?td+' to do':'All done')+'<em>'+sub.length+'</em></span><i class="xb-cv"></i></div>'+(op?'<div class="xb-fdb">'+sub.map(x=>row(x)).join('')+'</div>':'')+'</div>'});
+    return h+'</div>'}
   function setCat(key,c){const o=ld();if(c)o.k[key]=c;else delete o.k[key];wj(K,o)}
   function whyMap(){const W={};Object.keys(SC).forEach(sj=>{try{DOC.chapters(sj).forEach(c=>{if(c.why&&c.why!=='Current')W[c.l.id]=c.why})}catch(e){}});return W}
   function groups(sj){const A=all().filter(x=>sj==='all'||!sj||x.sj===sj),W=whyMap(),G={};
@@ -28285,7 +28337,7 @@ window.EXB=(function(){
   function chrono(a,b){if(!a.l||!b.l)return(!a.l)-(!b.l);const x=lnumOf(a.l),y=lnumOf(b.l);if(x&&y&&x!==y)return x-y;if(!x!==!y)return !x-!y;return String(a.l.date||'').localeCompare(String(b.l.date||''))||String(a.l.title).localeCompare(String(b.l.title))}
   function lessonSec(g){st.xbO=st.xbO||{};const open=!!st.xbO[g.k],c=g.l?C.sc(g.l.subj):'var(--muted)',tot=g.L.length,p=tot?Math.round((tot-g.todo)/tot*100):0;
     return '<section class="xb-g'+(open?' open':'')+(tot?'':' xb-g0')+'" id="xbg-'+g.k+'" style="--c:'+c+'"><div class="xb-gh" data-xb="tg" data-i="'+g.k+'"><span class="xb-ring" style="--p:'+p+'"><i></i></span><span class="xb-gt"><small>'+(g.l?esc(lcode(g.l)):'Not linked to a lesson')+(g.why?'<em>'+esc(g.why)+'</em>':'')+'</small><b>'+(g.l?esc(g.l.title):'Other')+'</b></span><span class="xb-gn">'+(!tot?'No exercise':g.todo?g.todo+' to do':'Done')+'</span><i class="xb-cv"></i></div>'+
-      (open?'<div class="xb-gb">'+(tot?rows(g.L):'<p class="xb-none">No exercise yet. They come from its TD, its lesson pages and the prep sheets.</p>')+'<p class="xb-gl">'+(g.l?'<span data-a="pxL" data-i="'+g.l.id+'">Open the lesson</span>':'')+'</p></div>':'')+'</section>'}
+      (open?'<div class="xb-gb">'+(tot?rows(g.L,0,g.k):'<p class="xb-none">No exercise yet. They come from its TD, its lesson pages and the prep sheets.</p>')+'<p class="xb-gl">'+(g.l?'<span data-a="pxL" data-i="'+g.l.id+'">Open the lesson</span>':'')+'</p></div>':'')+'</section>'}
   function view(){const B=bySubject(),todo=B.reduce((a,b)=>a+b.todo,0),n=B.reduce((a,b)=>a+b.n,0);
     let h='<div id="xbv"><div class="xb-hd"><b>'+(n?todo+' to do':'No exercise yet')+'</b><span>'+(n?(n-todo)+' done · tap a lesson to see its exercises':'Your TD, lessons and prep sheets add theirs here on their own.')+'</span></div>';
     B.forEach(b=>{h+='<div class="xb-sh" style="--c:'+C.sc(b.sj)+'"><b>'+esc((SUBJ[b.sj]||{}).n||b.sj)+'</b><span>'+(b.n?b.todo+' to do':'')+'</span></div>'+b.G.map(lessonSec).join('')});
@@ -28293,12 +28345,12 @@ window.EXB=(function(){
     h+='<p class="xb-ft"><span data-cxa="new">Write an exercise</span><span data-cxa="imp">Import a photo or PDF</span><span data-xb="wk" data-i="td">TD sheets'+(nt?' ('+nt+')':'')+'</span><span data-xb="wk" data-i="fig">Circuits and signals</span>'+lk('phub','Drills')+lk('tests','Tests')+lk('calc','Mental calculation')+lk('py','Python')+'</p></div>';
     return h}
   function lessonCard(l){const L=order(all().filter(x=>x.lid===l.id));if(!L.length)return '';const td=L.filter(x=>!x.done).length;
-    return '<div class="card xb-lc"><div class="cardhead"><div class="lbl">Exercises</div><span class="xb-gn">'+(td?td+' to do':'All done')+'</span></div>'+rows(L,6)+(L.length>6||1?'<p class="xb-gl"><span data-xb="goL" data-i="'+l.id+'">'+(L.length>6?'All '+L.length+' exercises':'Open in Exercises')+'</span></p>':'')+'</div>'}
+    return '<div class="card xb-lc"><div class="cardhead"><div class="lbl">Exercises</div><span class="xb-gn">'+(td?td+' to do':'All done')+'</span></div>'+rows(L,0,l.id)+(L.length>6||1?'<p class="xb-gl"><span data-xb="goL" data-i="'+l.id+'">'+(L.length>6?'All '+L.length+' exercises':'Open in Exercises')+'</span></p>':'')+'</div>'}
   function next(n){const A=smart(all().filter(x=>!x.done)),W=whyMap();A.sort((a,b)=>(!!W[b.lid]-!!W[a.lid])||((b.soon?1:0)-(a.soon?1:0))||(b.key2-a.key2));return A.slice(0,n||1).map(x=>Object.assign(x,{why:W[x.lid]||''}))}
   function find(key){return all().find(x=>x.key===key)}
   /* ---- prep sheet exercise: statement, then correction on demand ---- */
   async function openPS(x){const p=(S.progs||[]).find(z=>z.id===x.pid);if(!p)return;
-    openSheet('<h2 class="sh">'+esc(x.t)+'</h2><p class="xb-shs">'+esc(x.code)+' · '+esc(p.title||'')+'</p><div class="doc" id="xbdoc"><div class="shimmer" style="height:120px;border-radius:14px"></div></div><details class="xb-co"><summary>Correction</summary><div class="doc" id="xbco"></div></details><div class="xb-chp" style="margin:14px 0 0"><span>Lesson</span><select data-xbl="'+x.key+'">'+S.lessons.filter(l=>l.subj===x.sj).map(l=>'<option value="'+l.id+'"'+(l.id===x.lid?' selected':'')+'>'+esc(lcode(l)+' · '+l.title)+'</option>').join('')+'</select></div><div class="xb-chp"><span>Group</span><select data-xbk="'+x.key+'">'+CATO.map(c=>'<option value="'+c+'"'+(c===x.cat?' selected':'')+'>'+CATN[c]+'</option>').join('')+'</select></div><div class="xb-shf">'+STB(x.key,x.s)+'<button class="btn primary" data-xb="ck" data-i="'+x.key+'">'+(x.done?'Mark as not done':'Done')+'</button></div><p class="xb-sl"><span data-xb="wck" data-i="'+x.key+'">Correct my work</span></p>');
+    openSheet('<h2 class="sh">'+esc(x.t)+'</h2><p class="xb-shs">'+esc(x.code)+' · '+esc(p.title||'')+'</p><div class="doc" id="xbdoc"><div class="shimmer" style="height:120px;border-radius:14px"></div></div><details class="xb-co"><summary>Correction</summary><div class="doc" id="xbco"></div></details><div class="xb-chp" style="margin:14px 0 0"><span>Lesson</span><select data-xbl="'+x.key+'">'+S.lessons.filter(l=>l.subj===x.sj).map(l=>'<option value="'+l.id+'"'+(l.id===x.lid?' selected':'')+'>'+esc(lcode(l)+' · '+l.title)+'</option>').join('')+'</select></div><div class="xb-chp"><span>Group</span><select data-xbk="'+x.key+'">'+CATO.map(c=>'<option value="'+c+'"'+(c===x.cat?' selected':'')+'>'+CATN[c]+'</option>').join('')+'</select></div><div class="xb-shf">'+STB(x.key,x.s)+'<button class="btn primary" data-xb="ck" data-i="'+x.key+'">'+(x.done?'Mark as not done':'Done')+'</button></div><button class="btn xb-cmw" data-xb="wck" data-i="'+x.key+'"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20l1-4.2L15.6 5.2a1.8 1.8 0 0 1 2.6 0l.6.6a1.8 1.8 0 0 1 0 2.6L8.2 19z"/></svg>Correct my work</button>');
     try{await C.loadKatex()}catch(e){}const t=await sheet(p),parts=t.split('<!--CORRECTIONS-->'),a=section(parts[0],x.n),b=parts[1]?section(parts[1],x.n):'';
     const d=document.getElementById('xbdoc'),c=document.getElementById('xbco');if(d){d.innerHTML=C.md(mTags(a||'*Open the prep sheet to read this exercise.*'));try{texRender(d)}catch(e){}}
     if(c){if(b){c.innerHTML=C.md(mTags(b));try{texRender(c)}catch(e){}}else c.closest('details').remove()}}
@@ -28320,7 +28372,7 @@ window.EXB=(function(){
   async function check(key,go2){const x=find(key);if(!x)return;const F=wkF(key),k='WK'+key;let prev='';try{prev=String(await C.getText(k)||'')}catch(_){}
     const w=wkHtml(prev);
     openSheet('<h2 class="sh">Correct my work</h2><p class="xb-shs">'+esc(x.code)+' · '+esc(x.t)+'</p>'+
-      '<div class="wk-f"><span class="wk-n">'+(F.length?F.length+' page'+(F.length>1?'s':'')+' of your work':'No work added yet')+'</span><span class="wk-a" data-xb="wka" data-i="'+key+'">'+(F.length?'Add pages':'Add photos or a PDF')+'</span></div>'+
+      (F.length?'<div class="wk-ps">'+F.map((f,i)=>'<div class="wk-p"><span class="wk-pv" data-pvf="'+f.id+'">Page '+(i+1)+'</span><span class="wk-px" data-xb="wkd" data-i="'+key+'|'+i+'" role="button" aria-label="Delete"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></span></div>').join('')+'</div>':'')+'<div class="wk-f"><span class="wk-n">'+(F.length?F.length+' page'+(F.length>1?'s':'')+' of your work':'No work added yet')+'</span><span class="wk-a" data-xb="wka" data-i="'+key+'">'+(F.length?'Add pages':'Add photos or a PDF')+'</span></div>'+
       '<p class="wk-h">Your work typed out properly with your method, then your copy corrected like a teacher would.</p>'+
       '<div id="wkres">'+(prev?'<div class="doc wk-doc" id="wkdoc"></div>':'')+'</div>'+
       (F.length?'<button class="btn primary" style="width:100%;margin-top:14px" data-xb="wkgo" data-i="'+key+'">'+(prev?'Correct again':'Correct my work')+'</button>':''));
@@ -28346,8 +28398,8 @@ window.EXB=(function(){
     catch(err){const d=document.getElementById('xbdoc');if(d&&d.dataset.k===k){const w=d.querySelector('.xb-ts');if(w)w.textContent='Could not type it. Open the TD to see the page.'}}finally{delete tdBusy[k]}}
   async function openTD(x){const t=S.tds.find(z=>z.id===x.tid),e=t&&(t.exos||[]).find(q=>q.id===x.eid);if(!t||!e){go('td',x.tid);return}const k=t.id+'|'+e.id;
     const wait=!e.stx&&C.hasKey()&&(e.img||(t.files||[]).length);
-    openSheet('<h2 class="sh">'+esc(x.t)+'</h2><p class="xb-shs">'+esc(x.code)+'</p><div class="doc xb-st0" id="xbdoc" data-k="'+k+'">'+(e.stx?'':(e.th?'<img class="xb-img" src="'+e.th+'" alt="">':'')+'<p class="xb-ts">'+(wait?'<span class="spin2"></span> Typing the statement…':C.hasKey()?'Nothing to read yet. Open the TD to add its pages.':'Add your AI key and the statement gets typed here.')+'</p>')+'</div>'+
-      '<div class="xb-shf">'+STB(x.key,x.s)+'<button class="btn primary" data-xb="ck" data-i="'+x.key+'">'+(x.done?'Mark as not done':'Done')+'</button></div><p class="xb-sl"><span data-xb="wck" data-i="'+x.key+'">Correct my work</span><span data-xb="tdp" data-i="'+t.id+'">Open '+esc(DOC.code(t))+'</span>'+(e.stx&&C.hasKey()?'<span data-xb="tdre" data-i="'+x.key+'">Type it again</span>':'')+'</p>');
+    openSheet('<h2 class="sh">'+esc(x.t)+'</h2><p class="xb-shs">'+esc(x.code)+'</p><div class="doc xb-st0" id="xbdoc" data-k="'+k+'">'+(e.stx?'':(e.th?'<img class="xb-img"'+(e.img?' data-pvf="'+e.img+'"':'')+' src="'+e.th+'" alt="">':'')+'<p class="xb-ts">'+(wait?'<span class="spin2"></span> Typing the statement…':C.hasKey()?'Nothing to read yet. Open the TD to add its pages.':'Add your AI key and the statement gets typed here.')+'</p>')+'</div>'+
+      '<div class="xb-shf">'+STB(x.key,x.s)+'<button class="btn primary" data-xb="ck" data-i="'+x.key+'">'+(x.done?'Mark as not done':'Done')+'</button></div>'+'<button class="btn xb-cmw" data-xb="wck" data-i="'+x.key+'"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20l1-4.2L15.6 5.2a1.8 1.8 0 0 1 2.6 0l.6.6a1.8 1.8 0 0 1 0 2.6L8.2 19z"/></svg>Correct my work</button><p class="xb-sl">'+(e.img?'<span data-pvf="'+e.img+'">See the photo</span><span data-xb="tdimg" data-i="'+x.key+'">Delete the photo</span>':'')+'<span data-xb="tdp" data-i="'+t.id+'">Open '+esc(DOC.code(t))+'</span>'+(e.stx&&C.hasKey()?'<span data-xb="tdre" data-i="'+x.key+'">Type it again</span>':'')+'</p>');
     if(e.stx){try{await C.loadKatex()}catch(_){}const d=document.getElementById('xbdoc');if(d){d.innerHTML=C.md(mTags(e.stx));try{texRender(d)}catch(_){}}}else if(wait){try{await C.loadKatex()}catch(_){}typeTD(t,e)}}
   function open(key){const x=find(key);if(!x)return;
     if(x.tid){openTD(x);return}
@@ -28369,8 +28421,13 @@ window.EXB=(function(){
     if(a==='ck'){toggle(i,e);return}
     if(a==='op'){open(i);return}
     if(a==='tdp'){closeSheet();go('td',i);return}
-    if(a==='wck'){check(i);return}if(a==='wka'){wkAdd(i);return}if(a==='wkgo'){wkRun(i);return}
+    if(a==='wck'){check(i);return}
+    if(a==='wkd'){(async()=>{const p=i.lastIndexOf('|'),key=i.slice(0,p),k=+i.slice(p+1),F=wkF(key),f=F[k];if(!f)return;if(!await ask({title:'Delete this page of your work?',ok:'Delete',danger:1}))return;
+      if(key.startsWith('cx:'))PCX.upd(key.slice(3),y=>{y.mine=(y.mine||[]).filter((_,q)=>q!==k);if(y.mineN)y.mineN=y.mineN.filter((_,q)=>q!==k)});else{const o=ld();o.w=o.w||{};o.w[key]=(o.w[key]||[]).filter((_,q)=>q!==k);wj(K,o)}
+      try{await C.delFile(f.id)}catch(_){}vib(10);check(key)})();return}
+    if(a==='tdimg'){(async()=>{const x=find(i),t=x&&S.tds.find(z=>z.id===x.tid),e=t&&t.exos.find(z=>z.id===x.eid);if(!e||!e.img)return;if(!await ask({title:'Delete the photo of this exercise?',msg:'The typed statement stays.',ok:'Delete',danger:1}))return;try{await C.delFile(e.img)}catch(_){}delete e.img;delete e.th;save.tds();vib(10);openTD(x)})();return}if(a==='wka'){wkAdd(i);return}if(a==='wkgo'){wkRun(i);return}
     if(a==='tdre'){const x=find(i);const t=x&&S.tds.find(z=>z.id===x.tid),q=t&&t.exos.find(z=>z.id===x.eid);if(q){delete q.stx;save.tds();openTD(x)}return}
+    if(a==='fd'){st.xbF=st.xbF||{};const el=b.closest('.xb-fd');st.xbF[i]=el?!el.classList.contains('open'):1;try{navigator.vibrate&&navigator.vibrate(5)}catch(_){}render('card');return}
     if(a==='tg'){st.xbO=st.xbO||{};const el=document.getElementById('xbg-'+i);st.xbO[i]=el?!el.classList.contains('open'):1;render('card');return}
     if(a==='sj'){st.xbS=i;st.xbO={};render('card');return}
     if(a==='wk'){st.wk=i;render('card');scrollTo(0,0);return}
@@ -28396,7 +28453,7 @@ P.boot();
   const CODE={maths:'M',phys:'Phy',chim:'Chi',ang:'Ang',si:'SI',info:'Info',philo:'FR',fr:'FR',ipt:'Info'};
   const PK={info:'ipt',si:'ipt',philo:'fr'};
   const sCol=k=>{try{return window.PC&&PC.sc?PC.sc(PK[k]||k):'var(--muted)'}catch(e){return 'var(--muted)'}};
-  const td=()=>iso();
+  const td=()=>tday();
   const dayLbl=d=>{const t=td();return d===t?'Today':d===shiftD(t,1)?'Tomorrow':d<t?'Overdue':new Date(d+'T12:00:00').toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'short'})};
   const short=(t,s)=>{const x=String(s.text||'').replace(String(t.text||''),'').replace(/\s+/g,' ').trim();return x||s.text||''};
   const xOpen=()=>new Set(rd('p_tkx',[]));
@@ -28789,7 +28846,7 @@ document.addEventListener('input',e=>{if(e.target.matches&&e.target.matches('.vr
 let tm;try{new MutationObserver(()=>{clearTimeout(tm);tm=setTimeout(all,30)}).observe(document.body,{childList:true,subtree:true})}catch(e){}
 window.addEventListener('resize',all);})();
 </script>
-<script>window.AETHER_BUILD='aether-v431';(function(){
+<script>window.AETHER_BUILD='aether-v436';(function(){
 async function chk(){try{if(!navigator.serviceWorker||location.protocol==='file:')return;const t=await (await fetch('sw.js?'+Date.now(),{cache:'no-store'})).text(),m=/CACHE\s*=\s*'([^']+)'/.exec(t);if(!m||m[1]===window.AETHER_BUILD)return;
  let g='';try{g=sessionStorage.getItem('aeth_upd')||''}catch(e){}if(g===m[1])return;try{sessionStorage.setItem('aeth_upd',m[1])}catch(e){}
  /* v373: install the new version in the background (only changed files download) instead of wiping everything; hard reset only if that stalls */
@@ -29247,7 +29304,7 @@ window.HALO=(function(){
   /* ---------- widget: one tap sends everything to Scriptable ---------- */
   const tdy2=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
   const clean=s=>String(s||'').replace(/^\[[^\]]+\]\s*/,'').slice(0,70);
-  function when(t){try{const td=tdy2();if(!t.due)return '';if(t.due<td)return 'late';if(t.due===td)return 'today';const n=Math.round((new Date(t.due)-new Date(td))/864e5);return n===1?'tomorrow':'in '+n+' d'}catch(e){return ''}}
+  function when(t){try{const td=window.xday?xday():tdy2();if(!t.due)return '';if(t.due<td)return 'late';if(t.due===td)return 'today';const n=Math.round((new Date(t.due)-new Date(td))/864e5);return n===1?'tomorrow':'in '+n+' d'}catch(e){return ''}}
   function wdata(){const o={v:2,updated:new Date().toISOString()};try{const k=localStorage.getItem('p_wg_open');o.open=k==='sc'?'shortcuts://run-shortcut?name=Open%20Aether':k==='none'?'':'webapp://'+location.host+location.pathname.replace(/index\.html$/,'')}catch(e){}const td=tdy2();
     try{o.level=lv;o.xp=xp;o.need=needed(lv)}catch(e){o.level=1}
     try{o.name=lvName(lv)}catch(e){}
@@ -30924,5 +30981,190 @@ window.EVT=(function(){
 .g-in i{flex:none;width:44px;height:44px;border-radius:13px;display:grid;place-items:center;color:#fff;background:var(--c)}
 .g-in span{display:flex;flex-direction:column;gap:3px}.g-in b{font-size:16.5px}.g-in small{font-size:14px;line-height:1.4;color:var(--mut,#8e8e93)}
 </style>
+<style id="v434qa">
+/* v434: ask a question under anything you read */
+.qa-bar{margin:18px 0 4px;padding:12px;border-radius:18px;background:color-mix(in srgb,var(--text) 5%,transparent);border:1px solid color-mix(in srgb,var(--text) 8%,transparent)}
+.qa-h{display:flex;align-items:center;gap:8px;margin:0 2px 8px;font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.qa-h svg{width:15px;height:15px;color:#bf8bff}.qa-h span{flex:1}.qa-h em{font-style:normal;text-transform:none;letter-spacing:0;font-weight:600;color:var(--acc,#5b8cff);cursor:pointer}
+.qa-th{display:flex;flex-direction:column;gap:8px;margin:0 0 10px}
+.qa-u{align-self:flex-end;max-width:85%;padding:8px 12px;border-radius:16px 16px 4px 16px;background:#bf8bff;color:#fff;font-size:14.5px;line-height:1.4;white-space:pre-wrap}
+.qa-a{align-self:stretch;padding:10px 12px;border-radius:16px 16px 16px 4px;background:color-mix(in srgb,var(--text) 6%,transparent);font-size:14.5px}
+.qa-a .doc{font-size:14.5px}.qa-a .doc h2,.qa-a .doc h3{font-size:15.5px!important;margin:10px 0 4px!important}.qa-a .doc p{margin:6px 0}
+.qa-f{display:flex!important;align-items:flex-end;gap:8px;width:100%!important;max-width:none!important;margin:0!important;float:none!important;flex-direction:row!important;height:auto!important;min-height:0!important;padding:0!important;background:none!important;border:0!important;box-shadow:none!important}
+.qa-f textarea{flex:1 1 auto!important;width:100%!important;min-width:0!important;margin:0!important;min-height:42px;max-height:140px;resize:none;padding:10px 14px;border-radius:21px;border:1px solid var(--line);background:var(--surf);color:var(--text);font:inherit;font-size:15px;line-height:1.35}
+.qa-f button{flex:none;display:grid;place-items:center;width:42px;height:42px;border:0;border-radius:50%;background:#bf8bff;color:#fff;font-size:18px;font-weight:800;cursor:pointer}
+.qa-f button:disabled{opacity:.4}
+.qa-sug{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 10px}
+.qa-sug span{padding:6px 11px;border-radius:14px;font-size:13px;font-weight:600;color:var(--text);background:color-mix(in srgb,#bf8bff 15%,transparent);cursor:pointer}
+</style>
+<script>
+/* v434 QA: under every piece of content you read (exercise, correction, lesson, sheet), a box to ask about it. It knows what is on screen. */
+(function(){
+  const K='p_qa',SYS="Tu es le professeur particulier d'un élève de prépa MPSI (lycée Aux Lazaristes). Il lit quelque chose dans son application (un énoncé, une correction de sa copie, un cours, une fiche) et te pose une question dessus. Tu reçois exactement ce qu'il a sous les yeux. Réponds en français, comme un bon prof : directement à SA question, en t'appuyant sur ce contenu (cite la ligne ou l'étape dont tu parles), étape par étape si c'est un calcul ou une preuve, en refaisant les calculs. Formules en LaTeX entre $...$ ou $$...$$. Tu peux utiliser ces marques : ~~faux~~ pour barrer, {r|...} en rouge pour une erreur, {g|...} en vert, {b|...} en bleu pour un conseil. Pas d'emoji. Court (150 à 250 mots) sauf s'il demande plus. Si la correction affichée contient une erreur, dis-le franchement.";
+  const ld=()=>{try{return JSON.parse(localStorage.getItem(K)||'{}')}catch(e){return{}}},sv=o=>{try{const ks=Object.keys(o);if(ks.length>40)ks.sort((a,b)=>(o[a].t||0)-(o[b].t||0)).slice(0,ks.length-40).forEach(k=>delete o[k]);localStorage.setItem(K,JSON.stringify(o))}catch(e){}};
+  const E=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+  const IC='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5.5A1.5 1.5 0 0 1 5.5 4h13A1.5 1.5 0 0 1 20 5.5v9a1.5 1.5 0 0 1-1.5 1.5H10l-4.5 4v-4A1.5 1.5 0 0 1 4 14.5z"/><path d="M9.7 8.4a2.3 2.3 0 1 1 3.2 2.1c-.6.3-.9.7-.9 1.3M12 13.6v.01"/></svg>';
+  const busy={},draft={};
+  /* what is on screen, with the formulas as LaTeX */
+  function text(root){const c=root.cloneNode(true);c.querySelectorAll('.qa-bar,button,select,.xb-st,svg,script,style,.lrw-x').forEach(e=>e.remove());
+    c.querySelectorAll('.katex').forEach(k=>{const a=k.querySelector('annotation');const d=!!k.closest('.katex-display');k.replaceWith(document.createTextNode(a?(d?'\n$$'+a.textContent+'$$\n':'$'+a.textContent+'$'):k.textContent))});
+    c.querySelectorAll('.katex-display,.kd').forEach(k=>{if(!k.textContent.trim())k.remove()});
+    c.querySelectorAll('p,li,h1,h2,h3,h4,h5,h6,div,tr,br,blockquote,section').forEach(e=>{e.appendChild(document.createTextNode('\n'))});
+    return (c.textContent||'').replace(/[ \t]+\n/g,'\n').replace(/\n{3,}/g,'\n\n').trim().slice(0,30000)}
+  function sugg(root){const t=(root.textContent||'').toLowerCase();if(/correction du professeur|ta copie/.test(t))return['Why is this wrong?','Explain the step I missed','Is my method still valid?'];
+    if(/correction|corrigé/.test(t))return['Explain the first step','Why this method?','Give me a similar exercise'];if(/exercice|montrer|calculer|déterminer/.test(t))return['What does the question ask?','Which lesson result do I need?','How do I start?'];return['Explain this more simply','Give me an example','What should I remember?']}
+  function html(key,root){const L=(ld()[key]||{}).m||[],b=busy[key];
+    return '<div class="qa-h">'+IC+'<span>Ask a question</span>'+(L.length?'<em data-qax="'+E(key)+'">New</em>':'')+'</div>'+
+      (L.length||b?'<div class="qa-th">'+L.map(m=>m.r==='u'?'<div class="qa-u">'+E(m.t)+'</div>':'<div class="qa-a"><div class="doc">'+((window.PC&&PC.md)?PC.md(m.t):E(m.t))+'</div></div>').join('')+(b?'<div class="qa-a" data-qalive="1"><span class="spin2"></span></div>':'')+'</div>':'<div class="qa-sug">'+sugg(root).map(s=>'<span data-qas="'+E(s)+'">'+E(s)+'</span>').join('')+'</div>')+
+      '<form class="qa-f" data-qaf="1"><textarea rows="1" placeholder="Ask about this…" enterkeyhint="send">'+E(draft[key]||'')+'</textarea><button type="submit" aria-label="Send"'+(b?' disabled':'')+'>↑</button></form>'}
+  function paint(bar){const root=bar._root||bar.parentNode;bar.innerHTML=html(bar.dataset.qk,root);try{texAll(bar)}catch(e){}}
+  async function send(bar,q){q=String(q||'').trim();const key=bar.dataset.qk;if(!q||busy[key])return;
+    if(!(window.PC&&PC.hasKey&&PC.hasKey())){try{toast('Add your AI key in Settings to ask questions')}catch(e){}return}
+    const root=bar._root||bar.parentNode,ctx=text(root),o=ld(),th=o[key]||{m:[]};th.m.push({r:'u',t:q});th.t=Date.now();o[key]=th;sv(o);draft[key]='';busy[key]=1;paint(bar);bar.scrollIntoView({block:'end',behavior:'smooth'});
+    try{const hist=th.m.slice(-9,-1).map(m=>(m.r==='u'?'Élève : ':'Toi : ')+m.t.slice(0,1500)).join('\n');let last=0;
+      const r=await PC.ai({system:SYS,content:[{type:'text',text:'CE QUE L\'ÉLÈVE A SOUS LES YEUX :\n'+ctx,cache:true},{type:'text',text:(hist?'CONVERSATION :\n'+hist+'\n\n':'')+'QUESTION : '+q}],max:3000,onText:t=>{const n=Date.now();if(n-last<350)return;last=n;const e=bar.querySelector('[data-qalive]');if(e)e.innerHTML='<div class="doc">'+PC.md(t)+'</div>'}});
+      const o2=ld(),t2=o2[key]||{m:[]};t2.m.push({r:'a',t:String(r.text||'').trim()||'(no answer)'});t2.t=Date.now();o2[key]=t2;sv(o2)}
+    catch(e){const o2=ld(),t2=o2[key]||{m:[]};t2.m.push({r:'a',t:'*'+String(e&&e.message||'It did not work. Try again.')+'*'});o2[key]=t2;sv(o2)}
+    delete busy[key];document.querySelectorAll('.qa-bar').forEach(b=>{if(b.dataset.qk===key)paint(b)})}
+  /* where it goes: open sheets that show content, and Prépa pages that show content */
+  function keyOf(scope){if(scope==='sheet'){const sb=document.getElementById('sbody');const h=sb&&sb.querySelector('h2');const s=sb&&sb.querySelector('.xb-shs,.sub');return 'sh:'+((h&&h.textContent)||'')+'|'+((s&&s.textContent)||'').slice(0,60)}
+    try{const st=P._t.st,top=st.stack[st.stack.length-1];return top?'pg:'+top.v+':'+top.id:''}catch(e){return ''}}
+  function mount(){
+    const sb=document.getElementById('sbody'),sh=document.getElementById('sheet');
+    if(sb&&sh&&sh.classList.contains('show')){const has=sb.querySelector('.doc');const bar=sb.querySelector(':scope>.qa-bar');if(has&&!sb.querySelector('input:not([type=checkbox]),textarea:not(.qa-f textarea),[data-noqa]')){if(!bar){const k=keyOf('sheet');const b=document.createElement('div');b.className='qa-bar';b.dataset.qk=k;b._root=sb;const ref=sb.querySelector(':scope>.xb-shf,:scope>.xb-cmw,:scope>button.btn.primary');sb.appendChild(b);paint(b)}}}
+    const pb=document.getElementById('pbody');if(pb){const k=keyOf('page');const bar=pb.querySelector(':scope>.qa-bar');
+      if(k&&pb.querySelector('.doc')){if(!bar||bar.dataset.qk!==k){if(bar)bar.remove();const b=document.createElement('div');b.className='qa-bar';b.dataset.qk=k;b._root=pb;pb.appendChild(b);paint(b)}}else if(bar&&!k)bar.remove()}}
+  let tm=0;const sched=()=>{clearTimeout(tm);tm=setTimeout(()=>{try{mount()}catch(e){}},180)};
+  const start=()=>{const mo=new MutationObserver(ms=>{for(const m of ms){if(m.target.closest&&m.target.closest('.qa-bar'))continue;sched();return}});
+    ['sbody','pbody'].forEach(id=>{const e=document.getElementById(id);if(e)mo.observe(e,{childList:true,subtree:true})});
+    const sh=document.getElementById('sheet');if(sh)new MutationObserver(sched).observe(sh,{attributes:true,attributeFilter:['class']});sched()};
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',()=>setTimeout(start,500));else setTimeout(start,500);
+  document.addEventListener('submit',e=>{const f=e.target.closest&&e.target.closest('form[data-qaf]');if(!f)return;e.preventDefault();e.stopPropagation();const bar=f.closest('.qa-bar');send(bar,f.querySelector('textarea').value)},true);
+  document.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey&&e.target.closest&&e.target.closest('.qa-f')){e.preventDefault();const bar=e.target.closest('.qa-bar');send(bar,e.target.value)}},true);
+  document.addEventListener('input',e=>{const t=e.target;if(t.closest&&t.closest('.qa-f')){const bar=t.closest('.qa-bar');draft[bar.dataset.qk]=t.value;t.style.height='auto';t.style.height=Math.min(140,t.scrollHeight)+'px'}},true);
+  document.addEventListener('click',e=>{const s=e.target.closest&&e.target.closest('[data-qas],[data-qax]');if(!s||!s.closest('.qa-bar'))return;e.preventDefault();e.stopPropagation();const bar=s.closest('.qa-bar');
+    if(s.dataset.qax!=null){const o=ld();delete o[s.dataset.qax];sv(o);paint(bar);return}send(bar,s.dataset.qas)},true);
+  window.QA={mount,text,_send:send};
+})();
+</script>
+<style id="v434hn">
+/* v434: hints, one question at a time, as many as you need */
+.hn-bar{margin:14px 0 4px;padding:12px;border-radius:18px;background:color-mix(in srgb,#ffd60a 7%,transparent);border:1px solid color-mix(in srgb,#ffd60a 22%,transparent)}
+.hn-h{display:flex;align-items:center;gap:8px;margin:0 2px 10px;font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#ffd60a}
+.hn-h svg{width:16px;height:16px}.hn-h span{flex:1}
+.hn-q{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 10px}
+.hn-q b{min-width:40px;height:32px;padding:0 10px;display:inline-flex;align-items:center;justify-content:center;border-radius:11px;font-size:13.5px;font-weight:700;color:var(--text);background:color-mix(in srgb,var(--text) 7%,transparent);cursor:pointer}
+.hn-q b.on{color:#1a1400;background:#ffd60a}
+.hn-q b i{font-style:normal;font-size:11px;margin-left:4px;opacity:.7}
+.hn-l{display:flex;flex-direction:column;gap:8px;margin:0 0 10px}
+.hn-i{padding:10px 12px;border-radius:14px;background:color-mix(in srgb,#ffd60a 10%,transparent);font-size:14.5px}
+.hn-i small{display:block;margin:0 0 3px;font-size:11px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:#ffd60a}
+.hn-i .doc{font-size:14.5px}.hn-i .doc p{margin:4px 0}
+.hn-go{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;height:44px;border:0;border-radius:14px;font:inherit;font-size:15px;font-weight:700;color:#1a1400;background:#ffd60a;cursor:pointer}
+.hn-go:disabled{opacity:.5}
+.hn-n{margin:8px 2px 0;font-size:12px;color:var(--muted);text-align:center}
+</style>
+<script>
+(function(){
+  const K='p_hint',MAX=5,SYS="Tu es professeur de prépa MPSI. L'élève bloque sur une question d'un exercice et demande un INDICE. Donne UNIQUEMENT le prochain indice, en français, 1 à 3 phrases, formules en LaTeX entre $...$. Les indices sont progressifs : le 1er oriente (quelle notion, quel résultat du cours penser à utiliser), le 2e donne la méthode, le 3e la première étape concrète, le 4e l'étape clé avec le calcul, le 5e presque toute la démarche (sans rédiger toute la solution). Ne répète jamais un indice déjà donné : va un cran plus loin. Pas d'introduction, pas d'emoji.";
+  const ld=()=>{try{return JSON.parse(localStorage.getItem(K)||'{}')}catch(e){return{}}},sv=o=>{try{const ks=Object.keys(o);if(ks.length>60)ks.sort((a,b)=>(o[a].t||0)-(o[b].t||0)).slice(0,ks.length-60).forEach(k=>delete o[k]);localStorage.setItem(K,JSON.stringify(o))}catch(e){}};
+  const E=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+  const IC='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/></svg>';
+  const busy={},sel={};
+  /* the questions of the statement: "1.", "2)", "Question 3", "a)"… ; none found = the whole exercise */
+  function qs(t){const out=[];String(t).split('\n').forEach(l=>{const m=l.match(/^\s*(?:\*\*)?\s*(?:Q(?:uestion)?\s*)?(\d{1,2})\s*[.)°:-](?!\d)/i);if(m&&!out.includes(m[1]))out.push(m[1])});return out.length>1?out:['all']}
+  /* numbered lists are drawn by the page, so their numbers are written back into the text */
+  function stmt(el){try{const c=el.cloneNode(true);c.querySelectorAll('ol').forEach(o=>{let n=+(o.getAttribute('start')||1);[...o.children].forEach(li=>{if(li.tagName==='LI'){li.insertBefore(document.createTextNode(n+'. '),li.firstChild);n++}})});return QA.text(c)}catch(e){return el.innerText||''}}
+  function html(key,Q){const o=ld()[key]||{h:{}},q=sel[key]&&Q.includes(sel[key])?sel[key]:Q[0],H=(o.h||{})[q]||[],b=busy[key];
+    return '<div class="hn-h">'+IC+'<span>Hints</span></div>'+(Q.length>1?'<div class="hn-q">'+Q.map(x=>{const n=((o.h||{})[x]||[]).length;return '<b class="'+(x===q?'on':'')+'" data-hnq="'+x+'">Q'+x+(n?'<i>'+n+'</i>':'')+'</b>'}).join('')+'</div>':'')+
+      (H.length||b?'<div class="hn-l">'+H.map((h,i)=>'<div class="hn-i"><small>Hint '+(i+1)+'</small><div class="doc">'+PC.md(h)+'</div></div>').join('')+(b?'<div class="hn-i"><small>Hint '+(H.length+1)+'</small><span class="spin2"></span></div>':'')+'</div>':'')+
+      (H.length<MAX?'<button class="hn-go" data-hngo="1"'+(b?' disabled':'')+'>'+IC.replace('<svg','<svg width="18" height="18"')+(H.length?'Another hint':'Give me a hint')+'</button>'+(H.length?'<p class="hn-n">'+(MAX-H.length)+' more, each a step further</p>':''):'<p class="hn-n">That was the last hint. Ask a question below if you are still stuck.</p>')}
+  function paint(bar){try{const Q=qs(stmt(bar._st));bar._q=Q;bar.innerHTML=html(bar.dataset.hk,Q);texAll(bar)}catch(e){}}
+  async function more(bar){const key=bar.dataset.hk;if(busy[key])return;if(!(window.PC&&PC.hasKey&&PC.hasKey())){try{toast('Add your AI key in Settings to get hints')}catch(e){}return}
+    const st=stmt(bar._st),Q=qs(st),q=sel[key]&&Q.includes(sel[key])?sel[key]:Q[0],o=ld(),r0=o[key]||{h:{}};r0.h=r0.h||{};const H=r0.h[q]||[];if(H.length>=MAX)return;busy[key]=1;paint(bar);
+    try{const r=await PC.ai({system:SYS,content:[{type:'text',text:'ÉNONCÉ :\n'+st,cache:true},{type:'text',text:(q==='all'?'L\'élève demande un indice pour l\'exercice.':'L\'élève demande un indice pour la question '+q+'.')+(H.length?'\nINDICES DÉJÀ DONNÉS :\n'+H.map((h,i)=>(i+1)+'. '+h).join('\n'):'')+'\nDonne l\'indice n°'+(H.length+1)+'.'}],max:700});
+      const t=String(r.text||'').trim();const o2=ld(),r2=o2[key]||{h:{}};r2.h=r2.h||{};(r2.h[q]=r2.h[q]||[]).push(t||'…');r2.t=Date.now();o2[key]=r2;sv(o2)}
+    catch(e){try{toast(String(e&&e.message||'No hint this time. Try again.'))}catch(_){}}
+    delete busy[key];paint(bar)}
+  function keyFor(el){const sb=el.closest('#sbody');if(sb){const h=sb.querySelector('h2'),s=sb.querySelector('.xb-shs');return 'sh:'+((h&&h.textContent)||'')+'|'+((s&&s.textContent)||'').slice(0,60)}try{const st=P._t.st,top=st.stack[st.stack.length-1];return top?'pg:'+top.v+':'+top.id:''}catch(e){return ''}}
+  /* under every exercise statement: TD / prep-sheet exercise sheets (#xbdoc) and your own exercises (#cx-st) */
+  function mount(){document.querySelectorAll('#xbdoc,#cx-st').forEach(el=>{if(!el.textContent.trim()||el.querySelector('.shimmer,.spin2'))return;const nx=el.nextElementSibling;if(nx&&nx.classList.contains('hn-bar')){nx._st=el;return}
+    const b=document.createElement('div');b.className='hn-bar';b.dataset.hk=keyFor(el);b._st=el;el.after(b);paint(b)})}
+  let tm=0;const sched=()=>{clearTimeout(tm);tm=setTimeout(()=>{try{mount()}catch(e){}},220)};
+  const start=()=>{const mo=new MutationObserver(ms=>{for(const m of ms){if(m.target.closest&&m.target.closest('.hn-bar,.qa-bar'))continue;sched();return}});['sbody','pbody'].forEach(id=>{const e=document.getElementById(id);if(e)mo.observe(e,{childList:true,subtree:true})});sched()};
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',()=>setTimeout(start,600));else setTimeout(start,600);
+  document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('[data-hnq],[data-hngo]');if(!t||!t.closest('.hn-bar'))return;e.preventDefault();e.stopPropagation();const bar=t.closest('.hn-bar');
+    if(t.dataset.hnq){sel[bar.dataset.hk]=t.dataset.hnq;paint(bar);return}more(bar)},true);
+  window.HINT={qs,mount};
+})();
+</script>
+<style id="v435sel">
+/* v435: draw a box around anything, the AI explains what it is and why */
+#selb{position:fixed;left:calc(16px + env(safe-area-inset-left));bottom:calc(var(--fabb,0px) + 92px);z-index:61;display:none;align-items:center;gap:7px;height:44px;padding:0 14px 0 12px;border-radius:22px;border:1px solid color-mix(in srgb,#bf8bff 40%,var(--line));background:color-mix(in srgb,var(--surf2,#1b2030) 86%,transparent);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);color:#d6c2ff;font:inherit;font-size:13.5px;font-weight:700;box-shadow:0 8px 22px -8px #000;cursor:pointer;transition:opacity .25s,transform .25s}
+#selb svg{width:19px;height:19px}#selb.on{display:flex}body.scdn #selb{opacity:0;transform:translateY(24px);pointer-events:none}
+#selx{position:fixed;inset:0;z-index:2000;touch-action:none;background:rgba(0,0,0,.18);cursor:crosshair}
+#selx .sx-tip{position:absolute;left:50%;top:calc(env(safe-area-inset-top) + 14px);transform:translateX(-50%);display:flex;align-items:center;gap:10px;padding:10px 10px 10px 16px;border-radius:22px;background:#1b1530;color:#fff;font-size:14px;font-weight:600;box-shadow:0 10px 30px -10px #000;white-space:nowrap}
+#selx .sx-tip span{display:grid;place-items:center;width:28px;height:28px;border-radius:50%;background:rgba(255,255,255,.14);cursor:pointer}
+.sx-r{position:fixed;z-index:2001;border:2.5px dashed #bf8bff;border-radius:14px;background:color-mix(in srgb,#bf8bff 12%,transparent);box-shadow:0 0 0 9999px rgba(0,0,0,.28);pointer-events:none}
+.sx-r.done{border-style:solid;animation:sxp .35s ease}@keyframes sxp{from{transform:scale(1.03)}to{transform:none}}
+#selp{position:fixed;left:8px;right:8px;bottom:calc(8px + env(safe-area-inset-bottom));z-index:2002;max-height:72vh;display:flex;flex-direction:column;border-radius:24px;background:var(--surf,#111418);border:1px solid color-mix(in srgb,#bf8bff 35%,var(--line));box-shadow:0 -10px 40px -10px #000;animation:sxu .32s cubic-bezier(.2,1,.3,1)}
+@keyframes sxu{from{transform:translateY(40px);opacity:0}to{transform:none;opacity:1}}
+#selp .sp-h{display:flex;align-items:center;gap:10px;padding:14px 14px 10px 16px;font-weight:700;font-size:15.5px}
+#selp .sp-h svg{width:18px;height:18px;color:#bf8bff}#selp .sp-h span{flex:1}
+#selp .sp-x{display:grid;place-items:center;width:30px;height:30px;border-radius:50%;background:color-mix(in srgb,var(--text) 10%,transparent);cursor:pointer;font-size:15px}
+#selp .sp-b{overflow:auto;-webkit-overflow-scrolling:touch;padding:0 16px 10px}
+#selp .sp-q{margin:0 0 10px;padding:8px 12px;border-left:3px solid #bf8bff;border-radius:6px;background:color-mix(in srgb,#bf8bff 9%,transparent);font-size:13.5px;max-height:120px;overflow:auto}
+#selp .sp-q .doc{font-size:13.5px}#selp .doc h2,#selp .doc h3{font-size:15.5px!important;margin:12px 0 4px!important}
+#selp .sp-u{margin:10px 0 6px auto;max-width:85%;width:fit-content;padding:8px 12px;border-radius:16px 16px 4px 16px;background:#bf8bff;color:#fff;font-size:14.5px}
+#selp .sp-f{display:flex!important;align-items:center;gap:8px;margin:0!important;padding:10px 12px 12px;border-top:1px solid var(--line)}
+#selp .sp-f textarea{flex:1;min-width:0;height:42px!important;min-height:0!important;margin:0!important;resize:none;padding:10px 14px;border-radius:21px;border:1px solid var(--line);background:var(--surf2,#1b2030);color:var(--text);font:inherit;font-size:15px}
+#selp .sp-f button{flex:none;width:42px;height:42px;border:0;border-radius:50%;background:#bf8bff;color:#fff;font-size:18px;font-weight:800}
+</style>
+<script>
+(function(){
+  const SYS="Tu es le professeur particulier d'un élève de prépa MPSI. Il a ENCADRÉ un passage de ce qu'il lit (cours, énoncé, correction) et veut comprendre. Explique ce passage précis, en français, avec des formules LaTeX entre $...$, en trois parties courtes avec ces titres : '### Ce que c'est' (le sens, chaque notation, à quoi ça renvoie), '### Pourquoi' (pourquoi c'est vrai ou pourquoi on fait cette étape, quel résultat du cours est utilisé), '### À retenir' (comment s'en servir, le piège). 120 à 220 mots. Sers-toi du reste de la page comme contexte. Pas d'emoji.";
+  const IC='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8V5.5A1.5 1.5 0 0 1 5.5 4H8M16 4h2.5A1.5 1.5 0 0 1 20 5.5V8M20 16v2.5a1.5 1.5 0 0 1-1.5 1.5H16M8 20H5.5A1.5 1.5 0 0 1 4 18.5V16"/><path d="M9.5 10a2.5 2.5 0 1 1 3.4 2.3c-.6.3-.9.7-.9 1.3M12 16v.01"/></svg>';
+  const E=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+  let btn=null,cur=null;
+  function root(){const sh=document.getElementById('sheet');if(sh&&sh.classList.contains('show')){const sb=document.getElementById('sbody');if(sb&&sb.querySelector('.doc'))return sb}const pv=document.getElementById('pview');if(pv&&pv.classList.contains('show'))return null;
+    const pb=document.getElementById('pbody');if(pb&&pb.offsetParent!==null&&pb.querySelector('.doc'))return pb;return null}
+  function upd(){if(!btn)return;btn.classList.toggle('on',!!root()&&!document.getElementById('selx')&&!document.getElementById('selp'))}
+  const hit=(a,r)=>a.right>=r.left&&a.left<=r.right&&a.bottom>=r.top&&a.top<=r.bottom&&a.width+a.height>0;
+  /* the text inside the box, formulas as LaTeX, in reading order */
+  function grab(R,rt){const out=[];let lastBlock=null;const blockOf=n=>{let e=n.nodeType===1?n:n.parentElement;while(e&&e!==rt&&!/^(P|LI|H\d|DIV|TD|TH|BLOCKQUOTE)$/.test(e.tagName))e=e.parentElement;return e};
+    const push=(t,n)=>{const b=blockOf(n);if(lastBlock&&b!==lastBlock)out.push('\n');lastBlock=b;out.push(t)};
+    const inK=n=>{const p=n.nodeType===1?n.parentElement:n.parentElement;return !!(p&&p.closest('.katex'))};
+    const w=document.createTreeWalker(rt,NodeFilter.SHOW_ELEMENT|NodeFilter.SHOW_TEXT,{acceptNode(n){if(inK(n))return NodeFilter.FILTER_REJECT;if(n.nodeType===1){if(n.matches('.qa-bar,.hn-bar,button,script,style,svg,select'))return NodeFilter.FILTER_REJECT;return NodeFilter.FILTER_ACCEPT}return n.nodeValue.trim()?NodeFilter.FILTER_ACCEPT:NodeFilter.FILTER_SKIP}});
+    let n;while((n=w.nextNode())){if(n.nodeType===1){if(n.classList.contains('katex')&&hit(n.getBoundingClientRect(),R)){const a=n.querySelector('annotation');push(a?(n.closest('.katex-display')?' $$'+a.textContent+'$$ ':' $'+a.textContent+'$ '):n.textContent,n)}continue}
+      const t=n.nodeValue,rg=document.createRange();let words='',re=/\S+\s*/g,m;while((m=re.exec(t))){rg.setStart(n,m.index);rg.setEnd(n,m.index+m[0].length);const rs=rg.getClientRects();for(const q of rs){if(hit(q,R)){words+=m[0];break}}}if(words.trim())push(words,n)}
+    return out.join('').replace(/[ \t]+/g,' ').replace(/ ?\n ?/g,'\n').trim()}
+  function startSel(){const rt=root();if(!rt)return;const ov=document.createElement('div');ov.id='selx';ov.innerHTML='<div class="sx-tip">Draw a box around what you want explained<span data-sx="x">✕</span></div>';document.body.appendChild(ov);upd();
+    let x0=0,y0=0,box=null,on=false;
+    ov.addEventListener('pointerdown',e=>{if(e.target.closest('[data-sx]')){end();return}on=true;x0=e.clientX;y0=e.clientY;box=document.createElement('div');box.className='sx-r';document.body.appendChild(box);ov.setPointerCapture(e.pointerId);mv(e)});
+    const mv=e=>{if(!on)return;const l=Math.min(x0,e.clientX),t=Math.min(y0,e.clientY);Object.assign(box.style,{left:l+'px',top:t+'px',width:Math.abs(e.clientX-x0)+'px',height:Math.abs(e.clientY-y0)+'px'})};
+    ov.addEventListener('pointermove',mv);
+    ov.addEventListener('pointerup',e=>{if(!on)return;on=false;mv(e);const R=box.getBoundingClientRect();if(R.width<18||R.height<12){box.remove();return}
+      const txt=grab(R,rt);if(!txt){box.remove();try{toast('Nothing to read in that box')}catch(_){}return}box.classList.add('done');ov.remove();explain(txt,rt,box)});
+    function end(){ov.remove();if(box)box.remove();upd()}}
+  function panel(){const p=cur;let h='<div class="sp-h">'+IC+'<span>Explain</span><b class="sp-x" data-sx="close">✕</b></div><div class="sp-b"><div class="sp-q"><div class="doc">'+PC.md(p.q)+'</div></div>';
+    p.m.forEach(m=>{h+=m.r==='u'?'<div class="sp-u">'+E(m.t)+'</div>':'<div class="doc">'+PC.md(m.t)+'</div>'});if(p.busy)h+='<div class="doc" id="sp-live"><span class="spin2"></span></div>';
+    h+='</div><form class="sp-f"><textarea rows="1" placeholder="Ask more about it…" enterkeyhint="send"></textarea><button type="submit" aria-label="Send">↑</button></form>';
+    let el=document.getElementById('selp');if(!el){el=document.createElement('div');el.id='selp';document.body.appendChild(el)}el.innerHTML=h;try{texAll(el)}catch(e){}const b=el.querySelector('.sp-b');b.scrollTop=b.scrollHeight;upd()}
+  async function ask(q){const p=cur;if(!p||p.busy)return;if(!(window.PC&&PC.hasKey&&PC.hasKey())){try{toast('Add your AI key in Settings to get explanations')}catch(e){}close();return}
+    if(q)p.m.push({r:'u',t:q});p.busy=true;panel();
+    try{const hist=p.m.slice(0,-1).map(m=>(m.r==='u'?'Élève : ':'Toi : ')+m.t.slice(0,1500)).join('\n');let last=0;
+      const r=await PC.ai({system:SYS,content:[{type:'text',text:'LA PAGE (contexte) :\n'+p.ctx,cache:true},{type:'text',text:'PASSAGE ENCADRÉ :\n'+p.q+(q?'\n\n'+(hist?'CONVERSATION :\n'+hist+'\n':'')+'QUESTION DE SUIVI : '+q:'\n\nExplique ce passage.')}],max:2200,onText:t=>{const n=Date.now();if(n-last<350)return;last=n;const e=document.getElementById('sp-live');if(e)e.innerHTML=PC.md(t)}});
+      p.m.push({r:'a',t:String(r.text||'').trim()||'…'})}catch(e){p.m.push({r:'a',t:'*'+String(e&&e.message||'It did not work. Try again.')+'*'})}
+    p.busy=false;if(cur===p)panel()}
+  function explain(q,rt,box){let ctx='';try{ctx=QA.text(rt)}catch(e){}cur={q,ctx,m:[],busy:false,box};ask('')}
+  function close(){const el=document.getElementById('selp');if(el)el.remove();if(cur&&cur.box)cur.box.remove();cur=null;upd()}
+  document.addEventListener('click',e=>{const x=e.target.closest&&e.target.closest('#selp [data-sx="close"]');if(x){e.preventDefault();close()}},true);
+  document.addEventListener('submit',e=>{const f=e.target.closest&&e.target.closest('#selp .sp-f');if(!f)return;e.preventDefault();const t=f.querySelector('textarea');const v=t.value.trim();if(v){t.value='';ask(v)}},true);
+  document.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey&&e.target.closest&&e.target.closest('#selp .sp-f')){e.preventDefault();e.target.closest('form').requestSubmit()}},true);
+  const init=()=>{btn=document.createElement('button');btn.id='selb';btn.setAttribute('aria-label','Explain a part');btn.innerHTML=IC+'Explain';btn.onclick=startSel;document.body.appendChild(btn);setInterval(upd,700);upd()};
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',()=>setTimeout(init,700));else setTimeout(init,700);
+  window.SELX={start:startSel,grab,close,_cur:()=>cur};
+})();
+</script>
 </body>
 </html>
