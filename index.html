@@ -4646,6 +4646,32 @@ html:not(#_) .xb-src+.xb-r{border-top:0}
 html:not(#_) .katex-error.kx-soft{color:inherit!important;font-family:ui-monospace,Menlo,monospace;font-size:.88em;opacity:.8}
 html:not(#_) .doc ol+.kd,html:not(#_) .doc p+.kd{margin-top:10px}
 html:not(#_) .doc .kd+ol,html:not(#_) .doc .kd+p{margin-top:10px}
+/* scan block */
+html:not(#_) #pbody .psc{display:flex;align-items:center;gap:12px}
+html:not(#_) #pbody .psc-ic{flex:none;display:grid;place-items:center;width:46px;height:46px;border-radius:15px;color:#64d2ff;background:radial-gradient(circle at 30% 25%,color-mix(in srgb,#64d2ff 34%,transparent),color-mix(in srgb,#64d2ff 12%,transparent))}
+html:not(#_) #pbody .psc-ic svg{width:24px;height:24px}
+html:not(#_) #pbody .psc-t{min-width:0;display:flex;flex-direction:column;gap:2px}
+html:not(#_) #pbody .psc-t b{font-size:16px;font-weight:700;letter-spacing:-.01em}
+html:not(#_) #pbody .psc-t .pb-s{margin:0;line-height:1.35}
+html:not(#_) #pbody .psc-k{display:flex;flex-wrap:wrap;align-items:center;gap:2px 7px;margin:10px 0 0;font-size:12px;font-weight:600;color:var(--muted)}
+html:not(#_) #pbody .psc-k i{font-style:normal;opacity:.45}
+html:not(#_) .xb-chp>span:first-child{flex:none;width:62px}
+html:not(#_) .wk-f{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 14px;border-radius:14px;background:color-mix(in srgb,var(--text) 5%,transparent);margin:6px 0 0}
+html:not(#_) .wk-n{font-size:14px;font-weight:600}
+html:not(#_) .wk-a{font-size:14px;font-weight:600;color:var(--acc,#6aa4ff);cursor:pointer}
+html:not(#_) .wk-h{font-size:12.5px;color:var(--muted);margin:8px 2px 4px}
+html:not(#_) .wk-v{display:inline-flex;align-items:center;gap:8px;margin:12px 0 4px;padding:6px 12px;border-radius:999px;font-size:14px;--vc:#30d158;color:var(--vc);background:color-mix(in srgb,var(--vc) 15%,transparent)}
+html:not(#_) .wk-v:before{content:'';width:8px;height:8px;border-radius:50%;background:var(--vc)}
+html:not(#_) .wk-mid{--vc:#ff9f0a}html:not(#_) .wk-no{--vc:#ff6b6b}html:not(#_) .wk-inc{--vc:#64d2ff}
+html:not(#_) .wk-busy{display:flex;align-items:center;gap:10px;color:var(--muted);font-size:13.5px;margin:14px 2px 6px}
+html:not(#_) .wk-err{color:#ff6b6b;font-size:13.5px;margin:12px 2px}
+html:not(#_) .xb-sl{display:flex;flex-wrap:wrap;gap:6px 18px}
+html:not(#_) #wkdoc h2{font-size:17px;margin:18px 0 6px;color:var(--text)}html:not(#_) #wkdoc h2:after{display:none}html:not(#_) #wkdoc h3{font-size:15.5px;margin:14px 0 4px}html:not(#_) #wkdoc h2,html:not(#_) #wkdoc h3{border:0;text-decoration:none;background:none}
+html:not(#_) #pbody .lx-sh[hidden]{display:none}
+/* exercise groups */
+html:not(#_) .xb-src b{display:flex;align-items:center;gap:7px}
+html:not(#_) .xb-src b:before{content:'';width:6px;height:6px;border-radius:50%;background:var(--gc,var(--muted))}
+html:not(#_) .xb-cat-cours{--gc:#6a8dff}html:not(#_) .xb-cat-td{--gc:#ff9f0a}html:not(#_) .xb-cat-dm{--gc:#bf8bff}html:not(#_) .xb-cat-ds{--gc:#ff6b6b}html:not(#_) .xb-cat-colle{--gc:#30d158}html:not(#_) .xb-cat-train{--gc:#64d2ff}
 /* floating buttons step aside while you scroll down */
 #pf15,#fab{transition:opacity .25s,transform .25s}
 body.scdn #pf15,body.scdn #fab{opacity:0!important;transform:translateY(24px) scale(.9)!important;pointer-events:none!important}
@@ -5632,7 +5658,7 @@ let tasks=ld('tasks',[]), cal=ld('cal',[]), fhist=ld('fhist',[]), moods=ld('mood
 const NMC={maths:'M',phys:'Phy',chim:'Chi',ang:'Ang',fr:'FR',si:'SI',ipt:'Info'},NM_T2P={info:'ipt',philo:'fr'},NM_P2T={ipt:'info',fr:'philo'};
 const NM_W={maths:'maths',math:'maths',mathematiques:'maths',mathematique:'maths',physique:'phys',phys:'phys',phy:'phys',chimie:'chim',chim:'chim',anglais:'ang',english:'ang',francais:'fr',philo:'fr',philosophie:'fr',lettres:'fr',informatique:'ipt',info:'ipt',ipt:'ipt'};
 const NM_N={m:'maths',si:'si',ang:'ang',chi:'chim',fr:'fr',sii:'si'};
-const NM_K={td:'TD',dm:'DM',ds:'DS',tp:'TP',colle:'Colle',colles:'Colle',cours:'Cours',lecon:'Cours'};
+const NM_K={td:'TD',dm:'DM',ds:'DS',tp:'TP',colle:'Colle',colles:'Colle',cours:'Cours',lecon:'Cours',train:'Training',training:'Training'};
 const NM_EX=new Set(['ex','exo','exos','exs','exercice','exercices','exercise','exercises']);
 const NM_F=new Set(['de','du','des','le','la','les','l','d','n','no','numero','num','au','en','the','of']);
 const nmNorm=w=>String(w).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'');
@@ -12462,10 +12488,11 @@ const TS_SYS="Tu recopies l'énoncé d'un exercice de classe préparatoire (MPSI
     const k='CXR'+id,F=x.files||[],M=x.mine||[];
     let h=backBar(x.title||'Exercise','<button data-cxa="del" data-id="'+id+'" aria-label="Delete exercise" class="cx-bin"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">'+I.trash+'</svg></button>');
     {const L=S.lessons.filter(l=>l.subj===x.subj).sort((a,b)=>String(b.date||'').localeCompare(String(a.date||'')));let cur=x.lid||'';if(!cur&&window.EXB){const f=EXB.find('cx:'+id);if(f)cur=f.lid||''}
-      h+='<div class="xb-chp"><span>Lesson</span><select data-cxl="'+id+'"><option value="">None</option>'+L.map(l=>'<option value="'+l.id+'"'+(l.id===cur?' selected':'')+'>'+esc((window.DOC?DOC.lcode(l)+' · ':'')+l.title)+'</option>').join('')+'</select></div>'}
+      h+='<div class="xb-chp"><span>Lesson</span><select data-cxl="'+id+'"><option value="">None</option>'+L.map(l=>'<option value="'+l.id+'"'+(l.id===cur?' selected':'')+'>'+esc((window.DOC?DOC.lcode(l)+' · ':'')+l.title)+'</option>').join('')+'</select></div>';
+      if(window.EXB){const f=EXB.find('cx:'+id),cc=f?f.cat:'train';h+='<div class="xb-chp"><span>Group</span><select data-xbk="cx:'+id+'">'+EXB.CATO.map(c=>'<option value="'+c+'"'+(c===cc?' selected':'')+'>'+EXB.CATN[c]+'</option>').join('')+'</select></div>'}}
     h+='<div class="lgrp"><div class="lgrp-h">Statement</div>'+liveBox('CXS'+id)+errBox('CXS'+id)+'<div id="cx-st" class="cx-box"><div class="shimmer" style="height:90px;border-radius:14px"></div></div></div>';
     h+=grp('',F.map((f,i)=>row('data-cxa="vf" data-id="'+id+'" data-s="files" data-i="'+i+'"','file',esc((n=>!n||/^[0-9a-f]{8}-[0-9a-f]{4}-/i.test(n)||/^(IMG|image)[_ -]?\d*\.\w+$/i.test(n)?(/pdf$/i.test(n||'')?'PDF ':'Photo ')+(i+1):n)((x.filesN||[])[i]).slice(0,40)))).concat(F.length&&!live['CXS'+id]?[row('data-cxa="ts" data-id="'+id+'"','redo',x.typed?'Type the statement again':'Type the statement from the file')]:[]).concat([row('data-cxa="add" data-id="'+id+'" data-s="files"','cam','Add photo or PDF')]));
-    h+=grp('My work',M.map((f,i)=>row('data-cxa="vf" data-id="'+id+'" data-s="mine" data-i="'+i+'"','file',esc(((x.mineN||[])[i]||'Page '+(i+1)).slice(0,40)))).concat([row('data-cxa="add" data-id="'+id+'" data-s="mine"','cam','Add my work')]));
+    h+=grp('My work',M.map((f,i)=>row('data-cxa="vf" data-id="'+id+'" data-s="mine" data-i="'+i+'"','file',esc(((x.mineN||[])[i]||'Page '+(i+1)).slice(0,40)))).concat([row('data-cxa="add" data-id="'+id+'" data-s="mine"','cam','Add my work')]).concat(M.length?[row('data-cxa="wck" data-id="'+id+'"','check','Check my work','Does my method work, even if it is not the one of the correction')]:[]));
     h+='<div class="lgrp"><div class="lgrp-h">Correction</div>'+liveBox(k)+errBox(k)+(live[k]?'':(x.done?'<div class="doc cx-doc cx-box" id="cx-co"><span class="spin2"></span></div>'+grp('',[row('data-cxa="go" data-id="'+id+'"','redo','Correct again')]):grp('',[row('data-cxa="go" data-id="'+id+'"','check',M.length?'Correct my work':'Correct')])))+'</div>';
     setTimeout(()=>fill(id),0);return h}
   function editor(id,t){
@@ -12507,6 +12534,8 @@ const TS_SYS="Tu recopies l'énoncé d'un exercice de classe préparatoire (MPSI
   async function addFiles(id,slot){const fs=await C.pickFiles();if(!fs.length)return;const rec=await C.addFiles(fs);upd(id,y=>{y[slot]=(y[slot]||[]).concat(rec);y[slot+'N']=(y[slot+'N']||[]).concat(fs.map(f=>f.name||'File'))});render('card')}
   async function viewFile(id,slot,i){const x=one(id);const f=x&&(x[slot]||[])[i];if(!f)return;try{view(f)}catch(e){toast('Cannot open this file')}}
   let caret=null;
+  document.addEventListener('change',e=>{const k=e.target&&e.target.dataset&&e.target.dataset.xbk;if(!k||!window.EXB)return;const v=e.target.value;
+    if(k.startsWith('cx:'))upd(k.slice(3),y=>{y.cat=v});EXB.setCat(k,k.startsWith('cx:')?'':v);vib(6);toast('In '+EXB.CATN[v]);try{if(document.querySelector('#xbv,.xb-lc,.pbo'))render('card')}catch(_){}});
   document.addEventListener('change',e=>{const s=e.target&&e.target.dataset&&e.target.dataset.cxl;if(!s)return;upd(s,y=>{y.lid=e.target.value});try{const o=JSON.parse(localStorage.getItem('p_exb')||'{}');if(o.l){delete o.l['cx:'+s];localStorage.setItem('p_exb',JSON.stringify(o))}}catch(_){}vib(6);toast(e.target.value?'Linked to the lesson':'Not linked')});
   document.addEventListener('input',e=>{if(e.target&&e.target.id==='cx-ta'){const id=(st.stack[st.stack.length-1]||{}).id;if(id)try{localStorage.setItem('p_cxd_'+id,e.target.value)}catch(_){}}});
   document.addEventListener('click',e=>{
@@ -12519,7 +12548,7 @@ const TS_SYS="Tu recopies l'énoncé d'un exercice de classe préparatoire (MPSI
     if(a==='cat'){upd(id,y=>{y.cat=b.dataset.v});[...b.parentNode.children].forEach(z=>z.classList.toggle('on',z===b));vib(6);return}
     if(a==='new')create();else if(a==='open')go('cx',id);else if(a==='edit'){ED[id]=true;fill(id)}
     else if(a==='cancel'){ED[id]=false;try{localStorage.removeItem('p_cxd_'+id)}catch(_){}fill(id)}
-    else if(a==='save')save(id);else if(a==='go')correct(id);
+    else if(a==='save')save(id);else if(a==='go')correct(id);else if(a==='wck'){try{EXB.check('cx:'+id)}catch(e){}}
     else if(a==='del'){if(!confirm('Delete this exercise?'))return;put(get().filter(x=>x.id!==id));C.setText('CX'+id,'');C.setText('CXR'+id,'');st.stack.pop();render('tab');toast('Deleted')}
     else if(a==='add')addFiles(id,b.dataset.s);else if(a==='vf')viewFile(id,b.dataset.s,+b.dataset.i);
     else if(a==='lc'||a==='ls'){const ta=$('cx-ta');caret=ta?ta.selectionStart:null;LAB.open(a==='lc'?'circuit':'signal',null,{onSave:m=>{const t=$('cx-ta');if(!t)return;const p=caret!=null?caret:t.value.length;const blk=(p&&t.value[p-1]!=='\n'?'\n':'')+m.trim()+'\n';t.value=t.value.slice(0,p)+blk+t.value.slice(p);t.dispatchEvent(new Event('input',{bubbles:true}))}})}
@@ -12655,7 +12684,7 @@ const SCAN=(function(){
      and the name the document will get ("TD - Phy-06") */
   function review(P,G){
     const B=P._B||(P._B={type:'cours',sel:new Set(),subj:(G[0]&&G[0].subj)||((S.lessons.find(l=>l.id===(G[0]||{}).lid)||{}).subj)||'maths',lid:(G[0]||{}).lid||'',num:0});
-    const KT=[['cours','Cours'],['td','TD'],['dm','DM'],['ds','DS'],['colle','Colle']],KB={cours:'Course',exo:'Exercises',both:'Both'};
+    const KT=[['cours','Cours'],['td','TD'],['dm','DM'],['ds','DS'],['colle','Colle'],['train','Training']],KB={cours:'Course',exo:'Exercises',both:'Both'};
     const same=G.every(g=>g.lid===G[0].lid&&(g.lid||((g.title||'')===(G[0].title||'')&&g.subj===G[0].subj))),one=same;
     const sch=(v,i)=>'<div class="scn-s">'+C.LSUBJ.map(k=>'<button data-scn="s" data-i="'+i+'" data-v="'+k+'" class="'+(v===k?'on':'')+'">'+esc(SUBJ[k].n)+'</button>').join('')+'</div>';
     const newBox=(g,i)=>'<input data-scn="t" data-i="'+i+'" placeholder="New course title" value="'+esc(g.title||'')+'">'+sch(g.subj,i);
@@ -14307,7 +14336,7 @@ function pxTl(evs,opt){opt=opt||{};if(!evs.length)return '<p class="px-quiet">'+
 function pxRing(v,max,txt){const R=19,L=2*Math.PI*R,p=max?Math.min(1,v/max):0;return '<span class="px-ring"><svg viewBox="0 0 46 46"><circle cx="23" cy="23" r="'+R+'" class="b"/><circle cx="23" cy="23" r="'+R+'" class="f" stroke-dasharray="'+(L*p).toFixed(1)+' '+L.toFixed(1)+'" transform="rotate(-90 23 23)"/></svg><b>'+txt+'</b></span>'}
 
 /* ---------- SUBJECTS: a path of chapters ---------- */
-function pxSubjs(){const LS=Object.keys(SUBJ),used=LS.filter(k=>S.lessons.some(l=>l.subj===k)||S.tds.some(t=>t.subj===k));return used.length?used:LS}
+function pxSubjs(){if(window.__pxSj)return[window.__pxSj];const LS=Object.keys(SUBJ),used=LS.filter(k=>S.lessons.some(l=>l.subj===k)||S.tds.some(t=>t.subj===k));return used.length?used:LS}
 /* ---------- the chapter, as a journey ---------- */
 function pxStep(l){const p=l.status==='done'?(+l.prog||0):-1;return p<0?'read the lesson':['understand it with the visual course','learn the definitions and methods','practise: quiz and TD exercises','get it colle-ready out loud','keep it alive with cards'][Math.min(4,p)]||''}
 /* v419: time spent on each chapter (focus sessions linked to it) */
@@ -14350,7 +14379,7 @@ const PXK='p_pxl';
 const pxCfg=()=>{const c=Object.assign({sp:null,at:{},ord:{},hide:[],adapt:1},jl(PXK,{}));c.at=c.at||{};c.ord=c.ord||{};c.hide=c.hide||[];return c};
 const pxPut=c=>{try{localStorage.setItem(PXK,JSON.stringify(c))}catch(e){}};
 const pxSpOrder=()=>{const d=PX_SP.map(x=>x[0]),c=pxCfg(),o=(c.sp||[]).filter(k=>d.includes(k));d.forEach(k=>{if(!o.includes(k))o.push(k)});return o};
-const pxCurSj=()=>{const ks=pxSubjs();let sj=localStorage.getItem('p_xs');if(!ks.includes(sj))sj=ks[0];return sj};
+const pxCurSj=()=>{if(window.__pxSj)return window.__pxSj;const ks=pxSubjs();let sj=localStorage.getItem('p_xs');if(!ks.includes(sj))sj=ks[0];return sj};
 
 /* NOW */
 function pxsLead(){const ev=pxUp(10),n0=ev[0];let dc=0,md=0;try{dc=dueCards().length}catch(e){}try{md=NXT.mDue().length}catch(e){}
@@ -14412,7 +14441,7 @@ function pxsMap(){const ks=pxSubjs(),sel=pxCurSj(),act=ks.filter(k=>pxLessonsOf(
     return '<div class="px-mr'+(k===sel?' on':'')+'" style="--c:'+c+'"><span class="px-ml" data-a="pxSj" data-i="'+k+'">'+pxCode(k)+'</span><div class="px-mc">'+(L.length?L.map(l=>'<i class="v'+pxLv(l)+'" data-a="pxL" data-i="'+l.id+'" title="'+esc(pxLc(l)+' · '+l.title)+'">'+(pxNum(l)||'')+'</i>').join(''):'<em>no chapter yet</em>')+'</div><b>'+(L.length?pc+'%':'')+'</b></div>'}).join('')+'</div><div class="px-key"><i class="k-1"></i>not read<i class="k1"></i>read<i class="k3"></i>learned<i class="k4"></i>colle-ready</div></section>'}
 function pxsFocus(){const N=pxNeed().slice(0,3);if(!N.length)return '';
   return '<section class="px-sec"><div class="px-h2">Needs you</div>'+N.map(x=>{const l=x.l;return '<article class="px-book px-bk2" data-a="pxL" data-i="'+l.id+'" style="--c:'+C.sc(l.subj)+'">'+pxRing(Math.max(0,pxLv(l)),4,pxNum(l)?String(pxNum(l)).padStart(2,'0'):pxCode(l.subj))+'<div><small>'+esc(pxLc(l))+'</small><b>'+esc(l.title)+'</b><p>'+esc(x.why)+'</p></div></article>'}).join('')+'</section>'}
-const pxSjSel=()=>{const v=localStorage.getItem('p_xs');return v&&v!=='all'&&pxSubjs().includes(v)?v:'all'};
+const pxSjSel=()=>{if(window.__pxSj)return window.__pxSj;const v=localStorage.getItem('p_xs');return v&&v!=='all'&&pxSubjs().includes(v)?v:'all'};
 const pxSjBar=()=>{const cur=pxSjSel(),ks=pxSubjs().filter(k=>pxLessonsOf(k).length||S.tds.some(t=>t.subj===k));return '<div class="px-sjb"><span class="'+(cur==='all'?'on':'')+'" data-a="pxSj" data-i="all">All</span>'+ks.map(k=>'<span class="'+(cur===k?'on':'')+'" data-a="pxSj" data-i="'+k+'" style="--c:'+C.sc(k)+'">'+pxCode(k)+'</span>').join('')+'</div>'};
 const pxChRow=l=>{const lv=pxLv(l),nm=S.mist.filter(m=>!m.done&&m.lid===l.id).length,c=C.sc(l.subj);
   return '<li data-a="pxL" data-i="'+l.id+'" style="--c:'+c+'"><span class="px-num">'+(pxNum(l)?String(pxNum(l)).padStart(2,'0'):'·')+'</span><div><b>'+esc(l.title)+'</b><small>'+(lv<0?'Not read yet':PXL[lv])+(()=>{const m=pxChT(l.id).min;return m?' · '+(m>=60?Math.floor(m/60)+'h'+(m%60?String(m%60).padStart(2,'0'):''):m+' min'):''})()+(nm?' · <span class="px-r">'+nm+' mistake'+(nm>1?'s':'')+'</span>':'')+'</small></div><span class="px-mtr">'+[1,2,3,4].map(i=>'<i'+(i<=lv?' class="on"':'')+'></i>').join('')+'</span></li>'};
@@ -14544,7 +14573,7 @@ const PXB={
     return{m:U.length+' coming',h:pxTl(U,{empty:'Nothing in the next ten days.'})}}],
   ask:['Ask my course','Ask a question, answered from your lessons','x_now','w',()=>({raw:1,h:pxsAsk()})],
   map:['Map','Every chapter of every subject, by level','x_lib','l',()=>{const x=pxsMap();return{raw:1,h:x}}],
-  need:['Needs you','The chapters to work on first, and why','x_lib','wl',sz=>{const N=pxNeed().slice(0,sz==='l'?3:1);if(!N.length)return{h:'<p class="pb-q">Add lessons to see what needs you.</p>'};
+  need:['Needs you','The chapters to work on first, and why','x_lib','wl',sz=>{const N=pxNeed().filter(x=>!window.__pxSj||x.l.subj===window.__pxSj).slice(0,sz==='l'?3:1);if(!N.length)return{h:'<p class="pb-q">Add lessons to see what needs you.</p>'};
     return{m:'',h:N.map(x=>{const l=x.l;return '<div class="pb-row pb-tap" data-a="pxL" data-i="'+l.id+'" style="--c:'+C.sc(l.subj)+'">'+pxRing(Math.max(0,pxLv(l)),4,pxNum(l)?String(pxNum(l)).padStart(2,'0'):pxCode(l.subj))+'<div><small class="pb-s" style="color:'+C.sc(l.subj)+'">'+esc(pxLc(l))+'</small><b class="pb-t">'+esc(l.title)+'</b><small class="pb-s">'+esc(x.why)+'</small></div></div>'}).join('')}}],
   ready:['Colle-ready','Chapters you master, out of all','x_lib','s',()=>{const t=S.lessons.length,r=S.lessons.filter(l=>pxLv(l)>=4).length,rd=S.lessons.filter(l=>pxLv(l)>=0).length,c='#34c759';
     return{c,a:['tab','x_lib'],m:'',h:'<div class="pb-ringw">'+pxRing(r,Math.max(1,t),r+'/'+t)+'</div><div class="pb-kv"><b>'+rd+'</b><span>read</span></div><div class="pb-kv"><b>'+(t-rd)+'</b><span>not read yet</span></div>'}}],
@@ -14600,7 +14629,7 @@ const pbIcon=id=>{if(id.startsWith('t_')){const k=id.slice(2);return[tabIco(k),(
   const m=PXB_IC[id]||['tr','#6a8dff'];return m[0]?[PX_SV(PX_IC[m[0]]),m[1]]:[tabIco(m[1]),(TICO[m[1]]||['#6a8dff'])[0]]};
 const pbOn=(id,c)=>(c.show||[]).includes(id)||(!PXB[id][6]&&!c.hide.includes(id));
 const pbHome=(id,c)=>{const a=(c||pbCfg()).at[id];return a&&PX_SP.some(x=>x[0]===a)?a:PXB[id][2]};
-function pbIds(sp,c){c=c||pbCfg();c.show=c.show||[];const all=Object.keys(PXB).filter(id=>pbHome(id,c)===sp&&pbOn(id,c)),def=PXB_DEF[sp]||[];const o=(c.ord[sp]||def).filter(id=>all.includes(id));all.forEach(id=>{if(!o.includes(id))o.push(id)});return o}
+function pbIds(sp,c){c=c||pbCfg();c.show=c.show||[];try{c.show.concat(c.ord[sp]||[]).forEach(id=>{if(!PXB[id]&&String(id).indexOf('~')>0)pxInst(id)})}catch(e){}const all=Object.keys(PXB).filter(id=>pbHome(id,c)===sp&&pbOn(id,c)),def=PXB_DEF[sp]||[];const o=(c.ord[sp]||def).filter(id=>all.includes(id));all.forEach(id=>{if(!o.includes(id))o.push(id)});return o}
 let pbTile=function(id,c){const sz=pbSize(id,c),al=PXB[id][3],ic=pbIcon(id);
   return '<div class="pxb pbt" data-b="'+id+'" style="--c:'+ic[1]+'"><span class="pb-x" data-a="pxHide" data-i="'+id+'" aria-label="Remove"><i></i></span><i class="pbt-ic">'+ic[0]+'</i><b>'+PXB[id][0]+'</b>'+'<span class="pbt-sz'+(al.length>1?'" data-a="pxSize" data-i="'+id+'"':' off"')+'>'+({s:'Small',w:'Wide',l:'Large'})[sz]+'</span>'+'</div>'}
 function pxPage(sp){const c=pbCfg(),ed=!!st.pxEd;let ids=pbIds(sp,c);
@@ -14744,10 +14773,10 @@ function pxDed(id){let r=null;try{r=PXB[id][4](pbSize(id))||{}}catch(e){}st.pxOp
 {let lt={id:null,t:0};window.__pxDbl=id=>{const n=Date.now();if(lt.id===id&&n-lt.t<420){lt={id:null,t:0};vib(10);pxDed(id);return true}lt={id,t:n};return false};
   document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('#pbody .pb-tv .pxb.pb-open');if(!b)return;if(e.target.closest('[data-a="pxTile"],[data-a="pxDed"]'))return;if(!b.classList.contains('pbo-raw')&&!e.target.closest('.pbo-h'))return;const id=b.dataset.b;if(lt.id===id&&Date.now()-lt.t<420){e.preventDefault();e.stopImmediatePropagation();lt={id:null,t:0};vib(10);pxDed(id)}},true)}
 A.lxT=id=>{st.lxO=st.lxO===id?null:id;vib(6);render('card')};A.lxM=sj=>{st.lxM=st.lxM||{};st.lxM[sj]=!st.lxM[sj];vib(6);render('card')};
-PXB.z_lx=['Lessons and exercises','Every subject at once. Tap a lesson for its exercises','x_lib','l',()=>{let B=[];try{B=EXB.bySubject()}catch(e){}const td=B.reduce((a,b)=>a+b.todo,0);
+PXB.z_lx=['Lessons and exercises','Every subject at once. Tap a lesson for its exercises','x_lib','l',()=>{let B=[];try{B=EXB.bySubject()}catch(e){}if(window.__pxSj)B=B.filter(b=>b.sj===window.__pxSj);const td=B.reduce((a,b)=>a+b.todo,0);
   if(!B.length)return{c:'#6a8dff',h:'<p class="pb-q">Add lessons and their exercises show here.</p>'};
-  let h='';B.forEach(b=>{const G=b.G.filter(g=>g.l),more=!!(st.lxM||{})[b.sj],sh=more?G:G.slice(-3),lost=b.G.find(g=>!g.l);
-    h+='<div class="lx-s" style="--c:'+C.sc(b.sj)+'"><div class="lx-sh"><b>'+esc((SUBJ[b.sj]||{}).n||b.sj)+'</b><span>'+(b.todo?b.todo+' to do':G.length+' lesson'+(G.length===1?'':'s'))+'</span></div>';
+  let h='';B.forEach(b=>{const G=b.G.filter(g=>g.l),more=!!window.__pxSj||!!(st.lxM||{})[b.sj],sh=more?G:G.slice(-3),lost=b.G.find(g=>!g.l);
+    h+='<div class="lx-s" style="--c:'+C.sc(b.sj)+'">'+(window.__pxSj?'<div class="lx-sh" hidden>':'<div class="lx-sh">')+'<b>'+esc((SUBJ[b.sj]||{}).n||b.sj)+'</b><span>'+(b.todo?b.todo+' to do':G.length+' lesson'+(G.length===1?'':'s'))+'</span></div>';
     sh.concat(lost&&(more||G.length<=3)?[lost]:[]).forEach(g=>{const op=st.lxO===g.k,lv=g.l?pxLv(g.l):0,n=g.l?pxNum(g.l):0;
       h+='<div class="lx-l'+(op?' open':'')+'"><div class="lx-lh" data-a="lxT" data-i="'+g.k+'">'+(g.l?pxRing(Math.max(0,lv),4,n?String(n).padStart(2,'0'):pxCode(b.sj)):'<span class="lx-o"></span>')+'<span class="lx-t"><b>'+(g.l?esc(g.l.title):'Not linked to a lesson')+'</b><small>'+(g.l?esc(pxLc(g.l)):'')+(g.why?'<em>'+esc(g.why)+'</em>':'')+'</small></span><span class="lx-n'+(!g.L.length?' lx-n0':g.todo?'':' lx-ok')+'">'+(!g.L.length?'No exercise':g.todo?g.todo+' to do':'Done')+'</span><i class="xb-cv"></i></div>';
       if(op)h+='<div class="lx-b">'+(g.L.length?EXB.rows(g.L,8):'<p class="xb-none">No exercise yet.</p>')+'<p class="lx-a">'+(g.l?'<span data-a="pxL" data-i="'+g.l.id+'">Open the lesson</span>':'')+(g.L.length>8&&g.l?'<span data-xb="goL" data-i="'+g.l.id+'">All '+g.L.length+' exercises</span>':'')+'</p></div>';
@@ -14756,7 +14785,16 @@ PXB.z_lx=['Lessons and exercises','Every subject at once. Tap a lesson for its e
     h+='</div>'});
   return{c:'#6a8dff',m:td?td+' to do':'',h}}];
 Object.assign(PXB_IC,{z_lx:['book','#34c759']});
-PXB_DEF.x_lib=['map','z_lx','need','chapters','courses','mistakes'];
+PXB_DEF.x_lib=['map','scan','z_lx','need','chapters','courses','mistakes'];
+/* v427: Scan as a block: pages of a lesson, a TD, DM, DS, colle or training; the exercises are cut and filed in their lesson and group */
+PX_IC.scan='<path d="M4 8V5.5A1.5 1.5 0 0 1 5.5 4H8M16 4h2.5A1.5 1.5 0 0 1 20 5.5V8M20 16v2.5a1.5 1.5 0 0 1-1.5 1.5H16M8 20H5.5A1.5 1.5 0 0 1 4 18.5V16"/><path d="M4 12h16"/>';
+PXB_IC.scan=['scan','#64d2ff'];
+PXB.scan=['Scan','Photograph pages: lesson, TD, DM, DS, colle or training','x_lib','ws',sz=>{const T=(S.tds||[]).slice().sort((a,b)=>String(b.date||'').localeCompare(String(a.date||''))),l=T[0];let ex=0;try{ex=EXB.all().length}catch(e){}
+  const last=l?'<small class="pb-s">Last: '+esc(DOC.code(l))+' · '+fd(l.date||iso())+((l.exos||[]).length?' · '+l.exos.length+' exercise'+(l.exos.length>1?'s':''):'')+'</small>':'<small class="pb-s">Lesson pages, TD, DM, DS, colle or training. The exercises are cut and filed in their lesson.</small>';
+  return{c:'#64d2ff',a:['scanGo',''],h:'<div class="psc" data-a="scanGo" data-i=""><span class="psc-ic">'+PX_SV(PX_IC.scan)+'</span><span class="psc-t"><b>Scan pages</b>'+(sz==='s'?'':last)+'</span></div>'+(sz==='s'?'':'<p class="psc-k">'+['Cours','TD','DM','DS','Colle','Training'].map(k=>'<span>'+k+'</span>').join('<i>·</i>')+'</p>')}}];
+setTimeout(()=>{try{const c=pbCfg();if(c.v6)return;c.v6=1;c.show=c.show||[];c.hide=c.hide||[];c.at=c.at||{};c.ord=c.ord||{};
+  if(!c.hide.includes('scan')){if(!c.show.includes('scan'))c.show.push('scan');c.at.scan='x_lib';if(c.ord.x_lib&&!c.ord.x_lib.includes('scan')){const o=c.ord.x_lib,i=o.indexOf('map');o.splice(i>=0?i+1:0,0,'scan')}}
+  pbPut(c);try{if(window.P&&document.querySelector('#pbody #pxg'))render('card')}catch(e){}}catch(e){}},95);
 {const _v=pbVal;pbVal=function(id){if(id==='z_lx'){try{return String(EXB.all().filter(x=>!x.done).length)}catch(e){return ''}}return _v(id)}}
 setTimeout(()=>{try{const c=pbCfg();if(c.v5)return;c.v5=1;c.show=c.show||[];c.hide=c.hide||[];
   /* undo the v425 swap: the blocks you had come back where they were */
@@ -14776,7 +14814,7 @@ setTimeout(()=>{try{const c=pbCfg();if(1)return;c.v4=1;c.show=c.show||[];
   try{if(window.P&&document.querySelector('#pbody #pxg'))render('card')}catch(e){}}catch(e){}},60);
 /* the gallery, by category; tap to add, tap a ticked one to remove */
 const PZ_CAT=[['one','Everything in one block','One per category',['z_lx','z_les','z_ex','z_tr','z_ev','z_mk']],['now','Today','',['next','due','cont','focus','study','streak','week','ask','t_today','t_map','t_boards']],
-  ['les','Lessons','',['map','need','ready','chapters','courses','across','t_lessons','t_h_lib','t_h_meth','f_fx','f_hy','f_meth']],['tr','Training','',['session','review','cards','qcd','mist','mistakes','compose','tools','f_mix','f_ex','t_h_rev','t_h_mist']],
+  ['les','Lessons','',['scan','map','need','ready','chapters','courses','across','t_lessons','t_h_lib','t_h_meth','f_fx','f_hy','f_meth']],['tr','Training','',['session','review','cards','qcd','mist','mistakes','compose','tools','f_mix','f_ex','t_h_rev','t_h_mist']],
   ['ex','Exercises','',['work','practice','f_wr','t_h_prac']],['ev','Exams and colles','',['colle','timeline','coming','recent','t_h_colle']],['mk','Marks','',['results','avg','trend','last','todo','t_h_res']]];
 A.pxAdd=()=>{const sp=st.tab;st.pzG=st.pzG||{one:1};
   const draw=()=>{const c=pbCfg();c.show=c.show||[];const here=pbIds(sp,c),seen=new Set(),cats=PZ_CAT.map(x=>[x[0],x[1],x[2],x[3].filter(id=>PXB[id]&&!seen.has(id)&&(seen.add(id),1))]),rest=Object.keys(PXB).filter(id=>!seen.has(id));if(rest.length)cats.push(['oth','Other','',rest]);
@@ -14791,6 +14829,19 @@ A.pxAdd=()=>{const sp=st.tab;st.pzG=st.pzG||{one:1};
       c2.hide=c2.hide.filter(x=>x!==id);if(!c2.show.includes(id))c2.show.push(id);c2.at[id]=sp;Object.keys(c2.ord).forEach(k=>c2.ord[k]=(c2.ord[k]||[]).filter(x=>x!==id));c2.ord[sp]=pbIds(sp,c2).filter(x=>x!==id).concat(id);pbPut(c2);vib(8);redraw();render('card');return}
     if(o&&o.dataset.pbopt==='adapt'){c2.adapt=c2.adapt?0:1;if(c2.adapt)c2.man={};pbPut(c2);o.classList.toggle('on',!!c2.adapt);vib(6);return}
     if(o&&o.dataset.pbopt==='reset'){delete c2.ord[sp];if(c2.man)delete c2.man[sp];Object.keys(PXB).forEach(id=>{if(pbHome(id,c2)===sp||PXB[id][2]===sp){delete c2.at[id];delete c2.sz[id];c2.hide=c2.hide.filter(x=>x!==id);c2.show=c2.show.filter(x=>x!==id)}});pbPut(c2);closeSheet();render('card');toast('Reset')}}};
+
+/* v428: the same block more than once, one per subject ("Lessons and exercises · Maths", "· Physique"…). Id: base~subject */
+const PX_SJB=['z_lx','map','chapters','need','work'];
+const pxWithSj=(sj,f)=>{const o=window.__pxSj;window.__pxSj=sj;try{return f()}finally{window.__pxSj=o}};
+function pxInst(id){if(PXB[id]||String(id).indexOf('~')<0)return!!PXB[id];const[b,sj]=id.split('~');const B=PXB[b];if(!B||!SUBJ[sj])return false;
+  PXB[id]=[SUBJ[sj].n+' · '+B[0],'Only '+SUBJ[sj].n+': '+String(B[1]||'').replace(/^./,x=>x.toLowerCase()),B[2],B[3],sz=>pxWithSj(sj,()=>{const r=Object.assign({},B[4](sz)||{});r.c=C.sc(sj);return r}),B[5],1];
+  const ic=PXB_IC[b]||['lib','#6a8dff'];PXB_IC[id]=ic[0]?[ic[0],C.sc(sj)]:ic;if(PX_DED[b])PX_DED[id]=PX_DED[b];return true}
+
+{const _v=pbVal;pbVal=function(id){const i=String(id).indexOf('~');if(i>0){const sj=id.slice(i+1),b=id.slice(0,i);return pxWithSj(sj,()=>b==='z_lx'?(()=>{try{return String(EXB.all().filter(x=>!x.done&&x.sj===sj).length)}catch(e){return ''}})():_v(b))}return _v(id)}}
+{const _d=pxDed;pxDed=function(id){const i=String(id).indexOf('~');if(i>0){const sj=id.slice(i+1);try{localStorage.setItem('p_xs',sj)}catch(e){}return pxWithSj(sj,()=>_d(id.slice(0,i)))}return _d(id)}}
+{const _a=A.pxAdd;A.pxAdd=function(){try{for(let k=PZ_CAT.length-1;k>=0;k--)if(String(PZ_CAT[k][0]).startsWith('sj:'))PZ_CAT.splice(k,1);
+  const ks=Object.keys(SUBJ).filter(k=>S.lessons.some(l=>l.subj===k)||S.tds.some(t=>t.subj===k));
+  ks.forEach(k=>{const ids=PX_SJB.map(b=>b+'~'+k).filter(pxInst);if(ids.length)PZ_CAT.push(['sj:'+k,'Only '+SUBJ[k].n,'A copy of a block for this subject',ids])})}catch(e){}return _a.apply(this,arguments)}}
 /* editing: each block keeps its real size, so what you arrange is what you get */
 pbTile=function(id,c){const sz=pbSize(id,c),al=PXB[id][3],ic=pbIcon(id);
   return '<div class="pxb pbt pze pze-'+sz+'" data-b="'+id+'" style="--c:'+ic[1]+'"><span class="pb-x" data-a="pxHide" data-i="'+id+'" aria-label="Remove"><i></i></span><i class="pbt-ic">'+ic[0]+'</i><span class="pze-t"><b>'+PXB[id][0]+'</b>'+(sz!=='s'?'<small>'+esc(PXB[id][1])+'</small>':'')+'</span>'+
@@ -27378,7 +27429,7 @@ html[data-theme="light"] body .chips .chip.on *{color:inherit!important}
    colles and DS handled implicitly) */
 window.DOC=(function(){
   const SC={maths:'M',phys:'Phy',chim:'Chi',ipt:'Info',si:'SI',ang:'Ang',fr:'FR'};
-  const KN={td:'TD',dm:'DM',ds:'DS',colle:'Colle',cours:'Cours'};
+  const KN={td:'TD',dm:'DM',ds:'DS',colle:'Colle',cours:'Cours',train:'Training'};
   const p2=n=>String(n).padStart(2,'0');
   const PROG=['Not started','Read','Understood','Learned','Colle-ready'];
   function lnum(l){if(!l)return 0;if(+l.num)return +l.num;const m=String(l.title||'').match(/(?:ch(?:apitre|ap)?\.?\s*|^\s*)(\d{1,2})\b/i);if(m)return +m[1];
@@ -28033,7 +28084,10 @@ window.TRAIN=(function(){
 window.EXB=(function(){
   const K='p_exb',KS='p_exbs';
   const rj=(k,d)=>{try{const v=JSON.parse(localStorage.getItem(k));return v==null?d:v}catch(e){return d}},wj=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
-  const ld=()=>{const o=rj(K,{});o.d=o.d||{};o.r=o.r||{};o.l=o.l||{};o.g=o.g||{};return o};
+  const ld=()=>{const o=rj(K,{});o.d=o.d||{};o.r=o.r||{};o.l=o.l||{};o.g=o.g||{};o.k=o.k||{};return o};
+  /* v427: every exercise sits in a group of its lesson: Cours, TD, DM, DS, Colle, Training */
+  const CATO=['cours','td','dm','ds','colle','train'],CATN={cours:'Cours',td:'TD',dm:'DM',ds:'DS',colle:'Colle',train:'Training'};
+  const catOf=k=>k==='exam'?'ds':CATO.includes(k)?k:'train';
   const SC={maths:'M',phys:'Phy',chim:'Chi',ipt:'Info',si:'SI',ang:'Ang',fr:'FR'};
   const SV='<svg viewBox="0 0 24 24"><path d="M12 2.6l2.85 6.1 6.65.75-4.95 4.55 1.35 6.6L12 17.3l-5.9 3.3 1.35-6.6L2.5 9.45l6.65-.75z"/></svg>';
   const ST=n=>'<span class="xb-st" aria-label="'+n+' stars">'+[1,2,3,4,5].map(i=>'<b class="'+(i<=n?'on':'')+'">'+SV+'</b>').join('')+'</span>';
@@ -28061,22 +28115,23 @@ window.EXB=(function(){
   /* ---- every exercise, from everywhere ---- */
   function all(){const o=ld(),R=[],td=iso();
     (S.tds||[]).forEach(t=>{let cd='';try{cd=DOC.code(t)}catch(_){cd=t.title||'TD'}(t.exos||[]).forEach((e,i)=>{let n=i+1;try{n=DOC.exN(e,i)}catch(_){}const key='td:'+t.id+':'+e.id;
-      R.push({key,src:t.kind||'td',sj:t.subj,lid:o.l[key]||lofTD(t,e),t:(e.summary&&e.summary.length<70?e.summary:'')||e.title||('Exercise '+n),code:'Ex.'+n+' '+cd,i:n,s:+e.diff||3,done:!!e.done,date:t.date||'',tid:t.id,sg:'td:'+t.id,sl:cd,sr:({cours:0,td:1,dm:2,colle:3,ds:4})[t.kind||'td']??1,sn:+t.num||0,eid:e.id,txt:(t.title||'')+' '+e.title+' '+(e.summary||''),pic:!!(e.th||e.img)})})});
+      R.push({key,src:t.kind||'td',sj:t.subj,lid:o.l[key]||lofTD(t,e),t:(e.summary&&e.summary.length<70?e.summary:'')||e.title||('Exercise '+n),code:'Ex.'+n+' '+cd,i:n,s:+e.diff||3,done:!!e.done,date:t.date||'',tid:t.id,sg:'td:'+t.id,sl:cd,cat:o.k[key]||catOf(t.kind),sn:+t.num||0,eid:e.id,txt:(t.title||'')+' '+e.title+' '+(e.summary||''),pic:!!(e.th||e.img)})})});
     (S.progs||[]).filter(p=>p.sheetAt).forEach(p=>{const L=psList(p);const soon=String(p.date||'')>=shiftD(td,-6);L.forEach(x=>{const key='ps:'+p.id+':'+x.n;
-      R.push({key,src:'ps',sj:p.subj,lid:o.l[key]||lofProg(p,x),t:x.t||('Exercise '+x.n),code:'Ex.'+x.n+' prep sheet · '+(SC[p.subj]||''),i:x.n,s:o.r[key]||x.s||3,done:!!o.d[key],date:p.date||'',pid:p.id,sg:'ps:'+p.id,sl:'Prep sheet'+(p.title?' · '+String(p.title).slice(0,40):''),sr:5,sn:0,n:x.n,soon,txt:x.t})})});
-    let P=[];try{P=PCX.items()}catch(e){}P.forEach(x=>{const key=x.src+':'+x.id;let lid=o.l[key]||'';let diff=3,dn=false;
-      if(x.src==='cx'){const y=PCX.one(x.id)||{};lid=lid||y.lid||'';diff=+y.diff||3;dn=o.d[key]!=null?!!o.d[key]:!!y.done}else{const y=(S.exos||[]).find(z=>z.id===x.id)||{};lid=lid||y.lid||'';diff=+y.diff||3;dn=o.d[key]!=null?!!o.d[key]:y.status==='done'}
+      R.push({key,src:'ps',sj:p.subj,lid:o.l[key]||lofProg(p,x),t:x.t||('Exercise '+x.n),code:'Ex.'+x.n+' prep sheet · '+(SC[p.subj]||''),i:x.n,s:o.r[key]||x.s||3,done:!!o.d[key],date:p.date||'',pid:p.id,sg:'ps:'+p.id,sl:'Prep sheet'+(p.title?' · '+String(p.title).slice(0,40):''),cat:o.k[key]||'colle',sn:0,n:x.n,soon,txt:x.t})})});
+    let P=[];try{P=PCX.items()}catch(e){}P.forEach(x=>{const key=x.src+':'+x.id;let lid=o.l[key]||'';let diff=3,dn=false,ct='';
+      if(x.src==='cx'){const y=PCX.one(x.id)||{};lid=lid||y.lid||'';diff=+y.diff||3;dn=o.d[key]!=null?!!o.d[key]:!!y.done;ct=y.cat}else{const y=(S.exos||[]).find(z=>z.id===x.id)||{};lid=lid||y.lid||'';diff=+y.diff||3;dn=o.d[key]!=null?!!o.d[key]:y.status==='done';ct=y.cat}
       if(!lid){const l=best(x.subj,x.t,1);if(l)lid=l.id}
-      R.push({key,src:x.src,sj:x.subj||'maths',lid,t:x.t||'Exercise',code:'Mine · '+(SC[x.subj]||''),i:0,s:o.r[key]||diff,done:dn,date:x.date||'',xid:x.id,sg:'mine',sl:'My exercises',sr:6,sn:0,txt:x.t})});
+      R.push({key,src:x.src,sj:x.subj||'maths',lid,t:x.t||'Exercise',code:'Yours'+(x.date?(()=>{try{return ' · '+fd(x.date)}catch(e){return ''}})():''),i:0,s:o.r[key]||diff,done:dn,date:x.date||'',xid:x.id,sg:'mine',sl:'My exercises',cat:o.k[key]||catOf(ct),sn:0,txt:x.t})});
     return R}
   const SRC={td:'TD',dm:'DM',cours:'Lesson',colle:'Colle',ds:'DS',ps:'Prep sheet',cx:'Mine',ex:'Mine'};
   /* automatic order: to do first; what is for the next colle or DS; key exercises; then easy to hard */
   function keyEx(x){try{return !x.done&&kpStar({subj:x.sj,diff:x.s,done:x.done,txt:x.txt})?1:0}catch(e){return 0}}
   /* v427: shown in their real order: sheet by sheet (lesson, TD, DM, colle, DS, prep sheet, mine), then Ex.1, Ex.2, Ex.3... Done ones keep their place */
-  function order(L){L.forEach(x=>{x.key2=keyEx(x)});return L.sort((a,b)=>((a.sr??9)-(b.sr??9))||((a.sn||0)-(b.sn||0))||String(a.date).localeCompare(String(b.date))||String(a.sg||'').localeCompare(String(b.sg||''))||((a.i||0)-(b.i||0))||String(a.date).localeCompare(String(b.date)))}
+  function order(L){L.forEach(x=>{x.key2=keyEx(x)});return L.sort((a,b)=>(CATO.indexOf(a.cat||'train')-CATO.indexOf(b.cat||'train'))||((a.sn||0)-(b.sn||0))||String(a.date).localeCompare(String(b.date))||String(a.sg||'').localeCompare(String(b.sg||''))||((a.i||0)-(b.i||0))||String(a.date).localeCompare(String(b.date)))}
   function smart(L){return order(L).sort((a,b)=>(a.done-b.done)||((b.soon?1:0)-(a.soon?1:0))||(b.key2-a.key2)||(a.s-b.s))}
   /* rows with a small heading per sheet when a lesson has exercises from more than one */
-  function rows(L,max){const many=new Set(L.map(x=>x.sg)).size>1;let last=null,h='';L.slice(0,max||L.length).forEach(x=>{if(many&&x.sg!==last){last=x.sg;const sub=L.filter(y=>y.sg===x.sg),d=sub.filter(y=>y.done).length;h+='<div class="xb-src"><b>'+esc(x.sl||'')+'</b><span>'+d+'/'+sub.length+'</span></div>'}h+=row(x)});return h}
+  function rows(L,max){let last=null,h='';L.slice(0,max||L.length).forEach(x=>{const c=x.cat||'train';if(c!==last){last=c;const sub=L.filter(y=>(y.cat||'train')===c),d=sub.filter(y=>y.done).length;h+='<div class="xb-src xb-cat-'+c+'"><b>'+CATN[c]+'</b><span>'+(d===sub.length?'All done':(sub.length-d)+' to do')+'</span></div>'}h+=row(x)});return h}
+  function setCat(key,c){const o=ld();if(c)o.k[key]=c;else delete o.k[key];wj(K,o)}
   function whyMap(){const W={};Object.keys(SC).forEach(sj=>{try{DOC.chapters(sj).forEach(c=>{if(c.why&&c.why!=='Current')W[c.l.id]=c.why})}catch(e){}});return W}
   function groups(sj){const A=all().filter(x=>sj==='all'||!sj||x.sj===sj),W=whyMap(),G={};
     A.forEach(x=>{const k=x.lid&&S.lessons.some(l=>l.id===x.lid)?x.lid:'_';(G[k]=G[k]||[]).push(x)});
@@ -28111,10 +28166,45 @@ window.EXB=(function(){
   function find(key){return all().find(x=>x.key===key)}
   /* ---- prep sheet exercise: statement, then correction on demand ---- */
   async function openPS(x){const p=(S.progs||[]).find(z=>z.id===x.pid);if(!p)return;
-    openSheet('<h2 class="sh">'+esc(x.t)+'</h2><p class="xb-shs">'+esc(x.code)+' · '+esc(p.title||'')+'</p><div class="doc" id="xbdoc"><div class="shimmer" style="height:120px;border-radius:14px"></div></div><details class="xb-co"><summary>Correction</summary><div class="doc" id="xbco"></div></details><div class="xb-chp" style="margin:14px 0 0"><span>Lesson</span><select data-xbl="'+x.key+'">'+S.lessons.filter(l=>l.subj===x.sj).map(l=>'<option value="'+l.id+'"'+(l.id===x.lid?' selected':'')+'>'+esc(lcode(l)+' · '+l.title)+'</option>').join('')+'</select></div><div class="xb-shf">'+STB(x.key,x.s)+'<button class="btn primary" data-xb="ck" data-i="'+x.key+'">'+(x.done?'Mark as not done':'Done')+'</button></div>');
+    openSheet('<h2 class="sh">'+esc(x.t)+'</h2><p class="xb-shs">'+esc(x.code)+' · '+esc(p.title||'')+'</p><div class="doc" id="xbdoc"><div class="shimmer" style="height:120px;border-radius:14px"></div></div><details class="xb-co"><summary>Correction</summary><div class="doc" id="xbco"></div></details><div class="xb-chp" style="margin:14px 0 0"><span>Lesson</span><select data-xbl="'+x.key+'">'+S.lessons.filter(l=>l.subj===x.sj).map(l=>'<option value="'+l.id+'"'+(l.id===x.lid?' selected':'')+'>'+esc(lcode(l)+' · '+l.title)+'</option>').join('')+'</select></div><div class="xb-chp"><span>Group</span><select data-xbk="'+x.key+'">'+CATO.map(c=>'<option value="'+c+'"'+(c===x.cat?' selected':'')+'>'+CATN[c]+'</option>').join('')+'</select></div><div class="xb-shf">'+STB(x.key,x.s)+'<button class="btn primary" data-xb="ck" data-i="'+x.key+'">'+(x.done?'Mark as not done':'Done')+'</button></div><p class="xb-sl"><span data-xb="wck" data-i="'+x.key+'">Check my work</span></p>');
     try{await C.loadKatex()}catch(e){}const t=await sheet(p),parts=t.split('<!--CORRECTIONS-->'),a=section(parts[0],x.n),b=parts[1]?section(parts[1],x.n):'';
     const d=document.getElementById('xbdoc'),c=document.getElementById('xbco');if(d){d.innerHTML=C.md(mTags(a||'*Open the prep sheet to read this exercise.*'));try{texRender(d)}catch(e){}}
     if(c){if(b){c.innerHTML=C.md(mTags(b));try{texRender(c)}catch(e){}}else c.closest('details').remove()}}
+  /* ---- v428: check my work. Does MY method work, even if the correction does it another way ---- */
+  const WK_SYS="Tu es un professeur de prépa MPSI (lycée Aux Lazaristes) exigeant mais juste. L'élève t'envoie SON TRAVAIL sur un exercice (photos ou PDF), l'énoncé et parfois le corrigé officiel. Ta seule question : est-ce que SA démarche marche ? Juge la validité de SON raisonnement, pas sa ressemblance avec le corrigé : une autre méthode correcte est entièrement juste ; ne la pénalise jamais et ne la remplace pas par celle du corrigé. Refais toi-même chaque calcul. Le corrigé sert seulement à vérifier les résultats.\nRéponds en français, en Markdown, formules en LaTeX entre $...$ ou $$...$$, sans emoji.\nPremière ligne EXACTEMENT : VERDICT: juste | presque | faux | incomplet (un seul mot).\nPuis :\n## En bref\nDeux phrases : sa méthode marche-t-elle, et ses résultats sont-ils bons.\n## Question par question\nPour chaque question qu'il a traitée : '### Question N · Juste' (ou · Presque, · Faux), puis ce qui tient, la première erreur exacte (où, pourquoi c'est faux, comment la réparer EN GARDANT SA méthode) et ce qu'il faut écrire en plus pour avoir tous les points.\n## Ta méthode et le corrigé\nSi sa méthode diffère : est-elle valable, plus longue ou plus courte, et le piège qu'elle cache. Si c'est la même : une ligne.\n## À reprendre\nUne à trois actions concrètes.\nSi une page est illisible, dis laquelle au lieu de deviner. Une question qu'il n'a pas traitée : signale-la, ne la corrige pas.";
+  const VD={juste:['It works','ok'],presque:['Almost','mid'],faux:['It does not work','no'],incomplet:['Unfinished','inc']};
+  const wkF=key=>{if(key.startsWith('cx:')){try{return (PCX.one(key.slice(3))||{}).mine||[]}catch(e){return[]}}const o=rj(K,{});return ((o.w||{})[key])||[]};
+  async function wkAdd(key){const fs=await C.pickFiles({accept:'image/*,application/pdf'});if(!fs||!fs.length)return;const rec=await C.addFiles(fs);
+    if(key.startsWith('cx:')){PCX.upd(key.slice(3),y=>{y.mine=(y.mine||[]).concat(rec);y.mineN=(y.mineN||[]).concat(fs.map(f=>f.name||'Page'))})}
+    else{const o=ld();o.w=o.w||{};o.w[key]=(o.w[key]||[]).concat(rec);wj(K,o)}check(key,1)}
+  async function wkSrc(x){const B=[];let corr='';
+    if(x.tid){const t=S.tds.find(z=>z.id===x.tid),e=t&&(t.exos||[]).find(q=>q.id===x.eid);if(e){if(e.stx)B.push({type:'text',text:'ÉNONCÉ :\n'+e.stx});else if(e.img){try{(await C.filesToParts([{id:e.img}])).forEach(p=>p.blocks.forEach(b=>B.push(b)))}catch(_){}}else if((t.files||[]).length){try{(await tdSource(t.files,()=>{})).forEach(b=>B.push(b))}catch(_){}B.push({type:'text',text:"L'exercice à vérifier est « "+(e.title||'')+(e.summary?' — '+e.summary:'')+" » de cette feuille."})}
+      try{corr=String(await C.getText('TC'+t.id)||'')}catch(_){}}}
+    else if(x.pid){const p=(S.progs||[]).find(z=>z.id===x.pid);if(p){const t=await sheet(p),pa=t.split('<!--CORRECTIONS-->');B.push({type:'text',text:'ÉNONCÉ :\n'+section(pa[0],x.n)});corr=pa[1]?section(pa[1],x.n):''}}
+    else if(x.src==='cx'){const y=PCX.one(x.xid)||{};let t0='';try{t0=String(await C.getText('CX'+x.xid)||'')}catch(_){}if(t0.trim())B.push({type:'text',text:'ÉNONCÉ :\n'+t0});else if((y.files||[]).length){try{(await C.filesToParts(y.files,()=>{})).forEach(p=>p.blocks.forEach(b=>B.push(b)))}catch(_){}}try{corr=String(await C.getText('CXR'+x.xid)||'')}catch(_){}}
+    if(corr.trim())B.push({type:'text',text:'CORRIGÉ OFFICIEL (pour vérifier les résultats seulement, pas la méthode) :\n'+corr.slice(0,24000)});
+    return B}
+  function wkHtml(t){const m=String(t||'').match(/^\s*VERDICT\s*:\s*([a-zéè]+)/i),v=m&&VD[m[1].toLowerCase()];const body=String(t||'').replace(/^\s*VERDICT\s*:.*\n?/i,'');return{v,body}}
+  async function check(key,go2){const x=find(key);if(!x)return;const F=wkF(key),k='WK'+key;let prev='';try{prev=String(await C.getText(k)||'')}catch(_){}
+    const w=wkHtml(prev);
+    openSheet('<h2 class="sh">Check my work</h2><p class="xb-shs">'+esc(x.code)+' · '+esc(x.t)+'</p>'+
+      '<div class="wk-f"><span class="wk-n">'+(F.length?F.length+' page'+(F.length>1?'s':'')+' of your work':'No work added yet')+'</span><span class="wk-a" data-xb="wka" data-i="'+key+'">'+(F.length?'Add pages':'Add photos or a PDF')+'</span></div>'+
+      '<p class="wk-h">Checks whether your own method works, even if the correction does it another way.</p>'+
+      '<div id="wkres">'+(prev?(w.v?'<div class="wk-v wk-'+w.v[1]+'"><b>'+w.v[0]+'</b></div>':'')+'<div class="doc" id="wkdoc"></div>':'')+'</div>'+
+      (F.length?'<button class="btn primary" style="width:100%;margin-top:14px" data-xb="wkgo" data-i="'+key+'">'+(prev?'Check again':'Check my work')+'</button>':''));
+    if(prev){try{await C.loadKatex()}catch(_){}const d=document.getElementById('wkdoc');if(d){d.innerHTML=C.md(mTags(w.body));try{texRender(d)}catch(_){}}}
+    if(go2&&F.length)wkRun(key)}
+  let wkBusy=0;
+  async function wkRun(key){if(wkBusy)return;if(!C.hasKey()){try{needKey()}catch(_){}return}const x=find(key),F=wkF(key);if(!x||!F.length)return;wkBusy=1;
+    const res=document.getElementById('wkres'),btn=document.querySelector('[data-xb="wkgo"]');if(btn){btn.disabled=true;btn.textContent='Checking…'}
+    if(res)res.innerHTML='<p class="wk-busy"><span class="spin2"></span><span id="wkl">Reading the statement…</span></p><div class="doc" id="wkdoc"></div>';
+    const lab=t=>{const l=document.getElementById('wkl');if(l)l.textContent=t};
+    try{const B=await wkSrc(x);lab('Reading your work…');B.push({type:'text',text:'TRAVAIL DE L\'ÉLÈVE :'});(await C.filesToParts(F,()=>{})).forEach(p=>p.blocks.forEach(b=>B.push(b)));
+      lab('Checking your reasoning…');let last=0;
+      const r=await C.ai({subj:x.sj,system:WK_SYS,content:B,max:7000,onText:t=>{const n=Date.now();if(n-last<400)return;last=n;const d=document.getElementById('wkdoc');if(d)d.innerHTML=C.md(mTags(wkHtml(t).body))}});
+      const t=String(r.text||'').trim();if(t.length<60)throw new C.AIError('The check came out empty. Try again.');
+      await C.setText('WK'+key,t);vib(12);wkBusy=0;check(key)}
+    catch(e){wkBusy=0;if(res)res.innerHTML='<p class="wk-err">'+esc((e&&e.message)||'Could not check it. Try again.')+'</p>';if(btn){btn.disabled=false;btn.textContent='Check again'}}}
   const tdBusy={};
   async function typeTD(t,e,force){const k=t.id+'|'+e.id;if(tdBusy[k])return;if(!C.hasKey())return;tdBusy[k]=1;
     try{let blocks=[];if(e.img){try{(await C.filesToParts([{id:e.img}])).forEach(p=>p.blocks.forEach(b=>blocks.push(b)))}catch(_){blocks=[]}}
@@ -28125,7 +28215,7 @@ window.EXB=(function(){
   async function openTD(x){const t=S.tds.find(z=>z.id===x.tid),e=t&&(t.exos||[]).find(q=>q.id===x.eid);if(!t||!e){go('td',x.tid);return}const k=t.id+'|'+e.id;
     const wait=!e.stx&&C.hasKey()&&(e.img||(t.files||[]).length);
     openSheet('<h2 class="sh">'+esc(x.t)+'</h2><p class="xb-shs">'+esc(x.code)+'</p><div class="doc xb-st0" id="xbdoc" data-k="'+k+'">'+(e.stx?'':(e.th?'<img class="xb-img" src="'+e.th+'" alt="">':'')+'<p class="xb-ts">'+(wait?'<span class="spin2"></span> Typing the statement…':C.hasKey()?'Nothing to read yet. Open the TD to add its pages.':'Add your AI key and the statement gets typed here.')+'</p>')+'</div>'+
-      '<div class="xb-shf">'+STB(x.key,x.s)+'<button class="btn primary" data-xb="ck" data-i="'+x.key+'">'+(x.done?'Mark as not done':'Done')+'</button></div><p class="xb-sl"><span data-xb="tdp" data-i="'+t.id+'">Open '+esc(DOC.code(t))+'</span>'+(e.stx&&C.hasKey()?'<span data-xb="tdre" data-i="'+x.key+'">Type it again</span>':'')+'</p>');
+      '<div class="xb-shf">'+STB(x.key,x.s)+'<button class="btn primary" data-xb="ck" data-i="'+x.key+'">'+(x.done?'Mark as not done':'Done')+'</button></div><p class="xb-sl"><span data-xb="wck" data-i="'+x.key+'">Check my work</span><span data-xb="tdp" data-i="'+t.id+'">Open '+esc(DOC.code(t))+'</span>'+(e.stx&&C.hasKey()?'<span data-xb="tdre" data-i="'+x.key+'">Type it again</span>':'')+'</p>');
     if(e.stx){try{await C.loadKatex()}catch(_){}const d=document.getElementById('xbdoc');if(d){d.innerHTML=C.md(mTags(e.stx));try{texRender(d)}catch(_){}}}else if(wait){try{await C.loadKatex()}catch(_){}typeTD(t,e)}}
   function open(key){const x=find(key);if(!x)return;
     if(x.tid){openTD(x);return}
@@ -28147,12 +28237,13 @@ window.EXB=(function(){
     if(a==='ck'){toggle(i,e);return}
     if(a==='op'){open(i);return}
     if(a==='tdp'){closeSheet();go('td',i);return}
+    if(a==='wck'){check(i);return}if(a==='wka'){wkAdd(i);return}if(a==='wkgo'){wkRun(i);return}
     if(a==='tdre'){const x=find(i);const t=x&&S.tds.find(z=>z.id===x.tid),q=t&&t.exos.find(z=>z.id===x.eid);if(q){delete q.stx;save.tds();openTD(x)}return}
     if(a==='tg'){st.xbO=st.xbO||{};const el=document.getElementById('xbg-'+i);st.xbO[i]=el?!el.classList.contains('open'):1;render('card');return}
     if(a==='sj'){st.xbS=i;st.xbO={};render('card');return}
     if(a==='wk'){st.wk=i;render('card');scrollTo(0,0);return}
     if(a==='goL'){try{closeSheet()}catch(_){}st.tab='work';st.wk=null;st.stack=[];st.xbO={};st.xbO[i]=1;render('tab');setTimeout(()=>{const g=document.getElementById('xbg-'+i);if(g)g.scrollIntoView({block:'start',behavior:'smooth'})},120);return}},true);
-  return{row,rows,all,groups,bySubject,lessonSec,view,lessonCard,next,find,order,open,toggle,stars,parse,section}
+  return{check,CATN,CATO,setCat,row,rows,all,groups,bySubject,lessonSec,view,lessonCard,next,find,order,open,toggle,stars,parse,section}
 })();
 
 window.PEV={progs:()=>S.progs,lessons:sj=>S.lessons.filter(l=>l.subj===sj).sort((a,b)=>String(b.date||'').localeCompare(String(a.date||''))),
@@ -28566,7 +28657,7 @@ document.addEventListener('input',e=>{if(e.target.matches&&e.target.matches('.vr
 let tm;try{new MutationObserver(()=>{clearTimeout(tm);tm=setTimeout(all,30)}).observe(document.body,{childList:true,subtree:true})}catch(e){}
 window.addEventListener('resize',all);})();
 </script>
-<script>window.AETHER_BUILD='aether-v427';(function(){
+<script>window.AETHER_BUILD='aether-v428';(function(){
 async function chk(){try{if(!navigator.serviceWorker||location.protocol==='file:')return;const t=await (await fetch('sw.js?'+Date.now(),{cache:'no-store'})).text(),m=/CACHE\s*=\s*'([^']+)'/.exec(t);if(!m||m[1]===window.AETHER_BUILD)return;
  let g='';try{g=sessionStorage.getItem('aeth_upd')||''}catch(e){}if(g===m[1])return;try{sessionStorage.setItem('aeth_upd',m[1])}catch(e){}
  /* v373: install the new version in the background (only changed files download) instead of wiping everything; hard reset only if that stalls */
