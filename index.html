@@ -4610,6 +4610,122 @@ html:not(#_) .xb-sl{display:flex;gap:18px;margin:12px 2px 0;font-size:14px}
 html:not(#_) .xb-sl span{color:var(--acc,#5b8cff);font-weight:600;cursor:pointer}
 html:not(#_) #cx-st>.cx-doc{padding-right:52px}
 </style>
+<style id="v429">
+/* ===== v429: one design for every block (blocks view and opened tiles) ===== */
+/* numbers: calm size, label under, zero is quiet */
+html:not(#_) #pbody .pxb .pb-big{font-size:30px;font-weight:750;letter-spacing:-.03em;line-height:1.05}
+html:not(#_) #pbody .pxb .pb-big.pb-md{font-size:26px}
+html:not(#_) #pbody .pxb .pb-big span{font-size:14px;margin-left:3px}
+html:not(#_) #pbody .pxb .pb-big.pb-zero{color:color-mix(in srgb,var(--text) 38%,transparent)!important}
+html:not(#_) #pbody .pxb .pb-big+.pb-s,html:not(#_) #pbody .pxb .pb-big+small{display:block;margin-top:4px;font-size:13px;color:var(--muted);line-height:1.35}
+html:not(#_) #pbody .pxb .pz-hero{display:flex;flex-direction:column;align-items:flex-start;gap:4px}
+html:not(#_) #pbody .pxb .pz-hero .pb-s{min-width:0;font-size:13px}
+html:not(#_) #pbody .pxb .pb-row2:has(>.pb-big:first-child){display:block}
+html:not(#_) #pbody .pxb .pb-row2{display:grid;grid-template-columns:1fr 1fr;gap:0;align-items:start}
+html:not(#_) #pbody .pxb .pb-row2>*+*{padding-left:14px;border-left:1px solid color-mix(in srgb,var(--text) 8%,transparent)}
+html:not(#_) #pbody .pxb .pb-row2>.pb-big+.pb-s{border:0;padding:0;align-self:end;margin:0 0 3px}
+html:not(#_) #pbody .pxb .pb-kv2{display:flex;flex-direction:column;align-items:flex-start;gap:4px;text-align:left}
+html:not(#_) #pbody .pxb .pb-kv2 b{font-size:30px;font-weight:750;letter-spacing:-.03em;line-height:1.05}
+html:not(#_) #pbody .pxb .pb-kv2 span{font-size:13px;color:var(--muted)}
+html:not(#_) #pbody .pxb .pb-kv{display:flex;align-items:baseline;gap:8px;margin-top:8px;padding-top:8px;border-top:1px solid color-mix(in srgb,var(--text) 7%,transparent);font-size:13px;color:var(--muted)}
+html:not(#_) #pbody .pxb .pb-kv b{font-size:16px;font-weight:700;color:var(--text);font-variant-numeric:tabular-nums}
+html:not(#_) #pbody .pxb .pb-kv+.pb-kv{margin-top:0}
+html:not(#_) #pbody .pxb .pb-ax{display:block;margin-top:6px;font-size:11.5px;color:var(--dim,var(--muted))}
+html:not(#_) #pbody .pxb .pb-meter{height:6px;border-radius:3px;margin:12px 0 6px;background:color-mix(in srgb,var(--text) 9%,transparent);overflow:hidden}
+html:not(#_) #pbody .pxb .pb-meter i{display:block;height:100%;border-radius:3px}
+html:not(#_) #pbody .pxb .pb-dots{display:grid;grid-template-columns:repeat(7,1fr);gap:5px;margin:12px 0 0}
+html:not(#_) #pbody .pxb .pb-dots i{height:16px;border-radius:5px;background:color-mix(in srgb,var(--text) 7%,transparent)}
+/* lists: one inset grouped list, iOS style, single column */
+html:not(#_) #pbody .pxb .pb-rows,html:not(#_) #pbody .pxb .pz-rows .pb-rows{display:block;margin:14px 0 0;border:0;border-radius:14px;background:color-mix(in srgb,var(--text) 4.5%,transparent);overflow:hidden}
+html:not(#_) #pbody .pxb .pb-rw,html:not(#_) #pbody .pxb .pz-rows .pb-rw{position:relative;display:flex;flex-direction:row;align-items:center;gap:10px;min-height:46px;padding:0 12px 0 14px;border:0;font-size:15px;line-height:1.25}
+html:not(#_) #pbody .pxb .pb-rw+.pb-rw:before{content:'';position:absolute;left:14px;right:0;top:0;height:1px;background:color-mix(in srgb,var(--text) 7%,transparent)}
+html:not(#_) #pbody .pxb .pb-rw:last-child{padding-bottom:0}
+html:not(#_) #pbody .pxb .pb-rw span{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:600}
+html:not(#_) #pbody .pxb .pb-rw em,html:not(#_) #pbody .pxb .pz-rows .pb-rw em{display:inline;flex:none;max-width:48%;font-size:13.5px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+html:not(#_) #pbody .pxb .pb-rw i,html:not(#_) #pbody .pxb .pz-rows .pb-rw i{display:block;flex:none;width:7px;height:7px;border:solid currentColor;color:color-mix(in srgb,var(--text) 35%,transparent);border-width:1.8px 1.8px 0 0;transform:rotate(45deg);margin:0 4px 0 0;opacity:1}
+html:not(#_) #pbody .pxb .pb-rw:active{background:color-mix(in srgb,var(--text) 6%,transparent);opacity:1}
+html:not(#_) #pbody .pxb .pz-more{margin:0;padding:11px 0 0;text-align:center;font-size:13.5px}
+html:not(#_) #pbody .pxb .pz-rows+.pz-more,html:not(#_) #pbody .pxb .pz-more{margin-top:2px}
+/* highlight card */
+html:not(#_) #pbody .pxb .pz-fx{margin:14px 0 0;padding:12px 12px 12px 14px;border-radius:14px;background:color-mix(in srgb,var(--c) 10%,transparent);box-shadow:inset 3px 0 0 var(--c)}
+html:not(#_) #pbody .pxb .pz-fx small{font-size:11px;letter-spacing:.05em}
+html:not(#_) #pbody .pxb .pz-fx b{font-size:15.5px;margin-top:2px}
+html:not(#_) #pbody .pxb .pz-fx em{font-size:13px;margin-top:1px}
+/* short lists of what is coming */
+html:not(#_) #pbody .pxb .pb-mini{margin:12px 0 0;padding:0;list-style:none}
+html:not(#_) #pbody .pxb .pb-mini li{display:flex;align-items:center;gap:9px;min-height:34px;font-size:14px;border-top:1px solid color-mix(in srgb,var(--text) 7%,transparent)}
+html:not(#_) #pbody .pxb .pb-mini li em{margin-left:auto;font-style:normal;font-size:12.5px;color:var(--muted)}
+/* links in a line (All tools) become a clean list */
+html:not(#_) #pbody .pxb .px-idx{display:block;margin:0;border-radius:14px;background:color-mix(in srgb,var(--text) 4.5%,transparent);overflow:hidden}
+html:not(#_) #pbody .pxb .px-idx>i{display:none}
+html:not(#_) #pbody .pxb .px-idx>.px-in{position:relative;display:flex;align-items:center;min-height:46px;padding:0 14px;font-size:15px;font-weight:600;color:var(--text);text-decoration:none;border:0}
+html:not(#_) #pbody .pxb .px-idx>.px-in:after{content:'';margin-left:auto;width:7px;height:7px;border:solid color-mix(in srgb,var(--text) 35%,transparent);border-width:1.8px 1.8px 0 0;transform:rotate(45deg);margin-right:4px}
+html:not(#_) #pbody .pxb .px-idx>.px-in~.px-in:before{content:'';position:absolute;left:14px;right:0;top:0;height:1px;background:color-mix(in srgb,var(--text) 7%,transparent)}
+/* opened tiles: no second icon, room to breathe, long lists scroll inside */
+html:not(#_) #pbody .pbo .pbo-b>.pb-ti{display:none}
+html:not(#_) #pbody .pbo .pbo-b>.pb-d{display:block;font-size:14.5px;line-height:1.45;color:var(--text);opacity:.8;margin:0}
+html:not(#_) #pbody .pbo .pbo-b{padding:16px 14px 16px;max-height:min(62vh,520px);overflow:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
+html:not(#_) #pbody .pbo.pbo-rw .pbo-b{-webkit-mask-image:linear-gradient(#000 calc(100% - 28px),transparent);mask-image:linear-gradient(#000 calc(100% - 28px),transparent);padding-bottom:28px}
+html:not(#_) #pbody .pbo .pbo-cta{display:flex;align-items:center;justify-content:center;height:44px;margin:14px 0 0;border-radius:14px;font-size:15px;font-weight:650;color:var(--c);background:color-mix(in srgb,var(--c) 15%,transparent);cursor:pointer}
+html:not(#_) #pbody .pbo .pbo-cta:active{opacity:.75;transform:scale(.98)}
+html:not(#_) #pbody .pbo .pz-hero+.pz-fx,html:not(#_) #pbody .pbo .pz-hero+.pb-meter{margin-top:14px}
+html:not(#_) #pbody .pbo .pb-q{font-size:14px;color:var(--muted);margin:0}
+html:not(#_) #pbody .pbo .px-sec{margin:0}
+</style>
+<style id="v429b">
+/* v429b: inside blocks, no lists and no links: small coloured blocks in a grid */
+html:not(#_) #pbody .pxb .pb-rows,html:not(#_) #pbody .pxb .pz-rows .pb-rows{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:14px 0 0;border:0;border-radius:0;background:none;overflow:visible}
+html:not(#_) #pbody .pxb.pb-s .pb-rows{grid-template-columns:1fr}
+html:not(#_) #pbody .pxb .pb-rw,html:not(#_) #pbody .pxb .pz-rows .pb-rw{--rc:var(--c);display:flex;flex-direction:column;align-items:flex-start;justify-content:space-between;gap:6px;min-height:66px;padding:11px 12px 10px;border:0;border-radius:16px;background:linear-gradient(150deg,color-mix(in srgb,var(--rc) 24%,transparent),color-mix(in srgb,var(--rc) 10%,transparent));box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--rc) 22%,transparent);font-size:14px;line-height:1.2;cursor:pointer;transition:transform .15s}
+html:not(#_) #pbody .pxb .pb-rw+.pb-rw:before{display:none}
+html:not(#_) #pbody .pxb .pb-rw:last-child{padding-bottom:10px}
+html:not(#_) #pbody .pxb .pb-rw:nth-child(odd):last-child{grid-column:1/-1}
+html:not(#_) #pbody .pxb .pb-rw span{flex:none;width:100%;white-space:normal;font-weight:650;color:var(--text);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+html:not(#_) #pbody .pxb .pb-rw em,html:not(#_) #pbody .pxb .pz-rows .pb-rw em{display:block;max-width:100%;font-size:12.5px;font-weight:600;color:color-mix(in srgb,var(--rc) 80%,var(--text))}
+html:not(#_) #pbody .pxb .pb-rw em:empty{display:none}
+html:not(#_) #pbody .pxb .pb-rw i,html:not(#_) #pbody .pxb .pz-rows .pb-rw i{display:none}
+html:not(#_) #pbody .pxb .pb-rw:active{transform:scale(.96);background:color-mix(in srgb,var(--rc) 30%,transparent)}
+html:not(#_) #pbody .pxb .pz-more{display:none}
+/* "All tools" and other link lines: blocks too */
+html:not(#_) #pbody .pxb .px-idx{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:8px!important;background:none;border-radius:0;overflow:visible}
+html:not(#_) #pbody .pxb .px-idx>.px-in{--rc:var(--c);min-height:52px;padding:0 12px;border-radius:16px;font-size:14px;font-weight:650;color:var(--text);background:linear-gradient(150deg,color-mix(in srgb,var(--rc) 24%,transparent),color-mix(in srgb,var(--rc) 10%,transparent));box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--rc) 22%,transparent)}
+html:not(#_) #pbody .pxb .px-idx>.px-in:after,html:not(#_) #pbody .pxb .px-idx>.px-in~.px-in:before{display:none}
+html:not(#_) #pbody .pxb .px-foot{display:flex;gap:8px;margin:10px 0 0}html:not(#_) #pbody .pxb .px-foot>i{display:none}
+html:not(#_) #pbody .pxb .px-foot .px-in{flex:1;display:flex;align-items:center;justify-content:center;height:40px;border-radius:12px;font-size:13.5px;font-weight:650;color:var(--text);text-decoration:none;background:color-mix(in srgb,var(--c) 16%,transparent)}
+/* lesson block: actions as small coloured blocks, not links */
+html:not(#_) #pbody .pxb .lx-a{display:flex;gap:8px;padding:10px 14px 12px}
+html:not(#_) #pbody .pxb .lx-a span,html:not(#_) #pbody .pxb .lx-m span{flex:1;display:flex;align-items:center;justify-content:center;height:40px;border-radius:12px;font-size:13.5px;font-weight:650;color:var(--text);background:color-mix(in srgb,var(--c) 16%,transparent);text-decoration:none;cursor:pointer}
+html:not(#_) #pbody .pxb .lx-m{display:flex;margin:8px 0 0}
+html:not(#_) #pbody .pxb .xb-gl span{display:inline-flex;align-items:center;height:36px;padding:0 14px;border-radius:12px;font-weight:650;color:var(--text);background:color-mix(in srgb,var(--c) 16%,transparent)}
+</style>
+<style id="v431">
+/* v431: one tap, the tile grows in place into its block */
+html:not(#_) #pbody .pxg.pb-tv{grid-auto-flow:row!important}
+html:not(#_) #pbody .pb-tv .pbt-on{box-shadow:0 0 0 2px var(--c),0 10px 24px -12px var(--c);transform:translateY(-1px)}
+html:not(#_) #pbody .pb-tv .pxb.pbx{overflow:visible!important}
+html:not(#_) #pbody .pb-tv .pxb.pbx:before{content:'';position:absolute;top:-8px;left:calc(var(--ox) - 8px);width:16px;height:16px;transform:rotate(45deg);border-radius:4px 0 0 0;background:color-mix(in srgb,var(--c) 16%,var(--surf));border:1px solid color-mix(in srgb,var(--c) 34%,var(--line));border-right:0;border-bottom:0}
+html:not(#_) #pbody .pb-tv .pxb.pbx{position:relative;grid-column:1/-1!important;height:auto!important;min-height:0!important;max-height:none!important;display:block;padding:0;cursor:default;border-radius:24px;overflow:hidden;
+  border:1px solid color-mix(in srgb,var(--c) 34%,var(--line));background:radial-gradient(120% 90% at var(--ox) 0,color-mix(in srgb,var(--c) 16%,var(--surf)) 0,var(--surf) 70%);
+  box-shadow:0 22px 44px -24px color-mix(in srgb,var(--c) 70%,#000),inset 0 1px 0 color-mix(in srgb,#fff 6%,transparent);transform-origin:var(--ox) 0;animation:pbxIn .42s cubic-bezier(.2,1.25,.35,1) both}
+@keyframes pbxIn{0%{transform:scale(.34,.22);opacity:.35;border-radius:40px}55%{opacity:1}100%{transform:none;opacity:1;border-radius:24px}}
+html:not(#_) #pbody .pbx-h{display:flex;align-items:center;gap:11px;padding:13px 14px 11px;cursor:pointer;-webkit-tap-highlight-color:transparent}
+html:not(#_) #pbody .pbx-h .pbt-ic{flex:none;display:grid;place-items:center;margin:0;width:34px;height:34px;border-radius:11px;color:var(--c);background:color-mix(in srgb,var(--c) 17%,transparent)}
+html:not(#_) #pbody .pbx-h .pbt-ic svg{width:18px;height:18px}
+html:not(#_) #pbody .pbx-t{flex:1;min-width:0;display:flex;flex-direction:column;gap:1px}
+html:not(#_) #pbody .pbx-t b{font-size:16px;font-weight:700;letter-spacing:-.01em;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin:0;-webkit-line-clamp:unset;display:block}
+html:not(#_) #pbody .pbx-t small{font-size:12.5px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+html:not(#_) #pbody .pbx-v{flex:none;max-width:40%;font-size:20px;font-weight:800;letter-spacing:-.02em;color:var(--c);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-variant-numeric:tabular-nums}
+html:not(#_) #pbody .pbx-cv{flex:none;width:8px;height:8px;border:solid color-mix(in srgb,var(--text) 45%,transparent);border-width:0 2px 2px 0;transform:rotate(-135deg);margin:4px 4px 0 2px}
+html:not(#_) #pbody .pbx-b{padding:4px 14px 15px;animation:pbxB .38s .1s ease both}
+@keyframes pbxB{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}
+html:not(#_) #pbody .pbx-b>.pb-ti{display:none}
+html:not(#_) #pbody .pbx-b>.pb-d{display:block;font-size:14.5px;line-height:1.45;color:var(--text);opacity:.8;margin:0}
+html:not(#_) #pbody .pbx-b .px-sec{margin:0}
+html:not(#_) #pbody .pbx-rw .pbx-b{max-height:min(58vh,480px);overflow:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;-webkit-mask-image:linear-gradient(#000 calc(100% - 26px),transparent);mask-image:linear-gradient(#000 calc(100% - 26px),transparent);padding-bottom:26px}
+html:not(#_) #pbody .pbx .pbo-cta{display:flex;align-items:center;justify-content:center;height:44px;margin:14px 0 0;border-radius:14px;font-size:15px;font-weight:650;color:var(--c);background:color-mix(in srgb,var(--c) 15%,transparent);cursor:pointer}
+html:not(#_) #pbody .pb-tv .pbt-was{animation:pbxOut .3s cubic-bezier(.2,1.2,.35,1)}
+@keyframes pbxOut{from{transform:scale(1.12);opacity:.5}to{transform:none;opacity:1}}
+</style>
 <style id="v427">
 /* opened tile */
 html:not(#_) #pbody .pb-tv .pxb.pbo{padding:0;cursor:default;border-radius:24px;border:1px solid color-mix(in srgb,var(--c) 30%,var(--line));background:linear-gradient(180deg,color-mix(in srgb,var(--c) 9%,var(--surf)) 0,var(--surf) 120px);box-shadow:0 18px 40px -22px color-mix(in srgb,var(--c) 55%,#000);animation:pbo .32s cubic-bezier(.2,.9,.25,1)}
@@ -4668,6 +4784,15 @@ html:not(#_) .wk-err{color:#ff6b6b;font-size:13.5px;margin:12px 2px}
 html:not(#_) .xb-sl{display:flex;flex-wrap:wrap;gap:6px 18px}
 html:not(#_) #wkdoc h2{font-size:17px;margin:18px 0 6px;color:var(--text)}html:not(#_) #wkdoc h2:after{display:none}html:not(#_) #wkdoc h3{font-size:15.5px;margin:14px 0 4px}html:not(#_) #wkdoc h2,html:not(#_) #wkdoc h3{border:0;text-decoration:none;background:none}
 html:not(#_) #pbody .lx-sh[hidden]{display:none}
+html:not(#_) .doc .tc{font-style:italic;font-weight:600;font-size:.94em;padding:0 3px;border-radius:4px}
+html:not(#_) .doc .tc-r{color:#ff5a5f;background:color-mix(in srgb,#ff5a5f 10%,transparent)}
+html:not(#_) .doc .tc-g{color:#30d158;background:color-mix(in srgb,#30d158 10%,transparent)}
+html:not(#_) .doc .tc-b{color:#5ac8fa;background:color-mix(in srgb,#5ac8fa 10%,transparent)}
+html:not(#_) .doc .tc-o{color:#ff9f0a;background:color-mix(in srgb,#ff9f0a 10%,transparent)}
+html:not(#_) .doc del.tc-x{text-decoration:line-through;text-decoration-color:#ff5a5f;text-decoration-thickness:2px;opacity:.75;background:linear-gradient(transparent 50%,#ff5a5f 50%,#ff5a5f calc(50% + 2px),transparent calc(50% + 2px))}
+html body #sheet #wkdoc.doc h2,html body #wkdoc.doc h2{font-size:18px!important;line-height:1.3!important;margin:22px 0 10px!important}
+html body #wkdoc.doc h2:first-child{margin-top:6px!important}
+html:not(#_) .wk-doc h2{font-size:17px!important;margin:20px 0 8px!important;padding-bottom:6px;border-bottom:1px solid color-mix(in srgb,var(--text) 10%,transparent)!important}
 /* exercise groups */
 html:not(#_) .xb-src b{display:flex;align-items:center;gap:7px}
 html:not(#_) .xb-src b:before{content:'';width:6px;height:6px;border-radius:50%;background:var(--gc,var(--muted))}
@@ -9936,6 +10061,7 @@ function mathHtml(m){
 function airyChunks(q){q=String(q||'');if(q.length<230)return [q];const S=q.split(/(?<=[.!?…])\s+(?=[A-ZÀ-ÖØ-Þ«\u0001])/),out=[];let a='';S.forEach(x=>{a=a?a+' '+x:x;if(a.length>=150){out.push(a);a=''}});if(a){if(out.length&&a.length<60)out[out.length-1]+=' '+a;else out.push(a)}return out}
 window.airyChunks=airyChunks;
 function inline(t){
+  t=t.replace(/~~([^~\n]+)~~/g,'<del class="tc-x">$1</del>').replace(/\{([rgbo])\|([^{}\n]+)\}/g,'<span class="tc tc-$1">$2</span>');
   t=t.replace(/==([^=\n]+)==/g,'<mark class="hi">$1</mark>').replace(/__([^_\n]+)__/g,'<u class="ul">$1</u>').replace(/\[\[([^\]\n]+)\]\]/g,'<span class="bx">$1</span>').replace(/^\s*(Rqes?|Rque|Rem|Csq|Rappel|Attention|Prop|Ex|Astuce|Cf|NB)\s?:\s*/,(m,g)=>'<span class="nt nt-'+({Rqe:'b',Rqes:'b',Rque:'b',Rem:'b',Csq:'g',Rappel:'o',Attention:'r',Prop:'r',Ex:'g',Astuce:'o',Cf:'b',NB:'o'}[g]||'b')+'">'+g+'</span> ');
   return t.replace(/\[K(\d{1,2})\]/g,(m,n)=>'<b class="kb k'+(n%6)+'">K'+n+'</b>').replace(/`([^`]+)`/g,'<code>$1</code>').replace(/\*\*([^*]+)\*\*/g,'<b>$1</b>').replace(/(^|[^*\w])\*([^*\n]+)\*(?!\w)/g,'$1<i>$2</i>');
 }
@@ -12430,7 +12556,7 @@ function render(kind){
   
 }
 /* ================= Correct: write or upload an exercise (with circuits / signals), get a full correction ================= */
-const CX_SYS="Tu es un excellent professeur de prépa MPSI (lycée Aux Lazaristes). L'élève te donne un EXERCICE (énoncé tapé et/ou photos, PDF) et parfois SA COPIE. Écris en français, Markdown, LaTeX entre $...$ et $$...$$ :\n## Correction\nLa correction rédigée comme une copie modèle de DS : pour chaque question, '### Question N', puis la rédaction complète, rigoureuse, avec les hypothèses vérifiées, les calculs détaillés et le résultat en gras (unités en physique et chimie).\n## Comprendre\nPour chaque question : le raisonnement (pourquoi on fait ça), la méthode générale en une ligne, le piège classique.\n## À retenir\n3 à 6 lignes : les réflexes à garder pour ce type d'exercice.\nSi l'élève a donné SA COPIE, ajoute au début '## Ta copie' : ce qui est juste, chaque erreur (où, pourquoi, comment corriger) et une note indicative sur 20, avec bienveillance et précision.\nRecalcule tout. Si l'énoncé est illisible ou incomplet, dis exactement ce qui manque au lieu d'inventer.";
+const CX_SYS="Tu es un excellent professeur de prépa MPSI (lycée Aux Lazaristes). L'élève te donne un EXERCICE (énoncé tapé et/ou photos, PDF) et parfois SA COPIE. Écris en français, Markdown, LaTeX entre $...$ et $$...$$ :\n## Correction\nLa correction rédigée comme une copie modèle de DS : pour chaque question, '### Question N', puis la rédaction complète, rigoureuse, avec les hypothèses vérifiées, les calculs détaillés et le résultat en gras (unités en physique et chimie).\n## Comprendre\nPour chaque question : le raisonnement (pourquoi on fait ça), la méthode générale en une ligne, le piège classique.\n## À retenir\n3 à 6 lignes : les réflexes à garder pour ce type d'exercice.\nSi l'élève a donné SA COPIE, ajoute au début deux parties : '## Ta copie au propre' (SA rédaction réécrite correctement en LaTeX, avec SA méthode et SES notations, erreurs réparées) puis '## Correction du professeur' (sa copie telle quelle, annotée ; première ligne {r|Note indicative : N/20}). RÈGLES DE LA CORRECTION DU PROFESSEUR (sa copie annotée) : reprends SA copie dans l'ordre, question par question, en LaTeX, telle qu'il l'a écrite. Annote-la comme un professeur au stylo rouge, uniquement avec ces marques : ~~passage faux~~ pour barrer (dans une formule : \\cancel{...}), {r|correction ou remarque en rouge} juste après ce qui est barré ou faux, {g|ce qui est bien, très court} en vert, {b|conseil de rédaction ou de méthode} en bleu, {o|il manque : ...} en orange pour un oubli. Dans les formules tu peux aussi écrire \\textcolor{red}{...}. Les annotations sont courtes, à l'endroit exact de l'erreur, comme dans la marge d'une copie. Pas de paragraphe de bilan, pas de phrases du type « c'est bien » ou « ce n'est pas juste » en dehors des annotations. Ne mets jamais ces marques dans un tableau. Puis la correction complète ci-dessous.\nRecalcule tout. Si l'énoncé est illisible ou incomplet, dis exactement ce qui manque au lieu d'inventer.";
 const CS_RULE="\n\nCIRCUITS ET SIGNAUX : l'application dessine elle-même les circuits et les courbes. Pour un circuit électrique à une maille, écris un bloc ```circuit avec la ligne « loop: » qui liste les dipôles dans l'ordre du courant : le premier est à gauche (souvent le générateur), le dernier à droite, les autres en haut ; dipôles R(nom,tension) C(...) L(...) E(...) générateur de tension, I(...) générateur de courant, K(...) interrupteur, D diode, A ampèremètre, V voltmètre, et (X | Y) pour des branches en parallèle ; ligne optionnelle « i: i(t) » pour le courant. Exemple :\n```circuit\nloop: E(E) R(R,u_R) C(C,u_C)\ni: i(t)\n```\nPour une courbe (signal, réponse, résonance), écris un bloc ```signal : « x: t 0 10 » (variable, début, fin), « y: u_C » (nom de l'axe), une ou plusieurs lignes « f: expression ; étiquette » en syntaxe calculatrice (exp, sin, cos, sqrt, ^, pi, H(t) échelon, sq(t) créneau), « param: nom=valeur [min..max] » pour chaque constante (l'élève pourra la faire varier), « mark: tau ; τ » pour un trait vertical, « hline: E ; E » pour une asymptote. Exemple :\n```signal\nx: t 0 10\ny: u_C\nf: E*(1-exp(-t/tau)) ; u_C\nhline: E ; E\nmark: tau ; τ\nparam: E=5 [1..10]\nparam: tau=2 [0.2..5]\n```\nPour un circuit à PLUSIEURS mailles (dérivations, ponts, montages à plusieurs branches) ou avec des bornes ouvertes, utilise le format grille : un bloc ```circuit qui commence par la ligne « grid », puis une ligne par segment entre deux points de la grille : « h x,y: ÉLÉMENT » relie (x,y) à (x+1,y), « v x,y: ÉLÉMENT » relie (x,y) à (x,y+1) ; ÉLÉMENT = W (fil), R(nom,tension), C(...), L(...), E(...), U(,tension) (bornes ouvertes avec une tension entre elles) ; options en fin de ligne : « i=i_1 » courant, « u< » ou « u> » sens de la flèche de tension, « i< » courant inversé ; « n x,y: A » nomme un point, « gnd x,y » une masse, « u x1,y1 x2,y2: U_s » une flèche de tension libre entre deux points (pointe vers le second). Exemple (pont diviseur, sortie ouverte) :\n```circuit\ngrid\nv 0,0: E(E) u>\nh 0,0: R(R_1,u_1) i=i\nv 1,0: R(R_2,u_2)\nh 1,0: W\nh 0,1: W\nh 1,1: W\nu 2,1 2,0: u_s\n```\nPour tout autre schéma, un bloc ```svg comme indiqué.\n\nCOURBES À PARAMÈTRE INCONNU : si une courbe dépend d'une grandeur littérale (τ, ω0, Q, E…), trace-la en fixant une valeur numérique simple et ÉCRIS-LE dans la rédaction juste avant le tracé (« Pour le tracé, on prend τ = 1 s et E = 5 V. ») ; garde le paramètre réglable avec « param: ».";
 window.CS_RULE=CS_RULE;
 /* corrections in the style of the student's course: short, quantified */
@@ -12492,7 +12618,7 @@ const TS_SYS="Tu recopies l'énoncé d'un exercice de classe préparatoire (MPSI
       if(window.EXB){const f=EXB.find('cx:'+id),cc=f?f.cat:'train';h+='<div class="xb-chp"><span>Group</span><select data-xbk="cx:'+id+'">'+EXB.CATO.map(c=>'<option value="'+c+'"'+(c===cc?' selected':'')+'>'+EXB.CATN[c]+'</option>').join('')+'</select></div>'}}
     h+='<div class="lgrp"><div class="lgrp-h">Statement</div>'+liveBox('CXS'+id)+errBox('CXS'+id)+'<div id="cx-st" class="cx-box"><div class="shimmer" style="height:90px;border-radius:14px"></div></div></div>';
     h+=grp('',F.map((f,i)=>row('data-cxa="vf" data-id="'+id+'" data-s="files" data-i="'+i+'"','file',esc((n=>!n||/^[0-9a-f]{8}-[0-9a-f]{4}-/i.test(n)||/^(IMG|image)[_ -]?\d*\.\w+$/i.test(n)?(/pdf$/i.test(n||'')?'PDF ':'Photo ')+(i+1):n)((x.filesN||[])[i]).slice(0,40)))).concat(F.length&&!live['CXS'+id]?[row('data-cxa="ts" data-id="'+id+'"','redo',x.typed?'Type the statement again':'Type the statement from the file')]:[]).concat([row('data-cxa="add" data-id="'+id+'" data-s="files"','cam','Add photo or PDF')]));
-    h+=grp('My work',M.map((f,i)=>row('data-cxa="vf" data-id="'+id+'" data-s="mine" data-i="'+i+'"','file',esc(((x.mineN||[])[i]||'Page '+(i+1)).slice(0,40)))).concat([row('data-cxa="add" data-id="'+id+'" data-s="mine"','cam','Add my work')]).concat(M.length?[row('data-cxa="wck" data-id="'+id+'"','check','Check my work','Does my method work, even if it is not the one of the correction')]:[]));
+    h+=grp('My work',M.map((f,i)=>row('data-cxa="vf" data-id="'+id+'" data-s="mine" data-i="'+i+'"','file',esc(((x.mineN||[])[i]||'Page '+(i+1)).slice(0,40)))).concat([row('data-cxa="add" data-id="'+id+'" data-s="mine"','cam','Add my work')]));
     h+='<div class="lgrp"><div class="lgrp-h">Correction</div>'+liveBox(k)+errBox(k)+(live[k]?'':(x.done?'<div class="doc cx-doc cx-box" id="cx-co"><span class="spin2"></span></div>'+grp('',[row('data-cxa="go" data-id="'+id+'"','redo','Correct again')]):grp('',[row('data-cxa="go" data-id="'+id+'"','check',M.length?'Correct my work':'Correct')])))+'</div>';
     setTimeout(()=>fill(id),0);return h}
   function editor(id,t){
@@ -14601,7 +14727,13 @@ const PXB_DEF={x_now:['next','cards','mist','cont','study','week','ask'],x_lib:[
 const PXB_SZ={next:'w',study:'s',week:'l',need:'l'};
 const pbSize=(id,c)=>{const al=PXB[id][3],s=(c||pbCfg()).sz[id]||PXB_SZ[id]||al[0];return al.includes(s)?s:al[0]};
 function pbBoost(){const B={};try{if(pxUp(1).length)B.next=B.week=1}catch(e){}try{if(new Date().getHours()>=18)B.cont=B.session=1}catch(e){}try{if(pbTodo().length)B.todo=1}catch(e){}try{if(dueCards().length>=20)B.cards=1}catch(e){}try{if(NXT.mDue().length)B.mist=1}catch(e){}return B}
-function pbBlock(id,c,ed){const sz=pbSize(id,c);let r;try{r=PXB[id][4](sz)||{}}catch(e){r={h:'<p class="pb-q">Could not load.</p>'}}
+/* v429: one look for every block: quiet zeros, subject names in full */
+const PB_PAL=['#5b8cff','#bf8bff','#ff9f0a','#30d1a0','#ff6b8a','#64d2ff','#ffd60a','#ff6b6b'];
+function pbTint(h){let n=0;const col=a=>{const m=/data-i="([^"]+)"/.exec(a)||[],k=String(m[1]||'').replace(/^h_|^v_/,'');let c=null;try{c=(TICO[m[1]]||TICO[k]||[])[0]}catch(e){}return c||PB_PAL[n%PB_PAL.length]};
+  return String(h).replace(/<div class="pb-rw" ([^>]*)>/g,(z,a)=>{const c=col(a);n++;return '<div class="pb-rw" '+a+' style="--rc:'+c+'">'}).replace(/<span class="px-in"([^>]*)>/g,(z,a)=>{const c=col(a);n++;return '<span class="px-in"'+a+' style="--rc:'+c+'">'})}
+function pbPolish(r){if(!r)return r;try{if(r.h)r.h=pbTint(String(r.h)).replace(/<div class="pb-big([^"]*)"([^>]*)>(\s*(?:0(?:[\s.,]|%|<|$)|0 min|–|-)\s*)/g,'<div class="pb-big pb-zero$1"$2>$3');
+  if(r.m){const m=String(r.m);r.m=m.replace(/(^|· )([A-Z][A-Za-z]{0,3})$/,(z,a,k)=>{const sj=Object.keys(SUBJ).find(x=>{try{return pxCode(x)===k}catch(e){return false}});return a+(sj?SUBJ[sj].n:k)})}}catch(e){}return r}
+function pbBlock(id,c,ed){const sz=pbSize(id,c);let r;try{r=pbPolish(PXB[id][4](sz)||{})}catch(e){r={h:'<p class="pb-q">Could not load.</p>'}}
   const act=!ed&&r.a?(r.a[0]==='nx'?' data-nx="'+r.a[1]+'"':' data-a="'+r.a[0]+'"'+(r.a[1]!=null?' data-i="'+r.a[1]+'"':'')):'';
   const al=PXB[id][3],ctl=ed?'<span class="pb-x" data-a="pxHide" data-i="'+id+'" aria-label="Remove"><i></i></span>'+(al.length>1?'<span class="pb-sz" data-a="pxSize" data-i="'+id+'" aria-label="Size">'+({s:'Small',w:'Wide',l:'Large'})[sz]+'</span>':''):'';
   return '<div class="pxb pb-'+sz+(r.raw?' pb-raw':'')+'" data-b="'+id+'" style="--c:'+(r.c||'var(--acc,#6aa4ff)')+'"'+act+'>'+ctl+(r.raw?r.h:'<div class="pb-h"><span>'+PXB[id][0]+'</span>'+(r.m?'<em>'+r.m+'</em>':'')+'</div><div class="pb-b">'+r.h+'</div>')+'</div>'}
@@ -14636,7 +14768,7 @@ function pxPage(sp){const c=pbCfg(),ed=!!st.pxEd;let ids=pbIds(sp,c);
   if(ed)return '<div class="pbe-bar"><span class="pbe-add" data-a="pxAdd">'+PX_SV(PX_IC.plus)+'</span><small>Hold and drag. Drop on a space above to send a block there. Tap the size to change it.</small><span class="pbe-done" data-a="pxDone">Done</span></div><div class="pxg pb-ed" id="pxg">'+(()=>{const z=ids.map(id=>pbSize(id,c));let col=0;return ids.map((id,i)=>{let b=pbTile(id,c);if(z[i]==='s'){if(col===0&&z[i+1]!=='s'){b=b.replace('pze pze-s','pze pze-s pb-full');col=0}else col=col?0:1}else col=0;return b}).join('')})()+'</div><p class="px-arrl"><span class="px-in" data-a="pxAdd">Add blocks</span></p>';
   if(c.adapt&&!(c.man||{})[sp]){const B=pbBoost();ids=ids.filter(id=>B[id]).concat(ids.filter(id=>!B[id]))}
   const vsw='<p class="px-arrl pbv-sw"><span class="pbv'+(c.view!=='t'?' on':'')+'" data-a="pxView" data-i="b">Blocks</span><span class="pbv'+(c.view==='t'?' on':'')+'" data-a="pxView" data-i="t">Tiles</span><i>·</i><span class="px-in" data-a="pxEdit">Edit</span></p>';
-  if(c.view==='t'){const op=st.pxOpen;return '<p class="pb-tvh">Tap a tile to see its block. Tap twice to open it.</p><div class="pxg pb-tv" id="pxg">'+ids.map(id=>id===op?pbOpen(id,c):pbTileV(id,c)).join('')+'</div>'+vsw}
+  if(c.view==='t'){const op=st.pxOpen;return '<p class="pb-tvh">Tap a tile to see it. Tap twice to open its page.</p><div class="pxg pb-tv" id="pxg">'+(()=>{const k=ids.indexOf(op),end=k<0?-1:Math.min(ids.length-1,k-k%3+2),o=[];ids.forEach((id,i)=>{o.push(id===op?pbTileV(id,c).replace('class="pxb pbt pbtv','class="pxb pbt pbtv pbt-on'):pbTileV(id,c));if(i===end)o.push(pbOpen(op,c))});return o})().join('')+'</div>'+vsw}
   /* pack in order: a small block left alone on its row takes the full width, so there is never a hole */
   const sz=ids.map(id=>pbSize(id,c));let col=0,h='';ids.forEach((id,i)=>{let b=pbBlock(id,c,0);
     if(sz[i]==='s'){if(col===0&&sz[i+1]!=='s'){b=b.replace('class="pxb pb-s','class="pxb pb-s pb-full');col=0}else col=col?0:1}else col=0;h+=b});
@@ -14662,15 +14794,15 @@ function pbVal(id){try{let r=null;if(id.startsWith('t_')){const k=id.slice(2);r=
     case 'todo':return String(pbTodo().length);
     case 'f_fx':return String(pbFx());case 'f_hy':return String(pbHy());case 'f_meth':return String(pbMe());case 'f_wr':{const w=jl('p_wrl',null);return w?w.n+'/20':''}}
   }catch(e){}return ''}
-function pbTileV(id,c){const ic=pbIcon(id),v=String(pbVal(id)||''),num=v&&v.length<=4;return '<div class="pxb pbt pbtv'+(id===st.pxLast?' pbt-was':'')+'" data-a="pxTile" data-i="'+id+'" style="--c:'+ic[1]+'"><i class="pbt-ic">'+ic[0]+'</i>'+(num?'<span class="pbt-v">'+esc(v)+'</span>':'')+'<b>'+PXB[id][0]+'</b>'+(v&&!num?'<small class="pbt-s">'+esc(v)+'</small>':'')+'</div>'}
+function pbTileV(id,c){const ic=pbIcon(id),v=pbVal(id);return '<div class="pxb pbt pbtv'+(id===st.pxLast?' pbt-was':'')+'" data-a="pxTile" data-i="'+id+'" style="--c:'+ic[1]+'"><i class="pbt-ic">'+ic[0]+'</i>'+(v?'<span class="pbt-v">'+esc(v)+'</span>':'')+'<b>'+PXB[id][0]+'</b></div>'}
 /* v427: an opened tile is a proper card: icon, name, what it holds, Open and close */
-function pbOpen(id,c){const al=PXB[id][3]||'',sz=String(al).includes('l')?'l':String(al).includes('w')?'w':pbSize(id,c),ic=pbIcon(id);let r;try{r=PXB[id][4](sz)||{}}catch(e){r={h:'<p class="pb-q">Could not load.</p>'}}
-  const cls='<span class="pb-cls" data-a="pxTile" data-i="'+id+'" aria-label="Close"><i></i></span>';
-  if(r.raw){const mm=String(r.h).match(/<div class="px-h2">([\s\S]*?)<\/div>/);if(mm&&r.h.indexOf(mm[0])<240){const q=mm[1].match(/<span class="px-h2r">([\s\S]*?)<\/span>\s*$/);r={c:r.c,m:q?q[1]:'',h:r.h.replace(mm[0],''),rw:1}}}
-  if(r.raw)return '<div class="pxb pb-open pbo pbo-raw pb-'+sz+'" data-b="'+id+'" style="--c:'+(r.c||ic[1])+'">'+cls+r.h+'</div>';
-  return '<div class="pxb pb-open pbo'+(r.rw?' pbo-rw':'')+' pb-'+sz+'" data-b="'+id+'" style="--c:'+ic[1]+'"><div class="pbo-h"><i class="pbt-ic">'+ic[0]+'</i><span class="pbo-t"><b>'+PXB[id][0]+'</b>'+(r.m?'<small>'+r.m+'</small>':'')+'</span><span class="pbo-go" data-a="pxDed" data-i="'+id+'">Open<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></span>'+cls+'</div><div class="pb-b pbo-b">'+r.h+'</div></div>'}
+function pbOpen(id,c){const al=PXB[id][3]||'',sz=String(al).includes('l')?'l':String(al).includes('w')?'w':pbSize(id,c),ic=pbIcon(id);let r;try{r=pbPolish(PXB[id][4](sz)||{})}catch(e){r={h:'<p class="pb-q">Could not load.</p>'}}
+  if(r.raw){const mm=String(r.h).match(/<div class="px-h2">([\s\S]*?)<\/div>/);if(mm&&r.h.indexOf(mm[0])<240){const q=mm[1].match(/<span class="px-h2r">([\s\S]*?)<\/span>\s*$/);r={c:r.c,m:q?q[1]:'',h:r.h.replace(mm[0],''),rw:1}}else r.rw=1}
+  /* v431: the tile itself grows into its block: same icon, name and number on top, the block below. Tap the top again to fold it, twice quickly to open the page */
+  const v=String(pbVal(id)||''),cta=!r.rw&&r.a&&/^f_/.test(id)&&!/data-(a|xb|nx|cxa)=/.test(r.h)?'<div class="pbo-cta" data-a="pxDed" data-i="'+id+'">Start</div>':'';
+  return '<div class="pxb pb-open pbx'+(r.rw?' pbx-rw':'')+'" data-b="'+id+'" style="--c:'+ic[1]+';--ox:'+(st.pxOx||'50%')+'"><div class="pbx-h" data-a="pxTile" data-i="'+id+'"><i class="pbt-ic">'+ic[0]+'</i><span class="pbx-t"><b>'+PXB[id][0]+'</b>'+(r.m?'<small>'+r.m+'</small>':'')+'</span><i class="pbx-cv"></i></div><div class="pbx-b">'+r.h+cta+'</div></div>'}
 A.pxView=v=>{const c=pbCfg();c.view=v==='t'?'t':'b';pbPut(c);st.pxOpen=null;vib(6);render('card')};
-A.pxTile=id=>{if(window.__pxDbl&&__pxDbl(id))return;if(st.pxOpen)st.pxLast=st.pxOpen;st.pxOpen=st.pxOpen===id?null:id;vib(6);render('card');if(st.pxOpen)setTimeout(()=>{const e=document.querySelector('.pxb.pb-open');if(e)e.scrollIntoView({block:'nearest',behavior:'smooth'})},40)};
+A.pxTile=id=>{if(window.__pxDbl&&__pxDbl(id))return;try{const t=document.querySelector('#pbody .pbtv[data-i="'+id+'"]:not(.pb-open)'),g=document.getElementById('pxg');if(t&&g){const a=t.getBoundingClientRect(),b=g.getBoundingClientRect();st.pxOx=Math.round(a.left+a.width/2-b.left)+'px'}}catch(e){}if(st.pxOpen)st.pxLast=st.pxOpen;st.pxOpen=st.pxOpen===id?null:id;vib(6);render('card');if(st.pxOpen)setTimeout(()=>{const e=document.querySelector('.pxb.pb-open');if(e)e.scrollIntoView({block:'nearest',behavior:'smooth'})},40)};
 
 /* gallery: every block that is not on this page */
 A.pxAdd=()=>{const c=pbCfg(),sp=st.tab;c.show=c.show||[];const here=pbIds(sp,c);const L=Object.keys(PXB).filter(id=>!here.includes(id));
@@ -14706,7 +14838,7 @@ Object.assign(PXB,{
   colle:['Colle','Your next colle and every way to rehearse it','x_tr','w',()=>{const e=pxUp(21,['colle'])[0];let rd=null;try{if(e&&OWN.includes(e.subj)){const r=readiness(e.subj,e.date);if(r)rd=r.pct}}catch(_){}const c=e?pxEC(e):TICO.sim[0];
     return{c,a:null,m:e?pxCode(e.subj):'',h:(e?'<div class="pb-row2"><div class="pb-big" style="color:'+c+'">'+pbUntil(e)+'</div><small class="pb-s">'+esc(e.title||'Colle')+' · '+pxDays(e.date)+(e.time?' '+e.time:'')+'</small></div>'+(rd!=null?'<div class="pb-meter"><i style="width:'+rd+'%;background:'+c+'"></i></div><small class="pb-s">'+rd+'% ready</small>':''):'<p class="pb-q">No colle in the next three weeks.</p>')+
       pbRows([pbT('sim')&&['Simulator','question de cours, then an exercise',pbT('sim')],pbT('cfr')&&['French','',pbT('cfr')],pbT('oral')&&['Oral','',pbT('oral')],['Explain it back','','data-a="pxExpl"'],pbT('teach')&&['Teach','',pbT('teach')]])}}],
-  practice:['Practice','TD, drills, tests, mental, Python','x_tr','w',()=>{const ex=S.tds.reduce((a,t)=>a+((t.exos||[]).length),0),dn=S.tds.reduce((a,t)=>a+((t.exos||[]).filter(x=>x.done).length),0),c=(TICO.work||['#6a8dff'])[0];
+  practice:['TD progress','TD, drills, tests, mental, Python','x_tr','w',()=>{const ex=S.tds.reduce((a,t)=>a+((t.exos||[]).length),0),dn=S.tds.reduce((a,t)=>a+((t.exos||[]).filter(x=>x.done).length),0),c=(TICO.work||['#6a8dff'])[0];
     return{c,m:S.tds.length+' TD',h:'<div class="pb-row2"><div class="pb-big" style="color:'+c+'">'+(ex?Math.round(dn/ex*100):0)+'<span>%</span></div><small class="pb-s">'+dn+' of '+ex+' exercises done</small></div>'+
       pbRows([pbT('work')&&['TD and exercises',S.tds.length,pbT('work')],pbT('phub')&&['Drills','',pbT('phub')],pbT('tests')&&['Tests',cal.filter(e=>e.kind==='vt'&&e.date>=iso()).length+' coming',pbT('tests')],pbT('calc')&&['Mental calculation','',pbT('calc')],pbT('py')&&['Python','',pbT('py')],pbT('circ')&&['Circuits','',pbT('circ')],pbT('tp')&&['TP','',pbT('tp')],['Check my writing',(jl('p_wrl',null)||{}).n!=null?jl('p_wrl',null).n+'/20':'','data-a="pxWr"']])}}],
   results:['Marks','Average, subjects, trend and last mark','x_res','wl',sz=>{const G=pbGrades();if(!G.length)return{c:'#6aa4ff',h:'<p class="pb-q">Your marks from DS and colles will show here.</p>'};const by={};G.forEach(x=>(by[x.e.subj]=by[x.e.subj]||[]).push(x.g));const av=G.reduce((a,x)=>a+x.g,0)/G.length,m=k=>by[k].reduce((a,b)=>a+b,0)/by[k].length,l=G[G.length-1];
@@ -14728,7 +14860,7 @@ setTimeout(()=>{try{const c=pbCfg();if(c.v!==3){c.v=3;c.ord={};c.show=[];c.hide=
 A.pxSize=id=>{const c=pbCfg(),al=PXB[id][3],cur=pbSize(id,c);c.sz[id]=al[(al.indexOf(cur)+1)%al.length];pbPut(c);vib(6);render('card')};
 A.pxEdit=()=>{st.pxEd=1;render('card');scrollTo({top:0,behavior:'smooth'})};A.pxDone=()=>{st.pxEd=0;render('card')};
 /* ---------- v425: one block per category, with everything of it: what matters now, then every tool, two columns, never too tall ---------- */
-const pzRows=(id,R)=>{R=R.filter(Boolean);const more=!!(st.pzM||{})[id],sh=more?R:R.slice(0,6);return '<div class="pz-rows">'+pbRows(sh)+'</div>'+(R.length>6?'<p class="pz-more"><span data-a="pzMore" data-i="'+id+'">'+(more?'Less':'All '+R.length)+'</span></p>':'')};
+const pzRows=(id,R)=>{R=R.filter(Boolean);const more=true,sh=more?R:R.slice(0,6);return '<div class="pz-rows">'+pbRows(sh)+'</div>'+(R.length>6?'<p class="pz-more"><span data-a="pzMore" data-i="'+id+'">'+(more?'Show less':'Show all '+R.length)+'</span></p>':'')};
 function pzHub(id,o){return '<div class="pz-hero"><div class="pb-big" style="color:'+o.c+'">'+o.big+(o.u?'<span>'+o.u+'</span>':'')+'</div><small class="pb-s">'+o.txt+'</small></div>'+(o.mid||'')+
   (o.fx?'<div class="pz-fx" '+o.fx.attr+' style="--c:'+(o.fx.c||o.c)+'"><span><small>'+o.fx.k+'</small><b>'+o.fx.t+'</b>'+(o.fx.s?'<em>'+o.fx.s+'</em>':'')+'</span><i></i></div>':'')+pzRows(id,o.items||[])}
 {const _b=pbBoost;pbBoost=function(){const B=_b();if(B.next)B.z_ev=1;if(B.session)B.z_tr=1;if(B.todo)B.z_mk=1;if(B.mist||B.cards)B.z_tr=1;return B}}
@@ -14771,7 +14903,7 @@ function pxDed(id){let r=null;try{r=PXB[id][4](pbSize(id))||{}}catch(e){}st.pxOp
   if(r&&r.a&&r.a[0]==='nx'){try{NXT.go?NXT.go(r.a[1]):tab('mists')}catch(e){tab('mists')}return}
   const k=PX_DED[id];if(k==='@focus'){show('focus');return}if(k&&!pxOff(k)){tab(k);return}render('card')}
 {let lt={id:null,t:0};window.__pxDbl=id=>{const n=Date.now();if(lt.id===id&&n-lt.t<420){lt={id:null,t:0};vib(10);pxDed(id);return true}lt={id,t:n};return false};
-  document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('#pbody .pb-tv .pxb.pb-open');if(!b)return;if(e.target.closest('[data-a="pxTile"],[data-a="pxDed"]'))return;if(!b.classList.contains('pbo-raw')&&!e.target.closest('.pbo-h'))return;const id=b.dataset.b;if(lt.id===id&&Date.now()-lt.t<420){e.preventDefault();e.stopImmediatePropagation();lt={id:null,t:0};vib(10);pxDed(id)}},true)}
+  document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('#pbody .pb-tv .pxb.pb-open');if(!b)return;if(e.target.closest('[data-a="pxTile"],[data-a="pxDed"]'))return;const id=b.dataset.b;if(lt.id===id&&Date.now()-lt.t<420){e.preventDefault();e.stopImmediatePropagation();lt={id:null,t:0};vib(10);pxDed(id)}},true)}
 A.lxT=id=>{st.lxO=st.lxO===id?null:id;vib(6);render('card')};A.lxM=sj=>{st.lxM=st.lxM||{};st.lxM[sj]=!st.lxM[sj];vib(6);render('card')};
 PXB.z_lx=['Lessons and exercises','Every subject at once. Tap a lesson for its exercises','x_lib','l',()=>{let B=[];try{B=EXB.bySubject()}catch(e){}if(window.__pxSj)B=B.filter(b=>b.sj===window.__pxSj);const td=B.reduce((a,b)=>a+b.todo,0);
   if(!B.length)return{c:'#6a8dff',h:'<p class="pb-q">Add lessons and their exercises show here.</p>'};
@@ -28166,12 +28298,12 @@ window.EXB=(function(){
   function find(key){return all().find(x=>x.key===key)}
   /* ---- prep sheet exercise: statement, then correction on demand ---- */
   async function openPS(x){const p=(S.progs||[]).find(z=>z.id===x.pid);if(!p)return;
-    openSheet('<h2 class="sh">'+esc(x.t)+'</h2><p class="xb-shs">'+esc(x.code)+' · '+esc(p.title||'')+'</p><div class="doc" id="xbdoc"><div class="shimmer" style="height:120px;border-radius:14px"></div></div><details class="xb-co"><summary>Correction</summary><div class="doc" id="xbco"></div></details><div class="xb-chp" style="margin:14px 0 0"><span>Lesson</span><select data-xbl="'+x.key+'">'+S.lessons.filter(l=>l.subj===x.sj).map(l=>'<option value="'+l.id+'"'+(l.id===x.lid?' selected':'')+'>'+esc(lcode(l)+' · '+l.title)+'</option>').join('')+'</select></div><div class="xb-chp"><span>Group</span><select data-xbk="'+x.key+'">'+CATO.map(c=>'<option value="'+c+'"'+(c===x.cat?' selected':'')+'>'+CATN[c]+'</option>').join('')+'</select></div><div class="xb-shf">'+STB(x.key,x.s)+'<button class="btn primary" data-xb="ck" data-i="'+x.key+'">'+(x.done?'Mark as not done':'Done')+'</button></div><p class="xb-sl"><span data-xb="wck" data-i="'+x.key+'">Check my work</span></p>');
+    openSheet('<h2 class="sh">'+esc(x.t)+'</h2><p class="xb-shs">'+esc(x.code)+' · '+esc(p.title||'')+'</p><div class="doc" id="xbdoc"><div class="shimmer" style="height:120px;border-radius:14px"></div></div><details class="xb-co"><summary>Correction</summary><div class="doc" id="xbco"></div></details><div class="xb-chp" style="margin:14px 0 0"><span>Lesson</span><select data-xbl="'+x.key+'">'+S.lessons.filter(l=>l.subj===x.sj).map(l=>'<option value="'+l.id+'"'+(l.id===x.lid?' selected':'')+'>'+esc(lcode(l)+' · '+l.title)+'</option>').join('')+'</select></div><div class="xb-chp"><span>Group</span><select data-xbk="'+x.key+'">'+CATO.map(c=>'<option value="'+c+'"'+(c===x.cat?' selected':'')+'>'+CATN[c]+'</option>').join('')+'</select></div><div class="xb-shf">'+STB(x.key,x.s)+'<button class="btn primary" data-xb="ck" data-i="'+x.key+'">'+(x.done?'Mark as not done':'Done')+'</button></div><p class="xb-sl"><span data-xb="wck" data-i="'+x.key+'">Correct my work</span></p>');
     try{await C.loadKatex()}catch(e){}const t=await sheet(p),parts=t.split('<!--CORRECTIONS-->'),a=section(parts[0],x.n),b=parts[1]?section(parts[1],x.n):'';
     const d=document.getElementById('xbdoc'),c=document.getElementById('xbco');if(d){d.innerHTML=C.md(mTags(a||'*Open the prep sheet to read this exercise.*'));try{texRender(d)}catch(e){}}
     if(c){if(b){c.innerHTML=C.md(mTags(b));try{texRender(c)}catch(e){}}else c.closest('details').remove()}}
   /* ---- v428: check my work. Does MY method work, even if the correction does it another way ---- */
-  const WK_SYS="Tu es un professeur de prépa MPSI (lycée Aux Lazaristes) exigeant mais juste. L'élève t'envoie SON TRAVAIL sur un exercice (photos ou PDF), l'énoncé et parfois le corrigé officiel. Ta seule question : est-ce que SA démarche marche ? Juge la validité de SON raisonnement, pas sa ressemblance avec le corrigé : une autre méthode correcte est entièrement juste ; ne la pénalise jamais et ne la remplace pas par celle du corrigé. Refais toi-même chaque calcul. Le corrigé sert seulement à vérifier les résultats.\nRéponds en français, en Markdown, formules en LaTeX entre $...$ ou $$...$$, sans emoji.\nPremière ligne EXACTEMENT : VERDICT: juste | presque | faux | incomplet (un seul mot).\nPuis :\n## En bref\nDeux phrases : sa méthode marche-t-elle, et ses résultats sont-ils bons.\n## Question par question\nPour chaque question qu'il a traitée : '### Question N · Juste' (ou · Presque, · Faux), puis ce qui tient, la première erreur exacte (où, pourquoi c'est faux, comment la réparer EN GARDANT SA méthode) et ce qu'il faut écrire en plus pour avoir tous les points.\n## Ta méthode et le corrigé\nSi sa méthode diffère : est-elle valable, plus longue ou plus courte, et le piège qu'elle cache. Si c'est la même : une ligne.\n## À reprendre\nUne à trois actions concrètes.\nSi une page est illisible, dis laquelle au lieu de deviner. Une question qu'il n'a pas traitée : signale-la, ne la corrige pas.";
+  const WK_SYS="Tu es professeur de prépa MPSI (lycée Aux Lazaristes) et tu corriges la copie d'un élève sur un exercice. Il t'envoie SA copie (photos ou PDF), l'énoncé et parfois le corrigé officiel. Sa méthode compte : si elle est valable, même différente du corrigé, elle est juste ; le corrigé ne sert qu'à vérifier les résultats. Refais chaque calcul toi-même. Réponds en français, Markdown, formules en LaTeX entre $...$ ou $$...$$, sans emoji, sans introduction ni conclusion, EXACTEMENT ces deux parties :\n## Ta copie au propre\nSA rédaction réécrite proprement et correctement en LaTeX : SA méthode, SES étapes, SES notations, mais avec les erreurs réparées, les justifications qui manquent ajoutées et chaque résultat en gras. C'est la version qu'il aurait dû rendre. Une question qu'il n'a pas traitée : rédige-la brièvement avec la méthode la plus naturelle et écris {o|non traitée dans ta copie} au début.\n## Correction du professeur\nSa copie telle qu'il l'a rendue, annotée. Commence par une ligne {r|Note indicative : N/20}. RÈGLES DE LA CORRECTION DU PROFESSEUR (sa copie annotée) : reprends SA copie dans l'ordre, question par question, en LaTeX, telle qu'il l'a écrite. Annote-la comme un professeur au stylo rouge, uniquement avec ces marques : ~~passage faux~~ pour barrer (dans une formule : \\cancel{...}), {r|correction ou remarque en rouge} juste après ce qui est barré ou faux, {g|ce qui est bien, très court} en vert, {b|conseil de rédaction ou de méthode} en bleu, {o|il manque : ...} en orange pour un oubli. Dans les formules tu peux aussi écrire \\textcolor{red}{...}. Les annotations sont courtes, à l'endroit exact de l'erreur, comme dans la marge d'une copie. Pas de paragraphe de bilan, pas de phrases du type « c'est bien » ou « ce n'est pas juste » en dehors des annotations. Ne mets jamais ces marques dans un tableau.\nSi une page est illisible, dis laquelle au lieu de deviner.";
   const VD={juste:['It works','ok'],presque:['Almost','mid'],faux:['It does not work','no'],incomplet:['Unfinished','inc']};
   const wkF=key=>{if(key.startsWith('cx:')){try{return (PCX.one(key.slice(3))||{}).mine||[]}catch(e){return[]}}const o=rj(K,{});return ((o.w||{})[key])||[]};
   async function wkAdd(key){const fs=await C.pickFiles({accept:'image/*,application/pdf'});if(!fs||!fs.length)return;const rec=await C.addFiles(fs);
@@ -28187,24 +28319,24 @@ window.EXB=(function(){
   function wkHtml(t){const m=String(t||'').match(/^\s*VERDICT\s*:\s*([a-zéè]+)/i),v=m&&VD[m[1].toLowerCase()];const body=String(t||'').replace(/^\s*VERDICT\s*:.*\n?/i,'');return{v,body}}
   async function check(key,go2){const x=find(key);if(!x)return;const F=wkF(key),k='WK'+key;let prev='';try{prev=String(await C.getText(k)||'')}catch(_){}
     const w=wkHtml(prev);
-    openSheet('<h2 class="sh">Check my work</h2><p class="xb-shs">'+esc(x.code)+' · '+esc(x.t)+'</p>'+
+    openSheet('<h2 class="sh">Correct my work</h2><p class="xb-shs">'+esc(x.code)+' · '+esc(x.t)+'</p>'+
       '<div class="wk-f"><span class="wk-n">'+(F.length?F.length+' page'+(F.length>1?'s':'')+' of your work':'No work added yet')+'</span><span class="wk-a" data-xb="wka" data-i="'+key+'">'+(F.length?'Add pages':'Add photos or a PDF')+'</span></div>'+
-      '<p class="wk-h">Checks whether your own method works, even if the correction does it another way.</p>'+
-      '<div id="wkres">'+(prev?(w.v?'<div class="wk-v wk-'+w.v[1]+'"><b>'+w.v[0]+'</b></div>':'')+'<div class="doc" id="wkdoc"></div>':'')+'</div>'+
-      (F.length?'<button class="btn primary" style="width:100%;margin-top:14px" data-xb="wkgo" data-i="'+key+'">'+(prev?'Check again':'Check my work')+'</button>':''));
+      '<p class="wk-h">Your work typed out properly with your method, then your copy corrected like a teacher would.</p>'+
+      '<div id="wkres">'+(prev?'<div class="doc wk-doc" id="wkdoc"></div>':'')+'</div>'+
+      (F.length?'<button class="btn primary" style="width:100%;margin-top:14px" data-xb="wkgo" data-i="'+key+'">'+(prev?'Correct again':'Correct my work')+'</button>':''));
     if(prev){try{await C.loadKatex()}catch(_){}const d=document.getElementById('wkdoc');if(d){d.innerHTML=C.md(mTags(w.body));try{texRender(d)}catch(_){}}}
     if(go2&&F.length)wkRun(key)}
   let wkBusy=0;
   async function wkRun(key){if(wkBusy)return;if(!C.hasKey()){try{needKey()}catch(_){}return}const x=find(key),F=wkF(key);if(!x||!F.length)return;wkBusy=1;
-    const res=document.getElementById('wkres'),btn=document.querySelector('[data-xb="wkgo"]');if(btn){btn.disabled=true;btn.textContent='Checking…'}
-    if(res)res.innerHTML='<p class="wk-busy"><span class="spin2"></span><span id="wkl">Reading the statement…</span></p><div class="doc" id="wkdoc"></div>';
+    const res=document.getElementById('wkres'),btn=document.querySelector('[data-xb="wkgo"]');if(btn){btn.disabled=true;btn.textContent='Correcting…'}
+    if(res)res.innerHTML='<p class="wk-busy"><span class="spin2"></span><span id="wkl">Reading the statement…</span></p><div class="doc wk-doc" id="wkdoc"></div>';
     const lab=t=>{const l=document.getElementById('wkl');if(l)l.textContent=t};
     try{const B=await wkSrc(x);lab('Reading your work…');B.push({type:'text',text:'TRAVAIL DE L\'ÉLÈVE :'});(await C.filesToParts(F,()=>{})).forEach(p=>p.blocks.forEach(b=>B.push(b)));
-      lab('Checking your reasoning…');let last=0;
-      const r=await C.ai({subj:x.sj,system:WK_SYS,content:B,max:7000,onText:t=>{const n=Date.now();if(n-last<400)return;last=n;const d=document.getElementById('wkdoc');if(d)d.innerHTML=C.md(mTags(wkHtml(t).body))}});
-      const t=String(r.text||'').trim();if(t.length<60)throw new C.AIError('The check came out empty. Try again.');
+      lab('Correcting your copy…');let last=0;
+      const r=await C.ai({subj:x.sj,system:WK_SYS,content:B,max:12000,onText:t=>{const n=Date.now();if(n-last<400)return;last=n;const d=document.getElementById('wkdoc');if(d)d.innerHTML=C.md(mTags(wkHtml(t).body))}});
+      const t=String(r.text||'').trim();if(t.length<60)throw new C.AIError('The correction came out empty. Try again.');
       await C.setText('WK'+key,t);vib(12);wkBusy=0;check(key)}
-    catch(e){wkBusy=0;if(res)res.innerHTML='<p class="wk-err">'+esc((e&&e.message)||'Could not check it. Try again.')+'</p>';if(btn){btn.disabled=false;btn.textContent='Check again'}}}
+    catch(e){wkBusy=0;if(res)res.innerHTML='<p class="wk-err">'+esc((e&&e.message)||'Could not check it. Try again.')+'</p>';if(btn){btn.disabled=false;btn.textContent='Correct again'}}}
   const tdBusy={};
   async function typeTD(t,e,force){const k=t.id+'|'+e.id;if(tdBusy[k])return;if(!C.hasKey())return;tdBusy[k]=1;
     try{let blocks=[];if(e.img){try{(await C.filesToParts([{id:e.img}])).forEach(p=>p.blocks.forEach(b=>blocks.push(b)))}catch(_){blocks=[]}}
@@ -28215,7 +28347,7 @@ window.EXB=(function(){
   async function openTD(x){const t=S.tds.find(z=>z.id===x.tid),e=t&&(t.exos||[]).find(q=>q.id===x.eid);if(!t||!e){go('td',x.tid);return}const k=t.id+'|'+e.id;
     const wait=!e.stx&&C.hasKey()&&(e.img||(t.files||[]).length);
     openSheet('<h2 class="sh">'+esc(x.t)+'</h2><p class="xb-shs">'+esc(x.code)+'</p><div class="doc xb-st0" id="xbdoc" data-k="'+k+'">'+(e.stx?'':(e.th?'<img class="xb-img" src="'+e.th+'" alt="">':'')+'<p class="xb-ts">'+(wait?'<span class="spin2"></span> Typing the statement…':C.hasKey()?'Nothing to read yet. Open the TD to add its pages.':'Add your AI key and the statement gets typed here.')+'</p>')+'</div>'+
-      '<div class="xb-shf">'+STB(x.key,x.s)+'<button class="btn primary" data-xb="ck" data-i="'+x.key+'">'+(x.done?'Mark as not done':'Done')+'</button></div><p class="xb-sl"><span data-xb="wck" data-i="'+x.key+'">Check my work</span><span data-xb="tdp" data-i="'+t.id+'">Open '+esc(DOC.code(t))+'</span>'+(e.stx&&C.hasKey()?'<span data-xb="tdre" data-i="'+x.key+'">Type it again</span>':'')+'</p>');
+      '<div class="xb-shf">'+STB(x.key,x.s)+'<button class="btn primary" data-xb="ck" data-i="'+x.key+'">'+(x.done?'Mark as not done':'Done')+'</button></div><p class="xb-sl"><span data-xb="wck" data-i="'+x.key+'">Correct my work</span><span data-xb="tdp" data-i="'+t.id+'">Open '+esc(DOC.code(t))+'</span>'+(e.stx&&C.hasKey()?'<span data-xb="tdre" data-i="'+x.key+'">Type it again</span>':'')+'</p>');
     if(e.stx){try{await C.loadKatex()}catch(_){}const d=document.getElementById('xbdoc');if(d){d.innerHTML=C.md(mTags(e.stx));try{texRender(d)}catch(_){}}}else if(wait){try{await C.loadKatex()}catch(_){}typeTD(t,e)}}
   function open(key){const x=find(key);if(!x)return;
     if(x.tid){openTD(x);return}
@@ -28657,7 +28789,7 @@ document.addEventListener('input',e=>{if(e.target.matches&&e.target.matches('.vr
 let tm;try{new MutationObserver(()=>{clearTimeout(tm);tm=setTimeout(all,30)}).observe(document.body,{childList:true,subtree:true})}catch(e){}
 window.addEventListener('resize',all);})();
 </script>
-<script>window.AETHER_BUILD='aether-v428';(function(){
+<script>window.AETHER_BUILD='aether-v431';(function(){
 async function chk(){try{if(!navigator.serviceWorker||location.protocol==='file:')return;const t=await (await fetch('sw.js?'+Date.now(),{cache:'no-store'})).text(),m=/CACHE\s*=\s*'([^']+)'/.exec(t);if(!m||m[1]===window.AETHER_BUILD)return;
  let g='';try{g=sessionStorage.getItem('aeth_upd')||''}catch(e){}if(g===m[1])return;try{sessionStorage.setItem('aeth_upd',m[1])}catch(e){}
  /* v373: install the new version in the background (only changed files download) instead of wiping everything; hard reset only if that stalls */
