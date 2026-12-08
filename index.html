@@ -5803,11 +5803,13 @@ B.addEventListener('scroll',()=>{window.dispatchEvent(new Event('scroll'))},{pas
 const $=id=>document.getElementById(id);
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const pad=n=>String(n).padStart(2,'0');
-const iso=(d=new Date())=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+/* v441: the app's day runs from 1 am to 1 am: "today" before 1 am is still yesterday, and a session after 1 am counts for the new day */
+const DAYH=1;
+const iso=(d=new Date(Date.now()-DAYH*36e5))=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
 /* v436: for tasks the day ends at 5 am: until then, yesterday's tasks are still "today", never overdue */
-const tday=()=>window.xday?xday():iso(new Date(Date.now()-5*3600e3));
+const tday=()=>window.xday?xday():iso();
 /* v376: the XP day ends at 5 am — what you do between midnight and 5 am counts for the day before */
-const XDH=5,xdOf=t=>iso(new Date(t-XDH*36e5)),xday=()=>xdOf(Date.now());window.xday=xday;window.xdOf=xdOf;
+const XDH=DAYH,xdOf=t=>iso(new Date(t-XDH*36e5)),xday=()=>xdOf(Date.now());window.xday=xday;window.xdOf=xdOf;
 const fk=(d=new Date())=>d.toLocaleDateString();
 const uid=()=>Math.random().toString(36).slice(2,9);
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
@@ -15141,6 +15143,15 @@ const pxProgIns=(h,e)=>{const x=pxProgHtml(e);if(!x)return h;h=String(h||'').rep
 {const f=PXB.z_ev[4];PXB.z_ev[4]=sz=>{const r=f(sz)||{};try{const e=pxUp(21,['ds','colle'])[0];r.h=pxProgIns(r.h,e)}catch(_){}return r}}
 {const f=PXB.colle[4];PXB.colle[4]=sz=>{const r=f(sz)||{};try{const e=pxUp(21,['colle'])[0];r.h=pxProgIns(r.h,e)}catch(_){}return r}}
 
+/* v441: Course cards block: each lesson's definitions and theorems as cards to swipe */
+PXB.cc_s=['Course cards','Definitions, theorems, properties of each lesson, one card at a time','x_lib','l',()=>{const sj=window.__pxSj,ks=(sj?[sj]:pxSubjs()).filter(k=>pxLessonsOf(k).length),c='#5b8cff';if(!ks.length)return{c,h:'<p class="pb-q">Add lessons to swipe through them.</p>'};
+  let R=[];ks.forEach(k=>{pxLessonsOf(k).slice().sort((a,b)=>(pxNum(a)||99)-(pxNum(b)||99)).forEach(l=>R.push([(pxNum(l)?String(pxNum(l)).padStart(2,'0')+' · ':'')+l.title,pxLc(l),'data-a="ccOpen" data-i="'+l.id+'"']))});
+  return{c,m:R.length+' lessons',h:'<small class="pb-s">Tap a lesson, then swipe through its definitions and theorems.</small>'+pbRows(R)}}];
+A.ccOpen=id=>{try{CCARDS.open(id)}catch(e){}};
+PXB_DEF.x_lib=(PXB_DEF.x_lib||[]).filter(x=>x!=='cc_s');{const i=PXB_DEF.x_lib.indexOf('les_s');PXB_DEF.x_lib.splice(i>=0?i+1:1,0,'cc_s')}
+setTimeout(()=>{try{const c=pbCfg();if(c.v8)return;c.v8=1;c.show=c.show||[];c.hide=c.hide||[];c.at=c.at||{};c.ord=c.ord||{};if(!c.hide.includes('cc_s')){if(!c.show.includes('cc_s'))c.show.push('cc_s');c.at.cc_s='x_lib';const o=c.ord.x_lib;if(o&&!o.includes('cc_s')){const i=o.indexOf('les_s');o.splice(i>=0?i+1:o.length,0,'cc_s')}}pbPut(c)}catch(e){}},130);
+Object.assign(PXB_IC,{cc_s:['book','#5b8cff']});PX_DED.cc_s='lessons';
+
 /* v437: one coherent set of blocks. Blocks that did the same thing are merged into one (the old ones leave your pages, their content is inside the merged block) */
 const PX_MERGE=window.PX_MERGE_K={mist:'z_tr',mistakes:'z_tr',t_h_mist:'z_tr',review:'z_tr',cards:'z_tr',qcd:'z_tr',t_h_rev:'z_tr',f_mix:'z_tr',f_ex:'z_tr',session:'z_tr',compose:'z_tr',tools:'z_tr',
   work:'td_s',practice:'td_s',z_ex:'ex_s',t_h_prac:'ex_s',f_wr:'ex_s',
@@ -15152,14 +15163,14 @@ const PX_MERGE=window.PX_MERGE_K={mist:'z_tr',mistakes:'z_tr',t_h_mist:'z_tr',re
 Object.keys(PX_MERGE).forEach(k=>{if(PXB[k])PXB[k][6]=1});
 ['z_tr','ex_s','td_s','z_ev','z_mk','les_s','courses','focus','due','week'].forEach(k=>{if(PXB[k]&&PXB[k][6])PXB[k][6]=0});
 PXB.courses[0]='Library';PXB.courses[1]='Completed and visual courses, methods, formulas, hypotheses, reading';
-Object.assign(PXB_DEF,{x_now:['cont','due','z_ev','week','focus','ask'],x_lib:['scan','les_s','z_lx','map','need','courses'],x_tr:['ex_s','td_s','z_tr'],x_res:['z_mk']});
+Object.assign(PXB_DEF,{x_now:['cont','due','z_ev','week','focus','ask'],x_lib:['scan','les_s','cc_s','z_lx','map','need','courses'],x_tr:['ex_s','td_s','z_tr'],x_res:['z_mk']});
 PXB.z_ev[2]='x_now';PXB.z_mk[2]='x_res';PXB.z_tr[2]='x_tr';PXB.ex_s[2]='x_tr';
 PZ_CAT.length=0;PZ_CAT.push(['now','Today','What to do now',['cont','due','z_ev','week','focus','ask','next','study','streak','t_today','t_map','t_boards']],
-  ['les','Lessons','Your chapters and courses',['scan','les_s','z_lx','map','need','courses','chapters','ready','z_les','across','t_lessons','t_h_lib','t_h_meth','f_fx','f_hy','f_meth']],
+  ['les','Lessons','Your chapters and courses',['scan','les_s','cc_s','z_lx','map','need','courses','chapters','ready','z_les','across','t_lessons','t_h_lib','t_h_meth','f_fx','f_hy','f_meth']],
   ['ex','Exercises and TD','',['ex_s','td_s','work','practice','z_ex','f_wr','t_h_prac']],
   ['tr','Review','Cards, questions de cours, mistakes',['z_tr','review','session','cards','qcd','mist','mistakes','compose','tools','f_mix','f_ex','t_h_rev','t_h_mist']],
   ['ev','Exams and colles','',['z_ev','colle','coming','recent','timeline','t_h_colle']],['mk','Marks','',['z_mk','results','avg','trend','last','todo','t_h_res']]);
-PX_SJB.splice(0,PX_SJB.length,'ex_s','td_s','les_s','z_lx','map','need');
+PX_SJB.splice(0,PX_SJB.length,'ex_s','td_s','les_s','cc_s','z_lx','map','need');
 {const _a=A.pxAdd;A.pxAdd=function(){const r=_a.apply(this,arguments);return r}}
 setTimeout(()=>{try{const c=pbCfg();if(c.v7)return;c.v7=1;c.show=c.show||[];c.hide=c.hide||[];c.at=c.at||{};c.ord=c.ord||{};
   const map=id=>{const i=String(id).indexOf('~'),b=i>0?id.slice(0,i):id,t=PX_MERGE[b];return t?(i>0&&PX_SJB.includes(t)?t+id.slice(i):t):id};
@@ -29035,7 +29046,7 @@ document.addEventListener('input',e=>{if(e.target.matches&&e.target.matches('.vr
 let tm;try{new MutationObserver(()=>{clearTimeout(tm);tm=setTimeout(all,30)}).observe(document.body,{childList:true,subtree:true})}catch(e){}
 window.addEventListener('resize',all);})();
 </script>
-<script>window.AETHER_BUILD='aether-v439';(function(){
+<script>window.AETHER_BUILD='aether-v441';(function(){
 async function chk(){try{if(!navigator.serviceWorker||location.protocol==='file:')return;const t=await (await fetch('sw.js?'+Date.now(),{cache:'no-store'})).text(),m=/CACHE\s*=\s*'([^']+)'/.exec(t);if(!m||m[1]===window.AETHER_BUILD)return;
  let g='';try{g=sessionStorage.getItem('aeth_upd')||''}catch(e){}if(g===m[1])return;try{sessionStorage.setItem('aeth_upd',m[1])}catch(e){}
  /* v373: install the new version in the background (only changed files download) instead of wiping everything; hard reset only if that stalls */
@@ -31458,5 +31469,86 @@ html body #selb svg{width:21px;height:21px}
 .hn-h .hn-x{display:grid;place-items:center;width:30px;height:30px;border-radius:50%;background:color-mix(in srgb,var(--text) 10%,transparent);color:var(--text);font-size:14px;cursor:pointer;text-transform:none;letter-spacing:0}
 #hnp .hn-h{font-size:13px}
 </style>
+<style id="v440edge">
+/* v440: the four floating buttons are smaller and hidden; a thin coloured line on each side shows where they are. Swipe in from a side (or tap its line) to bring them out */
+html body #qab{width:42px;height:42px;left:calc(12px + env(safe-area-inset-left));bottom:calc(var(--fabb,0px) + 86px)}html body #qab svg{width:20px;height:20px}
+html body #selb{width:36px;height:36px;left:calc(15px + env(safe-area-inset-left));bottom:calc(var(--fabb,0px) + 136px)}html body #selb svg{width:18px;height:18px}
+html body #pf15{height:34px!important;padding:0 10px!important;right:calc(12px + env(safe-area-inset-right))!important;bottom:calc(var(--fabb,0px) + 136px)!important;gap:4px}html body #pf15 svg{width:17px;height:17px}html body #pf15 b{font-size:12px}
+html body .fab{width:44px!important;height:44px!important;right:calc(12px + env(safe-area-inset-right))!important}html body .fab svg{width:20px;height:20px}
+#qab,#selb,#pf15,#fab{transition:transform .32s cubic-bezier(.2,1.2,.35,1),opacity .22s!important}
+body:not(.fb-l) #qab,body:not(.fb-l) #selb{transform:translateX(-150%)!important;opacity:0!important;pointer-events:none!important}
+body:not(.fb-r) #pf15,body:not(.fb-r) #fab{transform:translateX(150%)!important;opacity:0!important;pointer-events:none!important}
+.fbe{position:fixed;z-index:63;width:4px;height:56px;bottom:calc(var(--fabb,0px) + 104px);transition:opacity .25s,transform .25s;cursor:pointer}
+.fbe:before{content:'';position:absolute;top:-12px;bottom:-12px;width:30px}
+#fbeL{left:0;border-radius:0 4px 4px 0;background:linear-gradient(#d4b0ff,#8f5bff);box-shadow:0 0 12px #8f5bff}#fbeL:before{left:0}
+#fbeR{right:0;border-radius:4px 0 0 4px;background:linear-gradient(#8ab8ff,#3f86ff);box-shadow:0 0 12px #3f86ff}#fbeR:before{right:0}
+body.fb-l #fbeL,body.fb-r #fbeR,.fbe.off{opacity:0;pointer-events:none}
+body.fb-l #fbeL{transform:translateX(-100%)}body.fb-r #fbeR{transform:translateX(100%)}
+</style>
+<script>
+(function(){
+  let L=null,Rr=null,tl=0,tr=0;
+  const vis=id=>{const e=document.getElementById(id);if(!e)return false;const cs=getComputedStyle(e);return cs.display!=='none'&&cs.visibility!=='hidden'};
+  const leftAny=()=>{const q=document.getElementById('qab'),s=document.getElementById('selb');return !!((q&&q.classList.contains('on'))||(s&&s.classList.contains('on')))};
+  const rightAny=()=>vis('fab')||vis('pf15');
+  function show(side){const b=document.body;clearTimeout(side==='l'?tl:tr);b.classList.add(side==='l'?'fb-l':'fb-r');try{navigator.vibrate&&navigator.vibrate(6)}catch(e){}
+    const t=setTimeout(()=>{if(side==='l'&&document.getElementById('qap'))return;b.classList.remove(side==='l'?'fb-l':'fb-r')},4500);if(side==='l')tl=t;else tr=t}
+  function hide(){document.body.classList.remove('fb-l','fb-r')}
+  function upd(){if(!L)return;L.classList.toggle('off',!leftAny());Rr.classList.toggle('off',!rightAny())}
+  /* swipe in from a side, in the lower half of the screen */
+  let x0=null,y0=0,side='';
+  document.addEventListener('touchstart',e=>{const t=e.touches[0];x0=null;if(t.clientY<innerHeight*.45)return;if(t.clientX<26&&leftAny()){x0=t.clientX;y0=t.clientY;side='l'}else if(t.clientX>innerWidth-26&&rightAny()){x0=t.clientX;y0=t.clientY;side='r'}},{passive:true,capture:true});
+  document.addEventListener('touchmove',e=>{if(x0==null)return;const t=e.touches[0],dx=t.clientX-x0,dy=Math.abs(t.clientY-y0);if(dy>60){x0=null;return}if((side==='l'&&dx>28)||(side==='r'&&dx<-28)){show(side);x0=null}},{passive:true,capture:true});
+  /* tapping one of the buttons keeps them out a little longer; tapping elsewhere puts them away */
+  document.addEventListener('click',e=>{const t=e.target;if(t.closest&&t.closest('#qab,#selb,#qap,#selx,#selp')){if(document.body.classList.contains('fb-l'))show('l');return}if(t.closest&&t.closest('#pf15,#fab')){return}if(t.closest&&t.closest('.fbe'))return;hide()},true);
+  const init=()=>{L=document.createElement('div');L.id='fbeL';L.className='fbe';L.setAttribute('aria-label','Show the question buttons');L.onclick=()=>show('l');
+    Rr=document.createElement('div');Rr.id='fbeR';Rr.className='fbe';Rr.setAttribute('aria-label','Show the quick buttons');Rr.onclick=()=>show('r');document.body.append(L,Rr);upd();setInterval(upd,800)};
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
+  window.FBE={show,hide};
+})();
+</script>
+<style id="v441cc">
+/* v441: a lesson as cards to swipe: every definition, theorem, proposition, property, method, formula */
+#ccdoc .pg-h{font-size:17px!important}#ccdoc .pg-h .cc-k{display:flex;width:fit-content;margin:0 0 8px}
+.cc-top{display:flex;align-items:center;gap:10px;margin:0 0 12px}.cc-top span{flex:1;font-size:13px;color:var(--muted)}
+.cc-k{display:inline-flex;align-items:center;gap:6px;padding:3px 10px;border-radius:999px;font-size:11px;font-weight:800;letter-spacing:.07em;text-transform:uppercase;color:var(--kc);background:color-mix(in srgb,var(--kc) 16%,transparent);margin:0 0 6px}
+.cc-btn{display:flex;align-items:center;gap:12px;width:100%;padding:12px 14px;margin:0 0 12px;border:0;border-radius:16px;background:linear-gradient(140deg,color-mix(in srgb,#5b8cff 22%,transparent),color-mix(in srgb,#bf8bff 14%,transparent));box-shadow:inset 0 0 0 1px color-mix(in srgb,#5b8cff 30%,transparent);color:var(--text);font:inherit;text-align:left;cursor:pointer}
+.cc-btn b{display:block;font-size:15px}.cc-btn small{display:block;font-size:12.5px;color:var(--muted)}.cc-btn i{flex:none;display:grid;place-items:center;width:38px;height:38px;border-radius:12px;background:#5b8cff;color:#fff;font-style:normal}
+.cc-btn i svg{width:20px;height:20px}
+</style>
+<script>
+(function(){
+  const T=[[/^d[ée]finitions?(?![a-zA-Zà-ÿ])/i,'Definition','#5b8cff'],[/^th[ée]or[èe]mes?(?![a-zA-Zà-ÿ])/i,'Theorem','#ff9f0a'],[/^propositions?(?![a-zA-Zà-ÿ])/i,'Proposition','#bf8bff'],[/^propri[ée]t[ée]s?(?![a-zA-Zà-ÿ])/i,'Property','#30d1a0'],[/^lemmes?(?![a-zA-Zà-ÿ])/i,'Lemma','#64d2ff'],[/^corollaires?(?![a-zA-Zà-ÿ])/i,'Corollary','#ffd60a'],[/^m[ée]thodes?(?![a-zA-Zà-ÿ])/i,'Method','#ff6b8a'],[/^(formules?|lois?|principes?|relations?)(?![a-zA-Zà-ÿ])/i,'Formula','#34c759'],[/^(caract[ée]risations?|crit[èe]res?)(?![a-zA-Zà-ÿ])/i,'Characterisation','#bf8bff']];
+  const CO={DEF:['Definition','#5b8cff'],THM:['Theorem','#ff9f0a'],METH:['Method','#ff6b8a'],KEY:['Formula','#34c759']};
+  const kind=t=>{t=String(t||'').replace(/^[#*\s>\d.)-]+/,'').trim();for(const r of T)if(r[0].test(t))return r;return null};
+  /* cut a lesson's text into its statements */
+  function items(src){const L=String(src||'').split('\n'),out=[];let cur=null;const push=()=>{if(cur&&cur.body.join('\n').trim())out.push(cur);cur=null};
+    for(let i=0;i<L.length;i++){const l=L[i];let m;
+      if((m=/^>\s*\[!(DEF|THM|METH|KEY)\]\s*(.*)$/.exec(l))){push();const c=CO[m[1]];cur={k:c[0],c:c[1],t:m[2]||c[0],body:[]};while(i+1<L.length&&/^>/.test(L[i+1])){i++;cur.body.push(L[i].replace(/^>\s?/,''))}push();continue}
+      if((m=/^(#{2,5})\s+(.*)$/.exec(l))){push();const k=kind(m[2]);if(k){cur={k:k[1],c:k[2],t:m[2].replace(/\*\*/g,''),lv:m[1].length,body:[]}}continue}
+      if((m=/^\s*\*\*([^*]{3,80})\*\*\s*[:.—–-]?\s*(.*)$/.exec(l))&&kind(m[1])){push();const k=kind(m[1]);cur={k:k[1],c:k[2],t:m[1],body:m[2]?[m[2]]:[],para:1};continue}
+      if(cur){if(cur.para&&!l.trim()&&cur.body.length&&!(L[i+1]||'').match(/^\s*(\$\$|[-*]\s|\d+[.)]\s)/)){push();continue}cur.body.push(l)}}
+    push();return out.map(x=>({k:x.k,c:x.c,t:x.t.replace(/\s*[:.]\s*$/,''),b:x.body.join('\n').trim()}))}
+  async function text(l){let t='';try{t=String(await PC.getText('LC'+l.id)||'')}catch(e){}if(t.length<200)try{t=String(await PC.getText('L'+l.id)||'')}catch(e){}return t}
+  const CACHE={};
+  async function list(l){const t=await text(l),k=l.id+':'+t.length;if(CACHE[l.id]&&CACHE[l.id].k===k)return CACHE[l.id].v;const v=items(t);CACHE[l.id]={k,v};return v}
+  async function open(id){const l=(PC.S.lessons||[]).find(x=>x.id===id);if(!l)return;
+    openSheet('<h2 class="sh">'+(l.title||'Course')+'</h2><div class="cc-top"><span id="cc-n">Reading the course…</span></div><div class="doc" id="ccdoc"><div class="shimmer" style="height:160px;border-radius:16px"></div></div>');
+    try{await PC.loadKatex()}catch(e){}const I=await list(l),d=document.getElementById('ccdoc'),n=document.getElementById('cc-n');if(!d)return;
+    if(!I.length){d.innerHTML='<p>No definition or theorem found in this course yet. Read the lesson first (Lesson page, Read).</p>';if(n)n.textContent='';return}
+    const cnt={};I.forEach(x=>cnt[x.k]=(cnt[x.k]||0)+1);if(n)n.textContent=Object.keys(cnt).map(k=>cnt[k]+' '+k.toLowerCase()+(cnt[k]>1?'s':'')).join(' · ')+' · swipe';
+    const md=I.map((x,i)=>'## '+x.t.replace(/^#+\s*/,'')+'\n\n'+x.b).join('\n\n');d.innerHTML=PC.md(md);
+    /* the kind of each card above its title */
+    [...d.querySelectorAll(':scope>h2')].forEach((h,i)=>{const x=I[i];if(x){const s=document.createElement('div');s.className='cc-k';s.style.setProperty('--kc',x.c);s.textContent=x.k+' '+(I.slice(0,i+1).filter(y=>y.k===x.k).length);h.before(s)}});
+    try{texAll(d)}catch(e){}
+    /* pages: each card is one page (the swipe used by the questions de cours) */
+    try{const hs=[...d.querySelectorAll(':scope>h2')];const pr=window.__pgRun||(typeof pgRun==='function'?pgRun:null);if(hs.length>=2&&pr){d.querySelectorAll(':scope>.cc-k').forEach(k=>{const h=k.nextElementSibling;if(h&&h.tagName==='H2'){h.insertBefore(k,h.firstChild)}});pr(d);const SH={Definition:'Def',Theorem:'Thm',Proposition:'Prop',Property:'Prty',Lemma:'Lem',Corollary:'Cor',Method:'Meth',Formula:'Form',Characterisation:'Char'},seen={};d.querySelectorAll('.pg-tabs button').forEach((b,i)=>{const x=I[i];if(!x)return;seen[x.k]=(seen[x.k]||0)+1;b.textContent=(SH[x.k]||x.k)+' '+seen[x.k]})}}catch(e){}}
+  window.CCARDS={items,list,open};
+  /* a button on every lesson page */
+  setInterval(()=>{try{const pb=document.getElementById('pbody');if(!pb||!window.P||!P._t)return;const st=P._t.st,top=st.stack[st.stack.length-1];if(!top||top.v!=='lesson')return;if(pb.querySelector('.cc-btn'))return;
+    const l=(PC.S.lessons||[]).find(x=>x.id===top.id);if(!l)return;const b=document.createElement('button');b.className='cc-btn';b.innerHTML='<i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6" width="13" height="14" rx="2"/><path d="M8 3h11a2 2 0 0 1 2 2v12"/></svg></i><span><b>Course cards</b><small>Every definition, theorem and property, one card at a time. Swipe.</small></span>';b.onclick=()=>open(l.id);
+    const first=pb.querySelector('.card');if(first)first.after(b);else pb.prepend(b)}catch(e){}},700);
+})();
+</script>
 </body>
 </html>
