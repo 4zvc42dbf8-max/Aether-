@@ -2310,10 +2310,10 @@ html:not(#_):not(#__):not(#___) body :is(#htabs .ht,#tmode button,#fseg button,#
 .pbe-add{flex:none;display:grid;place-items:center;width:36px;height:36px;border-radius:50%;background:var(--text);color:var(--bg);cursor:pointer}.pbe-add svg{width:20px;height:20px}
 .pbe-done{flex:none;padding:8px 16px;border-radius:999px;background:var(--u-acc,#5b8cff);color:#fff;font-size:15px;font-weight:700;cursor:pointer}
 @keyframes pbwig{0%{transform:rotate(-.6deg)}50%{transform:rotate(.6deg)}100%{transform:rotate(-.6deg)}}
-#pbody .pb-ed .pxb,#home.harr>.card:not(.arr-fix){animation:pbwig .32s ease-in-out infinite;touch-action:none;cursor:grab}
+#pbody .pb-ed .pxb,#home.harr>.card:not(.arr-fix){animation:pbwig .32s ease-in-out infinite;touch-action:pan-y;cursor:grab}
 #pbody .pb-ed .pxb:nth-child(2n),#home.harr>.card:nth-child(2n){animation-delay:-.16s}
 #pbody .pb-ed .pxb *,#home.harr>.card>*{pointer-events:none}
-#pbody .pb-ed .pxb .pb-x,#pbody .pb-ed .pxb .pb-sz,#home.harr>.card>.pb-x{pointer-events:auto}
+#pbody .pb-ed .pxb .pb-x,#pbody .pb-ed .pxb .pb-sz,#pbody .pb-ed .pxb .pb-ct,#home.harr>.card>.pb-x{pointer-events:auto}
 .pb-x{position:absolute;top:5px;left:5px;z-index:6;width:21px;height:21px;border-radius:50%;background:rgba(120,120,128,.85);display:grid;place-items:center;cursor:pointer;box-shadow:0 2px 6px rgba(0,0,0,.4)}
 .pb-x i{width:11px;height:2.4px;border-radius:2px;background:#fff}
 .pb-sz{position:absolute;right:8px;bottom:8px;z-index:6;padding:4px 10px;border-radius:999px;font-size:11.5px;font-weight:700;color:#fff;background:rgba(120,120,128,.85);cursor:pointer}
@@ -4559,7 +4559,8 @@ html:not(#_) #pbody .pze-sz{flex-basis:100%;display:flex;gap:4px}
 html:not(#_) #pbody .pze-s .pze-sz{flex-basis:auto}
 html:not(#_) #pbody .pze-sz i{font-style:normal;font-size:11px;font-weight:650;padding:4px 9px;border-radius:8px;color:var(--muted);background:color-mix(in srgb,var(--text) 6%,transparent);cursor:pointer}
 html:not(#_) #pbody .pze-sz i.on{color:var(--c);background:color-mix(in srgb,var(--c) 18%,transparent)}
-html:not(#_) #pbody .pb-ed .pxb .pze-sz,html:not(#_) #pbody .pb-ed .pxb .pze-sz i{pointer-events:auto}
+html:not(#_) #pbody .pb-ed .pxb .pze-sz,html:not(#_) #pbody .pb-ed .pxb .pze-sz i,html:not(#_) #pbody .pb-ed .pxb .pb-ct{pointer-events:auto}
+html:not(#_) #pbody .pb-ed .pxb .pze-ct{position:absolute;left:auto;right:10px;top:10px;bottom:auto;z-index:4}
 /* ---- gallery by category ---- */
 html:not(#_) .pzg{margin:0 0 8px;border-radius:18px;background:color-mix(in srgb,var(--text) 5%,transparent);overflow:hidden}
 html:not(#_) .pzg-h{display:flex;align-items:center;gap:12px;padding:14px 16px;cursor:pointer;-webkit-tap-highlight-color:transparent}
@@ -14890,7 +14891,7 @@ function pbTint(h){let n=0;const col=a=>{const m=/data-i="([^"]+)"/.exec(a)||[],
 function pbPolish(r){if(!r)return r;try{if(r.h)r.h=pbTint(String(r.h)).replace(/<div class="pb-big([^"]*)"([^>]*)>(\s*(?:0(?:[\s.,]|%|<|$)|0 min|–|-)\s*)/g,'<div class="pb-big pb-zero$1"$2>$3');
   if(r.m){const m=String(r.m);r.m=m.replace(/(^|· )([A-Z][A-Za-z]{0,3})$/,(z,a,k)=>{const sj=Object.keys(SUBJ).find(x=>{try{return pxCode(x)===k}catch(e){return false}});return a+(sj?SUBJ[sj].n:k)})}}catch(e){}return r}
 /* v446: every block's content is yours to arrange: hide parts, change their order */
-const WK_LB={'pz-hero':'Headline','pb-big':'Headline','pb-row2':'Headline','pb-s':'Caption','pb-t':'Title','gp-seg':'Period switch','px-bars':'By subject','pz-bars':'By subject','pz-fx':'Next step','pb-q':'Description','w-ghost':'Placeholder','cpg':'Programme de colle','pb-bars':'Chart','pb-dots':'Days','pb-ax':'Chart caption','k-meter':'Progress','k-line':'Trend line','k-mb':'Subjects','pb-rows':'List'};
+const WK_LB={'df-card':'Card of the day','df-chs':'Chapters and kinds','pz-hero':'Headline','pb-big':'Headline','pb-row2':'Headline','pb-s':'Caption','pb-t':'Title','gp-seg':'Period switch','px-bars':'By subject','pz-bars':'By subject','pz-fx':'Next step','pb-q':'Description','w-ghost':'Placeholder','cpg':'Programme de colle','pb-bars':'Chart','pb-dots':'Days','pb-ax':'Chart caption','k-meter':'Progress','k-line':'Trend line','k-mb':'Subjects','pb-rows':'List'};
 const wkParts=h=>{const d=document.createElement('div');d.innerHTML=h;const out=[],cnt={};const add=el=>{if(el.nodeType===3){if(el.textContent.trim())out.push({k:'txt'+out.length,l:'Text',el});return}if(el.nodeType!==1)return;const c0=el.dataset.wk||(el.classList[0]||el.tagName.toLowerCase());cnt[c0]=(cnt[c0]||0)+1;const k=c0+(cnt[c0]>1?'#'+cnt[c0]:'');const l=el.dataset.wn||WK_LB[el.classList[0]]||String(el.textContent||'').trim().slice(0,28)||'Part';out.push({k,l,el})};
   const walk=n=>{if(n.nodeType===1&&(n.classList.contains('ux')||n.classList.contains('pz-rows')))[...n.childNodes].forEach(walk);else add(n)};[...d.childNodes].forEach(walk);return out};
 const wkCfg=id=>{const c=pbCfg();return (c.wk&&c.wk[id])||{h:[],o:[]}};
@@ -14898,12 +14899,15 @@ const wkApply=(id,P)=>{const w=wkCfg(id),o=w.o||[];return P.map((x,i)=>({x,i,j:o
 function pbWk(id,r){try{if(!r||!r.h||!document)return r;const w=wkCfg(id);if(!(w.h||[]).length&&!(w.o||[]).length)return r;const P=wkApply(id,wkParts(String(r.h))).filter(x=>!(w.h||[]).includes(x.k));r.h=P.map(x=>x.el.nodeType===3?x.el.textContent:x.el.outerHTML).join('')}catch(e){}return r}
 A.pxWk=id=>{if(!PXB[id])return;const draw=()=>{let r={};try{r=pbPolish(PXB[id][4](pbSize(id))||{})}catch(e){}const w=wkCfg(id),P=wkApply(id,wkParts(String(r.h||'')));
     const up='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 14l6-6 6 6"/></svg>',dn='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 10l6 6 6-6"/></svg>';
-    $('sbody').innerHTML='<h2 class="sh">'+esc(PXB[id][0])+'</h2><p class="wke-s">Choose what this block shows, and in which order.</p><div class="wke">'+P.map((x,i)=>{const off=(w.h||[]).includes(x.k);return '<div class="wke-r'+(off?' off':'')+'"><button class="wke-t" data-wke="tg|'+esc(x.k)+'" aria-label="Show or hide"><i></i></button><span>'+esc(x.l)+'</span><button data-wke="up|'+esc(x.k)+'"'+(i?'':' disabled')+' aria-label="Up">'+up+'</button><button data-wke="dn|'+esc(x.k)+'"'+(i<P.length-1?'':' disabled')+' aria-label="Down">'+dn+'</button></div>'}).join('')+'</div><button class="btn mute" data-wke="reset|">Reset</button>';
-    $('sbody').onclick=e=>{const b=e.target.closest('[data-wke]');if(!b||b.disabled)return;const[a,k]=b.dataset.wke.split('|'),c=pbCfg();c.wk=c.wk||{};const W2=c.wk[id]=c.wk[id]||{h:[],o:[]};W2.h=W2.h||[];
+    const base=String(id).replace(/[~@].*$/,''),bsj=(/~([^@]+)/.exec(id)||[])[1],bl=(pbCfg().bind||{})[id]||'';
+    const chap=['df_s','mt_s','cc_s'].includes(base)?'<div class="wke-l">Chapter</div><div class="wke-ch"><button data-wkb="" class="'+(bl?'':'on')+'">All</button>'+S.lessons.filter(l=>!bsj||l.subj===bsj).slice().sort((a,b)=>(a.subj===b.subj?0:a.subj<b.subj?-1:1)||((pxNum(a)||99)-(pxNum(b)||99))).map(l=>'<button data-wkb="'+l.id+'" class="'+(bl===l.id?'on':'')+'" style="--sc:'+C.sc(l.subj)+'"><b>'+esc(pxLc(l).replace(/^(Cours|TD)\s*-\s*/,''))+'</b> '+esc(l.title||'')+'</button>').join('')+'</div>':'';
+    $('sbody').innerHTML='<h2 class="sh">'+esc(PXB[id][0])+'</h2>'+chap+'<p class="wke-s">Choose what this block shows, and in which order.</p><div class="wke">'+P.map((x,i)=>{const off=(w.h||[]).includes(x.k);return '<div class="wke-r'+(off?' off':'')+'"><button class="wke-t" data-wke="tg|'+esc(x.k)+'" aria-label="Show or hide"><i></i></button><span>'+esc(x.l)+'</span><button data-wke="up|'+esc(x.k)+'"'+(i?'':' disabled')+' aria-label="Up">'+up+'</button><button data-wke="dn|'+esc(x.k)+'"'+(i<P.length-1?'':' disabled')+' aria-label="Down">'+dn+'</button></div>'}).join('')+'</div><button class="btn mute" data-wke="reset|">Reset</button><button class="btn wke-dup" data-wke="dup|">Add a copy of this block</button>';
+    $('sbody').onclick=e=>{const kb=e.target.closest('[data-wkb]');if(kb){A.pxBind(id+'|'+kb.dataset.wkb);draw();return}const b=e.target.closest('[data-wke]');if(!b||b.disabled)return;if(b.dataset.wke==='dup|'){A.pxDup(id);return}const[a,k]=b.dataset.wke.split('|'),c=pbCfg();c.wk=c.wk||{};const W2=c.wk[id]=c.wk[id]||{h:[],o:[]};W2.h=W2.h||[];
       if(a==='reset')delete c.wk[id];else if(a==='tg'){W2.h=W2.h.includes(k)?W2.h.filter(z=>z!==k):W2.h.concat(k)}else{const ks=P.map(x=>x.k),i=ks.indexOf(k),j=a==='up'?i-1:i+1;if(i<0||j<0||j>=ks.length)return;[ks[i],ks[j]]=[ks[j],ks[i]];W2.o=ks}
       pbPut(c);vib(6);render('card');draw()}};
   openSheet('');draw()};
-function pbBlock(id,c,ed){const sz=pbSize(id,c);let r;try{r=pbWk(id,pbPolish(PXB[id][4](sz)||{}))}catch(e){r={h:'<p class="pb-q">Could not load.</p>'}}
+const pxRunB=(id,sz)=>{const o=window.__pxBlk;window.__pxBlk=id;try{return PXB[id][4](sz)}finally{window.__pxBlk=o}};
+function pbBlock(id,c,ed){const sz=pbSize(id,c);let r;try{r=pbWk(id,pbPolish(pxRunB(id,sz)||{}))}catch(e){r={h:'<p class="pb-q">Could not load.</p>'}}
   const act=!ed&&r.a?(r.a[0]==='nx'?' data-nx="'+r.a[1]+'"':' data-a="'+r.a[0]+'"'+(r.a[1]!=null?' data-i="'+r.a[1]+'"':'')):'';
   const al=PXB[id][3],ctl=ed?'<span class="pb-x" data-a="pxHide" data-i="'+id+'" aria-label="Remove"><i></i></span>'+(al.length>1?'<span class="pb-sz" data-a="pxSize" data-i="'+id+'" aria-label="Size">'+({s:'Small',w:'Wide',l:'Large'})[sz]+'</span>':'')+'<span class="pb-ct" data-a="pxWk" data-i="'+id+'">Content</span>':'';
   return '<div class="pxb pb-'+sz+(r.raw?' pb-raw':'')+'" data-b="'+id+'" style="--c:'+(r.c||'var(--acc,#6aa4ff)')+'"'+act+'>'+ctl+(r.raw?r.h:'<div class="pb-h"><span>'+PXB[id][0]+'</span>'+(r.m?'<em>'+r.m+'</em>':'')+'</div><div class="pb-b">'+r.h+'</div>')+'</div>'}
@@ -14931,7 +14935,7 @@ const pbIcon=id=>{if(id.startsWith('t_')){const k=id.slice(2);return[tabIco(k),(
   const m=PXB_IC[id]||['tr','#6a8dff'];return m[0]?[PX_SV(PX_IC[m[0]]),m[1]]:[tabIco(m[1]),(TICO[m[1]]||['#6a8dff'])[0]]};
 const pbOn=(id,c)=>(c.show||[]).includes(id)||(!PXB[id][6]&&!c.hide.includes(id));
 const pbHome=(id,c)=>{const a=(c||pbCfg()).at[id];return a&&PX_SP.some(x=>x[0]===a)?a:PXB[id][2]};
-function pbIds(sp,c){c=c||pbCfg();c.show=c.show||[];try{c.show.concat(c.ord[sp]||[]).forEach(id=>{if(!PXB[id]&&String(id).indexOf('~')>0)pxInst(id)})}catch(e){}const all=Object.keys(PXB).filter(id=>pbHome(id,c)===sp&&pbOn(id,c)),def=PXB_DEF[sp]||[];const o=(c.ord[sp]||def).filter(id=>all.includes(id));all.forEach(id=>{if(!o.includes(id))o.push(id)});return o}
+function pbIds(sp,c){c=c||pbCfg();c.show=c.show||[];try{c.show.concat(c.ord[sp]||[]).forEach(id=>{if(!PXB[id]&&/[~@]/.test(String(id)))pxInst(id)})}catch(e){}const all=Object.keys(PXB).filter(id=>pbHome(id,c)===sp&&pbOn(id,c)),def=PXB_DEF[sp]||[];const o=(c.ord[sp]||def).filter(id=>all.includes(id));all.forEach(id=>{if(!o.includes(id))o.push(id)});return o}
 let pbTile=function(id,c){const sz=pbSize(id,c),al=PXB[id][3],ic=pbIcon(id);
   return '<div class="pxb pbt" data-b="'+id+'" style="--c:'+ic[1]+'"><span class="pb-x" data-a="pxHide" data-i="'+id+'" aria-label="Remove"><i></i></span><i class="pbt-ic">'+ic[0]+'</i><b>'+PXB[id][0]+'</b>'+'<span class="pbt-sz'+(al.length>1?'" data-a="pxSize" data-i="'+id+'"':' off"')+'>'+({s:'Small',w:'Wide',l:'Large'})[sz]+'</span>'+'</div>'}
 function pxPage(sp){const c=pbCfg(),ed=!!st.pxEd;let ids=pbIds(sp,c);
@@ -14966,7 +14970,7 @@ function pbVal(id){try{let r=null;if(id.startsWith('t_')){const k=id.slice(2);r=
   }catch(e){}return ''}
 function pbTileV(id,c){const ic=pbIcon(id),v=pbVal(id);return '<div class="pxb pbt pbtv'+(id===st.pxLast?' pbt-was':'')+'" data-a="pxTile" data-i="'+id+'" style="--c:'+ic[1]+'"><i class="pbt-ic">'+ic[0]+'</i>'+(v?'<span class="pbt-v">'+esc(v)+'</span>':'')+'<b>'+PXB[id][0]+'</b></div>'}
 /* v427: an opened tile is a proper card: icon, name, what it holds, Open and close */
-function pbOpen(id,c){const al=PXB[id][3]||'',sz=String(al).includes('l')?'l':String(al).includes('w')?'w':pbSize(id,c),ic=pbIcon(id);let r;try{r=pbWk(id,pbPolish(PXB[id][4](sz)||{}))}catch(e){r={h:'<p class="pb-q">Could not load.</p>'}}
+function pbOpen(id,c){const al=PXB[id][3]||'',sz=String(al).includes('l')?'l':String(al).includes('w')?'w':pbSize(id,c),ic=pbIcon(id);let r;try{r=pbWk(id,pbPolish(pxRunB(id,sz)||{}))}catch(e){r={h:'<p class="pb-q">Could not load.</p>'}}
   if(r.raw){const mm=String(r.h).match(/<div class="px-h2">([\s\S]*?)<\/div>/);if(mm&&r.h.indexOf(mm[0])<240){const q=mm[1].match(/<span class="px-h2r">([\s\S]*?)<\/span>\s*$/);r={c:r.c,m:q?q[1]:'',h:r.h.replace(mm[0],''),rw:1}}else r.rw=1}
   /* v431: the tile itself grows into its block: same icon, name and number on top, the block below. Tap the top again to fold it, twice quickly to open the page */
   const v=String(pbVal(id)||''),cta=!r.rw&&r.a&&/^f_/.test(id)&&!/data-(a|xb|nx|cxa)=/.test(r.h)?'<div class="pbo-cta" data-a="pxDed" data-i="'+id+'">Start</div>':'';
@@ -15201,7 +15205,9 @@ Object.assign(PXB_IC,{ex_s:[null,'work'],les_s:['lib','#6a8dff']});Object.assign
 /* v428: the same block more than once, one per subject ("Lessons and exercises · Maths", "· Physique"…). Id: base~subject */
 const PX_SJB=['ex_s','les_s','z_lx','map','chapters','need','work'];
 const pxWithSj=(sj,f)=>{const o=window.__pxSj;window.__pxSj=sj;try{return f()}finally{window.__pxSj=o}};
-function pxInst(id){if(PXB[id]||String(id).indexOf('~')<0)return!!PXB[id];const[b,sj]=id.split('~');const B=PXB[b];if(!B||!SUBJ[sj])return false;
+function pxInst(id){if(PXB[id])return true;const at=String(id).indexOf('@');
+  if(at>0){const b=id.slice(0,at);if(!PXB[b]&&!pxInst(b))return false;const B=PXB[b];PXB[id]=[B[0],B[1],B[2],B[3],B[4],B[5],1];if(PXB_IC[b])PXB_IC[id]=PXB_IC[b];if(PX_DED[b])PX_DED[id]=PX_DED[b];return true}
+  if(String(id).indexOf('~')<0)return!!PXB[id];const[b,sj]=id.split('~');const B=PXB[b];if(!B||!SUBJ[sj])return false;
   PXB[id]=[SUBJ[sj].n+' · '+B[0],'Only '+SUBJ[sj].n+': '+String(B[1]||'').replace(/^./,x=>x.toLowerCase()),B[2],B[3],sz=>pxWithSj(sj,()=>{const r=Object.assign({},B[4](sz)||{});r.c=C.sc(sj);return r}),B[5],1];
   const ic=PXB_IC[b]||['lib','#6a8dff'];PXB_IC[id]=ic[0]?[ic[0],C.sc(sj)]:ic;if(PX_DED[b])PX_DED[id]=PX_DED[b];return true}
 
@@ -15324,16 +15330,22 @@ Object.assign(PX_DED,{k_avg:'grades',k_trend:'grades',k_best:'grades',k_per:'gra
 if(!PZ_CAT.some(c=>c[0]==='tl'))PZ_CAT.splice(1,0,['tl','Tiles','Small, one number each: build your own layout',['k_avg','last','k_trend','k_best','k_per','todo','k_ds','k_colle','k_test','cards','mist','qcd','streak','k_focus','ready','k_les','k_ex','k_td']]);
 
 /* v449: Definitions and Methods, each a block of its own; add one per subject, or one for all */
-const dfBlock=(kind,title,col)=>()=>{const sj=window.__pxSj,D=window.DFX;if(!D)return{c:col,h:''};const r=D.get(kind,sj);
+const dfBlock=(kind,title,col)=>()=>{const D=window.DFX;if(!D)return{c:col,h:''};const lid=window.__pxBind?__pxBind(window.__pxBlk):'',lo=lid&&S.lessons.find(l=>l.id===lid),sj=lo?lo.subj:window.__pxSj,r=D.get(kind,sj,lo?lid:null);
   if(!r.L.length)return{c:col,h:r.busy?'<div class="w-ghost"><i></i><i></i><i></i></div><small class="pb-s">Reading your lessons…</small>':'<p class="pb-q">'+(kind==='Method'?'The methods':'The definitions')+' of your lessons gather here once a lesson is read.</p>'};
-  const day=Math.floor((Date.now()-36e5)/864e5),i=day%r.L.length,x=r.L[i],sc=C.sc(x.subj);
+  const day=Math.floor((Date.now()-36e5)/864e5),i=day%r.L.length,x=r.L[i],sc=C.sc(x.subj),kc=x.c||col,kn={};r.L.forEach(y=>kn[y.k]=(kn[y.k]||0)+1);
   const ch={};r.L.forEach(y=>{const k=y.code||'';ch[k]=(ch[k]||0)+1});
-  return{c:col,m:r.L.length+' '+(kind==='Method'?'method':'definition')+(r.L.length>1?'s':''),h:'<div class="df-card" style="--dc:'+col+';--sc:'+sc+'" data-a="dfOpen" data-i="'+kind+'|'+(sj||'')+'|'+i+'"><div class="df-top"><span class="df-k">'+(kind==='Method'?'Method':'Definition')+' '+(i+1)+'/'+r.L.length+'</span><span class="df-c">'+esc(x.code||'')+'</span></div><b class="df-t">'+D.tx(x.t)+'</b><div class="df-b">'+D.snip(x.b)+'</div><span class="df-l">'+esc(x.lt||'')+'</span></div>'+
-    '<div class="df-chs">'+Object.keys(ch).sort().map(k=>'<span data-a="dfOpen" data-i="'+kind+'|'+(sj||'')+'|c:'+esc(k)+'">'+esc(k||'Other')+' <em>'+ch[k]+'</em></span>').join('')+'</div>'}};
-PXB.df_s=['Definitions','Every definition of your lessons, one card a day and all of them to swipe','x_lib','wl',dfBlock('Definition','Definitions','#5b8cff')];
-PXB.mt_s=['Methods','Every method of your lessons, to swipe before an exercise','x_lib','wl',dfBlock('Method','Methods','#ff6b8a')];
+  const bi=kind+'|'+(sj||'')+'|';
+  return{c:col,m:(lo?esc(pxLc(lo).replace(/^(Cours|TD)\s*-\s*/,''))+' · ':'')+r.L.length+' '+(kind==='Method'?'method':'statement')+(r.L.length>1?'s':''),h:'<div class="df-card" style="--dc:'+kc+';--sc:'+sc+'" data-a="dfOpen" data-i="'+bi+i+'|'+(lo?lid:'')+'"><div class="df-top"><span class="df-k">'+esc(x.k)+' · '+(i+1)+'/'+r.L.length+'</span><span class="df-c">'+esc(x.code||'')+'</span></div><b class="df-t">'+D.tx(x.t)+'</b><div class="df-b">'+D.snip(x.b)+'</div><span class="df-l">'+esc(x.lt||'')+'</span></div>'+
+    '<div class="df-chs">'+(lo?Object.keys(kn).map(k=>{const y=r.L.find(z=>z.k===k);return '<span style="--kc:'+(y&&y.c||col)+'" class="df-kc" data-a="dfOpen" data-i="'+bi+'k:'+esc(k)+'|'+lid+'">'+esc(k)+' <em>'+kn[k]+'</em></span>'}):Object.keys(ch).sort().map(k=>'<span data-a="dfOpen" data-i="'+bi+'c:'+esc(k)+'">'+esc(k||'Other')+' <em>'+ch[k]+'</em></span>')).join('')+'</div>'}};
+PXB.df_s=['Definitions','Definitions, theorems, propositions and properties of your lessons, each in its coloured frame; one chapter or all','x_lib','wl',dfBlock('Definition','Definitions','#5b8cff')];
+PXB.mt_s=['Methods','Every method of your lessons, to swipe before an exercise; one chapter or all','x_lib','wl',dfBlock('Method','Methods','#ff6b8a')];
 window.__pxLc=pxLc;
-A.dfOpen=i=>{try{const[k,sj,at]=String(i).split('|');DFX.open(k,sj||null,at)}catch(e){}};
+{const _v0=pbVal;pbVal=function(id){return _v0(String(id).replace(/@.*$/,''))}}{const _d0=pxDed;pxDed=function(id){return _d0(String(id).replace(/@.*$/,''))}}
+A.pxDup=id=>{const c=pbCfg();if(!PXB[id])return;const b=String(id).replace(/@.*$/,''),nid=b+'@'+Date.now().toString(36).slice(-5),sp=pbHome(id,c);c.show=c.show||[];c.at=c.at||{};c.ord=c.ord||{};c.show.push(nid);c.at[nid]=sp;const o=c.ord[sp]||(c.ord[sp]=pbIds(sp,c).slice());const k=o.indexOf(id);o.splice(k>=0?k+1:o.length,0,nid);pxInst(nid);
+  if(c.bind&&c.bind[id])c.bind[nid]=c.bind[id];pbPut(c);vib(8);try{closeSheet()}catch(e){}render('card');toast('Copy added below')};
+A.pxBind=i=>{const[id,lid]=String(i).split('|'),c=pbCfg();c.bind=c.bind||{};if(lid)c.bind[id]=lid;else delete c.bind[id];pbPut(c);vib(6);render('card')};
+window.__pxBind=id=>((pbCfg().bind||{})[id])||'';
+A.dfOpen=i=>{try{const[k,sj,at,lid]=String(i).split('|');DFX.open(k,sj||null,at,lid||null)}catch(e){}};
 Object.assign(PXB_IC,{df_s:[null,'lcs'],mt_s:[null,'mths']});Object.assign(PX_DED,{df_s:'lessons',mt_s:'lessons'});
 PX_SJB.push('df_s','mt_s');
 PZ_CAT.forEach(c=>{if(c[0]==='les'){['df_s','mt_s'].forEach((id,j)=>{if(!c[3].includes(id))c[3].splice(Math.max(0,c[3].indexOf('cc_s'))+1+j,0,id)})}});
@@ -15343,13 +15355,15 @@ setTimeout(()=>{try{const c=pbCfg();if(c.v10)return;c.v10=1;c.show=c.show||[];c.
 /* editing: each block keeps its real size, so what you arrange is what you get */
 pbTile=function(id,c){const sz=pbSize(id,c),al=PXB[id][3],ic=pbIcon(id);
   return '<div class="pxb pbt pze pze-'+sz+'" data-b="'+id+'" style="--c:'+ic[1]+'"><span class="pb-x" data-a="pxHide" data-i="'+id+'" aria-label="Remove"><i></i></span><i class="pbt-ic">'+ic[0]+'</i><span class="pze-t"><b>'+PXB[id][0]+'</b>'+(sz!=='s'?'<small>'+esc(PXB[id][1])+'</small>':'')+'</span>'+
-    (al.length>1?'<span class="pze-sz">'+[...al].map(k=>'<i class="'+(k===sz?'on':'')+'" data-a="pxSz" data-i="'+id+'|'+k+'">'+({s:'Small',w:'Wide',l:'Large'})[k]+'</i>').join('')+'</span>':'')+'</div>'};
+    (al.length>1?'<span class="pze-sz">'+[...al].map(k=>'<i class="'+(k===sz?'on':'')+'" data-a="pxSz" data-i="'+id+'|'+k+'">'+({s:'Small',w:'Wide',l:'Large'})[k]+'</i>').join('')+'</span>':'')+(sz!=='s'?'<span class="pb-ct pze-ct" data-a="pxWk" data-i="'+id+'">Content</span>':'')+'</div>'};
 A.pxSz=i=>{const[id,k]=String(i).split('|'),c=pbCfg();if(!PXB[id]||!PXB[id][3].includes(k))return;c.sz[id]=k;pbPut(c);vib(6);render('card')};
 
 
 /* grid drag engine: hold, then move anywhere in a 2-column grid (also used by Home) */
+/* v450: in edit mode a swipe scrolls the page; only a block being dragged stops the scroll */
+if(!window.__arrTM){window.__arrTM=1;document.addEventListener('touchmove',e=>{if(document.querySelector('.arr-act'))e.preventDefault()},{passive:false})}
 window.ARRS.grid=function(key,cont,o){ARRS.off(key);if(!cont)return;let D=null,tm=0;
-  const down=e=>{if(e.button>0)return;if(e.target.closest(o.skip||'.pb-x,.pb-sz,.pbt-sz,.pze-sz,input,textarea,select'))return;const it=e.target.closest(o.item);if(!it||it.parentElement!==cont)return;
+  const down=e=>{if(e.button>0)return;if(e.target.closest(o.skip||'.pb-x,.pb-sz,.pbt-sz,.pze-sz,.pb-ct,input,textarea,select'))return;const it=e.target.closest(o.item);if(!it||it.parentElement!==cont)return;
     D={it,id:e.pointerId,x0:e.clientX,y0:e.clientY,on:false,x:e.clientX,y:e.clientY};clearTimeout(tm);tm=setTimeout(()=>{if(D&&!D.on&&Math.hypot(D.x-D.x0,D.y-D.y0)<10)begin()},o.hold||220)};
   const begin=()=>{const r=D.it.getBoundingClientRect();D.gx=D.x-r.left;D.gy=D.y-r.top;D.on=true;D.it.classList.add('arr-drag');cont.classList.add('arr-act');try{D.it.setPointerCapture(D.id)}catch(_){}try{navigator.vibrate&&navigator.vibrate(12)}catch(_){}};
   const move=e=>{if(!D||e.pointerId!==D.id)return;D.x=e.clientX;D.y=e.clientY;if(!D.on){if(Math.hypot(D.x-D.x0,D.y-D.y0)>10){clearTimeout(tm);D=null}return}e.preventDefault();const it=D.it;
@@ -29220,7 +29234,7 @@ document.addEventListener('input',e=>{if(e.target.matches&&e.target.matches('.vr
 let tm;try{new MutationObserver(()=>{clearTimeout(tm);tm=setTimeout(all,30)}).observe(document.body,{childList:true,subtree:true})}catch(e){}
 window.addEventListener('resize',all);})();
 </script>
-<script>window.AETHER_BUILD='aether-v449';(function(){
+<script>window.AETHER_BUILD='aether-v450';(function(){
 async function chk(){try{if(!navigator.serviceWorker||location.protocol==='file:')return;const t=await (await fetch('sw.js?'+Date.now(),{cache:'no-store'})).text(),m=/CACHE\s*=\s*'([^']+)'/.exec(t);if(!m||m[1]===window.AETHER_BUILD)return;
  let g='';try{g=sessionStorage.getItem('aeth_upd')||''}catch(e){}if(g===m[1])return;try{sessionStorage.setItem('aeth_upd',m[1])}catch(e){}
  /* v373: install the new version in the background (only changed files download) instead of wiping everything; hard reset only if that stalls */
@@ -32082,7 +32096,7 @@ window.DFX=(function(){
   const num=l=>{const m=/(\d+)/.exec(String(l.code||l.title||''));return m?+m[1]:99};
   const lessons=(sj,lid)=>(PC.S.lessons||[]).filter(l=>(!sj||l.subj===sj)&&(!lid||l.id===lid));
   function get(kind,sj,lid){const L=[];let pend=false;
-    lessons(sj,lid).forEach(l=>{const c=C2[l.id];if(!c){pend=true;load(l);return}c.forEach(x=>{if(x.k===kind)L.push(Object.assign({},x,{subj:l.subj,lid:l.id,lt:l.title||'',code:code(l),n:num(l)}))})});
+    lessons(sj,lid).forEach(l=>{const c=C2[l.id];if(!c){pend=true;load(l);return}c.forEach(x=>{if(kind==='Method'?x.k==='Method':(x.k!=='Method'&&!(x.k==='Formula'&&/^(Formula|À retenir)?$/i.test(x.t||''))))L.push(Object.assign({},x,{subj:l.subj,lid:l.id,lt:l.title||'',code:code(l),n:num(l)}))})});
     L.sort((a,b)=>(a.subj===b.subj?0:a.subj<b.subj?-1:1)||(a.n-b.n));return{L,busy:pend||busy.size>0}}
   const code=l=>{try{const c=window.__pxLc?__pxLc(l):'';return String(c||'').replace(/^(Cours|TD)\s*-\s*/,'')}catch(e){return ''}};
   function load(l){if(busy.has(l.id)||!window.CCARDS)return;busy.add(l.id);CCARDS.list(l).then(v=>{C2[l.id]=v||[]}).catch(()=>{C2[l.id]=[]}).finally(()=>{busy.delete(l.id);clearTimeout(tick);tick=setTimeout(()=>{try{P._t&&P._t.render('card')}catch(e){}},250)})}
@@ -32092,13 +32106,15 @@ window.DFX=(function(){
     for(const l of lessons(sj,lid)){try{C2[l.id]=await CCARDS.list(l)||[]}catch(e){C2[l.id]=C2[l.id]||[]}}
     const I=get(kind,sj,lid).L,d=document.getElementById('ccdoc'),n=document.getElementById('df-n');if(!d)return;
     if(!I.length){d.innerHTML='<p>None found yet. Read a lesson first (Lesson page, Read): its '+nm.toLowerCase()+' then show here.</p>';if(n)n.textContent='';return}
-    if(n)n.textContent=I.length+' '+(I.length>1?nm:nm.slice(0,-1)).toLowerCase()+(I.length>1?' · swipe':'');
+    const wd=kind==='Method'?'method':'statement';if(n)n.textContent=I.length+' '+wd+(I.length>1?'s · swipe':'');
     d.innerHTML=PC.md(I.map(x=>'## '+x.t.replace(/^#+\s*/,'')+'\n\n'+x.b).join('\n\n'));
-    [...d.querySelectorAll(':scope>h2')].forEach((h,i)=>{const x=I[i];if(!x)return;const s=document.createElement('div');s.className='cc-k';s.style.setProperty('--kc',x.c||(kind==='Method'?'#ff6b8a':'#5b8cff'));s.textContent=(x.code?x.code+' · ':'')+(x.lt||'');h.insertBefore(s,h.firstChild)});
+    [...d.querySelectorAll(':scope>h2')].forEach((h,i)=>{const x=I[i];if(!x)return;const s=document.createElement('div');s.className='cc-k';s.style.setProperty('--kc',x.c||(kind==='Method'?'#ff6b8a':'#5b8cff'));s.textContent=x.k+(x.code?' · '+x.code:'');h.insertBefore(s,h.firstChild)});
     try{texAll(d)}catch(e){}
-    let start=0;if(at!=null&&at!==''){if(/^c:/.test(at)){const k=at.slice(2);start=Math.max(0,I.findIndex(x=>(x.code||'')===k))}else start=Math.min(I.length-1,+at||0)}
-    try{const pr=window.__pgRun||(typeof pgRun==='function'?pgRun:null);if(I.length>=2&&pr){pr(d);d.querySelectorAll('.pg-tabs button').forEach((b,i)=>{const x=I[i];if(x)b.textContent=(x.code||'')+' '+(i+1)});
-      if(start){setTimeout(()=>{const b=d.querySelectorAll('.pg-tabs button')[start];if(b)b.click()},60)}}}catch(e){}}
+    let start=0;if(at!=null&&at!==''){if(/^c:/.test(at)){const k=at.slice(2);start=Math.max(0,I.findIndex(x=>(x.code||'')===k))}else if(/^k:/.test(at)){const k=at.slice(2);start=Math.max(0,I.findIndex(x=>x.k===k))}else start=Math.min(I.length-1,+at||0)}
+    const SH={Definition:'Déf',Theorem:'Th',Proposition:'Prop',Property:'Pté',Lemma:'Lem',Corollary:'Cor',Method:'Méth',Formula:'Form',Characterisation:'Car'};
+    const frame=()=>{const P=d.querySelectorAll('.pg-p');if(P.length)P.forEach((p,i)=>{const x=I[i];if(x){p.classList.add('df-pg');p.style.setProperty('--kc',x.c||'#5b8cff')}});else d.classList.add('df-flat')};
+    try{const pr=window.__pgRun||(typeof pgRun==='function'?pgRun:null);if(I.length>=2&&pr){pr(d);frame();d.querySelectorAll('.pg-tabs button').forEach((b,i)=>{const x=I[i];if(x){b.textContent=(SH[x.k]||x.k)+' '+(i+1);b.style.setProperty('--kc',x.c||'#5b8cff');b.classList.add('df-tb')}});
+      if(start){setTimeout(()=>{const b=d.querySelectorAll('.pg-tabs button')[start];if(b)b.click()},60)}}else frame()}catch(e){}}
   return{get,open,snip,tx}})();
 </script>
 <style id="v449df">
@@ -32126,6 +32142,18 @@ html:not(#_) .doc>.co,html:not(#_) .doc .co{content-visibility:visible!important
 .cc-two button{display:flex;align-items:center;gap:10px;padding:10px 12px;border:0;border-radius:15px;background:color-mix(in srgb,var(--text) 6%,transparent);color:var(--text);font:inherit;text-align:left;cursor:pointer}
 .cc-two i{flex:none;display:grid;place-items:center;width:32px;height:32px;border-radius:10px;font-style:normal;font-weight:800;color:#fff;background:var(--k)}
 .cc-two b{display:block;font-size:14px}.cc-two small{display:block;font-size:11.5px;color:var(--muted)}
+</style>
+<style id="v450df">
+/* v450: statements and methods, each in the coloured frame of its kind */
+html:not(#_) .pg-p.df-pg{border:1.5px solid color-mix(in srgb,var(--kc) 70%,transparent)!important;background:linear-gradient(170deg,color-mix(in srgb,var(--kc) 12%,var(--surf)),var(--surf) 55%)!important;box-shadow:0 18px 36px -26px var(--kc)}
+html:not(#_) .pg-tabs button.df-tb{border:1px solid color-mix(in srgb,var(--kc) 45%,transparent)!important}html:not(#_) .pg-tabs button.df-tb.on,html:not(#_) .pg-tabs button.df-tb[aria-selected=true]{background:var(--kc)!important;color:#fff!important}
+html:not(#_) #ccdoc.df-flat>h2{margin-top:14px;padding:14px 14px 0;border:1.5px solid var(--line2);border-bottom:0;border-radius:18px 18px 0 0}
+html:not(#_) #pbody .pxb .df-chs .df-kc{color:var(--kc);background:color-mix(in srgb,var(--kc) 14%,transparent)}
+.wke-l{margin:2px 0 8px;font-size:12px;font-weight:800;letter-spacing:.07em;text-transform:uppercase;color:var(--muted)}
+.wke-ch{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 16px;max-height:30vh;overflow:auto}
+.wke-ch button{padding:7px 11px;border:0;border-radius:11px;background:color-mix(in srgb,var(--text) 7%,transparent);color:var(--text);font:600 13px/1.2 inherit;cursor:pointer;text-align:left}
+.wke-ch button b{color:var(--sc,var(--text))}.wke-ch button.on{background:var(--acc,#6aa4ff);color:#fff}.wke-ch button.on b{color:#fff}
+.wke-dup{margin-top:8px}
 </style>
 </body>
 </html>
