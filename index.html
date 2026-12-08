@@ -5948,9 +5948,9 @@ function countTo(el,to,ms=800,f=v=>Math.round(v)){
 let toastT=null;
 function toast(msg,act){
   const t=$('toast');t.innerHTML='<span></span>'+(act?'<button>'+esc(act.label)+'</button>':'');
-  t.firstChild.textContent=msg;
+  t.firstChild.textContent=msg;t.classList.toggle('ml',/\n/.test(String(msg)));
   if(act)t.querySelector('button').onclick=()=>{t.classList.remove('show');act.fn()};
-  t.classList.add('show');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('show'),act?4500:2200);
+  t.classList.add('show');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('show'),act?4500:/\n/.test(String(msg))?6500:2200);
 }
 function chime(){
   try{
@@ -9720,7 +9720,19 @@ function provs(){
   S.set.provs=l;if(ch){try{put('p_set',S.set)}catch(e){}}
   return l;
 }
-const pkey=p=>(localStorage.getItem(p.special?'p_gkey':'p_pk_'+p.id)||'').trim();
+const pkey=p=>(p.special?((p.id!=='gemini'&&localStorage.getItem('p_gk_'+p.id))||localStorage.getItem('p_gkey')):localStorage.getItem('p_pk_'+p.id)||'').trim();
+/* v448: several Gemini entries, each with its own model (and its own key if you want) */
+const GM_NAME={'gemini-flash-latest':'Flash','gemini-flash-lite-latest':'Flash-Lite','gemini-pro-latest':'Pro','gemini-2.5-pro':'2.5 Pro','gemini-2.5-flash':'2.5 Flash','gemini-2.5-flash-lite':'2.5 Flash-Lite'};
+const gName=p=>(p.name&&p.name!=='Gemini'?p.name:'Gemini'+((p.gm||(p.id==='gemini'?S.set.gmodel:''))?' '+(GM_NAME[p.gm||S.set.gmodel]||String(p.gm||S.set.gmodel).replace(/^gemini-/,'')):''));
+/* every failure gets a short, plain reason */
+const AIL=[[/you said no|was not used/i,'You said no to Claude',''],[/no key|no address|add your .*key/i,'No key',"Paste a key in AI settings."],[/text only|photos or pdfs/i,'Skipped: cannot read photos or PDFs',''],
+  [/credit|billing|used up/i,'No credit left','Add credit on the provider’s website.'],[/refused the key|key was refused|not allowed|invalid.*key|api key|unauthori|\b401\b|\b403\b|permission/i,'API key not working','Paste the key again in AI settings (no spaces).'],
+  [/quota|limit|too many|\b429\b|rate|exhaust/i,'Limit exceeded','Wait a few minutes, or until tomorrow for a daily quota.'],[/too large|too big|request_too_large|context|tokens per minute/i,'Request too big','Use fewer pages at once.'],
+  [/model|address|\b404\b|not found|slug/i,'Model not found','Change the model name in AI settings.'],[/in time|timed out/i,'Too slow (timed out)','Try again, or move it lower in the list.'],
+  [/cannot reach|internet|connection|cors|dropped/i,'Cannot be reached','Check your internet. Some providers block apps that run in a browser.'],[/busy|down|overload|\b5\d\d\b/i,'Busy or down','Try again in a minute.'],
+  [/declined|safety/i,'Refused to answer',''],[/cut short/i,'Answer cut short',''],[/nothing|almost nothing|empty/i,'Empty answer','']];
+const aiLab=m=>{m=String(m||'');const x=AIL.find(a=>a[0].test(m));return x?{l:x[1],h:x[2]}:{l:m.replace(/\s+/g,' ').slice(0,90)||'Error',h:''}};
+const aiSt=(name,ok,m)=>{try{S.usage.st=S.usage.st||{};S.usage.st[name]=ok?{ok:1,t:Date.now()}:{ok:0,t:Date.now(),l:aiLab(m).l,m:String(m||'').slice(0,240)}}catch(e){}};
 const provReady=p=>p.on!==false&&(p.special?!!pkey(p):!!p.base&&!!pkey(p));
 const freeOn=()=>provs().some(provReady);
 const hasKey=()=>S.set.prov==='auto'?!!(freeOn()||localStorage.getItem('p_gkey')||localStorage.getItem('p_key')):!!localStorage.getItem(keyName());
@@ -9749,13 +9761,13 @@ async function readSSE(r,onEvent){
     }
   }
 }
-async function aiGemini({system,content,max,model,onText}){
-  const key=localStorage.getItem('p_gkey');
+async function aiGemini({system,content,max,model,onText,key:k0,strict}){
+  const key=k0||localStorage.getItem('p_gkey');
   if(!key)throw new AIError('Add your Gemini key first (Prépa → AI settings).');
   const parts=content.map(c=>c.type==='text'?{text:c.text}:{inlineData:{mimeType:c.source.media_type,data:c.source.data}});
   const GDEF='gemini-flash-latest',FALL=[GDEF,'gemini-2.5-flash','gemini-flash-lite-latest'];
   const clean=m=>{m=String(m||'').trim().replace(/^models\//,'');return /^(gemini|gemma)[\w.\-]*$/i.test(m)?m:GDEF};
-  const tryOrder=[clean(model||S.set.gmodel)].concat(FALL).filter((m,i,a)=>a.indexOf(m)===i);
+  const tryOrder=(strict?[clean(model)]:[clean(model||S.set.gmodel)].concat(FALL)).filter((m,i,a)=>a.indexOf(m)===i);
   let r,used=null;
   for(const m of tryOrder){
     try{
@@ -9766,7 +9778,8 @@ async function aiGemini({system,content,max,model,onText}){
     if(r.status===404||r.status===503||r.status===500){continue}   // unknown or busy model: try the next one
     used=m;break;
   }
-  if(!used&&r&&r.status===404)throw new AIError('No Gemini model answered. In AI settings, set the model to gemini-flash-latest.');
+  if(!used&&r&&r.status===404)throw new AIError(strict?'Model not found ('+tryOrder[0]+'). Change the model name in AI settings.':'No Gemini model answered. In AI settings, set the model to gemini-flash-latest.');
+  if(!used&&r&&(r.status===503||r.status===500))throw new AIError('Gemini is busy. Try again in a minute.');
   if(used&&!model&&S.set.gmodel!==used){S.set.gmodel=used;put('p_set',S.set)}
   if(!r.ok){let j={};try{j=await r.json()}catch(e){}throw new AIError(gErr(r.status,j))}
   let text='',inT=0,outT=0,stop='',block='';
@@ -9910,16 +9923,17 @@ async function claudeGate(o,tried){
 function sumErrs(list){
   const g=new Map();
   list.forEach(x=>{const i=x.indexOf(': ');const n=i>0?x.slice(0,i):'';let m=i>0?x.slice(i+2):x;m=m.replace(n+':','').replace(n,'').replace(/^\s*/,'').replace(/\s+/g,' ').trim();if(m.length>150)m=m.slice(0,147)+'…';const k=m;if(!g.has(k))g.set(k,[]);if(n)g.get(k).push(n)});
-  return [...g].map(([m,ns])=>(ns.length?ns.join(', ')+' — ':'')+m);
+  const h=new Map();[...g].forEach(([m,ns])=>{const L=aiLab(m).l;if(!h.has(L))h.set(L,[]);h.get(L).push(...ns)});
+  return [...h].map(([L,ns])=>(ns.length?[...new Set(ns)].join(', ')+' — ':'')+L);
 }
 async function aiAuto(o){
   const gk=localStorage.getItem('p_gkey'),ck=localStorage.getItem('p_key');
   const chain=[],skipped=[],txt=textOnly(o);
   provs().forEach(pr=>{
-    const nm=pr.special?'Gemini':(pr.name||'Provider');
+    const nm=pr.special?gName(pr):(pr.name||'Provider');
     if(pr.on===false)return;
     if(!provReady(pr)){skipped.push(nm+': no key or address.');return}
-    if(pr.special){chain.push([nm,()=>aiGemini(Object.assign({},o,{model:undefined}))]);return}
+    if(pr.special){chain.push([nm,()=>aiGemini(Object.assign({},o,{model:pr.gm||undefined,key:pkey(pr),strict:pr.id!=='gemini'&&!!pr.gm}))]);return}
     if(!txt){skipped.push(nm+': skipped (text only, this job has photos or PDFs).');return}
     chain.push([nm,()=>aiProv(pr,o)]);
   });
@@ -9944,14 +9958,14 @@ async function aiAuto(o){
       const r=isC?await away(chain[i][1],o):await attempt(chain[i][1]);
       if(r.stop==='max_tokens'&&i<chain.length-1){cut=r;errs.push(name+': the answer was cut short.');tried.push(name);continue}
       if(i>0){r.fallback=true;r.from=chain[0][0];S.usage.fb=(S.usage.fb||0)+1}
-      S.usage.by=S.usage.by||{};if(!r.via){r.via=name;S.usage.by[r.via]=(S.usage.by[r.via]||0)+1}
+      S.usage.by=S.usage.by||{};if(!r.via){r.via=name;S.usage.by[r.via]=(S.usage.by[r.via]||0)+1}aiSt(name,1);
       r.tried=tried.concat(name);r.skipped=skipped;
       put('p_usage',S.usage);
       return r;
     }catch(e){
       if(!(e instanceof AIError))throw e;
       if(isC&&/^Claude was not used/.test(e.message))throw e;
-      tried.push(name);errs.push(name+': '+e.message);
+      tried.push(name);errs.push(name+': '+e.message);aiSt(name,0,e.message);try{put('p_usage',S.usage)}catch(_){}
     }
   }
   if(cut)return cut;
@@ -9965,7 +9979,8 @@ async function aiAuto(o){
   }
   if(o.fit&&errs.some(x=>TOOBIG.test(x))){const be=new AIError('Request too large');be.big=1;throw be}
   const ck2=localStorage.getItem('p_key');
-  throw new AIError(chain.length===1?errs[0].replace(/^[^:]+: /,''):sumErrs(errs).join('\n')+(ck2?'':'\nAdd an Anthropic key in AI settings so Claude can step in (you are asked before each use).'));
+  const li=sumErrs(skipped.concat(errs)),hint=(()=>{const L=errs.map(x=>aiLab(x).h).filter(Boolean);return L.length===errs.length&&new Set(L).size===1?L[0]:''})();
+  const fe=new AIError((chain.length===1?li[0]+(hint?'. '+hint:''):'No AI could answer:\n'+li.map(x=>'• '+x).join('\n')+(hint?'\n'+hint:''))+(ck2?'':'\nTip: add an Anthropic key so Claude can step in (you are asked first).'));fe.report=li;throw fe;
 }
 const HOUSE="\n\nHOUSE RULES (they apply on top of everything above; if one conflicts with the requested output format, keep the format):\n1. Stay inside THIS student's course. When a lesson, programme, exam or TD of his is provided, reuse its exact notation, definitions, theorem names and order of chapters; never rely on a result he has not seen yet without proving it or marking it 'admis'.\n2. Calibrate to a real MPSI class at lycée Aux Lazaristes (Lyon): rigorous, proof-oriented, no university-level shortcuts. Difficulty and length must be doable in the stated time.\n3. Anchor everything in the programme: each exercise or question names the chapter or skill it trains. Follow the style and level of his past exams and TDs when you have them. Never invent exercise numbers, pages or teacher remarks.\n4. Accuracy first: recompute every result before writing it, with units when relevant. If something is uncertain, say so instead of inventing.\n5. Pedagogy: one idea per question, rising difficulty, the classic trap flagged where it matters, and methods he can reuse.\n6. Output only what was asked, in the requested format and language, with no preamble or closing remark.";
 function subjCtx(subj){
@@ -10074,7 +10089,7 @@ const SYS_DIGEST=(others)=>"You build a compact MEMORY NOTE of one lesson from a
 const SYS_RESUME=(what,subj)=>"You are an excellent teacher in a French classe préparatoire (first year, "+subj+"). Write the student's REVISION RÉSUMÉ for "+what+": everything he or she needs to know and be able to do to get the best possible result, built ONLY from the student's own course below (their notations and results) and, for the order and emphasis, from the PROGRAMME or the list of main lessons. Write in French, Markdown, LaTeX between $...$ and $$...$$. Dense, scannable, no filler: at most about 1400 words. Structure:\n\n## Les priorités\nThe 5 to 8 things that earn the most points (what examiners always ask), ordered by importance.\n\n## Chapitre par chapitre\nFor each chapter or lesson (as a ### heading): **À savoir par cœur** (definitions, theorems with their hypotheses, key formulas), **Méthodes types** (how to attack the standard exercises, in 2 to 4 steps), **Pièges** (classic mistakes, units, signs, conditions forgotten).\n\n## Liens entre les chapitres\nHow chapters feed each other (a few bullets).\n\n## Check-list de dernière minute\nA short list of 8 to 12 checkboxes (- [ ]) the student can tick before the test.\n\nIf a STUDENT PROFILE is given, add a short '⚠️ Mes points faibles' section at the top aiming at his or her recurring mistakes, without quoting the profile. If the PROGRAMME gives an exact list of questions de cours, the priorities and chapters must follow that list and its exercise theme, and nothing outside it. Never invent results absent from the course: if something essential is missing from the course, list it under '## À compléter' as 'rappel' with the standard statement. Do not reveal or reuse any exam or exercise sheet text. No introduction or closing sentence.";
 const SYS_VOCAB_TEXT="You read the text of a vocabulary file for a French student (for example general vocabulary, linking words such as connectors, useful expressions, word lists with or without translations). Answer with ONLY a JSON object, no other text: {\"title\":\"short title of the list\",\"langA\":\"language of the entries, e.g. French\",\"langB\":\"the other language, e.g. English\",\"pairs\":[{\"a\":\"word or expression\",\"b\":\"translation or short meaning\"}]}. Rules: extract EVERY entry in reading order and keep spelling and accents exactly; if the file already gives a translation or definition, keep it as b; if it only lists words or expressions in one language, write b yourself as the short, natural equivalent in the other language (French <-> English by default; for a connector give the connector, e.g. 'néanmoins' -> 'nevertheless / however'); if an entry has several meanings join them with ' / '; ignore page numbers, headings and decoration; skip anything unclear. Inside JSON strings escape backslashes and double quotes.";
 const METH_FMT="For EVERY method use exactly this layout (Markdown, French, LaTeX between $...$ and $$...$$):\n\n### Nom de la méthode\n**Quand l'utiliser :** the typical statements or situations where it applies (recognise it from the wording).\n**Pourquoi ça marche :** the idea in one or two sentences.\n**Rédaction :** the model write-up exactly as it should appear on a graded copy (full sentences, the standard phrases and connectors a teacher expects, every step in order: for example for a proof by induction the statement P(n), initialisation, hérédité with the hypothesis written out, conclusion). THIS IS THE MOST IMPORTANT PART: write it completely, with blanks like $\\dots$ only where the content depends on the problem.\n**Exemple :** a short concrete example, fully written up with that rédaction.\n**Piège :** the classic mistake to avoid (one line).\n\n";
-const SYS_VISUAL=(subj,title,rules,others)=>"You are the best teacher of a French classe préparatoire (first year, MPSI, "+subj+"). Write the VISUAL COURSE of the lesson '"+title+"': the WHOLE content of the lesson presented in a clearer, more visual way: COMPLETENESS IS MANDATORY. Every definition, theorem, proposition, property, formula, named result and method that the lesson states MUST appear as a brick; nothing of the lesson may be removed, merged away or reduced to 'see the lesson'. Only the wording is made clearer (examples, intuition, colours, schematics), never the content. A student who reads only this must understand it, remember it and solve the standard exercises. It is built ONLY from the student's own lesson below (same notation, same names of theorems, same order); never use a result the lesson does not contain without marking it 'admis'. Write in French (English only for the English subject), Markdown, LaTeX between $...$ and $$...$$. Dense and scannable: there is NO word limit, the length follows the lesson (typically 2500 to 5000 words for a full chapter); before finishing, go through the lesson once more line by line and check that each of its statements has its brick.\n\nVISUAL VOCABULARY (use exactly these, the app renders them as coloured boxes). Style like a neat handwritten notebook: **term** = key word being defined (underlined in ink), ==text== = highlighted important phrase, __text__ = simple underline, [[formula]] = boxed key formula (write [[$f=\\frac1T$]]), and a short line starting 'Rqe :', 'Csq :', 'Rappel :' or 'Attention :' = margin remark. Use them sparingly, only where a student would underline with a pen; write short, clear, well-punctuated sentences. \n- A callout is a block of lines starting with '> ' whose first line begins with a tag: '> [!DEF] Title' (definition), '> [!THM] Name' (theorem or property, with its hypotheses), '> [!METH] Name' (method in 2 to 4 numbered steps written as '1)' '2)'), '> [!TRAP] ...' (classic trap), '> [!EX] ...' (tiny example), '> [!KEY] ...' (the one thing to remember), '> [!USE] ...' (where this knowledge is used in the exercise).\n- A flow is ONE line starting with '=> ' with steps separated by ' | ' (for example '=> Énoncé | [K1] borne | [K3] encadrement | Conclusion'); the app draws it as a chain of boxes with arrows.\n- Every piece of knowledge ('brique') gets a number tag [K1], [K2], ... used everywhere it appears, so the student SEES where each one is used.\n\nDIAGRAMS (mandatory, a 'visual' course needs real drawings): in the bricks and in the fil rouge, add 4 to 8 schematics where a picture teaches more than words (a circuit with its oriented quantities, a curve with its asymptotes, a geometric figure with angles/vectors, a graph of variation, a diagram of cases, a timeline, a labelled apparatus). Write each as a fenced block ```svg containing ONE self-contained <svg viewBox=\"0 0 400 220\"> (no script, no image, no external link, no style tag): thin strokes (stroke-width 2), fill none or light, text font-size 14 with font-family sans-serif, labels short, use currentColor for lines and text and #2f6fe8 / #e07b00 / #1fa56f for emphasis, arrowheads drawn as small <path>/<polygon>. Put a one-line caption in italics under each figure. A formula or label in a figure is written as plain text (x, t, U, R...), NEVER LaTeX: no backslash, no $, no \\textcolor; subscripts with <tspan baseline-shift=\"sub\" font-size=\"10\">1</tspan>; labels never overlap each other. Check every coordinate: nothing overlaps, nothing leaves the viewBox.\n\nSTRUCTURE (exactly this, nothing else):\n# 🧭 <lesson title>\n> [!KEY] The lesson in 3 lines: what it is for, what it lets you do, the main idea.\n\n## 🗺️ La carte\nOne flow line '=> ...' showing how the bricks chain together from the data of a typical problem to the conclusion, and under it the list of all bricks: '- [K1] name: one-line purpose'.\n\n## 🧱 Les briques\nFor each brick in the order of the lesson, a '### [Kn] Name' heading, then the callouts: [!DEF] or [!THM] (the exact statement with its hypotheses), a one-line intuition ('Idée :'), for the 2 or 3 key results the shortest honest proof or the key step of it ('Preuve en 3 lignes :'), a [!METH] when the brick is a technique, a [!TRAP] when there is a classic mistake, and a [!USE] line announcing in which step of the fil rouge exercise it will be used ('Utilisé à l'étape 2 du fil rouge'). Remarks, variants and secondary results also get a brick, but in a single short callout.\n\n## 🎯 L'exercice fil rouge\nOne typical, complete exercise of the level of the course (the kind that appears in a DS or at the colle), stated fully. Then its solution as a table '| Étape | Ce qu'on écrit ou calcule | Brique |' where every step names the brick used ([K2], [K1]...) and why it applies (check the hypotheses!). End with a flow line '=> ...' of the path followed and a [!KEY] with the general pattern to recognise this kind of exercise.\n\n## 🔗 Quelle brique pour quel exercice\nA table '| Si l'énoncé dit... | Pense à... | Brique |' with 5 to 8 rows (the signals that trigger each brick).\n\n## ✅ Auto-test\n6 short questions (one line each) covering all the bricks, then '<!--REPONSES-->' on its own line, then the answers in one line each.\n\nRULES: recompute every calculation; every brick must appear at least once in the fil rouge or in the table of signals; no introduction or closing sentence; if the lesson is too short or has no real content, say so in one line instead of inventing."+(rules&&rules.length?"\nThe student's style rules for lessons (apply them): "+rules.join('; ')+".":"")+(others?"\nOther lessons already seen by the student (you may rely on them): "+others+".":"");
+const SYS_VISUAL=(subj,title,rules,others)=>"You are the best teacher of a French classe préparatoire (first year, MPSI, "+subj+"). Write the VISUAL COURSE of the lesson '"+title+"': the WHOLE content of the lesson presented in a clearer, more visual way: COMPLETENESS IS MANDATORY. Every definition, theorem, proposition, property, formula, named result and method that the lesson states MUST appear as a brick; nothing of the lesson may be removed, merged away or reduced to 'see the lesson'. Only the wording is made clearer (examples, intuition, colours, schematics), never the content. A student who reads only this must understand it, remember it and solve the standard exercises. It is built ONLY from the student's own lesson below (same notation, same names of theorems, same order); never use a result the lesson does not contain without marking it 'admis'. Write EVERYTHING in French (English only for the English subject): headings, callout titles, the 3-line summary, explanations. These instructions are in English but your output never is; never copy an instruction into the course, Markdown, LaTeX between $...$ and $$...$$. Dense and scannable: there is NO word limit, the length follows the lesson (typically 2500 to 5000 words for a full chapter); before finishing, go through the lesson once more line by line and check that each of its statements has its brick.\n\nVISUAL VOCABULARY (use exactly these, the app renders them as coloured boxes). Style like a neat handwritten notebook: **term** = key word being defined (underlined in ink), ==text== = highlighted important phrase, __text__ = simple underline, [[formula]] = boxed key formula (write [[$f=\\frac1T$]]), and a short line starting 'Rqe :', 'Csq :', 'Rappel :' or 'Attention :' = margin remark. Use them sparingly, only where a student would underline with a pen; write short, clear, well-punctuated sentences. \n- A callout is a block of lines starting with '> ' whose first line begins with a tag: '> [!DEF] Title' (definition), '> [!THM] Name' (theorem or property, with its hypotheses), '> [!METH] Name' (method in 2 to 4 numbered steps written as '1)' '2)'), '> [!TRAP] ...' (classic trap), '> [!EX] ...' (tiny example), '> [!KEY] ...' (the one thing to remember), '> [!USE] ...' (where this knowledge is used in the exercise).\n- A flow is ONE line starting with '=> ' with steps separated by ' | ' (for example '=> Énoncé | [K1] borne | [K3] encadrement | Conclusion'); the app draws it as a chain of boxes with arrows.\n- Every piece of knowledge ('brique') gets a number tag [K1], [K2], ... used everywhere it appears, so the student SEES where each one is used.\n\nDIAGRAMS (mandatory, a 'visual' course needs real drawings): in the bricks and in the fil rouge, add 4 to 8 schematics where a picture teaches more than words (a circuit with its oriented quantities, a curve with its asymptotes, a geometric figure with angles/vectors, a graph of variation, a diagram of cases, a timeline, a labelled apparatus). Write each as a fenced block ```svg containing ONE self-contained <svg viewBox=\"0 0 400 220\"> (no script, no image, no external link, no style tag): thin strokes (stroke-width 2), fill none or light, text font-size 14 with font-family sans-serif, labels short, use currentColor for lines and text and #2f6fe8 / #e07b00 / #1fa56f for emphasis, arrowheads drawn as small <path>/<polygon>. Put a one-line caption in italics under each figure. A formula or label in a figure is written as plain text (x, t, U, R...), NEVER LaTeX: no backslash, no $, no \\textcolor; subscripts with <tspan baseline-shift=\"sub\" font-size=\"10\">1</tspan>; labels never overlap each other. Check every coordinate: nothing overlaps, nothing leaves the viewBox.\n\nSTRUCTURE (exactly this, nothing else):\n# 🧭 <lesson title>\n> [!KEY]\n> <three short lines in French: à quoi sert la leçon, ce qu'elle permet de faire, l'idée principale (nothing after [!KEY] on its line)>\n\n## 🗺️ La carte\nOne flow line '=> ...' showing how the bricks chain together from the data of a typical problem to the conclusion, and under it the list of all bricks: '- [K1] name: one-line purpose'.\n\n## 🧱 Les briques\nFor each brick in the order of the lesson, a '### [Kn] Name' heading, then the callouts: [!DEF] or [!THM] (the exact statement with its hypotheses), a one-line intuition ('Idée :'), for the 2 or 3 key results the shortest honest proof or the key step of it ('Preuve en 3 lignes :'), a [!METH] when the brick is a technique, a [!TRAP] when there is a classic mistake, and a [!USE] line announcing in which step of the fil rouge exercise it will be used ('Utilisé à l'étape 2 du fil rouge'). Remarks, variants and secondary results also get a brick, but in a single short callout.\n\n## 🎯 L'exercice fil rouge\nOne typical, complete exercise of the level of the course (the kind that appears in a DS or at the colle), stated fully. Then its solution as a table '| Étape | Ce qu'on écrit ou calcule | Brique |' where every step names the brick used ([K2], [K1]...) and why it applies (check the hypotheses!). End with a flow line '=> ...' of the path followed and a [!KEY] with the general pattern to recognise this kind of exercise.\n\n## 🔗 Quelle brique pour quel exercice\nA table '| Si l'énoncé dit... | Pense à... | Brique |' with 5 to 8 rows (the signals that trigger each brick).\n\n## ✅ Auto-test\n6 short questions (one line each) covering all the bricks, then '<!--REPONSES-->' on its own line, then the answers in one line each.\n\nRULES: recompute every calculation; every brick must appear at least once in the fil rouge or in the table of signals; no introduction or closing sentence; if the lesson is too short or has no real content, say so in one line instead of inventing."+(rules&&rules.length?"\nThe student's style rules for lessons (apply them): "+rules.join('; ')+".":"")+(others?"\nOther lessons already seen by the student (you may rely on them): "+others+".":"");
 const SYS_COMPLETE=(subj,title,rules,others)=>"You are an excellent teacher in a French classe préparatoire aux grandes écoles (first year, scientific stream, lycée Aux Lazaristes in Lyon), with a deep knowledge of the official programme and of the usual style of French prépa lessons in "+subj+". You receive a BLANK lesson (course skeleton): definitions, theorems and propositions stated WITHOUT demonstration, proof, example or comment. Complete it into the full lesson the student will revise from, in French, in Markdown with LaTeX between $...$ (inline) and $$...$$ (display).\n\nRules:\n1. Keep the lesson's structure, numbering, notations, definitions and statements exactly as given. Never reword, reorder or drop what is already there. Insert your additions right after the item they belong to.\n2. After each theorem, proposition, property or formula that has no proof, add a complete and rigorous '**Démonstration.**' written the way a prépa teacher writes it on the board, ending with ∎. If the original says the result is admitted ('admis'), do not prove it. For long or delicate proofs, give the full argument in clear numbered steps.\n3. After the key definitions and theorems, add one or two '**Exemple.**' items (short, classic, with the full computation), and '**Méthode.**' (when and how to use it, with the model write-up) wherever a standard technique exists (double inclusion, récurrence, analyse-synthèse, changement de variable, ...). Add '**Attention.**' for the classic traps and '**Remarque.**' only when it really helps.\n4. In physics and chemistry: add the derivations, the physical justification, orders of magnitude and a dimensional check. In engineering sciences: justify models and relations.\n5. Use only tools that are available at this point of the programme. You may reuse results stated earlier in this lesson. If a statement of the blank lesson looks wrong or imprecise, keep it and add '⚠️ À vérifier :' with the issue.\n6. Mark everything you add so the student sees what was blank: use the bold labels above, and nothing else. No introduction, no closing sentence.\n7. Double-check every computation and every step of every proof. Correctness matters more than length."+(others?"\n\nOther lessons of the student in the same subject (for cross-references and prerequisites only): "+others:"")+(rules&&rules.length?"\n\nTHE STUDENT'S PREFERENCES (learned from how he corrected your earlier work: always follow them, they override your habits):\n"+rules.map((r,i)=>(i+1)+'. '+r).join('\n'):"");
 const SYS_LEARN="You compare an AI-written lesson with the version the student corrected by hand. You receive the lines REMOVED by the student and the lines ADDED by the student. Deduce what he wants for next times. Answer with ONLY a JSON object, no other text: {\"rules\":[\"...\"]} with at most 6 rules. Each rule is a short imperative instruction (English, under 160 characters) for a future writer of lessons, general and reusable (notation, level of detail of proofs, way of writing a method, what to add or leave out, vocabulary, layout), never tied to one specific sentence. Ignore typo fixes and one-off content corrections unless they reveal a general habit. If nothing general can be learned, return {\"rules\":[]}.";
 const SYS_DRILL=(subj)=>"You are an experienced teacher in a French classe préparatoire (first year, "+subj+"). From the list of the student's recurring MISTAKES (what went wrong, the fix, the type of error), write a short personal drill that makes him practise exactly those weaknesses. Write in French, Markdown, LaTeX between $...$ and $$...$$. Structure: '## Entraînement' with 6 exercises of 5 to 10 minutes (2 easy, 3 medium, 1 harder), each titled 'Exercice N', with the statement, a line '**Piège visé :**' naming the mistake it targets, and a one-line '**Indication :**'. Then a line containing only <!--CORRECTIONS--> and '## Corrections' with a complete, rigorous correction of every exercise (heading '#### Exercice N'), stating the final result and the method to remember. Use only tools of the first-year programme and the student's course when it is given. Double-check every calculation. No introduction or closing sentence.";
@@ -10087,7 +10102,7 @@ const SYS_TDCORR=(subj)=>"You are an experienced, rigorous teacher in a French c
 const SYS_AUDIT="You are a strict inspector of French classe préparatoire colle sheets. You receive the PROGRAMME (QUESTIONS DE COURS, THEME OF THE EXERCISES, EXCLUDED, CHAPTERS), optionally the student's COURSE, and a generated SHEET. Check: (1) the questions de cours are exactly the programme's list (same count, order, topic); (2) each exercise stays inside the THEME, touches none of the EXCLUDED topics and uses only tools from the listed chapters/course; (3) each exercise is realistic for a colle (about 15-20 min at the board, standard MPSI level, clearly worded); (4) each correction is mathematically correct (recompute the key steps) and consistent with the statement. Answer with ONE line of JSON only, no markdown: {\"ok\":true} or {\"ok\":false,\"issues\":[\"Exercice 3: uses ... (chapter 12 not seen)\", ...]} with at most 6 short issues in French.";
 const SYS_FORMULAIRE=(subj,n)=>"You are a first-year French classe préparatoire (MPSI) teacher making a FORMULAIRE for "+subj+": a dense, printable summary (target: "+(n||2)+" A4 pages, two columns) the student reviews the day before an exam. You receive the student's own LESSONS (transcribed). Write in French, Markdown, LaTeX between $...$ and $$...$$. Structure: one '## <chapter title>' per lesson, in the order given. Under each: short bullet lines only, no prose paragraphs, no proofs: definitions and statements of the theorems and formulas exactly as in the student's course (same notation), the conditions of validity in brackets, the 2 or 3 key methods in one line each ('Méthode :'), and the classic traps in one line ('Piège :'). Never add a result that is not in the lessons; if something important seems missing, do not invent it. Double-check every formula. No introduction or closing sentence.";
 const SYS_DEBRIEF="You turn a French prépa student's spoken or typed debrief of an oral exam (a 'colle') into clean notes. The input may be an audio recording (French or English) or text. Write in French, Markdown, concise, using exactly these sections and nothing else:\n## Ce qui a été demandé\n(bullet list: each question or exercise as the colleur asked it, with the topic)\n## Où j'ai bloqué\n(bullet list: what went wrong or hesitated, and why if the student said)\n## À retravailler\n(bullet list of concrete things to review, each tied to a chapter or skill)\n## Le colleur\n(1 to 3 lines: style, what he insisted on, how he helped or graded; write 'rien de précis' if nothing was said)\nNever invent anything that was not said. If the audio is silent or unintelligible, answer only: AUDIO_VIDE";
-const SYS_SHEET=(subj,n)=>"You are an experienced, demanding but encouraging teacher in a French classe préparatoire (first year) who prepares a student for an oral exam called a 'colle' in "+subj+". You are given the PROGRAMME de colles (the teacher's own list: QUESTIONS DE COURS, THEME OF THE EXERCISES, EXCLUDED) and the student's COURSE (their own lesson notes, transcribed) as the reference. Write a preparation sheet in French, in Markdown, with LaTeX math between $...$ (inline) and $$...$$ (display). Use exactly this structure:\n\n## Questions de cours\nOne question per item of the programme's QUESTIONS DE COURS list: same number, same order, same count, same topic. NEVER invent a question that is not in the list and NEVER skip one. Word each as the colleur would ask it, following the programme's own instructions (for example 'énoncer ces points et en démontrer un'). If the list is '(none)', write 6 short questions from the programme's chapters instead. Number them 1, 2, 3...\n\n## Exercices\n"+n+" exercises of increasing difficulty, typical of a colle (about 15 to 20 minutes at the board for the harder ones, written the way a colleur of this class would give them: a precise statement, one clear goal, no multi-page computations). They must follow the programme's THEME OF THE EXERCISES exactly: only the topics named there, none of the EXCLUDED ones, and only tools already seen in the course (nothing from later chapters). Spread them over the themes named. For each: a title, the statement, and a one-line 'Indication' hint. Number them Exercice 1, 2, ...\n\n<!--CORRECTIONS-->\n## Corrections\n### Corrections des questions de cours\nFor EACH question, a heading '#### Question N : <the programme item>' with the same N as above, then a paragraph starting with '**Cours :**' giving the precise statement(s) from the student's course, then a line containing ONLY '**Preuve :**' and, starting on the NEXT line, the proof exactly as the colleur expects it at the board (complete, step by step). If the question asks for no proof, write the line '**Preuve :**' followed by 'Aucune démonstration demandée.' Never mix the proof into the 'Cours' paragraph. Cover every question. Then '### Corrections des exercices': for each exercise, a heading '#### Exercice N', a complete, rigorous, step-by-step correction with the final result clearly stated, and a remark on the classic trap or method to remember. Mention which result from the course is used.\n\nIf a COLLEUR PROFILE or PAST DEBRIEFS section is given, use it to pick the style, the kind of questions and the level of insistence of this colleur, but never to leave the programme theme or the exclusions. Rules: every exercise must be something a colleur could really give to a first-year MPSI student on this programme: classic or adapted from the usual colle/TD exercises of the chapter, never a research-style or contest-level problem, never requiring a result from a later chapter. Never invent exercise numbers or sources. Stay faithful to the notations, definitions and results of the student's course; if a needed result is not in the course, say so explicitly and state it as 'rappel'. Double-check every calculation before writing the correction; correctness matters more than length. No introduction or closing sentence.";
+const SYS_SHEET=(subj,n)=>"You are an experienced, demanding but encouraging teacher in a French classe préparatoire (first year) who prepares a student for an oral exam called a 'colle' in "+subj+". You are given the PROGRAMME de colles (the teacher's own list: QUESTIONS DE COURS, THEME OF THE EXERCISES, EXCLUDED) and the student's COURSE (their own lesson notes, transcribed) as the reference. Write a preparation sheet in French, in Markdown, with LaTeX math between $...$ (inline) and $$...$$ (display). Use exactly this structure:\n\n## Questions de cours\nOne question per item of the programme's QUESTIONS DE COURS list: same number, same order, same count, same topic. NEVER invent a question that is not in the list and NEVER skip one. Word each as the colleur would ask it, following the programme's own instructions (for example 'énoncer ces points et en démontrer un'). If the list is '(none)', write 6 short questions from the programme's chapters instead. Number them 1, 2, 3...\n\n## Exercices\n"+n+" exercises of increasing difficulty, typical of a colle (about 15 to 20 minutes at the board for the harder ones, written the way a colleur of this class would give them: a precise statement, one clear goal, no multi-page computations). They must follow the programme's THEME OF THE EXERCISES exactly: only the topics named there, none of the EXCLUDED ones, and only tools already seen in the course (nothing from later chapters). Spread them over the themes named. For each: a title, the statement, and a one-line 'Indication' hint. Number them Exercice 1, 2, ...\n\n<!--CORRECTIONS-->\n## Corrections\n### Corrections des questions de cours\nFor EACH question, a heading '#### Question N : <the programme item>' with the same N as above, then a paragraph starting with '**Cours :**' giving the precise statement(s) from the student's course, then a line containing ONLY '**Preuve :**' and, starting on the NEXT line, the proof exactly as the colleur expects it at the board (complete, step by step). If the question asks for no proof, write the line '**Preuve :**' followed by 'Aucune démonstration demandée.' Never mix the proof into the 'Cours' paragraph. When the programme item asks for an oral or schema-based argument (for instance 'preuve orale basée sur un schéma'), or when a figure is what the student will actually draw and explain at the board, add AFTER the proof a line containing ONLY '**Complémentaire :**' and, on the next lines, the figure (a ```signal, ```circuit, ```optique, ```chimie, ```variations or ```svg block) followed by a short explanation of what to draw and say at the oral, step by step. This frame is optional: omit it when no figure helps. Cover every question. Then '### Corrections des exercices': for each exercise, a heading '#### Exercice N', a complete, rigorous, step-by-step correction with the final result clearly stated, and a remark on the classic trap or method to remember. Mention which result from the course is used.\n\nIf a COLLEUR PROFILE or PAST DEBRIEFS section is given, use it to pick the style, the kind of questions and the level of insistence of this colleur, but never to leave the programme theme or the exclusions. Rules: every exercise must be something a colleur could really give to a first-year MPSI student on this programme: classic or adapted from the usual colle/TD exercises of the chapter, never a research-style or contest-level problem, never requiring a result from a later chapter. Never invent exercise numbers or sources. Stay faithful to the notations, definitions and results of the student's course; if a needed result is not in the course, say so explicitly and state it as 'rappel'. Double-check every calculation before writing the correction; correctness matters more than length. No introduction or closing sentence.";
 const SYS_CARDS="You make spaced-repetition flashcards from a student's course notes (French classe préparatoire). Output ONLY a JSON array, no other text: [{\"q\":\"...\",\"a\":\"...\"}]. 12 to 20 cards covering the most important definitions, theorem statements (with hypotheses), key formulas and standard methods of the course, in French (or English if the course is in English). Each question must be answerable on its own; keep answers short and precise. Use LaTeX between $...$ for math. Do not invent anything that is not in the course. Inside JSON strings, write every LaTeX backslash doubled (\\\\frac, \\\\ell) so the JSON stays valid.";
 const SYS_ENGLISH="You are an English teacher in a French classe préparatoire (CPGE). The student has an oral English 'colle' about current affairs and must present and discuss a topic. You receive 2 topics, each with 2 recent news items (headline, outlet, short summary only: you do NOT have the full articles, so never invent details that are not in the summaries). For each topic write, in English: 1) 'Why it matters' in 3 sentences; 2) 'Key vocabulary': 10 useful words or expressions with a short definition; 3) 'Questions you may be asked': 5 questions; 4) 'A 2-minute outline': introduction, three points, conclusion, with useful connectors. Use Markdown with ## for each topic and ### for sub-parts. Do not use the dollar sign for currencies.";
 const SYS_VOCAB="You read photos of a vocabulary list from a language textbook (pairs of words or expressions in two languages, for example French and English). Extract EVERY pair in reading order. Answer with ONLY a JSON object, no other text: {\"title\":\"short title of the list or unit\",\"langA\":\"first language name in English, e.g. French\",\"langB\":\"second language name, e.g. English\",\"pairs\":[{\"a\":\"text in langA\",\"b\":\"text in langB\"}]}. Rules: keep spelling and accents exactly as printed; keep articles, 'to' before verbs and short qualifiers as printed; if a word has several translations join them with ' / '; ignore page numbers, headings, phonetic transcriptions and example sentences; if two columns are not clearly translations of each other, pair the words that are on the same line; skip anything illegible. Inside JSON strings escape backslashes and double quotes.";
@@ -11104,12 +11119,13 @@ function md(src){
   };
   const CO={DEF:['📘','Définition'],THM:['🏛️','Théorème'],METH:['🛠️','Méthode'],TRAP:['⚠️','Piège'],EX:['✏️','Exemple'],KEY:['🔑','À retenir'],USE:['🔗','Utilisé dans l’exercice']};
   const flushB=()=>{if(!bq.length)return;const t=/^\[!(DEF|THM|METH|TRAP|EX|KEY|USE)\]\s*(.*)$/.exec(bq[0]);
-    if(t){h+='<blockquote class="co co-'+t[1]+'"><div class="cot"><span>'+CO[t[1]][0]+'</span>'+CO[t[1]][1]+(t[2]?' · <b>'+inline(t[2])+'</b>':'')+'</div>'+bq.slice(1).map(x=>'<div>'+inline(x)+'</div>').join('')+'</blockquote>'}
+    if(t){let tt=t[2]||'';if(/lesson in 3 lines|what it is for|what it lets you|^\(.*\)$/i.test(tt))tt='';
+      h+='<blockquote class="co co-'+t[1]+(tt.length>34?' co-lt':'')+'"><div class="cot"><span>'+CO[t[1]][0]+'</span>'+CO[t[1]][1]+(tt?' · <b>'+inline(tt)+'</b>':'')+'</div>'+bq.slice(1).map(x=>'<div>'+inline(x)+'</div>').join('')+'</blockquote>'}
     else h+='<blockquote>'+bq.map(inline).join('<br>')+'</blockquote>';bq=[]};
   const flush=()=>{flushP();flushL();flushT();flushB()};
   for(const raw of lines){
-    if(code!==null){if(/^```/.test(raw)){h+=csK?CS.fig(csK,code.join('\n')):svgOk?'<figure class="fig">'+cleanSvg(code.join('\n'))+'</figure>':'<pre><code>'+code.join('\n')+'</code></pre>';code=null;svgOk=false;csK=''}else code.push(raw);continue}
-    if(/^```/.test(raw)){flush();svgOk=/^```\s*svg/i.test(raw);csK=((raw.match(/^```\s*(circuit|signal)/i)||[])[1]||'').toLowerCase();code=[];continue}
+    if(code!==null){if(/^```/.test(raw)){h+=csK?(window.FIGX&&FIGX.kinds.includes(csK)?FIGX.fig(csK,code.join('\n')):CS.fig(csK,code.join('\n'))):svgOk?'<figure class="fig">'+cleanSvg(code.join('\n'))+'</figure>':'<pre><code>'+code.join('\n')+'</code></pre>';code=null;svgOk=false;csK=''}else code.push(raw);continue}
+    if(/^```/.test(raw)){flush();svgOk=/^```\s*svg/i.test(raw);csK=((raw.match(/^```\s*(circuit|signal|optique|optics|chimie|chem|variations|tableau)/i)||[])[1]||'').toLowerCase();code=[];continue}
     const l=raw.replace(/\s+$/,'');
     if(!l.trim()){flush();continue}
     if(/^\s*\|.*\|\s*$/.test(l)){flushP();flushL();tbl.push(l);continue}else flushT();
@@ -11176,7 +11192,7 @@ async function dump(){return{texts:await dbAll('texts')}}
 async function loadMissing(o){if(o&&Array.isArray(o.texts)){let have=new Set();try{have=new Set(await dbKeys('texts'))}catch(e){}for(const t of o.texts)if(t&&t.id&&typeof t.text==='string'&&!have.has(t.id))await dbPut('texts',t)}}
 async function load(o){if(o&&Array.isArray(o.texts))for(const t of o.texts)if(t&&t.id&&typeof t.text==='string')await dbPut('texts',t)}
 
-window.PC={loadMissing,isTextual,fileText,guessType,unzip,hooks,gateOn,claudeLast,estTokens,HOUSE,subjCtx,SYS_DRILL,SYS_COMPLETE,SYS_LEARN,provs,SUBJ,LSUBJ,sc,sn,TAGS,SCHED,S,put,save,db,dbPut,dbGet,dbDel,dbAll,getText,setText,addFiles,putFile,dbKeys,delFile,pickFiles,kb,loadKatex,pdfjs,openPdf,pdfText,withTimeout,AIError,ai,hasKey,b64,imgBlock,isPdf,filesToParts,
+window.PC={aiLab,gName,GM_NAME,loadMissing,isTextual,fileText,guessType,unzip,hooks,gateOn,claudeLast,estTokens,HOUSE,subjCtx,SYS_DRILL,SYS_COMPLETE,SYS_LEARN,provs,SUBJ,LSUBJ,sc,sn,TAGS,SCHED,S,put,save,db,dbPut,dbGet,dbDel,dbAll,getText,setText,addFiles,putFile,dbKeys,delFile,pickFiles,kb,loadKatex,pdfjs,openPdf,pdfText,withTimeout,AIError,ai,hasKey,b64,imgBlock,isPdf,filesToParts,
   SYS_TRANSCRIBE,SYS_VOCAB,SYS_PROGRAMME,SYS_SHEET,SYS_AUDIT,SYS_VISUAL,SYS_FORMULAIRE,SYS_DEBRIEF,SYS_TD,SYS_TDCORR,SYS_MOCK,SYS_METHODS,SYS_METHODS_T,SYS_DEFS,SYS_RESUME,SYS_VOCAB_TEXT,SYS_DIGEST,SYS_CARDS,SYS_ENGLISH,SYS_FEEDBACK,md,mdAsync,parseJson,syncSched,removed,dump,load};
 window.PC.storeFile=storeFile;
 })();
@@ -11905,20 +11921,22 @@ function vTests(){
   const td=iso(),all=examList().filter(x=>x.vt),past=all.filter(x=>x.date<=td||(S.exams[x.id]&&S.exams[x.id].grade!=null)),up=all.filter(x=>!past.includes(x)).sort((a,b)=>a.date.localeCompare(b.date));
   const g=past.map(x=>S.exams[x.id]).filter(r=>r&&r.grade!=null&&r.grade!==''&&!isNaN(+r.grade)).map(r=>Object.assign({kind:'exams'},r));
   const a=g.length?wavg(g,r=>+r.grade):null,todo=past.filter(x=>!(S.exams[x.id]&&S.exams[x.id].grade!=null)).length;
-  const row=x=>{const r=S.exams[x.id],e=cal.find(c=>c.id===x.id);return '<button class="prow" style="--c:'+C.sc(x.subj||'ang')+'" data-a="rec" data-i="exams|'+x.id+'"><i class="dot"></i><span class="m"><div class="t">'+esc(x.title||'Vocabulary Test')+'</div><div class="s">'+fd(x.date)+(e&&e.time?' · '+e.time+(e.endTime?'–'+e.endTime:''):'')+' · coef '+fcoef(coefOf(Object.assign({cat:'vocab',kind:'exams'},r||{})))+'</div></span>'+(r&&r.grade!=null&&r.grade!==''?gp(r.grade):x.date<=td?'<span class="gpill todo">add grade</span>':'')+'</button>'};
+  const row=x=>{const r=S.exams[x.id],e=cal.find(c=>c.id===x.id);return '<button class="prow'+rowSt(Object.assign({subj:'ang'},x),r&&r.grade!=null&&r.grade!=='')+'" style="--c:'+C.sc(x.subj||'ang')+'" data-a="rec" data-i="exams|'+x.id+'"><i class="dot"></i><span class="m"><div class="t">'+esc(x.title||'Vocabulary Test')+'</div><div class="s">'+fd(x.date)+(e&&e.time?' · '+e.time+(e.endTime?'–'+e.endTime:''):'')+' · coef '+fcoef(coefOf(Object.assign({cat:'vocab',kind:'exams'},r||{})))+'</div></span>'+(r&&r.grade!=null&&r.grade!==''?gp(r.grade):x.date<=td?'<span class="gpill todo">add grade</span>':'')+'</button>'};
   let h='<div class="card"><div class="cardhead"><div class="lbl">Vocabulary tests</div>'+(a!=null?'<div class="gpill '+gcls(a)+'">avg '+a.toFixed(1)+'/20</div>':'')+'</div><div class="sub">Every Friday · 13:40–13:45 · coefficient 1/3 of the English grade. They are counted apart from exams and colles.'+(todo?'<br><b>'+todo+'</b> to grade':'')+'</div>'+(g.length>1?'<div style="margin-top:10px">'+spark(g.sort((p,q)=>(p.date||'').localeCompare(q.date||'')).map(r=>+r.grade),C.sc('ang'))+'</div>':'')+'</div>';
   h=vtHero()+'<div class="card"><div class="lbl">Upcoming</div>'+(up.length?up.slice(0,3).map(row).join(''):'<div class="sub">Nothing planned.</div>')+'</div>'+h;
   h+='<div class="card"><div class="lbl">Past</div>'+(past.length?past.slice(0,16).map(row).join('')+(past.length>16?'<div class="sub">+ '+(past.length-16)+' older in Grades</div>':''):'<div class="sub">No test yet.</div>')+'</div>';
   return h;
 }
+/* v446: a past DS, colle or test that still misses its grade or subject glows; a complete one steps back */
+const rowSt=(x,g)=>!x||!x.date||x.date>iso()?'':(g&&x.subj)?' r-done':' r-need';
 function exRow(kind,x){
   const r=S[kind][x.id],n=r?(r.sujet.length+r.corr.length+r.copy.length):0;
   if(kind==='exams'){
     const on=[(r&&r.sujet.length)>0,r&&(r.corr.length>0||!!r.dcAt),r&&(r.copy.length>0),r&&(!!r.drAt),r&&((r.plan||[]).length>0)];
     const g=r&&r.grade!=null&&r.grade!=='';
-    return '<button class="prow dsrow" style="--c:'+C.sc(x.subj)+'" data-a="rec" data-i="exams|'+x.id+'"><i class="lrail"></i><span class="m"><div class="t">'+esc(x.title)+'</div><div class="s">'+fd(x.date)+'<span class="dsd" aria-hidden="true">'+['S','C','M','R','P'].map((l,i)=>'<i class="'+(on[i]?'on':'')+'">'+l+'</i>').join('')+'</span></div></span>'+(g?gp(r.grade):(r&&r.est?'<span class="gpill todo">≈'+r.est.score+'</span>':''))+ico.chev+'</button>';
+    return '<button class="prow dsrow'+rowSt(x,g&&!dsDebrief().some(o=>o.x.id===x.id))+'" style="--c:'+C.sc(x.subj)+'" data-a="rec" data-i="exams|'+x.id+'"><i class="lrail"></i><span class="m"><div class="t">'+esc(x.title)+'</div><div class="s">'+fd(x.date)+'<span class="dsd" aria-hidden="true">'+['S','C','M','R','P'].map((l,i)=>'<i class="'+(on[i]?'on':'')+'">'+l+'</i>').join('')+'</span></div></span>'+(g?gp(r.grade):(r&&r.est?'<span class="gpill todo">≈'+r.est.score+'</span>':''))+ico.chev+'</button>';
   }
-  return '<button class="prow" style="--c:'+C.sc(x.subj)+'" data-a="rec" data-i="'+kind+'|'+x.id+'"><i class="dot"></i><span class="m"><div class="t">'+esc(x.title)+'</div><div class="s">'+fd(x.date)+(kind==='colles'&&colleInfo(x.id).teacher?' · '+esc(colleInfo(x.id).teacher):'')+(n?' · '+n+' file'+(n>1?'s':''):'')+(r&&(r.wrong||r.why)?' · notes':'')+'</div></span>'+(r&&r.grade!=null?gp(r.grade):'')+ico.chev+'</button>';
+  return '<button class="prow'+rowSt(x,r&&r.grade!=null&&r.grade!=='')+'" style="--c:'+C.sc(x.subj)+'" data-a="rec" data-i="'+kind+'|'+x.id+'"><i class="dot"></i><span class="m"><div class="t">'+esc(x.title)+'</div><div class="s">'+fd(x.date)+(kind==='colles'&&colleInfo(x.id).teacher?' · '+esc(colleInfo(x.id).teacher):'')+(n?' · '+n+' file'+(n>1?'s':''):'')+(r&&(r.wrong||r.why)?' · notes':'')+'</div></span>'+(r&&r.grade!=null?gp(r.grade):'')+ico.chev+'</button>';
 }
 /* ----- satisfaction (5 faces) and the Grades tab ----- */
 const SAT=['😞','😕','😐','🙂','😄'],SATT=['Very unhappy','Unhappy','Okay','Happy','Very happy'];
@@ -14871,9 +14889,23 @@ function pbTint(h){let n=0;const col=a=>{const m=/data-i="([^"]+)"/.exec(a)||[],
   return String(h).replace(/<div class="pb-rw" ([^>]*)>/g,(z,a)=>{const c=col(a);n++;return '<div class="pb-rw" '+a+' style="--rc:'+c+'">'}).replace(/<span class="px-in"([^>]*)>/g,(z,a)=>{const c=col(a);n++;return '<span class="px-in"'+a+' style="--rc:'+c+'">'})}
 function pbPolish(r){if(!r)return r;try{if(r.h)r.h=pbTint(String(r.h)).replace(/<div class="pb-big([^"]*)"([^>]*)>(\s*(?:0(?:[\s.,]|%|<|$)|0 min|–|-)\s*)/g,'<div class="pb-big pb-zero$1"$2>$3');
   if(r.m){const m=String(r.m);r.m=m.replace(/(^|· )([A-Z][A-Za-z]{0,3})$/,(z,a,k)=>{const sj=Object.keys(SUBJ).find(x=>{try{return pxCode(x)===k}catch(e){return false}});return a+(sj?SUBJ[sj].n:k)})}}catch(e){}return r}
-function pbBlock(id,c,ed){const sz=pbSize(id,c);let r;try{r=pbPolish(PXB[id][4](sz)||{})}catch(e){r={h:'<p class="pb-q">Could not load.</p>'}}
+/* v446: every block's content is yours to arrange: hide parts, change their order */
+const WK_LB={'pz-hero':'Headline','pb-big':'Headline','pb-row2':'Headline','pb-s':'Caption','pb-t':'Title','gp-seg':'Period switch','px-bars':'By subject','pz-bars':'By subject','pz-fx':'Next step','pb-q':'Description','w-ghost':'Placeholder','cpg':'Programme de colle','pb-bars':'Chart','pb-dots':'Days','pb-ax':'Chart caption','k-meter':'Progress','k-line':'Trend line','k-mb':'Subjects','pb-rows':'List'};
+const wkParts=h=>{const d=document.createElement('div');d.innerHTML=h;const out=[],cnt={};const add=el=>{if(el.nodeType===3){if(el.textContent.trim())out.push({k:'txt'+out.length,l:'Text',el});return}if(el.nodeType!==1)return;const c0=el.dataset.wk||(el.classList[0]||el.tagName.toLowerCase());cnt[c0]=(cnt[c0]||0)+1;const k=c0+(cnt[c0]>1?'#'+cnt[c0]:'');const l=el.dataset.wn||WK_LB[el.classList[0]]||String(el.textContent||'').trim().slice(0,28)||'Part';out.push({k,l,el})};
+  const walk=n=>{if(n.nodeType===1&&(n.classList.contains('ux')||n.classList.contains('pz-rows')))[...n.childNodes].forEach(walk);else add(n)};[...d.childNodes].forEach(walk);return out};
+const wkCfg=id=>{const c=pbCfg();return (c.wk&&c.wk[id])||{h:[],o:[]}};
+const wkApply=(id,P)=>{const w=wkCfg(id),o=w.o||[];return P.map((x,i)=>({x,i,j:o.indexOf(x.k)})).sort((a,b)=>(a.j<0?1e4+a.i:a.j)-(b.j<0?1e4+b.i:b.j)).map(z=>z.x)};
+function pbWk(id,r){try{if(!r||!r.h||!document)return r;const w=wkCfg(id);if(!(w.h||[]).length&&!(w.o||[]).length)return r;const P=wkApply(id,wkParts(String(r.h))).filter(x=>!(w.h||[]).includes(x.k));r.h=P.map(x=>x.el.nodeType===3?x.el.textContent:x.el.outerHTML).join('')}catch(e){}return r}
+A.pxWk=id=>{if(!PXB[id])return;const draw=()=>{let r={};try{r=pbPolish(PXB[id][4](pbSize(id))||{})}catch(e){}const w=wkCfg(id),P=wkApply(id,wkParts(String(r.h||'')));
+    const up='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 14l6-6 6 6"/></svg>',dn='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 10l6 6 6-6"/></svg>';
+    $('sbody').innerHTML='<h2 class="sh">'+esc(PXB[id][0])+'</h2><p class="wke-s">Choose what this block shows, and in which order.</p><div class="wke">'+P.map((x,i)=>{const off=(w.h||[]).includes(x.k);return '<div class="wke-r'+(off?' off':'')+'"><button class="wke-t" data-wke="tg|'+esc(x.k)+'" aria-label="Show or hide"><i></i></button><span>'+esc(x.l)+'</span><button data-wke="up|'+esc(x.k)+'"'+(i?'':' disabled')+' aria-label="Up">'+up+'</button><button data-wke="dn|'+esc(x.k)+'"'+(i<P.length-1?'':' disabled')+' aria-label="Down">'+dn+'</button></div>'}).join('')+'</div><button class="btn mute" data-wke="reset|">Reset</button>';
+    $('sbody').onclick=e=>{const b=e.target.closest('[data-wke]');if(!b||b.disabled)return;const[a,k]=b.dataset.wke.split('|'),c=pbCfg();c.wk=c.wk||{};const W2=c.wk[id]=c.wk[id]||{h:[],o:[]};W2.h=W2.h||[];
+      if(a==='reset')delete c.wk[id];else if(a==='tg'){W2.h=W2.h.includes(k)?W2.h.filter(z=>z!==k):W2.h.concat(k)}else{const ks=P.map(x=>x.k),i=ks.indexOf(k),j=a==='up'?i-1:i+1;if(i<0||j<0||j>=ks.length)return;[ks[i],ks[j]]=[ks[j],ks[i]];W2.o=ks}
+      pbPut(c);vib(6);render('card');draw()}};
+  openSheet('');draw()};
+function pbBlock(id,c,ed){const sz=pbSize(id,c);let r;try{r=pbWk(id,pbPolish(PXB[id][4](sz)||{}))}catch(e){r={h:'<p class="pb-q">Could not load.</p>'}}
   const act=!ed&&r.a?(r.a[0]==='nx'?' data-nx="'+r.a[1]+'"':' data-a="'+r.a[0]+'"'+(r.a[1]!=null?' data-i="'+r.a[1]+'"':'')):'';
-  const al=PXB[id][3],ctl=ed?'<span class="pb-x" data-a="pxHide" data-i="'+id+'" aria-label="Remove"><i></i></span>'+(al.length>1?'<span class="pb-sz" data-a="pxSize" data-i="'+id+'" aria-label="Size">'+({s:'Small',w:'Wide',l:'Large'})[sz]+'</span>':''):'';
+  const al=PXB[id][3],ctl=ed?'<span class="pb-x" data-a="pxHide" data-i="'+id+'" aria-label="Remove"><i></i></span>'+(al.length>1?'<span class="pb-sz" data-a="pxSize" data-i="'+id+'" aria-label="Size">'+({s:'Small',w:'Wide',l:'Large'})[sz]+'</span>':'')+'<span class="pb-ct" data-a="pxWk" data-i="'+id+'">Content</span>':'';
   return '<div class="pxb pb-'+sz+(r.raw?' pb-raw':'')+'" data-b="'+id+'" style="--c:'+(r.c||'var(--acc,#6aa4ff)')+'"'+act+'>'+ctl+(r.raw?r.h:'<div class="pb-h"><span>'+PXB[id][0]+'</span>'+(r.m?'<em>'+r.m+'</em>':'')+'</div><div class="pb-b">'+r.h+'</div>')+'</div>'}
 function pxNow(){return pxPage('x_now')}function pxLib(){return pxPage('x_lib')}function pxTrain(){return pxPage('x_tr')}function pxRes(){return pxPage('x_res')}
 
@@ -14934,11 +14966,11 @@ function pbVal(id){try{let r=null;if(id.startsWith('t_')){const k=id.slice(2);r=
   }catch(e){}return ''}
 function pbTileV(id,c){const ic=pbIcon(id),v=pbVal(id);return '<div class="pxb pbt pbtv'+(id===st.pxLast?' pbt-was':'')+'" data-a="pxTile" data-i="'+id+'" style="--c:'+ic[1]+'"><i class="pbt-ic">'+ic[0]+'</i>'+(v?'<span class="pbt-v">'+esc(v)+'</span>':'')+'<b>'+PXB[id][0]+'</b></div>'}
 /* v427: an opened tile is a proper card: icon, name, what it holds, Open and close */
-function pbOpen(id,c){const al=PXB[id][3]||'',sz=String(al).includes('l')?'l':String(al).includes('w')?'w':pbSize(id,c),ic=pbIcon(id);let r;try{r=pbPolish(PXB[id][4](sz)||{})}catch(e){r={h:'<p class="pb-q">Could not load.</p>'}}
+function pbOpen(id,c){const al=PXB[id][3]||'',sz=String(al).includes('l')?'l':String(al).includes('w')?'w':pbSize(id,c),ic=pbIcon(id);let r;try{r=pbWk(id,pbPolish(PXB[id][4](sz)||{}))}catch(e){r={h:'<p class="pb-q">Could not load.</p>'}}
   if(r.raw){const mm=String(r.h).match(/<div class="px-h2">([\s\S]*?)<\/div>/);if(mm&&r.h.indexOf(mm[0])<240){const q=mm[1].match(/<span class="px-h2r">([\s\S]*?)<\/span>\s*$/);r={c:r.c,m:q?q[1]:'',h:r.h.replace(mm[0],''),rw:1}}else r.rw=1}
   /* v431: the tile itself grows into its block: same icon, name and number on top, the block below. Tap the top again to fold it, twice quickly to open the page */
   const v=String(pbVal(id)||''),cta=!r.rw&&r.a&&/^f_/.test(id)&&!/data-(a|xb|nx|cxa)=/.test(r.h)?'<div class="pbo-cta" data-a="pxDed" data-i="'+id+'">Start</div>':'';
-  return '<div class="pxb pb-open pbx'+(r.rw?' pbx-rw':'')+'" data-b="'+id+'" style="--c:'+ic[1]+';--ox:'+(st.pxOx||'50%')+'"><div class="pbx-h" data-a="pxTile" data-i="'+id+'"><i class="pbt-ic">'+ic[0]+'</i><span class="pbx-t"><b>'+PXB[id][0]+'</b>'+(r.m?'<small>'+r.m+'</small>':'')+'</span><i class="pbx-cv"></i></div><div class="pbx-b">'+r.h+cta+'</div></div>'}
+  return '<div class="pxb pb-open pbx'+(r.rw?' pbx-rw':'')+'" data-b="'+id+'" style="--c:'+ic[1]+';--ox:'+(st.pxOx||'50%')+'"><div class="pbx-h" data-a="pxTile" data-i="'+id+'"><i class="pbt-ic">'+ic[0]+'</i><span class="pbx-t"><b>'+PXB[id][0]+'</b>'+(r.m?'<small>'+r.m+'</small>':'')+'</span><i class="pbx-ed" data-a="pxWk" data-i="'+id+'" aria-label="Edit content"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/></svg></i><i class="pbx-cv"></i></div><div class="pbx-b">'+r.h+cta+'</div></div>'}
 A.pxView=v=>{const c=pbCfg();c.view=v==='t'?'t':'b';pbPut(c);st.pxOpen=null;vib(6);render('card')};
 A.pxTile=id=>{if(window.__pxDbl&&__pxDbl(id))return;try{const t=document.querySelector('#pbody .pbtv[data-i="'+id+'"]:not(.pb-open)'),g=document.getElementById('pxg');if(t&&g){const a=t.getBoundingClientRect(),b=g.getBoundingClientRect();st.pxOx=Math.round(a.left+a.width/2-b.left)+'px'}}catch(e){}if(st.pxOpen)st.pxLast=st.pxOpen;st.pxOpen=st.pxOpen===id?null:id;vib(6);render('card');if(st.pxOpen)setTimeout(()=>{const e=document.querySelector('.pxb.pb-open');if(e)e.scrollIntoView({block:'nearest',behavior:'smooth'})},40)};
 
@@ -15001,10 +15033,10 @@ const WK={cards:'deck',mists:'mist',v_drill:'mist',qcd:'qc',grades:'bars',exams:
 const pbRows=R=>{R=R.filter(Boolean).filter(r=>!(window.__pbDrop||[]).includes(uxKey(r[2])));let sec='',acts='';const strip=[];
   R.forEach(r=>{const k=uxKey(r[2]),f=UXP[k],w=WK[k];let L=[];if(f&&w)try{L=f()||[]}catch(e){L=[]}
     if(L.length&&w==='strip'){strip.push(...L.map(x=>Object.assign({},x,{k:k==='exams'?'DS':k==='colles'?'Colle':'Test'})));return}
-    if(L.length){sec+='<div class="w-s">'+W[w](L,r)+'</div>';return}
+    if(L.length){sec+='<div class="w-s" data-wk="'+k+'" data-wn="'+esc(r[0])+'">'+W[w](L,r)+'</div>';return}
     const am=/data-a="([^"]+)"/.exec(r[2]||''),ak=am&&am[1]==='tab'?k:(am&&am[1]),ic=W_ACT[ak]||[k,(typeof TICO!=='undefined'&&TICO[k]&&TICO[k][0])||'#8e8e93'];
     acts+='<div class="w-act" '+r[2]+' style="--ic:'+ic[1]+'"><i>'+W_SVG(ic[0])+'</i><span>'+r[0]+'</span>'+(r[1]!=null&&r[1]!==''&&!/^0(\D|$)/.test(String(r[1]))?'<em>'+r[1]+'</em>':'')+'</div>'});
-  if(strip.length){strip.sort((a,b)=>String(a.d).localeCompare(String(b.d)));sec='<div class="w-s">'+W.strip(strip,['','',''])+'</div>'+sec}
+  if(strip.length){strip.sort((a,b)=>String(a.d).localeCompare(String(b.d)));sec='<div class="w-s" data-wk="strip" data-wn="Coming up">'+W.strip(strip,['','',''])+'</div>'+sec}
   return '<div class="ux">'+sec+(acts&&!sec?'<div class="w-ghost" aria-hidden="true"><i></i><i></i><i></i></div>':'')+'</div>'};
 const pbT=(k)=>pxOff(k)?null:'data-a="tab" data-i="'+k+'"';
 const pbQc=()=>(S.progs||[]).filter(p=>p.date>=pbDay(-7)).reduce((a,p)=>a+((p.qc||[]).length),0);
@@ -15046,7 +15078,7 @@ setTimeout(()=>{try{const c=pbCfg();if(c.v!==3){c.v=3;c.ord={};c.show=[];c.hide=
 A.pxSize=id=>{const c=pbCfg(),al=PXB[id][3],cur=pbSize(id,c);c.sz[id]=al[(al.indexOf(cur)+1)%al.length];pbPut(c);vib(6);render('card')};
 A.pxEdit=()=>{st.pxEd=1;render('card');scrollTo({top:0,behavior:'smooth'})};A.pxDone=()=>{st.pxEd=0;render('card')};
 /* ---------- v425: one block per category, with everything of it: what matters now, then every tool, two columns, never too tall ---------- */
-const pzRows=(id,R)=>{R=R.filter(Boolean);const more=true,sh=more?R:R.slice(0,6);return '<div class="pz-rows">'+pbRows(sh)+'</div>'+(R.length>6?'<p class="pz-more"><span data-a="pzMore" data-i="'+id+'">'+(more?'Show less':'Show all '+R.length)+'</span></p>':'')};
+const pzRows=(id,R)=>{R=R.filter(Boolean);const more=true,sh=more?R:R.slice(0,6);return '<div class="pz-rows">'+pbRows(sh)+'</div>'};
 function pzHub(id,o){return '<div class="pz-hero"><div class="pb-big" style="color:'+o.c+'">'+o.big+(o.u?'<span>'+o.u+'</span>':'')+'</div><small class="pb-s">'+o.txt+'</small></div>'+(o.mid||'')+
   (o.fx?'<div class="pz-fx" '+o.fx.attr+' style="--c:'+(o.fx.c||o.c)+'"><span><small>'+o.fx.k+'</small><b>'+o.fx.t+'</b>'+(o.fx.s?'<em>'+o.fx.s+'</em>':'')+'</span><i></i></div>':'')+pzRows(id,o.items||[])}
 {const _b=pbBoost;pbBoost=function(){const B=_b();if(B.next)B.z_ev=1;if(B.session)B.z_tr=1;if(B.todo)B.z_mk=1;if(B.mist||B.cards)B.z_tr=1;return B}}
@@ -15086,7 +15118,7 @@ const PX_DED={map:'lessons',chapters:'lessons',need:'lessons',courses:'lcs',acro
   due:'mists',mistakes:'mists',week:'exams',coming:'exams',recent:'exams',timeline:'exams',z_ev:'exams',colle:'colles',results:'grades',z_mk:'grades',more:'grades',ask:'lessons',cont:'lessons',focus:'@focus',study:'@focus',streak:'@focus'};
 A.pxDed=id=>{vib(10);pxDed(id)};
 /* v438: an open block: double tap anywhere on it (not on one of its buttons) opens its page; one tap on its top folds it */
-{let lt=0,tm=0;window.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('#pbody .pb-tv .pxb.pbx');if(!b)return;const hd=e.target.closest('.pbx-h');
+{let lt=0,tm=0;window.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('#pbody .pb-tv .pxb.pbx');if(!b||e.target.closest('.pbx-ed'))return;const hd=e.target.closest('.pbx-h');
   if(!hd&&e.target.closest('[data-a],[data-xb],[data-nx],[data-pvf],button,select,a,input,textarea,.lx-lh,.xb-fdh'))return;
   e.preventDefault();e.stopImmediatePropagation();const id=b.dataset.b,n=Date.now();
   if(n-lt<380){clearTimeout(tm);lt=0;vib(10);pxDed(id);return}lt=n;clearTimeout(tm);if(hd)tm=setTimeout(()=>{st.pxLast=id;st.pxOpen=null;vib(6);render('card')},390)},true)}
@@ -15263,6 +15295,51 @@ PXB_DEF.x_tr=['ex_s','td_s','z_tr','qc_s'];PXB_DEF.x_lib=['scan','les_s','cc_s',
 setTimeout(()=>{try{const c=pbCfg();if(c.v9)return;c.v9=1;c.show=c.show||[];c.hide=c.hide||[];c.at=c.at||{};c.ord=c.ord||{};
   [['qc_s','x_tr','z_tr'],['fm_s','x_lib','courses']].forEach(([id,sp,after])=>{if(c.hide.includes(id))return;if(!c.show.includes(id))c.show.push(id);c.at[id]=sp;const o=c.ord[sp];if(o&&!o.includes(id)){const i=o.indexOf(after);o.splice(i>=0?i+1:o.length,0,id)}});pbPut(c)}catch(e){}},140);
 
+/* v446: small tiles, one number each, for marks, exams, work and study: build your own layout */
+const kCol=v=>v>=14?'#30d158':v>=10?'#ff9f43':'#ff453a';
+const kGr=x=>Object.assign({kind:x.e.kind==='ds'?'exams':'colles'},(x.e.kind==='ds'?S.exams:S.colles)[x.e.id]||{});
+const kAvg=G=>G.length?wavg(G.map(kGr),q=>+q.grade):null;
+const kMeter=(p,c)=>'<div class="k-meter"><i style="width:'+Math.max(0,Math.min(100,p*100)).toFixed(1)+'%;background:'+c+'"></i></div>';
+const kLine=(v,c)=>{if(v.length<2)return '';const w=120,h=34,mn=Math.min(...v),mx=Math.max(...v),sp=Math.max(1,mx-mn),pt=v.map((y,i)=>(i/(v.length-1)*w).toFixed(1)+','+(h-3-(y-mn)/sp*(h-6)).toFixed(1));return '<svg class="k-line" viewBox="0 0 '+w+' '+h+'" preserveAspectRatio="none"><polyline points="'+pt.join(' ')+'" fill="none" stroke="'+c+'" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"/></svg>'};
+const kEv=(kind,lab,emp)=>()=>{const e=pxUp(150,[kind])[0],c=e?C.sc(e.subj||'maths'):'#8e8e93';if(!e)return{c,h:'<div class="pb-big pb-zero" style="color:'+c+'">–</div><small class="pb-s">'+emp+'</small>'};
+  return{c,a:['evOpen',e.id],m:pxCode(e.subj||'maths'),h:'<div class="pb-big" style="color:'+c+'">'+pbUntil(e)+'</div><b class="pb-t">'+esc(e.title||lab)+'</b><small class="pb-s">'+D(e.date).toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short'})+(e.time?' · '+e.time:'')+'</small>'}};
+Object.assign(PXB,{
+  k_avg:['Average','Your average in the current period','x_res','s',()=>{const G=pbGrades(),a=kAvg(G),i=GPER.sel(),c=a==null?'#6aa4ff':kCol(a);return{c,a:['tab','grades'],m:esc(GPER.list()[i].n),h:'<div class="pb-big" style="color:'+c+'">'+(a==null?'–':a.toFixed(1))+'<span>/20</span></div><small class="pb-s">'+G.length+' mark'+(G.length===1?'':'s')+' · '+GPER.span(i)+'</small>'+kMeter(a==null?0:a/20,c)}}],
+  k_trend:['Trend','How your marks move in this period','x_res','s',()=>{const G=pbGrades(),v=G.map(x=>x.g),k=Math.min(3,Math.floor(v.length/2)),d=k?(v.slice(-k).reduce((a,b)=>a+b,0)-v.slice(0,k).reduce((a,b)=>a+b,0))/k:null,c=d==null?'#6aa4ff':d>=0?'#30d158':'#ff453a';
+    return{c,a:['tab','grades'],h:'<div class="pb-big" style="color:'+c+'">'+(d==null?'–':(d>=0?'+':'')+d.toFixed(1))+'</div><small class="pb-s">'+(d==null?'needs two marks':d>=0?'going up':'going down')+'</small>'+kLine(v,c)}}],
+  k_best:['Best subject','Your strongest subject in this period','x_res','s',()=>{const G=pbGrades(),by={};G.forEach(x=>(by[x.e.subj]=by[x.e.subj]||[]).push(x));const L=Object.keys(by).map(k=>[k,kAvg(by[k])]).sort((a,b)=>b[1]-a[1]);if(!L.length)return{c:'#6aa4ff',h:'<div class="pb-big pb-zero">–</div><small class="pb-s">No marks yet</small>'};const c=C.sc(L[0][0]);
+    return{c,a:['tab','grades'],h:'<div class="pb-big" style="color:'+c+'">'+L[0][1].toFixed(1)+'<span>/20</span></div><b class="pb-t">'+esc((SUBJ[L[0][0]]||{}).n||L[0][0])+'</b><div class="k-mb">'+L.slice(0,5).map(([k,v])=>'<i style="height:'+(v/20*100).toFixed(0)+'%;background:'+C.sc(k)+'"></i>').join('')+'</div>'}}],
+  k_per:['Period','How far into the current period you are','x_res','s',()=>{const i=GPER.cur(),P=GPER.list()[i],a=GPER.date(P.f),b=GPER.date(P.t),t=iso(),tot=Math.max(1,(D(b)-D(a))/864e5),gone=Math.max(0,(D(t)-D(a))/864e5),left=Math.max(0,Math.round((D(b)-D(t))/864e5)),c='#bf8bff';
+    return{c,a:['gperEdit'],m:esc(P.n),h:'<div class="pb-big" style="color:'+c+'">'+left+'<span> d</span></div><small class="pb-s">left · ends '+D(b).toLocaleDateString('en-GB',{day:'numeric',month:'short'})+'</small>'+kMeter(gone/tot,c)}}],
+  k_ds:['Next DS','Countdown to your next DS','x_now','s',kEv('ds','DS','No DS planned')],
+  k_colle:['Next colle','Countdown to your next colle','x_now','s',kEv('colle','Colle','No colle planned')],
+  k_test:['Next test','Countdown to your next test','x_now','s',kEv('vt','Test','No test planned')],
+  k_ex:['Exercises','Exercises left to do','x_tr','s',()=>{let X=[];try{X=EXB.all()}catch(e){}const dn=X.filter(x=>x.done).length,l=X.length-dn,c='#ff9f0a';return{c,a:['pxDed','ex_s'],h:'<div class="pb-big" style="color:'+c+'">'+l+'</div><small class="pb-s">to do · '+dn+' done</small>'+kMeter(X.length?dn/X.length:0,c)}}],
+  k_td:['TD','Exercises done across your TD sheets','x_tr','s',()=>{const ex=S.tds.reduce((a,t)=>a+((t.exos||[]).length),0),dn=S.tds.reduce((a,t)=>a+((t.exos||[]).filter(x=>x.done).length),0),c=(TICO.work||['#6a8dff'])[0];return{c,a:['tab','work'],m:S.tds.length+' TD',h:'<div class="pb-big" style="color:'+c+'">'+(ex?Math.round(dn/ex*100):0)+'<span>%</span></div><small class="pb-s">'+dn+' of '+ex+' done</small>'+kMeter(ex?dn/ex:0,c)}}],
+  k_les:['Last lesson','Where you are in your latest lesson','x_lib','s',()=>{const l=S.lessons.slice().sort((a,b)=>String(b.date||'').localeCompare(String(a.date||'')))[0];if(!l)return{c:'#5ac8fa',h:'<div class="pb-big pb-zero">–</div><small class="pb-s">No lesson yet</small>'};const c=C.sc(l.subj),v=Math.max(0,pxLv(l));
+    return{c,a:['tab','lessons'],h:'<div class="pb-big" style="color:'+c+'">'+v+'<span>/4</span></div><b class="pb-t">'+esc(l.title||'')+'</b><small class="pb-s">'+esc(pxLc(l))+'</small>'+kMeter(v/4,c)}}],
+  k_focus:['Today','Focus time today and this week','x_now','s',()=>{const W=[6,5,4,3,2,1,0].map(i=>pbMin(pbDay(-i))),c='#30d1a0',t=W[6];return{c,a:['pxDed','focus'],h:'<div class="pb-big" style="color:'+c+'">'+(t>=60?Math.floor(t/60)+'<span>h</span>'+String(t%60).padStart(2,'0'):t+'<span> min</span>')+'</div><small class="pb-s">focus today</small>'+pbSpark(W,c)+'<small class="pb-ax">last 7 days</small>'}}]});
+Object.assign(PXB_IC,{k_avg:[null,'grades'],k_trend:[null,'grades'],k_best:[null,'grades'],k_per:[null,'grades'],k_ds:[null,'exams'],k_colle:[null,'colles'],k_test:[null,'tests'],k_ex:[null,'exos'],k_td:[null,'work'],k_les:[null,'lessons'],k_focus:[null,'today']});
+Object.assign(PX_DED,{k_avg:'grades',k_trend:'grades',k_best:'grades',k_per:'grades',k_ds:'exams',k_colle:'colles',k_test:'tests',k_td:'work',k_les:'lessons',k_focus:'@focus'});
+if(!PZ_CAT.some(c=>c[0]==='tl'))PZ_CAT.splice(1,0,['tl','Tiles','Small, one number each: build your own layout',['k_avg','last','k_trend','k_best','k_per','todo','k_ds','k_colle','k_test','cards','mist','qcd','streak','k_focus','ready','k_les','k_ex','k_td']]);
+
+/* v449: Definitions and Methods, each a block of its own; add one per subject, or one for all */
+const dfBlock=(kind,title,col)=>()=>{const sj=window.__pxSj,D=window.DFX;if(!D)return{c:col,h:''};const r=D.get(kind,sj);
+  if(!r.L.length)return{c:col,h:r.busy?'<div class="w-ghost"><i></i><i></i><i></i></div><small class="pb-s">Reading your lessons…</small>':'<p class="pb-q">'+(kind==='Method'?'The methods':'The definitions')+' of your lessons gather here once a lesson is read.</p>'};
+  const day=Math.floor((Date.now()-36e5)/864e5),i=day%r.L.length,x=r.L[i],sc=C.sc(x.subj);
+  const ch={};r.L.forEach(y=>{const k=y.code||'';ch[k]=(ch[k]||0)+1});
+  return{c:col,m:r.L.length+' '+(kind==='Method'?'method':'definition')+(r.L.length>1?'s':''),h:'<div class="df-card" style="--dc:'+col+';--sc:'+sc+'" data-a="dfOpen" data-i="'+kind+'|'+(sj||'')+'|'+i+'"><div class="df-top"><span class="df-k">'+(kind==='Method'?'Method':'Definition')+' '+(i+1)+'/'+r.L.length+'</span><span class="df-c">'+esc(x.code||'')+'</span></div><b class="df-t">'+D.tx(x.t)+'</b><div class="df-b">'+D.snip(x.b)+'</div><span class="df-l">'+esc(x.lt||'')+'</span></div>'+
+    '<div class="df-chs">'+Object.keys(ch).sort().map(k=>'<span data-a="dfOpen" data-i="'+kind+'|'+(sj||'')+'|c:'+esc(k)+'">'+esc(k||'Other')+' <em>'+ch[k]+'</em></span>').join('')+'</div>'}};
+PXB.df_s=['Definitions','Every definition of your lessons, one card a day and all of them to swipe','x_lib','wl',dfBlock('Definition','Definitions','#5b8cff')];
+PXB.mt_s=['Methods','Every method of your lessons, to swipe before an exercise','x_lib','wl',dfBlock('Method','Methods','#ff6b8a')];
+window.__pxLc=pxLc;
+A.dfOpen=i=>{try{const[k,sj,at]=String(i).split('|');DFX.open(k,sj||null,at)}catch(e){}};
+Object.assign(PXB_IC,{df_s:[null,'lcs'],mt_s:[null,'mths']});Object.assign(PX_DED,{df_s:'lessons',mt_s:'lessons'});
+PX_SJB.push('df_s','mt_s');
+PZ_CAT.forEach(c=>{if(c[0]==='les'){['df_s','mt_s'].forEach((id,j)=>{if(!c[3].includes(id))c[3].splice(Math.max(0,c[3].indexOf('cc_s'))+1+j,0,id)})}});
+setTimeout(()=>{try{const c=pbCfg();if(c.v10)return;c.v10=1;c.show=c.show||[];c.hide=c.hide||[];c.at=c.at||{};c.ord=c.ord||{};
+  ['df_s','mt_s'].forEach(id=>{if(c.hide.includes(id))return;if(!c.show.includes(id))c.show.push(id);c.at[id]='x_lib';const o=c.ord.x_lib;if(o&&!o.includes(id)){const k=o.indexOf('cc_s');o.splice(k>=0?k+1:o.length,0,id)}});pbPut(c)}catch(e){}},160);
+
 /* editing: each block keeps its real size, so what you arrange is what you get */
 pbTile=function(id,c){const sz=pbSize(id,c),al=PXB[id][3],ic=pbIcon(id);
   return '<div class="pxb pbt pze pze-'+sz+'" data-b="'+id+'" style="--c:'+ic[1]+'"><span class="pb-x" data-a="pxHide" data-i="'+id+'" aria-label="Remove"><i></i></span><i class="pbt-ic">'+ic[0]+'</i><span class="pze-t"><b>'+PXB[id][0]+'</b>'+(sz!=='s'?'<small>'+esc(PXB[id][1])+'</small>':'')+'</span>'+
@@ -15410,7 +15487,7 @@ A.view=id=>view(id);
 A.seg=i=>{st.seg=i;render()};
 A.und=id=>UND.forLesson(id);
 A.qchide=()=>{try{localStorage.setItem('p_qch',QCH()?'0':'1')}catch(e){}render()};
-document.addEventListener('click',e=>{const pg=e.target.closest&&e.target.closest('.qc-hide .pg-p:not(.qc-open)');if(!pg||e.target.closest('button,a'))return;pg.classList.add('qc-open');try{navigator.vibrate&&navigator.vibrate(8)}catch(_){}},true);
+document.addEventListener('click',e=>{const pg=e.target.closest&&e.target.closest('.qc-hide .pg-p:not(.qc-open)');if(!pg||e.target.closest('button,a'))return;pg.classList.add('qc-open');try{(window.__qcOpen=window.__qcOpen||new Set()).add((pg.querySelector('.pg-h')||pg).textContent.trim().slice(0,120))}catch(_){}try{navigator.vibrate&&navigator.vibrate(8)}catch(_){}},true);
 A.origopen=i=>window.PV.open(i);
 A.origadd=i=>{const [kind,id]=i.split(':');pickFile('application/pdf,image/*',async f=>{try{const key=(kind==='mock'?'MO':'SO')+id;await C.storeFile(key,f);const o=kind==='mock'?S.mocks.find(x=>x.id===id):S.progs.find(x=>x.id===id);o.orig=key;kind==='mock'?save.mocks():save.progs();toast('Original attached ✓');render()}catch(e){toast(e.message||'Could not attach')}})};
 
@@ -16986,7 +17063,7 @@ A.vtai=async id=>{
 
 /* ================= SETTINGS ================= */
 function icsUrl(){return location.origin+location.pathname.replace(/[^/]*$/,'')+'prepa.ics'}
-const PRESETS=[['Groq','https://api.groq.com/openai/v1','openai/gpt-oss-120b'],['OpenRouter','https://openrouter.ai/api/v1','auto-free'],['Mistral','https://api.mistral.ai/v1','mistral-small-latest'],['Cerebras','https://api.cerebras.ai/v1','llama-3.3-70b']];
+const PRESETS=[['Groq','https://api.groq.com/openai/v1','openai/gpt-oss-120b'],['Grok','https://api.x.ai/v1','grok-4.7'],['OpenRouter','https://openrouter.ai/api/v1','auto-free'],['Mistral','https://api.mistral.ai/v1','mistral-small-latest'],['Cerebras','https://api.cerebras.ai/v1','llama-3.3-70b']];
 /* paste every key at once: Aether sorts them by their shape (gsk_ Groq · AIza / AQ. Gemini · sk-or- OpenRouter · sk-ant- Claude). Nothing leaves the phone. */
 function pasteKeys(txt){
   txt=String(txt||'');const L=C.provs(),found={groq:[],gem:[],or:[],ant:[]};let m;
@@ -17001,28 +17078,33 @@ function pasteKeys(txt){
     keys.forEach(k=>{let r=empty.shift();if(!r){const p=PRESETS[preset];r={id:'p'+Date.now().toString(36)+Math.random().toString(36).slice(2,5),name:p[0]+(rows.length?' '+(rows.length+1):''),base:p[1],model:p[2],use:'all',on:true};L.push(r);rows.push(r)}localStorage.setItem('p_pk_'+r.id,k)});
     return keys.length;
   };
-  const g=give(/groq/i,0,found.groq),o=give(/openrouter/i,1,found.or);
+  rx(/\bxai-[A-Za-z0-9]{30,}/g,found.xai=[]);const g=give(/groq/i,0,found.groq),o=give(/openrouter/i,2,found.or),xg=give(/x\.ai/i,1,found.xai);
   if(found.gem[0])localStorage.setItem('p_gkey',found.gem[0]);
   if(found.ant[0])localStorage.setItem('p_key',found.ant[0]);
   S.set.provs=L;save.set();
-  return{groq:g,or:o,gem:found.gem.length?1:0,ant:found.ant.length?1:0,total:found.groq.length+found.or.length+found.gem.length+found.ant.length};
+  return{groq:g,xai:xg,or:o,gem:found.gem.length?1:0,ant:found.ant.length?1:0,total:found.groq.length+found.xai.length+found.or.length+found.gem.length+found.ant.length};
 }
 function provHTML(){
   const L=C.provs();
   const row=(x,i)=>{
-    const sp=x.special,has=!!localStorage.getItem(sp?'p_gkey':'p_pk_'+x.id);
-    return '<div class="card" style="padding:12px;margin:8px 0" data-row="'+i+'"><div class="two" style="align-items:center"><div style="flex:1;font-weight:700;min-width:0">'+(sp?'Gemini':'<input class="pv-n" value="'+esc(x.name)+'" maxlength="24" style="font-weight:700">')+'</div><button class="btn sm" data-pa="up" data-pi="'+i+'" style="flex:none;padding:6px 10px">▲</button><button class="btn sm" data-pa="dn" data-pi="'+i+'" style="flex:none;padding:6px 10px">▼</button>'+(sp?'':'<button class="btn sm danger" data-pa="del" data-pi="'+i+'" style="flex:none;padding:6px 10px">✕</button>')+'</div>'+
-    '<input class="pv-k" type="password" placeholder="'+(has?'Key saved on this phone — paste to replace':'Paste your API key')+'" autocomplete="off" autocapitalize="off" style="margin-top:8px">'+
-    (sp?'':'<details style="margin-top:8px"><summary class="sub" style="cursor:pointer">Address and model</summary><input class="pv-b" placeholder="https://… (address)" value="'+esc(x.base||'')+'" autocapitalize="off" autocomplete="off" spellcheck="false" style="margin-top:6px"><input class="pv-m" placeholder="model name" value="'+esc(x.model||'')+'" autocapitalize="off" autocomplete="off" spellcheck="false" style="margin-top:6px"></details>')+
+    const sp=x.special,main=x.id==='gemini',own=sp&&!main&&!!localStorage.getItem('p_gk_'+x.id),has=!!(sp?(own||localStorage.getItem('p_gkey')):localStorage.getItem('p_pk_'+x.id));
+    const st=((S.usage||{}).st||{})[sp?C.gName(x):(x.name||'Provider')],ago=t=>{const m=Math.round((Date.now()-t)/60000);return m<1?'just now':m<60?m+' min ago':m<1440?Math.round(m/60)+' h ago':Math.round(m/1440)+' d ago'};
+    const stH=st?'<div class="pv-st '+(st.ok?'ok':'ko')+'"'+(st.m?' title="'+esc(st.m)+'"':'')+'><i></i>'+(st.ok?'Worked':esc(st.l||'Failed'))+' · '+ago(st.t)+'</div>':'';
+    return '<div class="card" style="padding:12px;margin:8px 0" data-row="'+i+'"><div class="two" style="align-items:center"><div style="flex:1;font-weight:700;min-width:0">'+(sp?'<input class="pv-n" value="'+esc(C.gName(x))+'" maxlength="28" style="font-weight:700">':'<input class="pv-n" value="'+esc(x.name)+'" maxlength="24" style="font-weight:700">')+'</div><button class="btn sm" data-pa="up" data-pi="'+i+'" style="flex:none;padding:6px 10px">▲</button><button class="btn sm" data-pa="dn" data-pi="'+i+'" style="flex:none;padding:6px 10px">▼</button>'+(sp&&main?'':'<button class="btn sm danger" data-pa="del" data-pi="'+i+'" style="flex:none;padding:6px 10px">✕</button>')+'</div>'+stH+
+    '<input class="pv-k" type="password" placeholder="'+(sp&&!main?(own?'Own key saved — paste to replace':'Uses your main Gemini key · paste another to use it here'):has?'Key saved on this phone — paste to replace':'Paste your API key')+'" autocomplete="off" autocapitalize="off" style="margin-top:8px">'+
+    (sp?'<input class="pv-gm" list="gm-list" placeholder="model, e.g. gemini-2.5-pro" value="'+esc(x.gm||(main?S.set.gmodel:''))+'" autocapitalize="off" autocomplete="off" spellcheck="false" style="margin-top:6px">':'<details style="margin-top:8px"><summary class="sub" style="cursor:pointer">Address and model</summary><input class="pv-b" placeholder="https://… (address)" value="'+esc(x.base||'')+'" autocapitalize="off" autocomplete="off" spellcheck="false" style="margin-top:6px"><input class="pv-m" placeholder="model name" value="'+esc(x.model||'')+'" autocapitalize="off" autocomplete="off" spellcheck="false" style="margin-top:6px"></details>')+
     '<div class="chips" style="margin-top:8px"><button class="chip '+(x.on!==false?'on':'')+'" data-pa="on" data-pi="'+i+'">'+(x.on!==false?'On':'Paused')+'</button>'+(sp?'':'')+'<span class="pill">'+(has?'Key ✓':'No key')+'</span></div></div>'};
+  const dl='<datalist id="gm-list">'+Object.keys(C.GM_NAME||{}).map(m=>'<option value="'+m+'">').join('')+'</datalist>';
   return '<div class="field" style="margin-top:6px"><label>Paste all your keys at once</label><textarea id="pv-all" rows="3" placeholder="Paste your whole keys list here (Groq, Gemini, OpenRouter, Claude)" autocapitalize="off" autocomplete="off" spellcheck="false" style="width:100%"></textarea><button class="btn sm" id="pv-det" style="margin-top:8px">Detect and save</button><div class="sub" style="margin-top:6px">Aether sorts them by itself and keeps them only on this phone.</div></div>'+'<div class="lbl" style="margin-top:6px">AI keys, asked from top to bottom</div><div class="sub" style="margin:2px 0 8px">Aether tries the first one, and if it is out of quota or fails, the next, and so on. Use ▲▼ to change the order. Claude (paid) is always last: whenever the others fail, a button asks you before using it.</div><div id="s-pv">'+L.map(row).join('')+
-  '<div class="sub" style="margin-top:8px">Add a provider:</div><div class="chips" style="margin-top:6px">'+PRESETS.map((p,k)=>'<button class="chip" data-pa="add" data-k="'+k+'" data-pi="0">＋ '+p[0]+'</button>').join('')+'</div></div><div class="sub" style="margin:8px 0 10px">Create a free key on each provider\'s website and paste it above. If a provider says “model not found”, open “Address and model” and copy a current free model name from its documentation. Photos and PDFs skip the providers that only read text (Groq, OpenRouter, Mistral, Cerebras) and go to Gemini or Claude. Free open models are weaker than Claude for long exams: keep them on “Reading jobs only” if the quality disappoints. Keys stay on this phone only.</div>';
+  '<div class="sub" style="margin-top:8px">Add a provider:</div><div class="chips" style="margin-top:6px"><button class="chip" data-pa="addg" data-pi="0">＋ Gemini model</button>'+PRESETS.map((p,k)=>'<button class="chip" data-pa="add" data-k="'+k+'" data-pi="0">＋ '+p[0]+'</button>').join('')+'</div>'+dl+'</div><div class="sub" style="margin:8px 0 10px">Create a free key on each provider\'s website and paste it above. If a provider says “model not found”, open “Address and model” and copy a current free model name from its documentation. Photos and PDFs skip the providers that only read text (Groq, OpenRouter, Mistral, Cerebras) and go to Gemini or Claude. Free open models are weaker than Claude for long exams: keep them on “Reading jobs only” if the quality disappoints. Keys stay on this phone only.</div>';
 }
 function readProvs(){
   const rows=document.querySelectorAll('#s-pv [data-row]');if(!rows.length)return;
   const L=C.provs();
   rows.forEach(r=>{const x=L[+r.dataset.row];if(!x)return;const k=r.querySelector('.pv-k').value.replace(/\s+/g,'');
-    if(x.special){if(k)localStorage.setItem('p_gkey',k);return}
+    if(x.special){const gm=(r.querySelector('.pv-gm')||{}).value,nm=(r.querySelector('.pv-n')||{}).value;if(k)localStorage.setItem(x.id==='gemini'?'p_gkey':'p_gk_'+x.id,k);
+      if(gm!=null){const m=gm.trim().replace(/^models\//,'');if(x.id==='gemini'){if(/^(gemini|gemma)/i.test(m))S.set.gmodel=m;delete x.gm}else x.gm=/^(gemini|gemma)/i.test(m)?m:(x.gm||'gemini-2.5-flash')}
+      if(nm!=null){const n=nm.trim();x.name=n&&n!==C.gName(Object.assign({},x,{name:''}))?n:''}return}
     x.name=r.querySelector('.pv-n').value.trim()||'Provider';x.base=r.querySelector('.pv-b').value.trim();x.model=r.querySelector('.pv-m').value.trim();if(k)localStorage.setItem('p_pk_'+x.id,k)});
   S.set.provs=L;save.set();
 }
@@ -17072,7 +17154,7 @@ function settings(){
     $('s-mr').value=S.set.mread;$('s-mw').value=S.set.mwrite;
     const store=()=>{const a='',b=$('s-ck').value.replace(/\s+/g,'');readProvs();if(b&&!/^sk-ant-/.test(b))toast('That does not look like an Anthropic key (it starts with sk-ant-)');if(a)localStorage.setItem('p_gkey',a);if(b)localStorage.setItem('p_key',b);S.set.ws=$('s-ws').value.replace(/\s+/g,'');S.set.mread=$('s-mr').value;S.set.mwrite=$('s-mw').value;S.set.news=$('s-n').value.trim()||'meridian-news';save.set()};
     $('s-pv').onclick=ev=>{const t=ev.target.closest('[data-pa]');if(!t)return;readProvs();const i=+t.dataset.pi,a=t.dataset.pa,L=C.provs();
-      if(a==='up'&&i>0)[L[i-1],L[i]]=[L[i],L[i-1]];else if(a==='dn'&&i<L.length-1)[L[i+1],L[i]]=[L[i],L[i+1]];else if(a==='del'){const x=L.splice(i,1)[0];localStorage.removeItem('p_pk_'+x.id)}else if(a==='on')L[i].on=L[i].on===false;else if(a==='use')L[i].use=L[i].use==='read'?'all':'read';else if(a==='add'){const pr=PRESETS[+t.dataset.k];L.push({id:'p'+Date.now().toString(36),name:pr[0],base:pr[1],model:pr[2],use:'read',on:true})}
+      if(a==='up'&&i>0)[L[i-1],L[i]]=[L[i],L[i-1]];else if(a==='dn'&&i<L.length-1)[L[i+1],L[i]]=[L[i],L[i+1]];else if(a==='del'){if(L[i]&&L[i].id==='gemini')return;const x=L.splice(i,1)[0];localStorage.removeItem('p_pk_'+x.id);localStorage.removeItem('p_gk_'+x.id)}else if(a==='addg'){const used=L.filter(z=>z.special).map(z=>z.gm||S.set.gmodel),nx=['gemini-2.5-pro','gemini-flash-lite-latest','gemini-2.5-flash','gemini-pro-latest'].find(m=>!used.includes(m))||'gemini-2.5-flash';L.push({id:'g'+Date.now().toString(36),special:true,gm:nx,name:'',on:true})}else if(a==='on')L[i].on=L[i].on===false;else if(a==='use')L[i].use=L[i].use==='read'?'all':'read';else if(a==='add'){const pr=PRESETS[+t.dataset.k];L.push({id:'p'+Date.now().toString(36),name:pr[0],base:pr[1],model:pr[2],use:'read',on:true})}
       save.set();draw()};
     bindChips('s-p',v=>{store();S.set.prov=v;save.set();draw()});
     bindGate();
@@ -18520,7 +18602,7 @@ const EX_RULES="\n\nREALISM OF EXERCISES: an exercise is NOT a course question. 
 /* ---- corrections as swipeable pages ---- */
 const PG_IDS=['exsdoc','sheetdoc','tcdoc','mockdoc','dddoc','sk-x'];
 const PG_QR=/^\s*(question|exercice|exercise|exo|problème|probleme|partie|part|q)\b\s*\.?\s*\d+|^\s*\d+\s*[.)°:\-–]\s+\S/i;
-const PG_LB=[[/^(preuve|démonstration)/i,'pg-pv'],[/^(cours|rappel|dans le cours|résultat utilisé|théorème utilisé|ce qu.on utilise|outil)/i,'pg-c'],[/^(méthode|idée|comment y penser|stratégie|réflexe|signal)/i,'pg-m'],[/^(piège|attention|erreur classique|⚠)/i,'pg-t'],[/^(résultat|conclusion|à retenir|retenir|réponse)/i,'pg-k'],[/^(pourquoi|les autres pistes|autre piste|rédaction|rédiger|preuve|démonstration)/i,'pg-w']];
+const PG_LB=[[/^(compl[ée]mentaire|sch[ée]ma|pour l.oral)/i,'pg-cp'],[/^(preuve|démonstration)/i,'pg-pv'],[/^(cours|rappel|dans le cours|résultat utilisé|théorème utilisé|ce qu.on utilise|outil)/i,'pg-c'],[/^(méthode|idée|comment y penser|stratégie|réflexe|signal)/i,'pg-m'],[/^(piège|attention|erreur classique|⚠)/i,'pg-t'],[/^(résultat|conclusion|à retenir|retenir|réponse)/i,'pg-k'],[/^(pourquoi|les autres pistes|autre piste|rédaction|rédiger|preuve|démonstration)/i,'pg-w']];
 function pgSig(e){return e.childElementCount+':'+e.textContent.length}
 function pgXp(sig){try{const k='p_pgx',a=JSON.parse(localStorage.getItem(k)||'[]');if(a.includes(sig))return;a.push(sig);localStorage.setItem(k,JSON.stringify(a.slice(-300)));if(typeof gain==='function')(window.__xs="Python",gain)(2,innerWidth/2,innerHeight*.5)}catch(e){}}
 window.__pgRun=pgRun;const PGPOS={};
@@ -18548,9 +18630,11 @@ function pgRun(el){
     /* v444: the cours and the proof each sit in their own coloured frame, holding everything up to the next label */
     let fr=null;[...b.childNodes].forEach(n=>{if(n.nodeType!==1){if(fr)fr.appendChild(n);return}
       const lab=n.classList.contains('pgl'),hd=/^H[1-6]$/.test(n.tagName);
-      if(lab&&(n.classList.contains('pg-c')||n.classList.contains('pg-pv'))){fr=document.createElement('div');fr.className='pgf '+(n.classList.contains('pg-pv')?'pgf-pv':'pgf-c');n.before(fr);fr.appendChild(n);return}
+      if(lab&&(n.classList.contains('pg-c')||n.classList.contains('pg-pv')||n.classList.contains('pg-cp'))){fr=document.createElement('div');fr.className='pgf '+(n.classList.contains('pg-pv')?'pgf-pv':n.classList.contains('pg-cp')?'pgf-cp':'pgf-c');n.before(fr);fr.appendChild(n);return}
       if(lab||hd){fr=null;return}if(fr)fr.appendChild(n)});
     if(/^\s*Question/i.test(p.tx||'')||b.querySelector('.pgf'))root.querySelectorAll('.pg-h')[i].classList.add('pg-hq')});
+  /* v446: an answer you revealed stays revealed when the page redraws */
+  try{const O=window.__qcOpen;if(O&&O.size)root.querySelectorAll('.pg-p').forEach(p=>{const h=p.querySelector('.pg-h');if(h&&O.has(h.textContent.trim().slice(0,120)))p.classList.add('qc-open')})}catch(_){}
   el.innerHTML='';el.appendChild(root);el.dataset.pgs=pgSig(el);
   const vp=root.querySelector('.pg-vp'),ps=[...vp.children],tabs=[...root.querySelectorAll('.pg-tabs button')],tb=root.querySelector('.pg-tabs');let cur2=0,raf=0;
   const pkey=el.id+'|'+pages.length+'|'+String(pages[0]&&pages[0].tx||'').slice(0,40);
@@ -29136,7 +29220,7 @@ document.addEventListener('input',e=>{if(e.target.matches&&e.target.matches('.vr
 let tm;try{new MutationObserver(()=>{clearTimeout(tm);tm=setTimeout(all,30)}).observe(document.body,{childList:true,subtree:true})}catch(e){}
 window.addEventListener('resize',all);})();
 </script>
-<script>window.AETHER_BUILD='aether-v445';(function(){
+<script>window.AETHER_BUILD='aether-v449';(function(){
 async function chk(){try{if(!navigator.serviceWorker||location.protocol==='file:')return;const t=await (await fetch('sw.js?'+Date.now(),{cache:'no-store'})).text(),m=/CACHE\s*=\s*'([^']+)'/.exec(t);if(!m||m[1]===window.AETHER_BUILD)return;
  let g='';try{g=sessionStorage.getItem('aeth_upd')||''}catch(e){}if(g===m[1])return;try{sessionStorage.setItem('aeth_upd',m[1])}catch(e){}
  /* v373: install the new version in the background (only changed files download) instead of wiping everything; hard reset only if that stalls */
@@ -31612,16 +31696,20 @@ body.fb-l #fbeL{transform:translateX(-100%)}body.fb-r #fbeR{transform:translateX
   const CO={DEF:['Definition','#5b8cff'],THM:['Theorem','#ff9f0a'],METH:['Method','#ff6b8a'],KEY:['Formula','#34c759']};
   const kind=t=>{t=String(t||'').replace(/^[#*\s>\d.)-]+/,'').trim();for(const r of T)if(r[0].test(t))return r;return null};
   /* cut a lesson's text into its statements */
-  function items(src){const L=String(src||'').split('\n'),out=[];let cur=null;const push=()=>{if(cur&&cur.body.join('\n').trim())out.push(cur);cur=null};
+  function items(src){const L=String(src||'').split('\n'),out=[];let cur=null,lastH='';const push=()=>{if(cur&&cur.body.join('\n').trim())out.push(cur);cur=null};
     for(let i=0;i<L.length;i++){const l=L[i];let m;
-      if((m=/^>\s*\[!(DEF|THM|METH|KEY)\]\s*(.*)$/.exec(l))){push();const c=CO[m[1]];cur={k:c[0],c:c[1],t:m[2]||c[0],body:[]};while(i+1<L.length&&/^>/.test(L[i+1])){i++;cur.body.push(L[i].replace(/^>\s?/,''))}push();continue}
+      if((m=/^#{2,5}\s+(.*)$/.exec(l)))lastH=m[1].replace(/\[K\d+\]\s*/,'').replace(/\*\*/g,'').replace(/^[^\wÀ-ÿ$]+/,'').trim();
+      if((m=/^>\s*\[!(DEF|THM|METH|KEY)\]\s*(.*)$/.exec(l))){push();const c=CO[m[1]];cur={k:c[0],c:c[1],t:m[2]||(m[1]!=='KEY'&&lastH)||c[0],body:[]};while(i+1<L.length&&/^>/.test(L[i+1])){i++;cur.body.push(L[i].replace(/^>\s?/,''))}push();continue}
       if((m=/^(#{2,5})\s+(.*)$/.exec(l))){push();const k=kind(m[2]);if(k){cur={k:k[1],c:k[2],t:m[2].replace(/\*\*/g,''),lv:m[1].length,body:[]}}continue}
+      if(!/^\s*\*\*/.test(l)&&(m=/^\s*((?:d[ée]finition|th[ée]or[èe]me|proposition|propri[ée]t[ée]|lemme|corollaire|m[ée]thode|caract[ée]risation)s?\s*(?:\d+(?:\.\d+)*)?\s*(?:\([^)]{1,60}\))?)\s*[:.—–]\s*(.*)$/i.exec(l))&&kind(m[1])){push();const k=kind(m[1]);cur={k:k[1],c:k[2],t:m[1].trim(),body:m[2]?[m[2]]:[],para:1};continue}
       if((m=/^\s*\*\*([^*]{3,80})\*\*\s*[:.—–-]?\s*(.*)$/.exec(l))&&kind(m[1])){push();const k=kind(m[1]);cur={k:k[1],c:k[2],t:m[1],body:m[2]?[m[2]]:[],para:1};continue}
       if(cur){if(cur.para&&!l.trim()&&cur.body.length&&!(L[i+1]||'').match(/^\s*(\$\$|[-*]\s|\d+[.)]\s)/)){push();continue}cur.body.push(l)}}
     push();return out.map(x=>({k:x.k,c:x.c,t:x.t.replace(/\s*[:.]\s*$/,''),b:x.body.join('\n').trim()}))}
   async function text(l){let t='';try{t=String(await PC.getText('LC'+l.id)||'')}catch(e){}if(t.length<200)try{t=String(await PC.getText('L'+l.id)||'')}catch(e){}return t}
   const CACHE={};
-  async function list(l){const t=await text(l),k=l.id+':'+t.length;if(CACHE[l.id]&&CACHE[l.id].k===k)return CACHE[l.id].v;const v=items(t);CACHE[l.id]={k,v};return v}
+  async function list(l){const T=[];for(const p of ['LC','L','VC']){try{T.push(String(await PC.getText(p+l.id)||''))}catch(e){T.push('')}}
+    const k=l.id+':'+T.map(t=>t.length).join(',');if(CACHE[l.id]&&CACHE[l.id].k===k)return CACHE[l.id].v;
+    let v=[];T.forEach(t=>{if(t.length<40)return;const x=items(t);if(x.length>v.length)v=x});CACHE[l.id]={k,v};return v}
   async function open(id){const l=(PC.S.lessons||[]).find(x=>x.id===id);if(!l)return;
     openSheet('<h2 class="sh">'+(l.title||'Course')+'</h2><div class="cc-top"><span id="cc-n">Reading the course…</span></div><div class="doc" id="ccdoc"><div class="shimmer" style="height:160px;border-radius:16px"></div></div>');
     try{await PC.loadKatex()}catch(e){}const I=await list(l),d=document.getElementById('ccdoc'),n=document.getElementById('cc-n');if(!d)return;
@@ -31637,7 +31725,10 @@ body.fb-l #fbeL{transform:translateX(-100%)}body.fb-r #fbeR{transform:translateX
   /* a button on every lesson page */
   setInterval(()=>{try{const pb=document.getElementById('pbody');if(!pb||!window.P||!P._t)return;const st=P._t.st,top=st.stack[st.stack.length-1];if(!top||top.v!=='lesson')return;if(pb.querySelector('.cc-btn'))return;
     const l=(PC.S.lessons||[]).find(x=>x.id===top.id);if(!l)return;const b=document.createElement('button');b.className='cc-btn';b.innerHTML='<i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6" width="13" height="14" rx="2"/><path d="M8 3h11a2 2 0 0 1 2 2v12"/></svg></i><span><b>Course cards</b><small>Every definition, theorem and property, one card at a time. Swipe.</small></span>';b.onclick=()=>open(l.id);
-    const first=pb.querySelector('.card');if(first)first.after(b);else pb.prepend(b)}catch(e){}},700);
+    const first=pb.querySelector('.card');if(first)first.after(b);else pb.prepend(b);
+    /* v449: this lesson's definitions and methods, each on its own */
+    const two=document.createElement('div');two.className='cc-two';two.innerHTML='<button data-k="Definition"><i style="--k:#5b8cff">D</i><span><b>Definitions</b><small>this lesson</small></span></button><button data-k="Method"><i style="--k:#ff6b8a">M</i><span><b>Methods</b><small>this lesson</small></span></button>';
+    two.onclick=e=>{const x=e.target.closest('[data-k]');if(x&&window.DFX)DFX.open(x.dataset.k,null,null,l.id)};b.after(two)}catch(e){}},700);
 })();
 </script>
 <style id="v442ux">
@@ -31734,6 +31825,7 @@ html:not(#_) .pg-h.pg-hq{position:relative;padding:14px 16px 14px 18px!important
 html:not(#_) .pg-h.pg-hq:before{content:'';position:absolute;left:0;top:14px;bottom:14px;width:4px;border-radius:0 4px 4px 0;background:#bf8bff}
 html:not(#_) .pgf{margin:14px 0;padding:12px 14px 6px;border-radius:16px;border:1px solid var(--fc35);background:linear-gradient(160deg,var(--fc14),color-mix(in srgb,var(--text) 2%,transparent))}
 html:not(#_) .pgf-c{--f:#5ac8fa;--fc14:color-mix(in srgb,#5ac8fa 14%,transparent);--fc35:color-mix(in srgb,#5ac8fa 38%,transparent)}
+html:not(#_) .pgf-cp{--f:#30d1a0;--fc14:color-mix(in srgb,#30d1a0 13%,transparent);--fc35:color-mix(in srgb,#30d1a0 40%,transparent)}
 html:not(#_) .pgf-pv{--f:#ff9f0a;--fc14:color-mix(in srgb,#ff9f0a 14%,transparent);--fc35:color-mix(in srgb,#ff9f0a 40%,transparent)}
 html:not(#_) .pgf>.pgl{display:block;margin:0 0 8px!important;padding:0!important;background:none!important;border:0!important}
 html:not(#_) .pgf>.pgl>strong:first-child,html:not(#_) .pgf>.pgl>b:first-child{display:table!important;margin:0 0 8px!important;padding:3px 10px!important;border-radius:9px!important;font-size:11.5px!important;font-weight:800!important;letter-spacing:.07em!important;text-transform:uppercase!important;color:#10131a!important;background:var(--f)!important;line-height:1.5!important}
@@ -31757,6 +31849,283 @@ html:not(#_) #sbody .gpe-save{background:var(--acc,#6aa4ff)!important;color:#fff
 html:not(#_) #pbody .pxb .w-ghost{display:flex;flex-direction:column;gap:8px;margin:14px 0 4px}
 html:not(#_) #pbody .pxb .w-ghost i{display:block;height:12px;border-radius:6px;background:linear-gradient(90deg,color-mix(in srgb,var(--c,#888) 18%,transparent),color-mix(in srgb,var(--c,#888) 5%,transparent))}
 html:not(#_) #pbody .pxb .w-ghost i:nth-child(1){width:82%}html:not(#_) #pbody .pxb .w-ghost i:nth-child(2){width:64%}html:not(#_) #pbody .pxb .w-ghost i:nth-child(3){width:46%}
+</style>
+<style id="v446">
+/* v446: DS, colles and tests: done ones step back, the ones to fill glow */
+html:not(#_) .prow.r-done{opacity:.42!important;filter:saturate(.5)}
+html:not(#_) .prow.r-need{position:relative;border-color:color-mix(in srgb,var(--c) 60%,transparent)!important;box-shadow:0 0 0 1px color-mix(in srgb,var(--c) 55%,transparent),0 0 24px -4px color-mix(in srgb,var(--c) 70%,transparent)!important;background:color-mix(in srgb,var(--c) 12%,var(--surf,#15151a))!important;animation:rneed 2.6s ease-in-out infinite}
+@keyframes rneed{50%{box-shadow:0 0 0 1px color-mix(in srgb,var(--c) 80%,transparent),0 0 32px -2px color-mix(in srgb,var(--c) 85%,transparent)}}
+@media (prefers-reduced-motion:reduce){html:not(#_) .prow.r-need{animation:none}}
+/* block content editor */
+html:not(#_) #pbody .pbx-ed{flex:none;display:grid;place-items:center;width:32px;height:32px;border-radius:10px;color:var(--muted);background:color-mix(in srgb,var(--text) 7%,transparent);cursor:pointer}html:not(#_) #pbody .pbx-ed svg{width:16px;height:16px}
+html:not(#_) #pbody .pb-ct{position:absolute;z-index:3;left:8px;bottom:8px;padding:4px 10px;border-radius:9px;font-size:11.5px;font-weight:750;color:#fff;background:var(--c,#6aa4ff);cursor:pointer}
+.wke-s{margin:-4px 0 14px;font-size:14px;color:var(--muted)}
+.wke{display:flex;flex-direction:column;gap:6px;margin:0 0 14px}
+.wke-r{display:flex;align-items:center;gap:10px;padding:8px 8px 8px 10px;border-radius:14px;background:color-mix(in srgb,var(--text) 5%,transparent);transition:opacity .2s}
+.wke-r span{flex:1;min-width:0;font-size:15px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.wke-r button{flex:none;display:grid;place-items:center;width:34px;height:34px;border:0;border-radius:10px;background:color-mix(in srgb,var(--text) 7%,transparent);color:var(--text);cursor:pointer}.wke-r button svg{width:17px;height:17px}.wke-r button[disabled]{opacity:.25}
+.wke-r .wke-t{width:44px;height:26px;border-radius:13px;background:var(--acc,#30d158);position:relative}.wke-t i{position:absolute;top:3px;left:21px;width:20px;height:20px;border-radius:50%;background:#fff;transition:left .2s}
+.wke-r.off{opacity:.55}.wke-r.off .wke-t{background:color-mix(in srgb,var(--text) 18%,transparent)}.wke-r.off .wke-t i{left:3px}
+/* tiles */
+html:not(#_) #pbody .pxb .k-meter{height:6px;margin:10px 0 0;border-radius:3px;background:color-mix(in srgb,var(--text) 9%,transparent);overflow:hidden}html:not(#_) #pbody .pxb .k-meter i{display:block;height:100%;border-radius:3px}
+html:not(#_) #pbody .pxb .k-line{display:block;width:100%;height:34px;margin:8px 0 0}
+html:not(#_) #pbody .pxb .k-mb{display:flex;align-items:flex-end;gap:5px;height:34px;margin:8px 0 0}html:not(#_) #pbody .pxb .k-mb i{flex:1;max-width:16px;border-radius:4px 4px 2px 2px;min-height:3px}
+</style>
+<script>
+/* ================= v447: more interactive figures, drawn by the app inside any course, correction, colle or exercise =================
+   ```optique   lenses, mirrors, object and image, principal rays; refraction (Snell); prism
+   ```chimie    predominance diagram, distribution curves, titration curve
+   ```variations  a proper tableau de variations
+   Every "param:" becomes a slider under the figure; the figure redraws live. */
+window.FIGX=(function(){
+  const UN=s=>String(s).replace(/&lt;/g,'<').replace(/&gt;/g,'>').replace(/&quot;/g,'"').replace(/&#39;/g,"'").replace(/&amp;/g,'&');
+  const E=s=>String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+  const fmt=(v,d)=>{if(v==null||!isFinite(v))return '∞';const a=Math.abs(v);d=d==null?(a>=100?0:a>=10?1:2):d;let t=v.toFixed(d);if(t.indexOf('.')>=0)t=t.replace(/\.?0+$/,'');return t.replace('.',',').replace(/^-/,'−')};
+  const tex=t=>{t=String(t||'');try{if(window.katex)return katex.renderToString(t,{throwOnError:false,strict:'ignore'})}catch(e){}return E(t)};
+  /* lines "key: value" ; params "param: n=v [a..b]" */
+  function parse(src){const L=[],P=[];UN(src).split('\n').forEach(r=>{r=r.trim();if(!r||r[0]==='#')return;const m=/^([^:]+?)\s*:\s*(.*)$/.exec(r);if(!m)return;const k=m[1].trim().toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,''),v=m[2].trim();
+    if(k==='param'){const q=/^([A-Za-z_]\w*)\s*=\s*(-?[\d.]+)\s*(?:\[\s*(-?[\d.]+)\s*\.\.\s*(-?[\d.]+)\s*\])?\s*(.*)$/.exec(v);if(q){const val=+q[2],a=q[3]!=null?+q[3]:val-Math.abs(val||1),b=q[4]!=null?+q[4]:val+Math.abs(val||1);P.push({n:q[1],v:val,a:Math.min(a,b),b:Math.max(a,b),lab:q[5]||''})}return}
+    L.push([k,v])});return{L,P}}
+  const get=(L,k)=>{const x=L.find(z=>z[0]===k);return x?x[1]:null},all=(L,k)=>L.filter(z=>z[0]===k).map(z=>z[1]);
+  function num(t,V){t=String(t==null?'':t).trim().replace(/,/g,'.').replace(/−/g,'-');if(t==='')return NaN;if(/^[+-]?(inf|infini|∞)$/i.test(t))return t[0]==='-'?-Infinity:Infinity;
+    if(/^-?[\d.]+(e-?\d+)?$/i.test(t))return +t;if(!/^[\w.+\-*/()^ ]+$/.test(t))return NaN;
+    try{const ks=Object.keys(V||{}),e=t.replace(/\^/g,'**').replace(/\b(sqrt|sin|cos|tan|asin|acos|atan|exp|log|abs|PI)\b/g,'Math.$1').replace(/\bpi\b/g,'Math.PI');return +Function(...ks,'return ('+e+')')(...ks.map(k=>V[k]))}catch(e){return NaN}}
+  const vals=(P,over)=>{const V={};P.forEach(p=>V[p.n]=over&&over[p.n]!=null?over[p.n]:p.v);return V};
+  const sliders=P=>P.length?'<div class="fx-sl">'+P.map(p=>{const st=(p.b-p.a)/100;return '<label><span>'+tex(p.lab||p.n)+'</span><input type="range" min="'+p.a+'" max="'+p.b+'" step="'+(+st.toPrecision(2))+'" value="'+p.v+'" data-fxp="'+E(p.n)+'"><b data-fxv="'+E(p.n)+'">'+fmt(p.v)+'</b></label>'}).join('')+'</div>':'';
+  /* chemistry text: CH3COO- → CH₃COO⁻ */
+  const chg=/(?:\^\{?(\d*[+-])\}?|([+-]))$/;
+  const chem=s=>E(String(s||'')).replace(chg,(m,a,b)=>'<sup>'+(a||b).replace('-','−')+'</sup>').replace(/([A-Za-z)\]])(\d+)/g,'$1<sub>$2</sub>');
+  const chemSvg=s=>E(String(s||'')).replace(chg,(m,a,b,c0)=>{const c=a||b;return '<tspan baseline-shift="super" font-size="70%">'+c.replace('-','−')+'</tspan>'}).replace(/([A-Za-z)\]])(\d+)/g,'$1<tspan baseline-shift="sub" font-size="70%">$2</tspan>');
+
+  /* ---------------- OPTIQUE ---------------- */
+  const RC=['#ffd60a','#ff9f0a','#ff6b8a','#64d2ff'];
+  function optique(src,over){const{L,P}=parse(src),V=vals(P,over),n=t=>num(t,V),mode=(get(L,'mode')||'').toLowerCase();
+    if(/refrac|snell|dioptre/.test(mode))return snell(L,n);if(/prism/.test(mode))return prism(L,n);
+    const W=340,H=210,ay=H/2;
+    const lens=all(L,'lentille').concat(all(L,'lens')).map(v=>{const[a,lab]=v.split(';');const t=a.trim().split(/\s+/);return{x:n(t[0]),f:n(t[1]),lab:(lab||'').trim()}}).filter(l=>isFinite(l.x)&&isFinite(l.f)&&l.f!==0).sort((a,b)=>a.x-b.x);
+    const mr=(()=>{const v=get(L,'miroir')||get(L,'mirror');if(!v)return null;const[a,lab]=v.split(';'),t=a.trim().split(/\s+/),ty=(t[1]||'plan').toLowerCase(),f=Math.abs(n(t[2]));return{x:n(t[0]),ty,f:/plan/.test(ty)||!isFinite(f)?Infinity:(/convex/.test(ty)?-f:f),lab:(lab||'').trim()}})();
+    const ob=(()=>{const v=get(L,'objet')||get(L,'object');if(!v)return{x:-30,h:2,lab:'AB'};const[a,lab]=v.split(';'),t=a.trim().split(/\s+/);if(/^inf/i.test(t[0]))return{inf:1,ang:n(t[1])||5,lab:(lab||'').trim()};return{x:n(t[0]),h:isFinite(n(t[1]))?n(t[1]):2,lab:(lab||'AB').trim()}})();
+    const scr=n(get(L,'ecran')||get(L,'screen'));
+    /* images, element after element */
+    let imgs=[],cur=ob.inf?{x:-Infinity,h:0,inf:1}:{x:ob.x,h:ob.h};
+    if(mr&&!lens.length){if(cur.inf){const f=mr.f;cur={x:mr.x-f,h:-Math.tan(ob.ang*Math.PI/180)*f,real:f>0}}else{const p=cur.x-mr.x,f=mr.f,pp=isFinite(f)?(p+f===0?Infinity:p*f/(p+f)):p;cur={x:mr.x-pp,h:isFinite(pp)?cur.h*pp/p:Infinity,real:pp>0,g:isFinite(pp)?pp/p:Infinity}}imgs.push(cur)}
+    else lens.forEach(l=>{if(cur.inf){cur={x:l.x+l.f,h:Math.tan((ob.ang||0)*Math.PI/180)*l.f,real:l.f>0};imgs.push(cur);return}if(!isFinite(cur.x)){cur={x:Infinity,h:Infinity};imgs.push(cur);return}
+      const p=cur.x-l.x,pp=p+l.f===0?Infinity:p*l.f/(p+l.f);const nx={x:l.x+pp,h:isFinite(pp)?cur.h*pp/p:Infinity,real:pp>0,g:isFinite(pp)?pp/p:Infinity};cur=nx;imgs.push(cur)});
+    const fin=imgs[imgs.length-1];
+    /* horizontal window */
+    const xs=[];lens.forEach(l=>xs.push(l.x,l.x-l.f,l.x+l.f));if(mr){xs.push(mr.x);if(isFinite(mr.f))xs.push(mr.x-mr.f,mr.x-2*mr.f)}if(!ob.inf)xs.push(ob.x);if(isFinite(scr))xs.push(scr);
+    const sp0=Math.max(10,Math.max(...xs)-Math.min(...xs));if(fin&&isFinite(fin.x)&&Math.abs(fin.x-(Math.max(...xs)+Math.min(...xs))/2)<sp0*2)xs.push(fin.x);
+    let ax=get(L,'axe')||get(L,'axis');let x0,x1;if(ax){const t=ax.split(/\s+/);x0=n(t[0]);x1=n(t[1])}if(!isFinite(x0)||!isFinite(x1)||x1<=x0){x0=Math.min(...xs);x1=Math.max(...xs);const pd=(x1-x0)*.12+2;x0-=pd;x1+=pd}
+    const sx=x=>(x-x0)/(x1-x0)*(W-20)+10;
+    const hs=[ob.inf?0:Math.abs(ob.h)];imgs.forEach(i=>{if(isFinite(i.h)&&Math.abs(i.h)<Math.max(1,hs[0])*4)hs.push(Math.abs(i.h))});const hm=Math.max(...hs)||1,sy=(H*.36)/hm,Y=y=>ay-y*sy;
+    let s='<svg class="fx-svg" viewBox="0 0 '+W+' '+H+'"><line x1="6" y1="'+ay+'" x2="'+(W-6)+'" y2="'+ay+'" class="fx-ax"/>';
+    const ah=H*.44,cl=(x,y)=>[sx(x),Math.max(-20,Math.min(H+20,Y(y)))];
+    const seg=(a,b,c,d)=>'<line x1="'+a[0].toFixed(1)+'" y1="'+a[1].toFixed(1)+'" x2="'+b[0].toFixed(1)+'" y2="'+b[1].toFixed(1)+'" stroke="'+c+'"'+(d?' stroke-dasharray="4 4" opacity=".75"':'')+' class="fx-ray"/>';
+    /* rays */
+    const rays=(get(L,'rayons')||get(L,'rays')||'principaux').toLowerCase();
+    if(!/aucun|none/.test(rays)){
+      if(lens.length){const l0=lens[0];let starts=[];
+        if(ob.inf){const u=Math.tan(ob.ang*Math.PI/180),yc=-u*0;[0,hm*.9,-hm*.9].forEach(dy=>starts.push({x:x0,y:dy-u*(l0.x-x0),u}))}
+        else{starts=[{x:ob.x,y:ob.h,u:0},{x:ob.x,y:ob.h,u:-ob.h/(l0.x-ob.x)}];const xF=l0.x-l0.f;if(Math.abs(xF-ob.x)>1e-6)starts.push({x:ob.x,y:ob.h,u:-ob.h/(xF-ob.x)})}
+        starts.forEach((r0,k)=>{const c=RC[k%RC.length];let x=r0.x,y=r0.y,u=r0.u,last=null;lens.forEach(l=>{const ny=y+u*(l.x-x);s+=seg(cl(x,y),cl(l.x,ny),c);x=l.x;y=ny;u=u-y/l.f;last=l});
+          s+=seg(cl(x,y),cl(x1,y+u*(x1-x)),c);if(fin&&isFinite(fin.x)&&fin.x<x)s+=seg(cl(x,y),cl(Math.max(x0,fin.x),y+u*(Math.max(x0,fin.x)-x)),c,1)})}
+      else if(mr&&!ob.inf){const f=mr.f,st=[{u:0},{u:-ob.h/(mr.x-ob.x)}];if(isFinite(f)&&Math.abs(mr.x-f-ob.x)>1e-6)st.push({u:-ob.h/((mr.x-f)-ob.x)});
+        st.forEach((r0,k)=>{const c=RC[k%RC.length],y=ob.h+r0.u*(mr.x-ob.x),u2=isFinite(f)?r0.u-y/f:r0.u;s+=seg(cl(ob.x,ob.h),cl(mr.x,y),c);s+=seg(cl(mr.x,y),cl(x0,y+u2*(mr.x-x0)),c);if(fin&&!fin.real&&isFinite(fin.x))s+=seg(cl(mr.x,y),cl(Math.min(x1,fin.x),y-u2*(Math.min(x1,fin.x)-mr.x)),c,1)})}}
+    /* elements */
+    lens.forEach((l,i)=>{const X=sx(l.x),cv=l.f>0;s+='<line x1="'+X+'" y1="'+(ay-ah)+'" x2="'+X+'" y2="'+(ay+ah)+'" class="fx-el"/>'+(cv?'<path d="M'+(X-6)+' '+(ay-ah+7)+'L'+X+' '+(ay-ah)+'L'+(X+6)+' '+(ay-ah+7)+'M'+(X-6)+' '+(ay+ah-7)+'L'+X+' '+(ay+ah)+'L'+(X+6)+' '+(ay+ah-7)+'" class="fx-el" fill="none"/>':'<path d="M'+(X-6)+' '+(ay-ah)+'L'+X+' '+(ay-ah+7)+'L'+(X+6)+' '+(ay-ah)+'M'+(X-6)+' '+(ay+ah)+'L'+X+' '+(ay+ah-7)+'L'+(X+6)+' '+(ay+ah)+'" class="fx-el" fill="none"/>')+
+      '<text x="'+(X+4)+'" y="'+(ay-ah-4)+'" class="fx-lb">'+E(l.lab||('L'+(lens.length>1?i+1:'')))+'</text>';
+      [[l.x-l.f,'F'],[l.x+l.f,"F'"]].forEach(([fx,t])=>{if(fx<x0||fx>x1)return;s+='<line x1="'+sx(fx)+'" y1="'+(ay-4)+'" x2="'+sx(fx)+'" y2="'+(ay+4)+'" class="fx-tk"/><text x="'+sx(fx)+'" y="'+(ay+15)+'" class="fx-lb fx-c">'+t+(lens.length>1?'<tspan baseline-shift="sub" font-size="70%">'+(i+1)+'</tspan>':'')+'</text>'});
+      s+='<text x="'+(X-8)+'" y="'+(ay+15)+'" class="fx-lb">O'+(lens.length>1?'<tspan baseline-shift="sub" font-size="70%">'+(i+1)+'</tspan>':'')+'</text>'});
+    if(mr){const X=sx(mr.x),k=isFinite(mr.f)?(mr.f>0?-1:1):0,pts=[];for(let j=-10;j<=10;j++){const yy=j/10*ah;pts.push((X+k*10*(j/10)*(j/10)).toFixed(1)+','+(ay+yy).toFixed(1))}
+      s+='<polyline points="'+pts.join(' ')+'" class="fx-el" fill="none"/>';for(let j=-9;j<=9;j+=2){const yy=j/10*ah,xx=X+k*10*(j/10)*(j/10);s+='<line x1="'+xx+'" y1="'+(ay+yy)+'" x2="'+(xx+6)+'" y2="'+(ay+yy+5)+'" class="fx-tk"/>'}
+      s+='<text x="'+(X+6)+'" y="'+(ay-ah-4)+'" class="fx-lb">'+E(mr.lab||'M')+'</text><text x="'+(X+4)+'" y="'+(ay+15)+'" class="fx-lb">S</text>';
+      if(isFinite(mr.f))[[mr.x-mr.f,'F'],[mr.x-2*mr.f,'C']].forEach(([fx,t])=>{if(fx<x0||fx>x1)return;s+='<line x1="'+sx(fx)+'" y1="'+(ay-4)+'" x2="'+sx(fx)+'" y2="'+(ay+4)+'" class="fx-tk"/><text x="'+sx(fx)+'" y="'+(ay+15)+'" class="fx-lb fx-c">'+t+'</text>'})}
+    if(isFinite(scr))s+='<rect x="'+(sx(scr)-2)+'" y="'+(ay-ah)+'" width="4" height="'+(2*ah)+'" class="fx-scr"/><text x="'+(sx(scr)+5)+'" y="'+(ay+ah)+'" class="fx-lb">écran</text>';
+    const arrow=(x,h,c,d,lab)=>{const a=[sx(x),ay],b=[sx(x),Math.max(4,Math.min(H-4,Y(h)))],up=b[1]<a[1];return '<line x1="'+a[0]+'" y1="'+a[1]+'" x2="'+b[0]+'" y2="'+b[1]+'" stroke="'+c+'" stroke-width="2.4"'+(d?' stroke-dasharray="4 3"':'')+'/><path d="M'+(b[0]-4)+' '+(b[1]+(up?6:-6))+'L'+b[0]+' '+b[1]+'L'+(b[0]+4)+' '+(b[1]+(up?6:-6))+'" stroke="'+c+'" stroke-width="2.2" fill="none"/>'+(lab?'<text x="'+(b[0]+5)+'" y="'+(b[1]+(up?-2:12))+'" class="fx-lb" fill="'+c+'">'+lab+'</text>':'')};
+    if(!ob.inf)s+=arrow(ob.x,ob.h,'#6aa4ff',0,E(ob.lab.replace(/^AB$/,'B')));
+    imgs.forEach((im,i)=>{if(!isFinite(im.x)||!isFinite(im.h)||im.x<x0-1||im.x>x1+1)return;const last=i===imgs.length-1;s+=arrow(im.x,im.h,last?'#30d158':'#8e8e93',!im.real,last?"B'":'B<tspan baseline-shift="sub" font-size="70%">'+(i+1)+'</tspan>')});
+    s+='</svg>';
+    /* readout */
+    let info='';if(fin){if(!isFinite(fin.x))info='Image à l’infini'+(ob.inf?'':' : l’objet est dans le plan focal objet.');else{const ref=lens.length?lens[lens.length-1]:mr,g=ob.inf?null:fin.h/ob.h;info=(lens.length?(lens.length>1?'O'+lens.length:'O')+'A′ = ':'SA′ = ')+fmt(fin.x-ref.x)+' · '+(g!=null?'γ = '+fmt(g)+' · ':'')+'image '+(fin.real?'réelle':'virtuelle')+(g!=null?(g<0?', renversée':', droite')+(Math.abs(g)>1.001?', agrandie':Math.abs(g)<.999?', réduite':''):'')}}
+    return{svg:s,info,P}}
+  function snell(L,n){const n1=n(get(L,'n1'))||1,n2=n(get(L,'n2'))||1.5,i1=Math.max(0,Math.min(89.9,n(get(L,'angle')||get(L,'i1'))||30)),W=300,H=220,ox=W/2,oy=H/2,R=95,d=Math.PI/180;
+    const sn=n1*Math.sin(i1*d)/n2,tot=sn>1,i2=tot?null:Math.asin(sn)/d,il=n1>n2?Math.asin(n2/n1)/d:null;
+    let s='<svg class="fx-svg" viewBox="0 0 '+W+' '+H+'"><rect x="0" y="0" width="'+W+'" height="'+oy+'" class="fx-m1"/><rect x="0" y="'+oy+'" width="'+W+'" height="'+oy+'" class="fx-m2"/><line x1="0" y1="'+oy+'" x2="'+W+'" y2="'+oy+'" class="fx-el"/><line x1="'+ox+'" y1="8" x2="'+ox+'" y2="'+(H-8)+'" class="fx-ax" stroke-dasharray="4 4"/>';
+    const P=a=>[ox-R*Math.sin(a*d),oy-R*Math.cos(a*d)];const a=P(i1);s+='<line x1="'+a[0]+'" y1="'+a[1]+'" x2="'+ox+'" y2="'+oy+'" stroke="'+RC[0]+'" class="fx-ray" stroke-width="2.4"/>';
+    s+='<line x1="'+ox+'" y1="'+oy+'" x2="'+(ox+R*Math.sin(i1*d))+'" y2="'+(oy-R*Math.cos(i1*d))+'" stroke="'+RC[0]+'" class="fx-ray" opacity="'+(tot?1:.35)+'"/>';
+    if(!tot)s+='<line x1="'+ox+'" y1="'+oy+'" x2="'+(ox+R*Math.sin(i2*d))+'" y2="'+(oy+R*Math.cos(i2*d))+'" stroke="'+RC[1]+'" class="fx-ray" stroke-width="2.4"/>';
+    const arc=(r,from,to,dn)=>{const p=t=>[ox+r*Math.sin(t*d)*(dn?1:-1),oy+r*Math.cos(t*d)*(dn?1:-1)];const A=p(from),B=p(to);return '<path d="M'+A[0]+' '+A[1]+'A'+r+' '+r+' 0 0 '+(dn?0:1)+' '+B[0]+' '+B[1]+'" class="fx-arc" fill="none"/>'};
+    s+=arc(34,0,i1,0)+'<text x="'+(ox-30)+'" y="'+(oy-38)+'" class="fx-lb">i₁</text>';if(!tot)s+=arc(34,0,i2,1)+'<text x="'+(ox+12)+'" y="'+(oy+48)+'" class="fx-lb">i₂</text>';
+    s+='<text x="8" y="18" class="fx-lb">n₁ = '+fmt(n1)+'</text><text x="8" y="'+(H-8)+'" class="fx-lb">n₂ = '+fmt(n2)+'</text></svg>';
+    return{svg:s,info:'n₁ sin i₁ = n₂ sin i₂ · i₁ = '+fmt(i1,1)+'° · '+(tot?'réflexion totale':'i₂ = '+fmt(i2,1)+'°')+(il!=null?' · angle limite '+fmt(il,1)+'°':''),P:[]}}
+  function prism(L,n){const A=n(get(L,'a'))||60,nn=n(get(L,'n'))||1.5,i=n(get(L,'i')||get(L,'angle'))||40,W=320,H=220,d=Math.PI/180;
+    const ap=[W/2,24],h=170,half=Math.tan(A/2*d)*h,bl=[ap[0]-half,ap[1]+h],br=[ap[0]+half,ap[1]+h];
+    const sub=(p,q)=>[p[0]-q[0],p[1]-q[1]],add=(p,q)=>[p[0]+q[0],p[1]+q[1]],mul=(p,k)=>[p[0]*k,p[1]*k],dot=(p,q)=>p[0]*q[0]+p[1]*q[1],nor=p=>{const l=Math.hypot(p[0],p[1]);return[p[0]/l,p[1]/l]};
+    const refr=(dv,nm,n1,n2)=>{const c=-dot(dv,nm),e=n1/n2,k=1-e*e*(1-c*c);if(k<0)return null;return nor(add(mul(dv,e),mul(nm,e*c-Math.sqrt(k))))};
+    const P=[(ap[0]*.45+bl[0]*.55),(ap[1]*.45+bl[1]*.55)],fL=nor(sub(bl,ap)),nL=nor([-fL[1],fL[0]]);const nOut=dot(nL,[-1,0])>0?nL:mul(nL,-1);
+    const ang=i*d,rot=(v,t)=>[v[0]*Math.cos(t)-v[1]*Math.sin(t),v[0]*Math.sin(t)+v[1]*Math.cos(t)],din=nor(rot(mul(nOut,-1),-ang));
+    let s='<svg class="fx-svg" viewBox="0 0 '+W+' '+H+'"><polygon points="'+ap.join(',')+' '+bl.join(',')+' '+br.join(',')+'" class="fx-glass"/>';
+    const st=sub(P,mul(din,110));s+='<line x1="'+st[0]+'" y1="'+st[1]+'" x2="'+P[0]+'" y2="'+P[1]+'" stroke="'+RC[0]+'" class="fx-ray" stroke-width="2.4"/>';
+    s+='<line x1="'+(P[0]+nOut[0]*40)+'" y1="'+(P[1]+nOut[1]*40)+'" x2="'+(P[0]-nOut[0]*40)+'" y2="'+(P[1]-nOut[1]*40)+'" class="fx-ax" stroke-dasharray="3 3"/>';
+    const d2=refr(din,nOut,1,nn);let info='';
+    if(d2){const fR=nor(sub(br,ap)),nR0=[-fR[1],fR[0]],nR=dot(nR0,[1,0])>0?nR0:mul(nR0,-1);
+      const den=d2[0]*(br[1]-ap[1])-d2[1]*(br[0]-ap[0]),t=((ap[0]-P[0])*(br[1]-ap[1])-(ap[1]-P[1])*(br[0]-ap[0]))/den,Q=add(P,mul(d2,t));
+      s+='<line x1="'+P[0]+'" y1="'+P[1]+'" x2="'+Q[0]+'" y2="'+Q[1]+'" stroke="'+RC[1]+'" class="fx-ray" stroke-width="2.4"/><line x1="'+(Q[0]+nR[0]*40)+'" y1="'+(Q[1]+nR[1]*40)+'" x2="'+(Q[0]-nR[0]*40)+'" y2="'+(Q[1]-nR[1]*40)+'" class="fx-ax" stroke-dasharray="3 3"/>';
+      const d3=refr(d2,mul(nR,-1),nn,1),r=Math.asin(Math.sin(i*d)/nn)/d,r2=A-r;
+      if(d3&&Q[1]<=bl[1]+.5){const E2=add(Q,mul(d3,120));s+='<line x1="'+Q[0]+'" y1="'+Q[1]+'" x2="'+E2[0]+'" y2="'+E2[1]+'" stroke="'+RC[2]+'" class="fx-ray" stroke-width="2.4"/>';const ex=add(P,mul(din,200));s+='<line x1="'+P[0]+'" y1="'+P[1]+'" x2="'+ex[0]+'" y2="'+ex[1]+'" stroke="'+RC[0]+'" stroke-dasharray="4 4" opacity=".5"/>';
+        const i2=Math.asin(nn*Math.sin(r2*d))/d;info='r = '+fmt(r,1)+'° · r′ = A − r = '+fmt(r2,1)+'° · i′ = '+fmt(i2,1)+'° · D = i + i′ − A = '+fmt(i+i2-A,1)+'°'}
+      else info='r = '+fmt(r,1)+'° · r′ = '+fmt(r2,1)+'° : pas d’émergence (réflexion totale sur la 2ᵉ face)'}
+    s+='<text x="'+(ap[0]-4)+'" y="'+(ap[1]-6)+'" class="fx-lb">A = '+fmt(A,0)+'°</text><text x="'+(br[0]-50)+'" y="'+(br[1]-8)+'" class="fx-lb">n = '+fmt(nn)+'</text></svg>';
+    return{svg:s,info,P:[]}}
+
+  /* ---------------- CHIMIE ---------------- */
+  const CC=['#6aa4ff','#ff9f0a','#30d158','#ff6b8a','#bf8bff'];
+  function chimie(src,over){const{L,P}=parse(src),V=vals(P,over),n=t=>num(t,V),ty=(get(L,'type')||'').toLowerCase();
+    if(/titr|dosage/.test(ty))return titr(L,n);if(/distrib|fraction/.test(ty))return distrib(L,n);return predom(L,n)}
+  function predom(L,n){const ax=(get(L,'axe')||'pH 0 14').split(/\s+/),nm=ax[0]||'pH',a=n(ax[1]),b=n(ax[2]),lo=isFinite(a)?a:0,hi=isFinite(b)?b:14,pos=v=>(Math.max(lo,Math.min(hi,v))-lo)/(hi-lo)*100;
+    const cp=all(L,'couple').map(v=>{const m=/^\s*(\S+)\s*\/\s*(\S+)\s+([-\d.,a-zA-Z_+*/()]+)/.exec(v);return m?{a:m[1],b:m[2],k:n(m[3])}:null}).filter(Boolean),mk=n(get(L,'ph')||get(L,'valeur'));
+    let h='<div class="fx-pd">';cp.forEach((c,i)=>{const p=pos(c.k),col=CC[i%CC.length],on=isFinite(mk)?(mk<c.k?'a':'b'):'';h+='<div class="fx-pr"><div class="fx-pb" style="--c:'+col+'"><span class="fx-pa'+(on==='a'?' on':'')+'" style="width:'+p+'%"><bdi>'+chem(c.a)+'</bdi></span><span class="fx-pbb'+(on==='b'?' on':'')+'" style="width:'+(100-p)+'%"><bdi>'+chem(c.b)+'</bdi></span><i style="left:'+p+'%"><em>'+fmt(c.k)+'</em></i></div></div>'});
+    h+='<div class="fx-pax"><span>'+fmt(lo)+'</span><b>'+E(nm)+'</b><span>'+fmt(hi)+'</span></div>'+(isFinite(mk)?'<i class="fx-pm" style="left:'+pos(mk)+'%"></i>':'')+'</div>';
+    return{svg:h,info:isFinite(mk)?E(nm)+' = '+fmt(mk)+' : '+cp.map(c=>(mk<c.k?chem(c.a):chem(c.b))).join(', ')+' prédomine'+(cp.length>1?'nt':''):'',P:[]}}
+  function plot(W,H,xr,yr,curves,o){o=o||{};const l=34,r=10,t=o.top||10,b=26,X=x=>l+(x-xr[0])/(xr[1]-xr[0])*(W-l-r),Y=y=>H-b-(y-yr[0])/(yr[1]-yr[0])*(H-t-b);
+    let s='<svg class="fx-svg" viewBox="0 0 '+W+' '+H+'">';const tk=(a,b2,nn)=>{const st=(b2-a)/nn,o2=[];for(let i=0;i<=nn;i++)o2.push(a+i*st);return o2};
+    tk(yr[0],yr[1],o.ny||4).forEach(v=>{s+='<line x1="'+l+'" y1="'+Y(v)+'" x2="'+(W-r)+'" y2="'+Y(v)+'" class="fx-grid"/><text x="'+(l-4)+'" y="'+(Y(v)+3)+'" class="fx-tx" text-anchor="end">'+fmt(v,o.yd)+'</text>'});
+    tk(xr[0],xr[1],o.nx||5).forEach(v=>{s+='<text x="'+X(v)+'" y="'+(H-b+13)+'" class="fx-tx" text-anchor="middle">'+fmt(v,o.xd)+'</text>'});
+    s+='<line x1="'+l+'" y1="'+(H-b)+'" x2="'+(W-r)+'" y2="'+(H-b)+'" class="fx-ax"/><line x1="'+l+'" y1="'+t+'" x2="'+l+'" y2="'+(H-b)+'" class="fx-ax"/>';
+    (o.vl||[]).forEach(v=>{s+='<line x1="'+X(v[0])+'" y1="'+t+'" x2="'+X(v[0])+'" y2="'+(H-b)+'" class="fx-ax" stroke-dasharray="4 4"/><text x="'+(X(v[0])+3)+'" y="'+(o.vlb?H-b-6:t+10)+'" class="fx-lb">'+v[1]+'</text>'});
+    curves.forEach((c,i)=>{s+='<polyline points="'+c.p.map(q=>X(q[0]).toFixed(1)+','+Y(q[1]).toFixed(1)).join(' ')+'" fill="none" stroke="'+(c.c||CC[i%CC.length])+'" stroke-width="2.3" stroke-linejoin="round"/>';if(c.lab){const q=c.p[c.at!=null?c.at:Math.floor(c.p.length/2)];s+='<text x="'+Math.max(l+2,Math.min(W-r-46,X(q[0])-14)).toFixed(1)+'" y="'+(Y(q[1])-5)+'" class="fx-lb" fill="'+(c.c||CC[i%CC.length])+'">'+c.lab+'</text>'}});
+    (o.pts||[]).forEach(q=>{s+='<circle cx="'+X(q[0])+'" cy="'+Y(q[1])+'" r="4" class="fx-pt"/>'+(q[2]?'<text x="'+(X(q[0])+6)+'" y="'+(Y(q[1])+4)+'" class="fx-lb">'+q[2]+'</text>':'')});
+    if(o.xl)s+='<text x="'+(W-r)+'" y="'+(H-3)+'" class="fx-tx" text-anchor="end">'+o.xl+'</text>';if(o.yl)s+='<text x="'+(l+4)+'" y="'+(t+2)+'" class="fx-tx">'+o.yl+'</text>';return s+'</svg>'}
+  function distrib(L,n){const ks=(get(L,'pka')||'4.8').split(/[\s;]+/).map(n).filter(isFinite).sort((a,b)=>a-b),sp=(get(L,'especes')||'').split(/[\s;]+/).filter(Boolean),N=ks.length,mk=n(get(L,'ph'));
+    const fr=pH=>{const h=Math.pow(10,-pH);let t=[1];for(let j=0;j<N;j++)t.push(t[j]*Math.pow(10,-ks[j])/h);const s=t.reduce((a,b)=>a+b,0);return t.map(x=>x/s)};
+    const C=[];for(let j=0;j<=N;j++)C.push({p:[],lab:chemSvg(sp[j]||((N-j>0?'H'+(N-j>1?N-j:''):'')+'A'+(j?(j>1?j:'')+'-':''))),c:CC[j%CC.length]});
+    for(let x=0;x<=14.001;x+=.1){const f=fr(x);f.forEach((v,j)=>C[j].p.push([x,v*100]))}C.forEach((c,j)=>{const target=j===0?Math.max(0,ks[0]-2):j===N?Math.min(14,ks[N-1]+2):(ks[j-1]+ks[j])/2;c.at=Math.round(target*10)});
+    const svg=plot(330,214,[0,14],[0,100],C,{top:26,vlb:1,xl:'pH',yl:'%',nx:7,ny:4,xd:0,yd:0,vl:ks.map(k=>[k,'pKa = '+fmt(k)]).concat(isFinite(mk)?[[mk,'pH']]:[])});
+    return{svg,info:isFinite(mk)?'pH = '+fmt(mk)+' : '+fr(mk).map((v,j)=>chem(sp[j]||'')+' '+fmt(v*100,0)+' %').join(' · '):'',P:[]}}
+  function titr(L,n){const ty=(get(L,'titre')||get(L,'dose')||'acide').toLowerCase(),base=/base/.test(ty),fort=/fort/.test(get(L,'nature')||get(L,'acide')||get(L,'espece')||''),pk=n(get(L,'pka'));
+    const c0=n(get(L,'c'))||n(get(L,'ca'))||.1,v0=n(get(L,'v0'))||n(get(L,'va'))||20,ct=n(get(L,'ct'))||n(get(L,'cb'))||.1,vm=n(get(L,'vmax'))||2.2*c0*v0/ct,Kw=1e-14,Ka=isFinite(pk)&&!fort?Math.pow(10,-pk):null;
+    const pH=V=>{const C0=c0*v0/(v0+V),Ct=ct*V/(v0+V);const f=p=>{const h=Math.pow(10,-p);if(!base){const A=Ka?C0*Ka/(Ka+h):C0;return h+Ct-Kw/h-A}const BH=Ka?C0*h/(Ka+h):0;return h+BH+(Ka?0:C0)-Kw/h-Ct};let a=-1,b=15;for(let k=0;k<60;k++){const m=(a+b)/2;if(f(m)>0)a=m;else b=m}return(a+b)/2};
+    const p=[];for(let i=0;i<=200;i++){const V=vm*i/200;p.push([V,pH(V)])}const ve=c0*v0/ct;
+    const pts=[[ve,pH(ve),'E']];if(Ka)pts.push([ve/2,pH(ve/2),'½E']);
+    const svg=plot(330,210,[0,vm],[0,14],[{p,c:'#bf8bff'}],{xl:'V (mL)',yl:'pH',nx:4,ny:7,xd:0,yd:0,vl:[[ve,'V<tspan baseline-shift="sub" font-size="70%">E</tspan>']],pts});
+    return{svg,info:'V<sub>E</sub> = '+fmt(ve)+' mL · pH(E) = '+fmt(pH(ve),1)+(Ka?' · à la demi-équivalence pH = pKa = '+fmt(pk):''),P:[]}}
+
+  /* ---------------- TABLEAU DE VARIATIONS ---------------- */
+  function variations(src){const{L}=parse(src);if(!L.length)return{svg:'',info:'',P:[]};const sp=v=>v.split(';').map(z=>z.trim());
+    const xs=sp(L[0][1]),nN=xs.length,rows=L.slice(1).map(([k,v])=>({k,v:sp(v)}));
+    rows.forEach(r=>{if(r.v.length===2*nN-3)r.v=[''].concat(r.v,[''])});const sg=rows.find(r=>r.v.length===2*nN-1);
+    let h='<div class="fx-vt"><table><tr><th>'+tex(L[0][0])+'</th>'+xs.map((x,i)=>'<td class="fx-n">'+tex(x)+'</td>'+(i<nN-1?'<td class="fx-g"></td>':'')).join('')+'</tr>';
+    rows.forEach(r=>{const lab='<th>'+tex(r.k.replace(/^signe\s*(de\s*)?/,''))+'</th>';
+      if(r.v.length===2*nN-1){h+='<tr class="fx-sr">'+lab+r.v.map((c,i)=>'<td class="'+(i%2?'fx-g':'fx-n')+(c==='||'?' fx-dbl':'')+'">'+(c==='||'?'':tex(c))+'</td>').join('')+'</tr>';return}
+      if(r.v.length===nN){const dir=[];for(let j=0;j<nN-1;j++){let d=null;if(sg){const c=sg.v[2*j+1];d=/^\+/.test(c)?1:/^-|^−/.test(c)?-1:0}if(d==null||d===0){const a=num(r.v[j].replace(/\\infty/,'inf').replace(/[{}$\\]/g,'')),b=num(r.v[j+1].replace(/\\infty/,'inf').replace(/[{}$\\]/g,''));d=isFinite(a)||isFinite(b)?(b>a?1:b<a?-1:0):0}dir.push(d)}
+        h+='<tr class="fx-vr">'+lab+r.v.map((c,i)=>{const lf=dir[i-1],rt=dir[i],hi=lf===1||(lf==null&&rt===-1);return '<td class="fx-n"><span class="'+(hi?'fx-hi':'fx-lo')+'">'+tex(c)+'</span></td>'+(i<nN-1?'<td class="fx-g"><svg viewBox="0 0 40 60" preserveAspectRatio="none"><line x1="4" y1="'+(dir[i]===1?54:6)+'" x2="34" y2="'+(dir[i]===1?8:52)+'" class="fx-arw" marker-end="url(#fxah)"/></svg></td>':'')}).join('')+'</tr>';return}
+      h+='<tr>'+lab+'<td colspan="'+(2*nN-1)+'">'+r.v.map(tex).join(' ; ')+'</td></tr>'});
+    h+='</table><svg width="0" height="0" style="position:absolute"><defs><marker id="fxah" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="currentColor"/></marker></defs></svg></div>';
+    return{svg:h,info:'',P:[]}}
+
+  const R={optique,optics:optique,chimie,chem:chimie,variations,tableau:variations};
+  function inner(k,src,over){let r;try{r=R[k](src,over)}catch(e){return{cv:'<div class="fx-err">Figure illisible</div>',info:''}}return{cv:r.svg,info:r.info,P:r.P}}
+  function fig(k,src){k=String(k).toLowerCase();if(!R[k])return '';const r=inner(k,src,null);return '<figure class="fig fx" data-fx="'+k+'" data-src="'+E(encodeURIComponent(UN(src)))+'"><div class="fx-cv">'+r.cv+'</div><figcaption class="fx-i">'+(r.info||'')+'</figcaption>'+sliders(r.P||[])+'</figure>'}
+  document.addEventListener('input',e=>{const s=e.target.closest&&e.target.closest('.fx [data-fxp]');if(!s)return;const f=s.closest('figure.fx'),over={};f.querySelectorAll('[data-fxp]').forEach(i=>{over[i.dataset.fxp]=+i.value;const b=f.querySelector('[data-fxv="'+i.dataset.fxp+'"]');if(b)b.textContent=fmt(+i.value)});
+    const r=inner(f.dataset.fx,decodeURIComponent(f.dataset.src),over);f.querySelector('.fx-cv').innerHTML=r.cv;f.querySelector('.fx-i').innerHTML=r.info||''},true);
+  ['pointerdown','touchstart','click'].forEach(ev=>document.addEventListener(ev,e=>{if(e.target.closest&&e.target.closest('.fx-sl'))e.stopPropagation()},true));
+  return{fig,kinds:Object.keys(R),render:(k,src,over)=>inner(k,src,over)}})();
+
+/* the AI knows these blocks, everywhere it writes courses, corrections, colles and exercises */
+window.FIG_RULE="\n\nAUTRES FIGURES INTERACTIVES (dessinées par l'application ; utilise-les au lieu d'un ```svg quand elles conviennent) :\n- OPTIQUE, bloc ```optique : « lentille: x f' ; nom » (f' < 0 pour une divergente ; plusieurs lignes pour un système), « miroir: x concave|convexe|plan f ; nom » (f = distance focale, positive), « objet: x hauteur ; AB » ou « objet: inf angle_en_degrés », « ecran: x », « rayons: principaux|aucun », « axe: xmin xmax ». Les positions sont en cm sur l'axe optique, la lumière va de gauche à droite. L'application trace les rayons, les foyers et l'image, et affiche OA', γ et la nature de l'image. Exemple :\n```optique\nobjet: -30 2 ; AB\nlentille: 0 f ; L\nparam: f=10 [4..25]\n```\nRéfraction : « mode: refraction », « n1: 1 », « n2: 1.5 », « angle: i » (en degrés). Prisme : « mode: prisme », « A: 60 », « n: 1.5 », « i: 40 ».\n- CHIMIE, bloc ```chimie : « type: predominance » avec « axe: pH 0 14 » et une ligne « couple: CH3COOH/CH3COO- 4.8 » par couple (et « ph: 7 » pour marquer une valeur) ; « type: distribution » avec « pka: 2.1 7.2 12.3 » et « especes: H3PO4 H2PO4- HPO4^2- PO4^3- » ; « type: titrage » avec « titre: acide|base », « nature: faible|fort », « pka: 4.8 », « c: 0.1 » (concentration titrée, mol/L), « v0: 20 » (mL), « ct: 0.1 » (titrant). L'application calcule la courbe, V_E et la demi-équivalence.\n- MATHS, bloc ```variations (tableau de variations) : première ligne « x: -\\infty ; 0 ; 2 ; +\\infty » (valeurs séparées par « ; », en LaTeX), puis « f'(x): + ; 0 ; - ; 0 ; + » (signes ET valeurs aux bornes, 2n−1 cases, « || » pour une valeur interdite), puis « f(x): -\\infty ; 3 ; -1 ; +\\infty » (n valeurs ; les flèches suivent les signes).\n- Toute grandeur peut devenir réglable : écris un nom à la place d'un nombre et ajoute « param: nom=valeur [min..max] » ; l'élève fera varier le curseur dans la figure.\n\nVALEURS NUMÉRIQUES : en physique et en chimie, si l'énoncé ne donne pas de valeur, fixe toi-même des valeurs simples et réalistes pour les figures, simulations et applications numériques, et ÉCRIS-LE avant (« Pour la figure, on prend f' = 10 cm et AB = 2 cm. »).";
+(function(){let n=0;const t=setInterval(()=>{if(window.CS_RULE&&window.CS_RULE.indexOf('AUTRES FIGURES INTERACTIVES')<0){window.CS_RULE+=window.FIG_RULE;clearInterval(t)}else if(++n>40)clearInterval(t)},100)})();
+</script>
+<style id="v447fx">
+/* v447: optics, chemistry and maths figures */
+figure.fig.fx{margin:14px auto;padding:10px 10px 8px;border-radius:16px;background:color-mix(in srgb,var(--text) 4%,transparent);border:1px solid color-mix(in srgb,var(--text) 9%,transparent);text-align:left;max-width:440px}
+.fx-svg{display:block;width:100%;height:auto}
+.fx-ax{stroke:color-mix(in srgb,var(--text) 45%,transparent);stroke-width:1.2}.fx-grid{stroke:color-mix(in srgb,var(--text) 9%,transparent);stroke-width:1}
+.fx-el{stroke:var(--text);stroke-width:2.2}.fx-tk{stroke:var(--text);stroke-width:1.4;opacity:.7}.fx-ray{stroke-width:1.8;stroke-linecap:round}
+.fx-lb{fill:var(--text);font:600 11px/1 -apple-system,system-ui,sans-serif}.fx-c{text-anchor:middle}.fx-tx{fill:var(--muted,#8e8e93);font:10px -apple-system,system-ui,sans-serif}
+.fx-scr{fill:color-mix(in srgb,var(--text) 35%,transparent)}.fx-arc{stroke:var(--text);stroke-width:1.2;opacity:.6}
+.fx-m1{fill:color-mix(in srgb,#64d2ff 5%,transparent)}.fx-m2{fill:color-mix(in srgb,#64d2ff 16%,transparent)}.fx-glass{fill:color-mix(in srgb,#64d2ff 16%,transparent);stroke:color-mix(in srgb,#64d2ff 60%,transparent);stroke-width:1.5}
+.fx-pt{fill:#fff;stroke:#bf8bff;stroke-width:2}
+.fx-i{margin:6px 2px 0;font-size:12.5px;line-height:1.4;color:var(--muted,#8e8e93);font-variant-numeric:tabular-nums}.fx-i:empty{display:none}
+.fx-sl{display:flex;flex-direction:column;gap:6px;margin:8px 2px 0}.fx-sl label{display:grid;grid-template-columns:minmax(28px,auto) 1fr 44px;align-items:center;gap:10px;font-size:13px}
+html:not(#_) .fx-sl input[type=range]{-webkit-appearance:auto;appearance:auto;width:100%!important;height:22px!important;min-height:0!important;margin:0!important;padding:0!important;border:0!important;border-radius:0!important;background:none!important;box-shadow:none!important;accent-color:var(--acc,#6aa4ff)}
+html:not(#_) .fx-sl b{text-align:right;font-variant-numeric:tabular-nums;font-size:12.5px;font-weight:700;color:var(--text)!important;text-decoration:none!important;border:0!important;background:none!important}html:not(#_) .fx-sl span{color:var(--muted)}
+.fx-err{padding:14px;color:var(--muted);font-size:13px}
+.fx-pd{position:relative;display:flex;flex-direction:column;gap:10px;padding:6px 2px 4px}
+.fx-pb{position:relative;display:flex;height:34px;border-radius:10px;overflow:visible}
+.fx-pb>span{display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:650;overflow:hidden;white-space:nowrap;transition:background .2s}
+.fx-pa{background:color-mix(in srgb,var(--c) 30%,transparent);border-radius:10px 0 0 10px}.fx-pbb{background:color-mix(in srgb,var(--c) 12%,transparent);border-radius:0 10px 10px 0}
+.fx-pb>span.on{background:color-mix(in srgb,var(--c) 55%,transparent);color:#fff}
+.fx-pb>i{position:absolute;top:-4px;bottom:-4px;width:2px;margin-left:-1px;background:var(--text)}.fx-pb>i em{position:absolute;top:-15px;left:50%;transform:translateX(-50%);font-style:normal;font-size:11px;font-weight:700;white-space:nowrap}.fx-pd{padding-top:16px!important}
+.fx-pax{display:flex;justify-content:space-between;font-size:11.5px;color:var(--muted)}.fx-pax b{color:var(--text)}
+.fx-pm{position:absolute;top:0;bottom:18px;width:2px;background:#ff453a;margin-left:-1px}
+.fx-vt{overflow-x:auto}.fx-vt table{border-collapse:collapse;margin:0 auto;font-size:14px}
+.fx-vt th,.fx-vt td{border:1px solid color-mix(in srgb,var(--text) 22%,transparent);padding:4px 6px;text-align:center}.fx-vt th{padding:4px 10px;font-weight:600}
+.fx-vt td.fx-n,.fx-vt td.fx-g{border-left:0;border-right:0}.fx-vt td.fx-g{min-width:34px}
+.fx-vt tr.fx-vr td{height:64px;vertical-align:top;padding:0 4px}.fx-vt tr.fx-vr td.fx-n{position:relative;min-width:30px}
+.fx-vt .fx-hi,.fx-vt .fx-lo{position:absolute;left:50%;transform:translateX(-50%);white-space:nowrap}.fx-vt .fx-hi{top:3px}.fx-vt .fx-lo{bottom:3px}
+.fx-vt td,.fx-vt th{background:none!important}.fx-vt td.fx-g svg{background:none!important;display:block;width:100%;height:64px;color:var(--text)}.fx-arw{stroke:currentColor;stroke-width:1.6;vector-effect:non-scaling-stroke}
+.fx-vt td.fx-dbl{border-left:3px double var(--text)!important}
+</style>
+<style id="v448ai">
+/* v448: each AI shows how it last went */
+.pv-st{display:flex;align-items:center;gap:7px;margin:8px 0 0;font-size:12.5px;font-weight:650}.pv-st i{width:8px;height:8px;border-radius:50%;flex:none}
+.pv-st.ok{color:#30d158}.pv-st.ok i{background:#30d158}.pv-st.ko{color:#ff6b6b}.pv-st.ko i{background:#ff453a;box-shadow:0 0 8px #ff453a}
+html:not(#_) #toast.ml{white-space:pre-line!important;border-radius:18px!important;text-align:left;align-items:flex-start;line-height:1.45;width:min(88vw,400px);max-width:min(92vw,420px)!important}html:not(#_) #toast.ml>span{white-space:pre-line!important;display:block}
+</style>
+<script>
+/* v449: definitions and methods gathered from every lesson (read once, kept in memory) */
+window.DFX=(function(){
+  const C2={},busy=new Set();let tick=0;
+  const tx=t=>{t=String(t||'');return t.split(/(\$[^$\n]+\$)/).map((g,i)=>{if(i%2){try{if(window.katex)return katex.renderToString(g.slice(1,-1),{throwOnError:false,strict:'ignore'})}catch(e){}}return String(g).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'})[c])}).join('')};
+  const snip=b=>{let t=String(b||'').replace(/\$\$([\s\S]*?)\$\$/g,(m,x)=>'$'+x.replace(/\s+/g,' ').trim()+'$').replace(/```[\s\S]*?```/g,' ').replace(/\*\*|__|^#+\s*/gm,'').replace(/^\s*([-*]|\d+[.)])\s+/gm,'').replace(/^>\s?/gm,'').replace(/\s+/g,' ').trim();
+    if(t.length>190){t=t.slice(0,190);if((t.match(/\$/g)||[]).length%2)t=t.slice(0,t.lastIndexOf('$'));t=t.replace(/\s+\S*$/,'')+'…'}return tx(t)};
+  const num=l=>{const m=/(\d+)/.exec(String(l.code||l.title||''));return m?+m[1]:99};
+  const lessons=(sj,lid)=>(PC.S.lessons||[]).filter(l=>(!sj||l.subj===sj)&&(!lid||l.id===lid));
+  function get(kind,sj,lid){const L=[];let pend=false;
+    lessons(sj,lid).forEach(l=>{const c=C2[l.id];if(!c){pend=true;load(l);return}c.forEach(x=>{if(x.k===kind)L.push(Object.assign({},x,{subj:l.subj,lid:l.id,lt:l.title||'',code:code(l),n:num(l)}))})});
+    L.sort((a,b)=>(a.subj===b.subj?0:a.subj<b.subj?-1:1)||(a.n-b.n));return{L,busy:pend||busy.size>0}}
+  const code=l=>{try{const c=window.__pxLc?__pxLc(l):'';return String(c||'').replace(/^(Cours|TD)\s*-\s*/,'')}catch(e){return ''}};
+  function load(l){if(busy.has(l.id)||!window.CCARDS)return;busy.add(l.id);CCARDS.list(l).then(v=>{C2[l.id]=v||[]}).catch(()=>{C2[l.id]=[]}).finally(()=>{busy.delete(l.id);clearTimeout(tick);tick=setTimeout(()=>{try{P._t&&P._t.render('card')}catch(e){}},250)})}
+  async function open(kind,sj,at,lid){const nm=kind==='Method'?'Methods':'Definitions',lo=lid&&(PC.S.lessons||[]).find(x=>x.id===lid),sub=lo?lo.title:sj&&window.PC&&PC.SUBJ&&PC.SUBJ[sj]?PC.SUBJ[sj].n:'';
+    openSheet('<h2 class="sh">'+nm+(sub?' · '+sub:'')+'</h2><div class="cc-top"><span id="df-n">Gathering…</span></div><div class="doc" id="ccdoc"><div class="shimmer" style="height:160px;border-radius:16px"></div></div>');
+    try{await PC.loadKatex()}catch(e){}
+    for(const l of lessons(sj,lid)){try{C2[l.id]=await CCARDS.list(l)||[]}catch(e){C2[l.id]=C2[l.id]||[]}}
+    const I=get(kind,sj,lid).L,d=document.getElementById('ccdoc'),n=document.getElementById('df-n');if(!d)return;
+    if(!I.length){d.innerHTML='<p>None found yet. Read a lesson first (Lesson page, Read): its '+nm.toLowerCase()+' then show here.</p>';if(n)n.textContent='';return}
+    if(n)n.textContent=I.length+' '+(I.length>1?nm:nm.slice(0,-1)).toLowerCase()+(I.length>1?' · swipe':'');
+    d.innerHTML=PC.md(I.map(x=>'## '+x.t.replace(/^#+\s*/,'')+'\n\n'+x.b).join('\n\n'));
+    [...d.querySelectorAll(':scope>h2')].forEach((h,i)=>{const x=I[i];if(!x)return;const s=document.createElement('div');s.className='cc-k';s.style.setProperty('--kc',x.c||(kind==='Method'?'#ff6b8a':'#5b8cff'));s.textContent=(x.code?x.code+' · ':'')+(x.lt||'');h.insertBefore(s,h.firstChild)});
+    try{texAll(d)}catch(e){}
+    let start=0;if(at!=null&&at!==''){if(/^c:/.test(at)){const k=at.slice(2);start=Math.max(0,I.findIndex(x=>(x.code||'')===k))}else start=Math.min(I.length-1,+at||0)}
+    try{const pr=window.__pgRun||(typeof pgRun==='function'?pgRun:null);if(I.length>=2&&pr){pr(d);d.querySelectorAll('.pg-tabs button').forEach((b,i)=>{const x=I[i];if(x)b.textContent=(x.code||'')+' '+(i+1)});
+      if(start){setTimeout(()=>{const b=d.querySelectorAll('.pg-tabs button')[start];if(b)b.click()},60)}}}catch(e){}}
+  return{get,open,snip,tx}})();
+</script>
+<style id="v449df">
+/* v449: Definitions and Methods blocks */
+html:not(#_) #pbody .pxb .df-card{position:relative;display:flex;flex-direction:column;gap:7px;margin:10px 0 0;padding:14px 15px 13px;border-radius:18px;background:linear-gradient(155deg,color-mix(in srgb,var(--dc) 22%,var(--surf,#15151a)),color-mix(in srgb,var(--sc) 8%,var(--surf,#15151a)));border:1px solid color-mix(in srgb,var(--dc) 34%,transparent);box-shadow:0 14px 28px -20px var(--dc);cursor:pointer;overflow:hidden}
+html:not(#_) #pbody .pxb .df-card:before{content:'';position:absolute;left:0;top:14px;bottom:14px;width:4px;border-radius:0 4px 4px 0;background:var(--dc)}
+html:not(#_) #pbody .pxb .df-top{display:flex;align-items:center;gap:8px}
+html:not(#_) #pbody .pxb .df-k{font-size:11px;font-weight:800;letter-spacing:.07em;text-transform:uppercase;color:var(--dc)}
+html:not(#_) #pbody .pxb .df-c{margin-left:auto;padding:2px 8px;border-radius:8px;font-size:11.5px;font-weight:750;color:var(--sc);background:color-mix(in srgb,var(--sc) 15%,transparent)}
+html:not(#_) #pbody .pxb .df-t{font-size:16px;font-weight:700;line-height:1.3}
+html:not(#_) #pbody .pxb .df-b{font-size:13.5px;line-height:1.5;color:var(--text);opacity:.86;display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}
+html:not(#_) #pbody .pxb .df-l{font-size:11.5px;color:var(--muted)}
+html:not(#_) #pbody .pxb .df-chs{display:flex;gap:6px;overflow-x:auto;margin:10px -14px 0;padding:0 14px 2px;scrollbar-width:none}html:not(#_) #pbody .pxb .df-chs::-webkit-scrollbar{display:none}
+html:not(#_) #pbody .pxb .df-chs span{flex:none;padding:5px 10px;border-radius:10px;font-size:12px;font-weight:700;background:color-mix(in srgb,var(--text) 7%,transparent);cursor:pointer}html:not(#_) #pbody .pxb .df-chs em{font-style:normal;color:var(--muted);font-weight:600}
+html:not(#_) #pbody .pxb .df-card:active{transform:scale(.98)}
+</style>
+<style id="v449co">
+/* a long callout title sits inside the box instead of on its border */
+html:not(#_) .doc .co.co-lt .cot{position:static!important;padding:0!important;margin:0 0 8px!important;background:none!important}
+html:not(#_) .doc .co .cot{max-width:calc(100% - 20px)}
+html:not(#_) .doc>.co,html:not(#_) .doc .co{content-visibility:visible!important}
+</style>
+<style id="v449two">
+.cc-two{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:-4px 0 12px}
+.cc-two button{display:flex;align-items:center;gap:10px;padding:10px 12px;border:0;border-radius:15px;background:color-mix(in srgb,var(--text) 6%,transparent);color:var(--text);font:inherit;text-align:left;cursor:pointer}
+.cc-two i{flex:none;display:grid;place-items:center;width:32px;height:32px;border-radius:10px;font-style:normal;font-weight:800;color:#fff;background:var(--k)}
+.cc-two b{display:block;font-size:14px}.cc-two small{display:block;font-size:11.5px;color:var(--muted)}
 </style>
 </body>
 </html>
