@@ -18526,7 +18526,13 @@ function pgRun(el){
   root.innerHTML='<div class="pg-tabs">'+pages.map((p,i)=>'<button class="'+(i?'':'on')+'" data-i="'+i+'" title="'+esc(p.tx||'')+'">'+esc(lab(p,i))+'</button>').join('')+'</div><div class="pg-vp">'+pages.map(p=>'<section class="pg-p">'+(p.g&&!sec?'<div class="pg-g">'+esc(p.g)+'</div>':'')+'<h3 class="pg-h">'+p.t+'</h3><div class="pg-b"></div></section>').join('')+'</div><div class="pg-nav"><button data-d="-1" aria-label="Previous">‹</button><button data-d="1" aria-label="Next">›</button></div>';
   const pgSplit=n=>{if(n.tagName!=='P')return[n];const out=[n];let cur=n;[...n.children].forEach((c,k)=>{if(!k&&c===n.firstElementChild&&!(n.firstChild&&n.firstChild.nodeType===3&&n.firstChild.textContent.trim()))return;if(!/^(STRONG|B)$/.test(c.tagName)||c.parentNode!==cur)return;const t=c.textContent.trim().replace(/\s*:$/,'');if(!PG_LB.some(r=>r[0].test(t)))return;const np=document.createElement('p');let x=c;while(x){const nx=x.nextSibling;np.appendChild(x);x=nx}cur.after(np);out.push(np);cur=np});return out};
   pages.forEach(p=>{p.nodes=p.nodes.flatMap(pgSplit)});
-  pages.forEach((p,i)=>{const b=root.querySelectorAll('.pg-b')[i];p.nodes.forEach(n=>{if(n.tagName==='P'&&n.firstElementChild&&/^(STRONG|B)$/.test(n.firstElementChild.tagName)){const t=n.firstElementChild.textContent.trim();const m=PG_LB.find(r=>r[0].test(t));if(m)n.classList.add('pgl',m[1])}b.appendChild(n)})});
+  pages.forEach((p,i)=>{const b=root.querySelectorAll('.pg-b')[i];p.nodes.forEach(n=>{if(n.tagName==='P'&&n.firstElementChild&&/^(STRONG|B)$/.test(n.firstElementChild.tagName)){const t=n.firstElementChild.textContent.trim();const m=PG_LB.find(r=>r[0].test(t));if(m)n.classList.add('pgl',m[1])}b.appendChild(n)});
+    /* v444: the cours and the proof each sit in their own coloured frame, holding everything up to the next label */
+    let fr=null;[...b.childNodes].forEach(n=>{if(n.nodeType!==1){if(fr)fr.appendChild(n);return}
+      const lab=n.classList.contains('pgl'),hd=/^H[1-6]$/.test(n.tagName);
+      if(lab&&(n.classList.contains('pg-c')||n.classList.contains('pg-pv'))){fr=document.createElement('div');fr.className='pgf '+(n.classList.contains('pg-pv')?'pgf-pv':'pgf-c');n.before(fr);fr.appendChild(n);return}
+      if(lab||hd){fr=null;return}if(fr)fr.appendChild(n)});
+    if(/^\s*Question/i.test(p.tx||'')||b.querySelector('.pgf'))root.querySelectorAll('.pg-h')[i].classList.add('pg-hq')});
   el.innerHTML='';el.appendChild(root);el.dataset.pgs=pgSig(el);
   const vp=root.querySelector('.pg-vp'),ps=[...vp.children],tabs=[...root.querySelectorAll('.pg-tabs button')],tb=root.querySelector('.pg-tabs');let cur2=0,raf=0;
   const pkey=el.id+'|'+pages.length+'|'+String(pages[0]&&pages[0].tx||'').slice(0,40);
@@ -29112,7 +29118,7 @@ document.addEventListener('input',e=>{if(e.target.matches&&e.target.matches('.vr
 let tm;try{new MutationObserver(()=>{clearTimeout(tm);tm=setTimeout(all,30)}).observe(document.body,{childList:true,subtree:true})}catch(e){}
 window.addEventListener('resize',all);})();
 </script>
-<script>window.AETHER_BUILD='aether-v443';(function(){
+<script>window.AETHER_BUILD='aether-v444';(function(){
 async function chk(){try{if(!navigator.serviceWorker||location.protocol==='file:')return;const t=await (await fetch('sw.js?'+Date.now(),{cache:'no-store'})).text(),m=/CACHE\s*=\s*'([^']+)'/.exec(t);if(!m||m[1]===window.AETHER_BUILD)return;
  let g='';try{g=sessionStorage.getItem('aeth_upd')||''}catch(e){}if(g===m[1])return;try{sessionStorage.setItem('aeth_upd',m[1])}catch(e){}
  /* v373: install the new version in the background (only changed files download) instead of wiping everything; hard reset only if that stalls */
@@ -31703,6 +31709,17 @@ html:not(#_) #pbody .pxb .w-act>i{position:relative;display:grid;place-items:cen
 html:not(#_) #pbody .pxb .w-act span{font-size:11.5px;font-weight:650;line-height:1.2;color:var(--text);opacity:.85}
 html:not(#_) #pbody .pxb .w-act em{font-style:normal;font-size:10.5px;font-weight:700;color:var(--ic);margin-top:-3px}
 html:not(#_) #pbody .pxb .w-act:active,html:not(#_) #pbody .pxb .w-deck:active,html:not(#_) #pbody .pxb .w-mist:active,html:not(#_) #pbody .pxb .w-day:active,html:not(#_) #pbody .pxb .w-book:active{transform:scale(.96)}
+</style>
+<style id="v444pg">
+/* v444: question de cours in a coloured bubble, cours and proof in coloured frames */
+html:not(#_) .pg-h.pg-hq{position:relative;padding:14px 16px 14px 18px!important;border-radius:18px!important;background:linear-gradient(140deg,color-mix(in srgb,#bf8bff 26%,transparent),color-mix(in srgb,#5ac8fa 14%,transparent))!important;border:1px solid color-mix(in srgb,#bf8bff 42%,transparent)!important;box-shadow:0 12px 26px -18px #bf8bff!important;font-size:18px!important;line-height:1.35}
+html:not(#_) .pg-h.pg-hq:before{content:'';position:absolute;left:0;top:14px;bottom:14px;width:4px;border-radius:0 4px 4px 0;background:#bf8bff}
+html:not(#_) .pgf{margin:14px 0;padding:12px 14px 6px;border-radius:16px;border:1px solid var(--fc35);background:linear-gradient(160deg,var(--fc14),color-mix(in srgb,var(--text) 2%,transparent))}
+html:not(#_) .pgf-c{--f:#5ac8fa;--fc14:color-mix(in srgb,#5ac8fa 14%,transparent);--fc35:color-mix(in srgb,#5ac8fa 38%,transparent)}
+html:not(#_) .pgf-pv{--f:#ff9f0a;--fc14:color-mix(in srgb,#ff9f0a 14%,transparent);--fc35:color-mix(in srgb,#ff9f0a 40%,transparent)}
+html:not(#_) .pgf>.pgl{display:block;margin:0 0 8px!important;padding:0!important;background:none!important;border:0!important}
+html:not(#_) .pgf>.pgl>strong:first-child,html:not(#_) .pgf>.pgl>b:first-child{display:table!important;margin:0 0 8px!important;padding:3px 10px!important;border-radius:9px!important;font-size:11.5px!important;font-weight:800!important;letter-spacing:.07em!important;text-transform:uppercase!important;color:#10131a!important;background:var(--f)!important;line-height:1.5!important}
+html:not(#_) .pgf>p:last-child,html:not(#_) .pgf>ol:last-child,html:not(#_) .pgf>ul:last-child{margin-bottom:8px}
 </style>
 </body>
 </html>
