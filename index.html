@@ -11923,12 +11923,22 @@ function exRow(kind,x){
 /* ----- satisfaction (5 faces) and the Grades tab ----- */
 const SAT=['😞','😕','😐','🙂','😄'],SATT=['Very unhappy','Unhappy','Okay','Happy','Very happy'];
 const satRow=(kind,id,v)=>'<div class="field" style="margin-top:2px"><label>How satisfied am I with it?</label><div class="sat" data-k="'+kind+'|'+id+'">'+SAT.map((e,i)=>'<button class="'+(v===i+1?'on':'')+'" data-a="sat" data-i="'+kind+'|'+id+'|'+(i+1)+'" aria-label="'+SATT[i]+'">'+e+'</button>').join('')+'</div><div class="sub satt" style="text-align:center;margin-top:6px">'+(v?SATT[v-1]:'Tap a face')+'</div></div>';
-const gcfg=()=>Object.assign({subj:'all',type:'all',per:'all',met:'grade'},S.set.gcfg||{});
+/* v445: grading periods, set by the student (default: Sept 1 - Dec 31, then Jan 1 - Jul 31) */
+const GPER={def:[{n:'Period 1',f:'09-01',t:'12-31'},{n:'Period 2',f:'01-01',t:'07-31'}],
+  list(){const L=S.set&&S.set.gper;return Array.isArray(L)&&L.length?L:GPER.def},
+  y0(d){d=d||iso();const f=GPER.list()[0].f;return +d.slice(0,4)-(d.slice(5)>=f?0:1)},
+  has(d,i){if(!d)return false;const P=GPER.list()[i];if(!P)return false;const y=GPER.y0(d),Y=GPER.y0();if(y!==Y)return false;const m=d.slice(5,10);return P.f<=P.t?(m>=P.f&&m<=P.t):(m>=P.f||m<=P.t)},
+  cur(){const d=iso(),L=GPER.list();const i=L.findIndex((_,k)=>GPER.has(d,k));return i<0?0:i},
+  sel(){const v=S.set&&S.set.gperSel;return v!=null&&v<GPER.list().length?v:GPER.cur()},
+  span(i){const P=GPER.list()[i];if(!P)return '';const M=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'],f=m=>+m.slice(3)+' '+M[+m.slice(0,2)-1];return f(P.f)+' – '+f(P.t)},
+  date(m,i){const y=GPER.y0(),f=GPER.list()[0].f;return (m>=f?y:y+1)+'-'+m}};
+window.GPER=GPER;
+const gcfg=()=>Object.assign({subj:'all',type:'all',per:'p'+GPER.cur(),met:'grade'},S.set.gcfg||{});
 function gData(){
-  const c=gcfg(),lim=c.per==='all'?'':iso(new Date(Date.now()-(c.per==='30'?30:c.per==='90'?90:180)*864e5));
+  const c=gcfg(),pi=/^p\d+$/.test(c.per)?+c.per.slice(1):-1,lim=c.per==='all'||pi>=0?'':iso(new Date(Date.now()-(c.per==='30'?30:c.per==='90'?90:180)*864e5));
   return allRecs().filter(r=>{
     const v=c.met==='sat'?r.sat:(r.grade!=null&&r.grade!==''?+r.grade:null);
-    return v!=null&&!isNaN(v)&&(c.subj==='all'||r.subj===c.subj)&&(c.type==='all'||(c.type==='vocab'?r.cat==='vocab':c.type==='exams'?(r.kind==='exams'&&r.cat!=='vocab'):r.kind===c.type))&&(!lim||(r.date||'')>=lim);
+    return v!=null&&!isNaN(v)&&(c.subj==='all'||r.subj===c.subj)&&(c.type==='all'||(c.type==='vocab'?r.cat==='vocab':c.type==='exams'?(r.kind==='exams'&&r.cat!=='vocab'):r.kind===c.type))&&(!lim||(r.date||'')>=lim)&&(pi<0||GPER.has(r.date||'',pi));
   }).map(r=>Object.assign({},r,{v:c.met==='sat'?r.sat:+r.grade})).sort((a,b)=>(a.date||'').localeCompare(b.date||''));
 }
 function gChart(rs,c){
@@ -11956,7 +11966,7 @@ function vGrades(){
   h+='<div style="margin-top:10px">'+gChart(rs,c)+'</div>';
   if(c.subj==='all'&&rs.length)h+='<div class="legend" style="flex-wrap:wrap;gap:10px;margin-top:8px">'+C.LSUBJ.filter(s=>rs.some(r=>r.subj===s)).map(s=>'<span><i class="dot" style="background:'+C.sc(s)+';display:inline-block;width:9px;height:9px;border-radius:50%"></i> '+SUBJ[s].n+'</span>').join('')+'<span style="margin-left:auto" class="sub">● exam · ○ colle</span></div>';
   h+='</div>';
-  h+='<div class="card gfil">'+chips('subj',[['all','All']].concat(C.LSUBJ.map(s=>[s,SUBJ[s].n])))+chips('type',[['all','Everything'],['exams','Exams'],['colles','Colles'],['vocab','Tests']])+chips('per',[['all','All time'],['180','6 months'],['90','3 months'],['30','30 days']])+chips('met',[['grade','Grades /20'],['sat','Satisfaction']])+'</div>';
+  h+='<div class="card gfil">'+chips('subj',[['all','All']].concat(C.LSUBJ.map(s=>[s,SUBJ[s].n])))+chips('type',[['all','Everything'],['exams','Exams'],['colles','Colles'],['vocab','Tests']])+chips('per',GPER.list().map((P,i)=>['p'+i,esc(P.n)]).concat([['all','All time'],['90','3 months'],['30','30 days']])).replace('</div>','<button class="chip" data-a="gperEdit">Edit periods</button></div>')+chips('met',[['grade','Grades /20'],['sat','Satisfaction']])+'</div>';
   // per-subject summary with trend
   const sub=C.LSUBJ.map(s=>{const x=rs.filter(r=>r.subj===s);if(!x.length)return '';const a=sat?x.reduce((p,r)=>p+r.v,0)/x.length:wavg(x,r=>r.v),k=Math.min(3,Math.floor(x.length/2)),tr=k?(x.slice(-k).reduce((p,r)=>p+r.v,0)/k-x.slice(0,k).reduce((p,r)=>p+r.v,0)/k):null;
     return '<button class="prow" style="--c:'+C.sc(s)+'" data-a="subj" data-i="'+s+'"><i class="dot"></i><span class="m"><div class="t">'+SUBJ[s].n+'</div><div class="s">'+x.length+' · avg '+a.toFixed(1)+(tr==null?'':' · '+(tr>0.05?'▲ +':tr<-0.05?'▼ ':'= ')+(Math.abs(tr)>0.05?tr.toFixed(1):'steady'))+'</div></span>'+spark(x.map(r=>r.v),C.sc(s))+'</button>'}).join('');
@@ -14804,7 +14814,8 @@ const pbLine=(vals,c)=>{if(vals.length<2)return '';const w=300,h=60,mn=Math.min(
   return '<svg class="pb-line" viewBox="0 0 '+w+' '+h+'" preserveAspectRatio="none"><line x1="0" x2="'+w+'" y1="'+Y(10).toFixed(1)+'" y2="'+Y(10).toFixed(1)+'" class="ten"/><polyline points="'+pts+'" fill="none" stroke="'+c+'" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round" vector-effect="non-scaling-stroke"/>'+vals.map((v,i)=>'<circle cx="'+X(i).toFixed(1)+'" cy="'+Y(v).toFixed(1)+'" r="3" fill="'+c+'" vector-effect="non-scaling-stroke"/>').join('')+'</svg>'};
 const pbMin=d=>fhist.filter(x=>x.date===d).reduce((a,x)=>a+(+x.min||0),0);
 const pbHM=m=>m>=60?Math.floor(m/60)+'h'+(m%60?String(m%60).padStart(2,'0'):''):m+' min';
-const pbGrades=()=>{const out=[];cal.forEach(e=>{if((e.kind!=='ds'&&e.kind!=='colle')||!e.subj)return;const x=(e.kind==='ds'?S.exams:S.colles)[e.id];if(!x||x.grade==null||x.grade==='')return;out.push({e,g:+x.grade})});return out.sort((a,b)=>a.e.date.localeCompare(b.e.date))};
+const pbGradesAll=()=>{const out=[];cal.forEach(e=>{if((e.kind!=='ds'&&e.kind!=='colle')||!e.subj)return;const x=(e.kind==='ds'?S.exams:S.colles)[e.id];if(!x||x.grade==null||x.grade==='')return;out.push({e,g:+x.grade})});return out.sort((a,b)=>a.e.date.localeCompare(b.e.date))};
+const pbGrades=()=>{const i=GPER.sel();return pbGradesAll().filter(x=>GPER.has(x.e.date,i))};
 const pbTodo=()=>pxPast().filter(e=>{const x=(e.kind==='ds'?S.exams:S.colles)[e.id];return !x||x.grade==null||x.grade===''});
 const pbUntil=e=>{const t=new Date(e.date+'T'+(e.time||'08:00')),h=(t-new Date())/36e5;return h<=0?'Now':h<1?Math.max(0,Math.round(h*60))+' min':h<36?Math.round(h)+' h':Math.round(h/24)+' d'};
 /* every block: [name, description, home space, allowed sizes, render(size) → {h, m (meta), a:[action,id], c (colour)} , context-bound] */
@@ -14978,7 +14989,7 @@ const W_SVG=k=>{const t=(typeof TICO!=='undefined'&&TICO[k])||null;return t?'<sv
 const W_ACT={v_fx:['calc','#34c759'],v_hy:['corr','#30d1a0'],v_mnb:['dbf','#ffd60a'],pxMix:['cards','#bf8bff'],pxDrill:['phub','#ff6b6b'],pxExpl:['qcd','#5ac8fa'],pxWr:['dbf','#ff9f0a'],pxRun:['cards','#ff9f0a'],scanGo:['work','#64d2ff'],addTD:['work','#ff9f0a'],pzTD:['work','#ff9f0a'],openSheet:['dbf','#30d1a0'],prog:['qcd','#5ac8fa']};
 const wDays=d=>{const x=D(d);return[x.getDate(),x.toLocaleDateString('en-GB',{weekday:'short'}),x.toLocaleDateString('en-GB',{month:'short'})]};
 const W={
-  deck:(L,r)=>{const x=L[0];return '<div class="w-deck" '+r[2]+' style="--ic:'+x.c+'"><div class="w-stk'+(L.length>1?' many':'')+'"><div class="w-card"><small>'+esc(x.s||'')+'</small><b>'+esc(x.t).slice(0,120)+'</b><span>Tap to review</span></div></div><div class="w-side"><b>'+L.length+'</b><small>'+r[0].toLowerCase().replace('cards','card'+(L.length>1?'s':''))+' due</small></div></div>'},
+  deck:(L,r)=>{const x=L[0];return '<div class="w-deck" '+r[2]+' style="--ic:'+x.c+'"><div class="w-stk'+(L.length>1?' many':'')+'"><div class="w-card"><small>'+esc(x.s||'')+'</small><b>'+esc(x.t).slice(0,120)+'</b><span>Tap to review</span></div></div><div class="w-side"><b>'+L.length+'</b><small>'+'card'+(L.length>1?'s':'')+' due</small></div></div>'},
   mist:(L,r)=>{const x=L[0];return '<div class="w-mist" '+r[2]+' style="--ic:'+x.c+'"><i>!</i><span><small>'+esc(x.s||'Mistake')+'</small><b>'+esc(x.t).slice(0,140)+'</b></span>'+(L.length>1?'<em>+'+(L.length-1)+'</em>':'')+'</div>'},
   qc:(L,r)=>{const ch=[...new Set(L.map(x=>x.ch||''))];return '<div class="w-qc"><div class="w-k" '+r[2]+'><span>'+r[0]+'</span><em>'+L.length+'</em></div>'+L.slice(0,5).map((x,i)=>'<div class="w-qi" '+(x.a||r[2])+' style="--ic:'+x.c+'"><b>'+(i+1)+'</b><span>'+wTx(x.t)+(x.ch?'<small style="--cc:hsl('+(ch.indexOf(x.ch)*67%360)+' 70% 66%)">'+esc(x.ch)+'</small>':'')+'</span></div>').join('')+(L.length>5?'<div class="w-more" '+r[2]+'>+'+(L.length-5)+' more</div>':'')+'</div>'},
   bars:(L,r)=>{const G=L.slice(0,7).reverse();return '<div class="w-bars" '+r[2]+'><div class="w-k"><span>'+r[0]+'</span><em>'+L.length+'</em></div><div class="w-bw">'+G.map(x=>'<div style="--ic:'+x.c+'"><b>'+esc(String(x.v||'').replace('/20',''))+'</b><i style="height:'+Math.max(6,Math.min(100,parseFloat(x.v)/20*100))+'%"></i><small>'+esc(x.code||'')+'</small></div>').join('')+'</div></div>'},
@@ -14994,7 +15005,7 @@ const pbRows=R=>{R=R.filter(Boolean).filter(r=>!(window.__pbDrop||[]).includes(u
     const am=/data-a="([^"]+)"/.exec(r[2]||''),ak=am&&am[1]==='tab'?k:(am&&am[1]),ic=W_ACT[ak]||[k,(typeof TICO!=='undefined'&&TICO[k]&&TICO[k][0])||'#8e8e93'];
     acts+='<div class="w-act" '+r[2]+' style="--ic:'+ic[1]+'"><i>'+W_SVG(ic[0])+'</i><span>'+r[0]+'</span>'+(r[1]!=null&&r[1]!==''&&!/^0(\D|$)/.test(String(r[1]))?'<em>'+r[1]+'</em>':'')+'</div>'});
   if(strip.length){strip.sort((a,b)=>String(a.d).localeCompare(String(b.d)));sec='<div class="w-s">'+W.strip(strip,['','',''])+'</div>'+sec}
-  return '<div class="ux">'+sec+(acts?'<div class="w-acts">'+acts+'</div>':'')+'</div>'};
+  return '<div class="ux">'+sec+(acts&&!sec?'<div class="w-ghost" aria-hidden="true"><i></i><i></i><i></i></div>':'')+'</div>'};
 const pbT=(k)=>pxOff(k)?null:'data-a="tab" data-i="'+k+'"';
 const pbQc=()=>(S.progs||[]).filter(p=>p.date>=pbDay(-7)).reduce((a,p)=>a+((p.qc||[]).length),0);
 const pbStreak=()=>{let n=0;for(let i=0;i<400;i++){if(pbMin(pbDay(-i))>0)n++;else if(i>0)break}return n};
@@ -15061,11 +15072,12 @@ Object.assign(PXB,{
     return{c,m:e?pxKind(e)+(e.subj?' · '+pxCode(e.subj):''):'',h:pzHub('z_ev',{c,big:e?pbUntil(e):'–',txt:e?esc(e.title||'')+' · '+pxDays(e.date)+(e.time?' '+e.time:''):'Nothing in the next three weeks',mid,
       fx:e?{k:'Prepare',t:e.kind==='colle'?'Programme, prep sheet, proofs':'What to revise, and how ready you are',s:'',attr:'data-a="evOpen" data-i="'+e.id+'"',c}:null,
       items:[pbT('sim')&&['Colle simulator','',pbT('sim')],pbT('cfr')&&['French colle','',pbT('cfr')],pbT('dbf')&&['Debriefs',T.length?T.length+' to finish':'',pbT('dbf')],pbT('exams')&&['All DS',cal.filter(x=>x.kind==='ds'&&x.date>=iso()).length+' coming',pbT('exams')],pbT('colles')&&['All colles',cal.filter(x=>x.kind==='colle'&&x.date>=iso()).length+' coming',pbT('colles')],pbT('tests')&&['Tests','',pbT('tests')],pbT('oral')&&['Oral','',pbT('oral')],pbT('grades')&&['Grades','',pbT('grades')]]})}}],
-  z_mk:['Marks','Your average, by subject, and what is left to finish','x_res','l',()=>{const G=pbGrades(),T=pbTodo(),c='#6aa4ff';const by={};G.forEach(x=>(by[x.e.subj]=by[x.e.subj]||[]).push(x.g));const m=k=>by[k].reduce((a,b)=>a+b,0)/by[k].length,av=G.length?G.reduce((a,x)=>a+x.g,0)/G.length:null,l=G[G.length-1];
+  z_mk:['Marks','Your average, by subject, and what is left to finish','x_res','l',()=>{const G=pbGrades(),T=pbTodo(),c='#6aa4ff';const by={};G.forEach(x=>(by[x.e.subj]=by[x.e.subj]||[]).push(x.g));const gr=x=>Object.assign({kind:x.e.kind==='ds'?'exams':'colles'},(x.e.kind==='ds'?S.exams:S.colles)[x.e.id]||{}),m=k=>{const r=G.filter(x=>x.e.subj===k);return wavg(r.map(gr),q=>+q.grade)},av=G.length?wavg(G.map(gr),q=>+q.grade):null,l=G[G.length-1];
     const mid=G.length?'<div class="px-bars pb-b pz-bars">'+Object.keys(by).sort((a,b)=>m(b)-m(a)).map(k=>'<div style="--c:'+C.sc(k)+'"><span>'+pxCode(k)+'</span><i><i style="width:'+(m(k)/20*100).toFixed(1)+'%"></i></i><b>'+m(k).toFixed(1)+'</b></div>').join('')+'</div>':'';
-    return{c,m:G.length?G.length+' marks':'',h:pzHub('z_mk',{c,big:av!=null?av.toFixed(1):'–',u:av!=null?'/20':'',txt:G.length?'average · last '+l.g+' in '+esc(l.e.title||''):'Your marks from DS and colles show here',mid,
+    const PL=GPER.list(),ps=GPER.sel(),seg='<div class="gp-seg" style="--n:'+PL.length+'">'+PL.map((P,i)=>'<button class="'+(i===ps?'on':'')+'" data-a="gper" data-i="'+i+'"><b>'+esc(P.n)+'</b><small>'+GPER.span(i)+'</small></button>').join('')+'</div>';
+    return{c,m:esc(PL[ps].n),h:seg+pzHub('z_mk',{c,big:av!=null?av.toFixed(1):'–',u:av!=null?'/20':'',txt:G.length?G.length+' mark'+(G.length>1?'s':'')+' · last '+l.g+' in '+esc(l.e.title||''):'No marks in this period yet',mid,
       fx:T[0]?{k:T.length+' to finish',t:esc(T[0].title||''),s:'Add the mark, then debrief',attr:'data-a="evOpen" data-i="'+T[0].id+'"',c:'#ff9f43'}:null,
-      items:[pbT('grades')&&['All grades',G.length||'',pbT('grades')],pbT('dbf')&&['Debriefs',T.length||'',pbT('dbf')],pbT('exams')&&['DS','',pbT('exams')],pbT('colles')&&['Colles','',pbT('colles')]]})}}]});
+      items:[pbT('grades')&&['All grades',G.length||'',pbT('grades')],pbT('dbf')&&['Debriefs',T.length||'',pbT('dbf')],]})}}]});
 Object.assign(PXB_IC,{z_les:['book','#6a8dff'],z_ex:[null,'work'],z_tr:[null,'cards'],z_ev:['cal','#ff9f43'],z_mk:['res','#6aa4ff']});
 ['z_les','z_ex','z_tr','z_ev','z_mk'].forEach(id=>{if(PXB[id])PXB[id][6]=1});
 /* v426: Lessons and exercises, one tile: every subject at once, each lesson with its exercises folded inside */
@@ -15243,7 +15255,7 @@ PXB.qc_s=['Questions de cours','This week\'s questions de cours, each with its c
   if(!L.length)return{c,h:'<p class="pb-q">The questions de cours of your programmes de colle show here.</p>'+pbRows([['Add a programme','','data-a="tab" data-i="colles"']])};
   return{c,m:(P?esc(P.title||'')+' · ':'')+L.length,h:pbRows([pbT('qcd')&&['Questions de cours',L.length,pbT('qcd')],P&&P.sheetAt&&['Prep sheet','','data-a="openSheet" data-i="'+P.id+'"'],P&&['Full programme','','data-a="prog" data-i="'+P.id+'"'],pbT('sim')&&['Colle simulator','',pbT('sim')]])}}];
 PXB.fm_s=['Formulas and methods','Formula sheets, methods by chapter, hypotheses to check, your notebook','x_lib','l',()=>{const c='#34c759';let nf=0;try{nf=pbFx()}catch(e){}
-  return{c,m:nf+' formula sheets',h:pbRows([['Formulas',nf+' sheets','data-a="tab" data-i="v_fx"'],pbT('mths')&&['Methods by chapter','',pbT('mths')],['Hypotheses','','data-a="tab" data-i="v_hy"'],['Methods notebook','','data-a="tab" data-i="v_mnb"']])}}];
+  return{c,m:nf?nf+' formula sheets':'',h:(nf?'':'<p class="pb-q">Formula sheets, methods and hypotheses from your lessons gather here.</p>')+pbRows([['Formulas',nf+' sheets','data-a="tab" data-i="v_fx"'],pbT('mths')&&['Methods by chapter','',pbT('mths')],['Hypotheses','','data-a="tab" data-i="v_hy"'],['Methods notebook','','data-a="tab" data-i="v_mnb"']])}}];
 Object.assign(PXB_IC,{qc_s:[null,'qcd'],fm_s:['book','#34c759']});Object.assign(PX_DED,{qc_s:'qcd',fm_s:'lcs'});
 PX_SJB.push('qc_s');
 PZ_CAT.forEach(c=>{if(c[0]==='tr'&&!c[3].includes('qc_s'))c[3].splice(1,0,'qc_s');if(c[0]==='les'&&!c[3].includes('fm_s'))c[3].splice(c[3].indexOf('courses')+1,0,'fm_s')});
@@ -15985,6 +15997,12 @@ A.buildMem=()=>{if(!needKey())return;
   });
 };
 A.sat=i=>{const[kind,id,n]=i.split('|'),meta=metaOf(kind,id);if(!meta)return;const r=recOf(kind,id,meta),v=+n;r.sat=r.sat===v?null:v;save[kind]();try{if(r.sat>=4&&(r.cat!=='vocab')&&rwd.some(x=>x.hp&&x.hp<=r.sat))setTimeout(()=>toast('😄 You are '+(r.sat>=5?'very happy':'happy')+' about it: a treat is unlocked in the Shop'),300)}catch(_e){}const box=document.querySelector('.sat[data-k="'+CSS.escape(kind+'|'+id)+'"]');if(box){[...box.children].forEach((b,j)=>b.classList.toggle('on',r.sat===j+1));const t=box.parentNode.querySelector('.satt');if(t)t.textContent=r.sat?SATT[r.sat-1]:'Tap a face'}};
+A.gper=i=>{S.set.gperSel=+i;S.set.gcfg=Object.assign(gcfg(),{per:'p'+i});save.set();vib(6);render('card')};
+A.gperEdit=()=>{const L=GPER.list();openSheet('<h2 class="sh">Grading periods</h2><p class="sub" style="margin:-4px 0 14px">Your averages are counted inside each period. Dates repeat every school year.</p><div id="gpe">'+L.map((P,i)=>gperRow(P,i)).join('')+'</div><button class="btn mute" data-a="gperAdd" style="margin:4px 0 10px">Add a period</button><button class="btn gpe-save" data-a="gperSave">Save</button>');$('sbody').onclick=e=>{const b=e.target.closest('[data-a^="gper"]');if(b&&A[b.dataset.a]){e.preventDefault();A[b.dataset.a](b.dataset.i)}}};
+const gperRow=(P,i)=>'<div class="gpe-r" data-i="'+i+'"><div class="gpe-top"><input class="gpe-n" value="'+esc(P.n)+'" aria-label="Name"><button class="gpe-x" data-a="gperDel" data-i="'+i+'" aria-label="Remove">×</button></div><div class="gpe-d"><label><small>From</small><input type="date" class="gpe-f" value="'+GPER.date(P.f)+'"></label><label><small>To</small><input type="date" class="gpe-t" value="'+GPER.date(P.t)+'"></label></div></div>';
+A.gperAdd=()=>{const b=document.getElementById('gpe');if(!b)return;const n=b.children.length;b.insertAdjacentHTML('beforeend',gperRow({n:'Period '+(n+1),f:'08-01',t:'08-31'},n))};
+A.gperDel=i=>{const b=document.getElementById('gpe');if(!b||b.children.length<2)return;const r=b.querySelector('.gpe-r[data-i="'+i+'"]');r&&r.remove()};
+A.gperSave=()=>{const L=[...document.querySelectorAll('#gpe .gpe-r')].map(r=>({n:(r.querySelector('.gpe-n').value||'').trim()||'Period',f:(r.querySelector('.gpe-f').value||'').slice(5),t:(r.querySelector('.gpe-t').value||'').slice(5)})).filter(P=>/^\d\d-\d\d$/.test(P.f)&&/^\d\d-\d\d$/.test(P.t));if(!L.length)return;S.set.gper=L;delete S.set.gperSel;const g=S.set.gcfg;if(g&&/^p\d+$/.test(g.per))g.per='p'+GPER.cur();save.set();closeSheet();render('card');try{toast('Periods saved')}catch(e){}};
 A.gcfg=i=>{const[k,v]=i.split('|');S.set.gcfg=Object.assign(gcfg(),{[k]:v});save.set();render('card')};
 
 /* ----- import a sheet / mock made elsewhere, and a prompt to make one in a new Claude session ----- */
@@ -29118,7 +29136,7 @@ document.addEventListener('input',e=>{if(e.target.matches&&e.target.matches('.vr
 let tm;try{new MutationObserver(()=>{clearTimeout(tm);tm=setTimeout(all,30)}).observe(document.body,{childList:true,subtree:true})}catch(e){}
 window.addEventListener('resize',all);})();
 </script>
-<script>window.AETHER_BUILD='aether-v444';(function(){
+<script>window.AETHER_BUILD='aether-v445';(function(){
 async function chk(){try{if(!navigator.serviceWorker||location.protocol==='file:')return;const t=await (await fetch('sw.js?'+Date.now(),{cache:'no-store'})).text(),m=/CACHE\s*=\s*'([^']+)'/.exec(t);if(!m||m[1]===window.AETHER_BUILD)return;
  let g='';try{g=sessionStorage.getItem('aeth_upd')||''}catch(e){}if(g===m[1])return;try{sessionStorage.setItem('aeth_upd',m[1])}catch(e){}
  /* v373: install the new version in the background (only changed files download) instead of wiping everything; hard reset only if that stalls */
@@ -31720,6 +31738,25 @@ html:not(#_) .pgf-pv{--f:#ff9f0a;--fc14:color-mix(in srgb,#ff9f0a 14%,transparen
 html:not(#_) .pgf>.pgl{display:block;margin:0 0 8px!important;padding:0!important;background:none!important;border:0!important}
 html:not(#_) .pgf>.pgl>strong:first-child,html:not(#_) .pgf>.pgl>b:first-child{display:table!important;margin:0 0 8px!important;padding:3px 10px!important;border-radius:9px!important;font-size:11.5px!important;font-weight:800!important;letter-spacing:.07em!important;text-transform:uppercase!important;color:#10131a!important;background:var(--f)!important;line-height:1.5!important}
 html:not(#_) .pgf>p:last-child,html:not(#_) .pgf>ol:last-child,html:not(#_) .pgf>ul:last-child{margin-bottom:8px}
+</style>
+<style id="v445gp">
+/* v445: period switch in the Marks block, and the periods sheet */
+html:not(#_) #pbody .pxb .gp-seg{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:4px;padding:4px;margin:2px 0 14px;border-radius:14px;background:color-mix(in srgb,var(--text) 6%,transparent)}
+html:not(#_) #pbody .pxb .gp-seg button{display:flex;flex-direction:column;align-items:center;gap:1px;padding:7px 4px;border:0;border-radius:11px;background:none;color:var(--muted);font:inherit;cursor:pointer;transition:background .2s,color .2s}
+html:not(#_) #pbody .pxb .gp-seg b{font-size:13px;font-weight:750}html:not(#_) #pbody .pxb .gp-seg small{font-size:10.5px;opacity:.8}
+html:not(#_) #pbody .pxb .gp-seg button.on{background:var(--surf,#1c1c22);color:var(--text);box-shadow:0 2px 8px -3px rgba(0,0,0,.5)}
+html:not(#_) #pbody .pxb .gp-seg button.on b{color:var(--c,#6aa4ff)}
+.gpe-r{padding:12px;margin:0 0 10px;border-radius:16px;background:color-mix(in srgb,var(--text) 5%,transparent)}
+.gpe-top{display:flex;gap:8px;margin:0 0 10px}.gpe-n{flex:1;min-width:0;box-sizing:border-box;margin:0;padding:9px 12px;border-radius:11px;border:1px solid color-mix(in srgb,var(--text) 12%,transparent);background:transparent;color:var(--text);font:600 15px/1.2 inherit}
+html:not(#_) #sbody .gpe-save{background:var(--acc,#6aa4ff)!important;color:#fff!important;border:0!important}.gpe-d{display:grid;grid-template-columns:1fr 1fr;gap:8px;align-items:end}.gpe-d label{display:flex;flex-direction:column;gap:4px;min-width:0}.gpe-d small{font-size:11.5px;font-weight:700;color:var(--muted)}
+.gpe-d input{width:100%;box-sizing:border-box;padding:8px 6px;border-radius:10px;font-size:13.5px!important;border:1px solid color-mix(in srgb,var(--text) 12%,transparent);background:transparent;color:var(--text);font:14px inherit}
+.gpe-x{flex:none;width:40px;height:40px;border-radius:10px;border:0;background:color-mix(in srgb,#ff5a5f 15%,transparent);color:#ff6b6b;font-size:20px;cursor:pointer}
+</style>
+<style id="v445gh">
+/* v445: an empty block shows a calm placeholder instead of buttons */
+html:not(#_) #pbody .pxb .w-ghost{display:flex;flex-direction:column;gap:8px;margin:14px 0 4px}
+html:not(#_) #pbody .pxb .w-ghost i{display:block;height:12px;border-radius:6px;background:linear-gradient(90deg,color-mix(in srgb,var(--c,#888) 18%,transparent),color-mix(in srgb,var(--c,#888) 5%,transparent))}
+html:not(#_) #pbody .pxb .w-ghost i:nth-child(1){width:82%}html:not(#_) #pbody .pxb .w-ghost i:nth-child(2){width:64%}html:not(#_) #pbody .pxb .w-ghost i:nth-child(3){width:46%}
 </style>
 </body>
 </html>
