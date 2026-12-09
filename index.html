@@ -11126,7 +11126,7 @@ function md(src){
   const flush=()=>{flushP();flushL();flushT();flushB()};
   for(const raw of lines){
     if(code!==null){if(/^```/.test(raw)){h+=csK?(window.FIGX&&FIGX.kinds.includes(csK)?FIGX.fig(csK,code.join('\n')):CS.fig(csK,code.join('\n'))):svgOk?'<figure class="fig">'+cleanSvg(code.join('\n'))+'</figure>':'<pre><code>'+code.join('\n')+'</code></pre>';code=null;svgOk=false;csK=''}else code.push(raw);continue}
-    if(/^```/.test(raw)){flush();svgOk=/^```\s*svg/i.test(raw);csK=((raw.match(/^```\s*(circuit|signal|optique|optics|chimie|chem|variations|tableau)/i)||[])[1]||'').toLowerCase();code=[];continue}
+    if(/^```/.test(raw)){flush();svgOk=/^```\s*svg/i.test(raw);csK=((raw.match(/^```\s*(circuit|signal|optique|optics|chimie|chem|variations|tableau|mecanique|mécanique|meca|mechanics|electromag|électromag|electro|em)\b/i)||[])[1]||'').toLowerCase();code=[];continue}
     const l=raw.replace(/\s+$/,'');
     if(!l.trim()){flush();continue}
     if(/^\s*\|.*\|\s*$/.test(l)){flushP();flushL();tbl.push(l);continue}else flushT();
@@ -14900,9 +14900,9 @@ function pbWk(id,r){try{if(!r||!r.h||!document)return r;const w=wkCfg(id);if(!(w
 A.pxWk=id=>{if(!PXB[id])return;const draw=()=>{let r={};try{r=pbPolish(PXB[id][4](pbSize(id))||{})}catch(e){}const w=wkCfg(id),P=wkApply(id,wkParts(String(r.h||'')));
     const up='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 14l6-6 6 6"/></svg>',dn='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 10l6 6 6-6"/></svg>';
     const base=String(id).replace(/[~@].*$/,''),bsj=(/~([^@]+)/.exec(id)||[])[1],bl=(pbCfg().bind||{})[id]||'';
-    const chap=['df_s','mt_s','cc_s'].includes(base)?'<div class="wke-l">Chapter</div><div class="wke-ch"><button data-wkb="" class="'+(bl?'':'on')+'">All</button>'+S.lessons.filter(l=>!bsj||l.subj===bsj).slice().sort((a,b)=>(a.subj===b.subj?0:a.subj<b.subj?-1:1)||((pxNum(a)||99)-(pxNum(b)||99))).map(l=>'<button data-wkb="'+l.id+'" class="'+(bl===l.id?'on':'')+'" style="--sc:'+C.sc(l.subj)+'"><b>'+esc(pxLc(l).replace(/^(Cours|TD)\s*-\s*/,''))+'</b> '+esc(l.title||'')+'</button>').join('')+'</div>':'';
-    $('sbody').innerHTML='<h2 class="sh">'+esc(PXB[id][0])+'</h2>'+chap+'<p class="wke-s">Choose what this block shows, and in which order.</p><div class="wke">'+P.map((x,i)=>{const off=(w.h||[]).includes(x.k);return '<div class="wke-r'+(off?' off':'')+'"><button class="wke-t" data-wke="tg|'+esc(x.k)+'" aria-label="Show or hide"><i></i></button><span>'+esc(x.l)+'</span><button data-wke="up|'+esc(x.k)+'"'+(i?'':' disabled')+' aria-label="Up">'+up+'</button><button data-wke="dn|'+esc(x.k)+'"'+(i<P.length-1?'':' disabled')+' aria-label="Down">'+dn+'</button></div>'}).join('')+'</div><button class="btn mute" data-wke="reset|">Reset</button><button class="btn wke-dup" data-wke="dup|">Add a copy of this block</button>';
-    $('sbody').onclick=e=>{const kb=e.target.closest('[data-wkb]');if(kb){A.pxBind(id+'|'+kb.dataset.wkb);draw();return}const b=e.target.closest('[data-wke]');if(!b||b.disabled)return;if(b.dataset.wke==='dup|'){A.pxDup(id);return}const[a,k]=b.dataset.wke.split('|'),c=pbCfg();c.wk=c.wk||{};const W2=c.wk[id]=c.wk[id]||{h:[],o:[]};W2.h=W2.h||[];
+    const chap=['df_s','mt_s','cc_s'].includes(base)?'<div class="wke-l">Chapter</div><div class="wke-ch"><button data-wkb="" class="'+(bl?'':'on')+'">All</button>'+(base!=='cc_s'?'<button data-wkb="@colle" class="'+(bl==='@colle'?'on':'')+'">This week\'s colle</button>':'')+S.lessons.filter(l=>!bsj||l.subj===bsj).slice().sort((a,b)=>(a.subj===b.subj?0:a.subj<b.subj?-1:1)||((pxNum(a)||99)-(pxNum(b)||99))).map(l=>'<button data-wkb="'+l.id+'" class="'+(bl===l.id?'on':'')+'" style="--sc:'+C.sc(l.subj)+'"><b>'+esc(pxLc(l).replace(/^(Cours|TD)\s*-\s*/,''))+'</b> '+esc(l.title||'')+'</button>').join('')+'</div>':'';
+    $('sbody').innerHTML='<h2 class="sh">'+esc(PXB[id][0])+'</h2>'+chap+pxColRow(id)+'<p class="wke-s">Choose what this block shows, and in which order.</p><div class="wke">'+P.map((x,i)=>{const off=(w.h||[]).includes(x.k);return '<div class="wke-r'+(off?' off':'')+'"><button class="wke-t" data-wke="tg|'+esc(x.k)+'" aria-label="Show or hide"><i></i></button><span>'+esc(x.l)+'</span><button data-wke="up|'+esc(x.k)+'"'+(i?'':' disabled')+' aria-label="Up">'+up+'</button><button data-wke="dn|'+esc(x.k)+'"'+(i<P.length-1?'':' disabled')+' aria-label="Down">'+dn+'</button></div>'}).join('')+'</div><button class="btn mute" data-wke="reset|">Reset</button><button class="btn wke-dup" data-wke="dup|">Add a copy of this block</button>';
+    $('sbody').onclick=e=>{const kc=e.target.closest('[data-wkc]');if(kc){A.pxCol(id+'|'+kc.dataset.wkc);draw();return}const kb=e.target.closest('[data-wkb]');if(kb){A.pxBind(id+'|'+kb.dataset.wkb);draw();return}const b=e.target.closest('[data-wke]');if(!b||b.disabled)return;if(b.dataset.wke==='dup|'){A.pxDup(id);return}const[a,k]=b.dataset.wke.split('|'),c=pbCfg();c.wk=c.wk||{};const W2=c.wk[id]=c.wk[id]||{h:[],o:[]};W2.h=W2.h||[];
       if(a==='reset')delete c.wk[id];else if(a==='tg'){W2.h=W2.h.includes(k)?W2.h.filter(z=>z!==k):W2.h.concat(k)}else{const ks=P.map(x=>x.k),i=ks.indexOf(k),j=a==='up'?i-1:i+1;if(i<0||j<0||j>=ks.length)return;[ks[i],ks[j]]=[ks[j],ks[i]];W2.o=ks}
       pbPut(c);vib(6);render('card');draw()}};
   openSheet('');draw()};
@@ -15351,6 +15351,157 @@ PX_SJB.push('df_s','mt_s');
 PZ_CAT.forEach(c=>{if(c[0]==='les'){['df_s','mt_s'].forEach((id,j)=>{if(!c[3].includes(id))c[3].splice(Math.max(0,c[3].indexOf('cc_s'))+1+j,0,id)})}});
 setTimeout(()=>{try{const c=pbCfg();if(c.v10)return;c.v10=1;c.show=c.show||[];c.hide=c.hide||[];c.at=c.at||{};c.ord=c.ord||{};
   ['df_s','mt_s'].forEach(id=>{if(c.hide.includes(id))return;if(!c.show.includes(id))c.show.push(id);c.at[id]='x_lib';const o=c.ord.x_lib;if(o&&!o.includes(id)){const k=o.indexOf('cc_s');o.splice(k>=0?k+1:o.length,0,id)}});pbPut(c)}catch(e){}},160);
+
+/* v451: spaced recall of statements: known ones come back later and later, the others soon */
+window.DSR=window.DSR||(function(){const K='p_dfsr';let M=null;const ld=()=>{if(!M){try{M=JSON.parse(localStorage.getItem(K)||'{}')||{}}catch(e){M={}}}return M};
+  const today=()=>{const d=new Date();return Math.floor((d.getTime()-d.getTimezoneOffset()*6e4-4*36e5)/864e5)};const IV=[0,1,3,7,15,30];
+  const key=x=>typeof x==='string'?x:String(x.lid||'')+'|'+String(x.t||'').replace(/\s+/g,' ').trim().slice(0,90);
+  const st=x=>ld()[key(x)]||null;
+  return{key,st,today,isNew:x=>!st(x),due:x=>{const s=st(x);return!!s&&s.d<=today()},lv:x=>{const s=st(x);return s?s.b:-1},
+    rate(x,ok){const m=ld(),k=key(x),s=m[k]||{b:0,n:0};s.n=(s.n||0)+1;s.b=ok?Math.min(5,(s.b||0)+(s.n===1?2:1)):0;s.d=today()+(ok?IV[s.b]:0);s.l=today();m[k]=s;try{localStorage.setItem(K,JSON.stringify(m))}catch(e){}},
+    reset(){M={};try{localStorage.removeItem(K)}catch(e){}}}})();
+
+/* v451: this week's colle, read from the programme: its chapters become lessons, its date a countdown */
+const CW={
+  all(){const hi=pbDay(7),lo=pbDay(-14),by={};(S.progs||[]).filter(p=>{const d=String(p.date||'');return d&&d<=hi&&d>=lo&&SUBJ[p.subj]}).sort((a,b)=>String(b.date).localeCompare(String(a.date))).forEach(p=>{if(!by[p.subj])by[p.subj]=p});return by},
+  auto(p){const Ls=S.lessons.filter(l=>l.subj===p.subj),out=[];
+    (p.chapters||[]).forEach(c=>{const T=uxTk((c.title||'')+' '+(c.detail||'')),cn=/(?:chap\w*|ch\.?)\s*(\d+)/i.exec(c.title||'');
+      Ls.forEach(l=>{const W=uxTk(l.title||'');let n=0;W.forEach(w=>{if(T.has(w))n++});let sc=W.size?n/Math.min(W.size,4):0;try{if(cn&&+cn[1]===pxNum(l))sc+=1}catch(e){}if(sc>=.5&&!out.includes(l.id))out.push(l.id)})});return out},
+  match(p){if(!p)return[];if(Array.isArray(p.lids))return p.lids.filter(id=>S.lessons.some(l=>l.id===id));return CW.auto(p)},
+  lids(sj){const by=CW.all();return Object.keys(by).filter(k=>!sj||k===sj).reduce((a,k)=>a.concat(CW.match(by[k])),[])},
+  next(sj){return cal.filter(e=>e.kind==='colle'&&e.date>=iso()&&(!sj||e.subj===sj)).sort((a,b)=>(a.date+(a.time||'')).localeCompare(b.date+(b.time||'')))[0]||null}};
+window.CW=CW;
+
+/* statements of some lessons, or of a subject */
+const dqGet=(kind,sj,lids)=>{const D=window.DFX;if(!D)return{L:[],busy:true};if(lids){let L=[],busy=false;lids.forEach(id=>{const lo=S.lessons.find(l=>l.id===id);if(!lo)return;const r=D.get(kind,lo.subj,id);L=L.concat(r.L);busy=busy||r.busy});return{L,busy}}return D.get(kind,sj,null)};
+const DQ_FR={Definition:'Définition',Theorem:'Théorème',Proposition:'Proposition',Property:'Propriété',Lemma:'Lemme',Corollary:'Corollaire',Method:'Méthode',Characterisation:'Caractérisation',Formula:'Formule'};
+const DQ_SH={Definition:'Déf',Theorem:'Th',Proposition:'Prop',Property:'Pté',Lemma:'Lem',Corollary:'Cor',Method:'Méth',Formula:'Form',Characterisation:'Car'};
+window.__dqOpen=window.__dqOpen||new Set();window.__dqPos=window.__dqPos||{};
+const dqBody=new Map();
+const dqMd=b=>{const kt=!!window.katex;if(kt&&dqBody.has(b))return dqBody.get(b);
+  const tx=t=>String(t).split(/(\$\$[\s\S]+?\$\$|\$[^$\n]+\$)/).map((g,i)=>{if(i%2){const d=g.startsWith('$$'),m=d?g.slice(2,-2):g.slice(1,-1);try{if(window.katex)return katex.renderToString(m.trim(),{throwOnError:false,strict:'ignore',displayMode:d})}catch(e){}return esc(g)}return esc(g).replace(/\*\*([^*]+)\*\*/g,'<b>$1</b>').replace(/(^|[\s(])_([^_]+)_/g,'$1<i>$2</i>')}).join('');
+  let h='',ul=null;const flush=()=>{if(ul){h+='<'+ul.t+'>'+ul.L.map(x=>'<li>'+tx(x)+'</li>').join('')+'</'+ul.t+'>';ul=null}};
+  String(b||'').replace(/```[\s\S]*?```/g,'').replace(/\$\$([\s\S]*?)\$\$/g,(m,x)=>'$$'+x.replace(/\n/g,' ')+'$$').split(/\n/).forEach(r=>{const t=r.replace(/^>\s?/,'').trim();if(!t){flush();return}
+    const li=/^([-*•]|\d+[.)])\s+(.*)$/.exec(t);if(li){const ty=/\d/.test(li[1])?'ol':'ul';if(!ul||ul.t!==ty){flush();ul={t:ty,L:[]}}ul.L.push(li[2]);return}flush();if(/^#+\s/.test(t)){h+='<p><b>'+tx(t.replace(/^#+\s*/,''))+'</b></p>';return}h+='<p>'+tx(t)+'</p>'});flush();
+  if(kt)dqBody.set(b,h);return h};
+const dqLv=x=>{let b=-1;try{b=DSR.lv(x)}catch(e){}return '<span class="dq-lv" title="Mastery">'+[0,1,2,3,4].map(i=>'<i class="'+(i<b?'on':'')+'"></i>').join('')+'</span>'};
+const dqCard=(x,i,n,read)=>{const k=DSR.key(x),open=read||__dqOpen.has(k),kc=x.c||(x.k==='Method'?'#ff6b8a':'#5b8cff');
+  return '<div class="dq-c'+(open?'':' hid')+'" data-dk="'+esc(k)+'" style="--kc:'+kc+';--sc:'+C.sc(x.subj)+'"><div class="dq-top"><span class="dq-k">'+esc(DQ_FR[x.k]||x.k)+'</span><span class="dq-n">'+(i+1)+' / '+n+'</span>'+(x.code?'<span class="dq-cd">'+esc(x.code)+'</span>':'')+'</div>'+
+    '<div class="dq-q">'+DFX.tx(x.t)+'</div><div class="dq-a">'+dqMd(x.b)+'</div><div class="dq-tap">Tap to see it</div><div class="dq-r">'+dqLv(x)+'<button data-dq="0">Again</button><button data-dq="1">Known</button></div></div>'};
+const dqDeck=(id,L,read,max)=>{L=L.slice(0,max||80);if(!window.katex){try{PC.loadKatex().then(()=>{if(!window.__dqKt){window.__dqKt=1;setTimeout(()=>render('card'),60)}})}catch(e){}}
+  const pos=Math.min(L.length-1,__dqPos[id]||0),dn=L.filter(x=>{try{return DSR.lv(x)>=3}catch(e){return false}}).length;
+  return '<div class="dq" data-dqb="'+esc(id)+'" data-p="'+pos+'">'+L.map((x,i)=>dqCard(x,i,L.length,read)).join('')+'</div><div class="dq-ft"><span class="dq-dots">'+(L.length<=14?L.map((x,i)=>'<i class="'+(i===pos?'on':'')+'"></i>').join(''):'<b>'+(pos+1)+'</b> / '+L.length)+'</span><span class="dq-mk"><i style="width:'+(L.length?dn/L.length*100:0).toFixed(0)+'%"></i></span><small>'+dn+' known</small></div>'};
+const dqDue=L=>L.filter(x=>{try{return DSR.due(x)}catch(e){return false}}).length;
+
+/* Definitions and Methods: one statement at a time, swipe left and right; the statement shows once tapped, like a question de cours */
+const dqBlock=(kind,col)=>sz=>{const id=window.__pxBlk||'',bsj=window.__pxSj||null,bind=window.__pxBind?__pxBind(id):'',cw=bind==='@colle',nm=kind==='Method'?'method':'statement';
+  let lids=null,lo=null;if(cw)lids=CW.lids(bsj);else if(bind){lo=S.lessons.find(l=>l.id===bind)||null;if(lo)lids=[bind]}
+  const r=dqGet(kind,lo?lo.subj:bsj,lids),All=r.L,c=pbCfg(),read=((c.dqm||{})[id]||'r')==='l';
+  if(!All.length){if(r.busy)return{c:col,h:'<div class="w-ghost"><i></i><i></i><i></i></div><small class="pb-s">Reading your lessons…</small>'};
+    if(cw)return{c:col,m:'This week',h:'<p class="pb-q">The chapters of this week\'s colle show here once your programme de colle is added.</p>'+pbRows([['Add a programme','','data-a="tab" data-i="colles"']])};
+    return{c:col,h:'<p class="pb-q">'+(kind==='Method'?'The methods':'The definitions')+' of your lessons gather here once a lesson is read.</p>'}}
+  let f=(c.dqf||{})[id],L=All,chips='';const one=lo||(lids&&lids.length===1);
+  if(one){const ks=[...new Set(All.map(x=>x.k))];if(f&&/^k:/.test(f)&&ks.includes(f.slice(2)))L=All.filter(x=>x.k===f.slice(2));else f='*';
+    if(ks.length>1)chips='<div class="dq-chs"><span data-dqf="*" class="'+(f==='*'?'on':'')+'">All <em>'+All.length+'</em></span>'+ks.map(k=>{const y=All.find(z=>z.k===k);return '<span data-dqf="k:'+esc(k)+'" style="--kc:'+(y&&y.c||col)+'" class="dq-kc'+(f==='k:'+k?' on':'')+'">'+esc(DQ_SH[k]||k)+' <em>'+All.filter(z=>z.k===k).length+'</em></span>'}).join('')+'</div>'}
+  else{const ch=[];All.forEach(x=>{if(!ch.some(z=>z.lid===x.lid))ch.push({lid:x.lid,code:x.code,lt:x.lt,subj:x.subj,n:0});ch.find(z=>z.lid===x.lid).n++});
+    if(!f||(f!=='*'&&!ch.some(z=>z.lid===f))){if(cw)f='*';else{const lt=S.lessons.filter(l=>ch.some(z=>z.lid===l.id)).sort((a,b)=>String(b.date||'').localeCompare(String(a.date||'')))[0];f=lt?lt.id:'*'}}
+    if(f!=='*')L=All.filter(x=>x.lid===f);
+    chips='<div class="dq-chs"><span data-dqf="*" class="'+(f==='*'?'on':'')+'">All <em>'+All.length+'</em></span>'+ch.map(z=>'<span data-dqf="'+z.lid+'" style="--kc:'+C.sc(z.subj)+'" class="dq-kc'+(f===z.lid?' on':'')+'">'+esc(z.code||String(z.lt).slice(0,18))+' <em>'+z.n+'</em></span>').join('')+'</div>'}
+  const du=dqDue(All),sel=L[0]||{},nxt=cw?CW.next(bsj):null;
+  const tg='<div class="dq-tg"><span data-dqm="r" class="'+(read?'':'on')+'">Recite</span><span data-dqm="l" class="'+(read?'on':'')+'">Read</span></div>';
+  return{c:col,k:[All.length,nm+(All.length>1?'s':'')+(du?' · '+du+' to recite':'')],m:(lo?esc(pxLc(lo).replace(/^(Cours|TD)\s*-\s*/,'')):cw?'This week'+(nxt?' · colle in '+pbUntil(nxt):''):'')+'',
+    h:'<div class="dq-hd">'+tg+'<span class="dq-go" data-a="rvGo" data-i="'+(cw?'cw:'+(bsj||''):lo?'l:'+lo.id:f&&f!=='*'?'l:'+f:'s:'+(bsj||''))+'|'+kind+'">Recite all</span><span class="dq-fs" data-a="dfOpen" data-i="'+kind+'|'+(bsj||'')+'|0|'+(lo?lo.id:f&&f!=='*'?f:'')+'" aria-label="Full view"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></span></div>'+dqDeck(id,L,read)+chips}};
+PXB.df_s[4]=dqBlock('Definition','#5b8cff');PXB.mt_s[4]=dqBlock('Method','#ff6b8a');
+PXB.df_s[1]='Definitions, theorems, propositions and properties, one at a time: swipe, tap to check, mark known';PXB.mt_s[1]='Every method of your lessons, one at a time: swipe, tap to check, mark known';
+Object.keys(PXB).forEach(k=>{if(/^(df_s|mt_s)@/.test(k))PXB[k][4]=PXB[k.replace(/@.*$/,'')][4]});
+Object.assign(WK_LB,{'dq-hd':'Recite or read','dq':'Cards','dq-ft':'Counter','dq-chs':'Chapters and kinds','rv-hero':'Headline','rv-row':'Buttons'});
+
+/* in-block actions: reveal, mark, chapter, mode; the swipe keeps its place when the page redraws */
+const dqSet=(k,id,v)=>{const c=pbCfg();c[k]=c[k]||{};c[k][id]=v;pbPut(c)};
+document.addEventListener('click',e=>{const t=e.target;if(!t.closest)return;
+  const fc=t.closest('[data-dqf]');if(fc&&fc.closest('.pxb')){e.stopPropagation();e.preventDefault();const id=fc.closest('.pxb').dataset.b;dqSet('dqf',id,fc.dataset.dqf);__dqPos[id]=0;vib(6);render('card');return}
+  const md=t.closest('[data-dqm]');if(md&&md.closest('.pxb')){e.stopPropagation();e.preventDefault();dqSet('dqm',md.closest('.pxb').dataset.b,md.dataset.dqm);vib(6);render('card');return}
+  const c=t.closest('.dq-c');if(!c||!c.closest('.dq'))return;const rb=t.closest('[data-dq]');
+  if(c.classList.contains('hid')&&!rb){e.stopPropagation();e.preventDefault();c.classList.remove('hid');__dqOpen.add(c.dataset.dk);vib(8);return}
+  if(rb){e.stopPropagation();e.preventDefault();const ok=rb.dataset.dq==='1';DSR.rate(c.dataset.dk,ok);c.classList.add(ok?'r-ok':'r-ko');const lv=c.querySelector('.dq-lv');const b=DSR.lv(c.dataset.dk);if(lv)lv.querySelectorAll('i').forEach((x,i)=>x.classList.toggle('on',i<b));vib(ok?8:14);
+    const d=c.closest('.dq'),nx=c.nextElementSibling;if(nx)setTimeout(()=>d.scrollTo({left:nx.offsetLeft-d.offsetLeft,behavior:'smooth'}),220)}},true);
+const dqTrack=d=>{const w=d.clientWidth||1,i=Math.round(d.scrollLeft/w),id=d.dataset.dqb;if(__dqPos[id]===i)return;__dqPos[id]=i;const ft=d.nextElementSibling;if(!ft)return;const ds=ft.querySelectorAll('.dq-dots i');if(ds.length)ds.forEach((x,j)=>x.classList.toggle('on',j===i));else{const b=ft.querySelector('.dq-dots b');if(b)b.textContent=i+1}};
+document.addEventListener('scroll',e=>{const d=e.target;if(d&&d.classList&&d.classList.contains('dq'))dqTrack(d)},true);
+const dqRestore=()=>document.querySelectorAll('.dq:not([data-rs])').forEach(d=>{d.setAttribute('data-rs','1');const p=+d.dataset.p||0;if(p&&d.clientWidth){d.style.scrollBehavior='auto';d.scrollLeft=p*d.clientWidth;d.style.scrollBehavior=''}});
+new MutationObserver(()=>{if(window.__dqRaf)return;window.__dqRaf=requestAnimationFrame(()=>{window.__dqRaf=0;dqRestore()})}).observe(document.documentElement,{childList:true,subtree:true});
+
+/* Recite: what is due today, first the chapters of this week's colle */
+const rvPool=sj=>{const a=dqGet('Definition',sj,null),b=dqGet('Method',sj,null);return{L:a.L.concat(b.L),busy:a.busy||b.busy}};
+const rvQueue=(sj,cap)=>{const P=rvPool(sj),cwl=CW.lids(sj),seen=new Set(),Q=[];const push=x=>{const k=DSR.key(x);if(seen.has(k))return;seen.add(k);Q.push(x)};
+  P.L.filter(x=>DSR.due(x)).sort((a,b)=>(DSR.st(a).d-DSR.st(b).d)||(DSR.lv(a)-DSR.lv(b))).forEach(push);
+  let nw=P.L.filter(x=>DSR.isNew(x)&&cwl.includes(x.lid));if(!cwl.length){const rec=S.lessons.filter(l=>!sj||l.subj===sj).sort((a,b)=>String(b.date||'').localeCompare(String(a.date||''))).slice(0,2).map(l=>l.id);nw=P.L.filter(x=>DSR.isNew(x)&&rec.includes(x.lid))}
+  nw.slice(0,cap==null?12:cap).forEach(push);return{Q,P,cwl}};
+PXB.rv_s=['Recite','Statements and methods to recite today, first those of this week\'s colle; swipe them here or start a session','x_now','wl',sz=>{const id=window.__pxBlk||'rv_s',sj=window.__pxSj||null,{Q,P,cwl}=rvQueue(sj),c='#bf8bff';
+  if(!P.L.length)return{c,h:P.busy?'<div class="w-ghost"><i></i><i></i><i></i></div><small class="pb-s">Reading your lessons…</small>':'<p class="pb-q">Once a lesson is read, its definitions, theorems and methods come back here to recite, spaced out over the days.</p>'};
+  const mk=P.L.filter(x=>DSR.lv(x)>=3).length,nx=CW.next(sj),ch=cwl.map(i=>S.lessons.find(l=>l.id===i)).filter(Boolean);
+  const hero='<div class="rv-hero"><div class="pb-big" style="color:'+c+'">'+Q.length+'</div><small class="pb-s">'+(Q.length?'to recite today':'nothing due · all caught up')+'</small>'+(nx?'<span class="rv-cd" data-a="cwOpen" style="--sc:'+C.sc(nx.subj)+'"><b>'+pbUntil(nx)+'</b>'+esc((SUBJ[nx.subj]||{}).n||'')+' colle</span>':'')+'<div class="rv-mk"><div class="k-meter"><i style="width:'+(mk/P.L.length*100).toFixed(1)+'%;background:'+c+'"></i></div><small>'+mk+' of '+P.L.length+' known'+(ch.length?' · this week: '+ch.map(l=>esc(pxLc(l).replace(/^(Cours|TD)\s*-\s*/,''))).join(', '):'')+'</small></div></div>';
+  return{c,k:[Q.length,'to recite'],a:null,m:'',h:hero+(Q.length?dqDeck(id,Q,false,30):'')+'<div class="rv-row"><span class="dq-go big" data-a="rvGo" data-i="s:'+(sj||'')+'|">'+(Q.length?'Start':'Recite anyway')+'</span><span class="dq-go" data-a="cwOpen">This week\'s colle</span></div>'}}];
+Object.assign(PXB_IC,{rv_s:[null,'cards']});PX_SJB.push('rv_s');
+
+/* a session, one card after the other */
+A.rvGo=i=>{const[sc,kind]=String(i||'').split('|'),[t,v]=[sc.slice(0,2),sc.slice(2)];let L;
+  if(t==='l:')L=dqGet(kind||'Definition',null,[v]).L.concat(kind?[]:dqGet('Method',null,[v]).L);
+  else if(t==='cw'){const l=CW.lids(v.replace(/^:/,'')||null);L=(kind?dqGet(kind,null,l).L:dqGet('Definition',null,l).L.concat(dqGet('Method',null,l).L))}
+  else{const sj=v||null;if(kind)L=dqGet(kind,sj,null).L;else{L=rvQueue(sj).Q;if(!L.length)L=rvPool(sj).L.slice().sort((a,b)=>DSR.lv(a)-DSR.lv(b)).slice(0,20)}}
+  if(kind){const due=L.filter(x=>DSR.due(x)||DSR.isNew(x)),rest=L.filter(x=>!due.includes(x));L=due.concat(rest)}
+  if(!L.length){toast('Nothing to recite yet: read a lesson first');return}
+  const Q=L.slice(0,40),tot=Q.length,res={ok:0,ko:0},again=new Set();let cur=null;
+  const draw=()=>{const b=$('sbody');if(!b)return;if(!Q.length){b.innerHTML='<h2 class="sh">Recite</h2><div class="rv-end"><div class="pb-big" style="color:#30d158">'+res.ok+'<span> / '+(res.ok+res.ko)+'</span></div><p>known at the first try'+(res.ko?' · '+res.ko+' to see again soon':'')+'</p><button class="btn" data-rv="x">Done</button></div>';return}
+    cur=Q[0];const dn=tot-Q.length;b.innerHTML='<h2 class="sh">Recite</h2><div class="rv-pr"><i style="width:'+(dn/tot*100).toFixed(1)+'%"></i></div><div class="rv-n">'+(dn+1)+' / '+tot+(again.size?' · '+again.size+' again':'')+'</div><div class="rv-wrap">'+dqCard(cur,dn,tot,false).replace('class="dq-c','class="dq-c rv-c')+'</div><div class="rv-bt"><button class="btn mute" data-rv="0">Again</button><button class="btn" data-rv="1">Known</button></div>';try{texAll(b)}catch(e){}};
+  openSheet('');draw();try{PC.loadKatex().then(()=>{if(cur)draw()})}catch(e){}
+  $('sbody').onclick=e=>{const c=e.target.closest('.rv-c.hid');if(c){c.classList.remove('hid');$('sbody').classList.add('rv-shown');vib(8);return}const b=e.target.closest('[data-rv]');if(!b)return;const a=b.dataset.rv;if(a==='x'){closeSheet();render('card');return}
+    const k=DSR.key(cur),ok=a==='1';if(!again.has(k)){ok?res.ok++:res.ko++}DSR.rate(k,ok);Q.shift();if(!ok&&!again.has(k)){again.add(k);Q.push(cur)}vib(ok?8:14);$('sbody').classList.remove('rv-shown');draw()}};
+
+/* the week's sheet: chapters read from each programme, which you can correct */
+A.cwOpen=()=>{const draw=()=>{const by=CW.all(),ks=Object.keys(by).sort((a,b)=>{const x=CW.next(a),y=CW.next(b);return(x?x.date:'9')<(y?y.date:'9')?-1:1});
+  let h='<h2 class="sh">This week\'s colle</h2>';
+  if(!ks.length)h+='<p class="wke-s">No programme de colle for this week or next. Add one: its chapters then link to your lessons, and your Definitions and Methods blocks follow them.</p><button class="btn" data-cw="add">Add a programme</button>';
+  ks.forEach(sj=>{const p=by[sj],nx=CW.next(sj),on=CW.match(p),Ls=S.lessons.filter(l=>l.subj===sj).sort((a,b)=>(pxNum(a)||99)-(pxNum(b)||99)),nd=dqGet('Definition',null,on).L.length,nm=dqGet('Method',null,on).L.length;
+    h+='<div class="cw-s" style="--sc:'+C.sc(sj)+'"><div class="cw-h"><b>'+esc(SUBJ[sj].n)+'</b>'+(nx?'<span>Colle in '+pbUntil(nx)+'</span>':'')+'</div><small class="cw-p">'+esc(p.title||'Programme')+(p.date?' · '+fd(p.date):'')+((p.chapters||[]).length?' · '+(p.chapters||[]).map(c=>esc(c.title||'')).join(' · '):'')+'</small>'+
+    '<div class="wke-l">Lessons</div><div class="wke-ch">'+(Ls.length?Ls.map(l=>'<button data-cw="l|'+p.id+'|'+l.id+'" class="'+(on.includes(l.id)?'on':'')+'" style="--sc:'+C.sc(sj)+'"><b>'+esc(pxLc(l).replace(/^(Cours|TD)\s*-\s*/,''))+'</b> '+esc(l.title||'')+'</button>').join(''):'<small>No lesson in this subject yet</small>')+'</div>'+
+    '<div class="cw-n"><span><b>'+nd+'</b> statements</span><span><b>'+nm+'</b> methods</span><span><b>'+((p.qc||[]).length)+'</b> questions de cours</span></div><button class="btn" data-cw="go|'+sj+'"'+(on.length?'':' disabled')+'>Recite these</button></div>'});
+  if(ks.length)h+='<button class="btn mute" data-cw="setup">Put this week on my Now page</button><p class="wke-s">Adds a Recite block and a Definitions block that follows the colle chapters, then changes by itself with each new programme.</p>';
+  $('sbody').innerHTML=h};
+  openSheet('');draw();
+  $('sbody').onclick=e=>{const b=e.target.closest('[data-cw]');if(!b||b.disabled)return;const[a,x,y]=b.dataset.cw.split('|');
+    if(a==='add'){closeSheet();A.tab&&A.tab('colles');return}
+    if(a==='go'){closeSheet();A.rvGo('cw:'+x+'|');return}
+    if(a==='l'){const p=S.progs.find(q=>q.id===x);if(!p)return;const L=CW.match(p).slice(),k=L.indexOf(y);if(k>=0)L.splice(k,1);else L.push(y);p.lids=L;save.progs();vib(6);draw();render('card');return}
+    if(a==='setup'){const c=pbCfg();c.show=c.show||[];c.at=c.at||{};c.ord=c.ord||{};c.bind=c.bind||{};c.hide=(c.hide||[]).filter(z=>z!=='rv_s');const o=c.ord.x_now||(c.ord.x_now=pbIds('x_now',c).slice());
+      if(!c.show.includes('rv_s'))c.show.push('rv_s');c.at.rv_s='x_now';{const k=o.indexOf('rv_s');if(k>=0)o.splice(k,1);o.splice(Math.min(1,o.length),0,'rv_s')}
+      if(!Object.keys(c.bind).some(k=>/^df_s/.test(k)&&c.bind[k]==='@colle')){const nid='df_s@'+Date.now().toString(36).slice(-5);pxInst(nid);c.show.push(nid);c.at[nid]='x_now';c.bind[nid]='@colle';o.splice(o.indexOf('rv_s')+1,0,nid)}
+      pbPut(c);closeSheet();try{st.tab='x_now'}catch(_){}render('tab');toast('Added to Now');return}}};
+
+/* tiles: any block can now be small, one number and its icon; each block can take its own colour */
+const pxCompact=(id,r)=>{r=r||{};let big=null,cap='';if(r.k){big=r.k[0];cap=r.k[1]}else{const m=/<div class="pb-big[^"]*"[^>]*>([\s\S]*?)<\/div>/.exec(r.h||'');if(m){big=m[1];const c2=/<small class="pb-s[^"]*">([\s\S]*?)<\/small>/.exec(r.h||'');cap=c2?c2[1]:''}else{const e=/class="w-k"[^>]*><span>([^<]*)<\/span><em>(\d+)<\/em>/.exec(r.h||'');if(e){big=e[2];cap=e[1]}else if(r.m){const q=/(\d+[.,]?\d*)\s*([^·<]*)$/.exec(String(r.m).replace(/<[^>]+>/g,''));if(q){big=q[1];cap=q[2]}}}}
+  const b0=String(id).replace(/[~@].*$/,''),ic=pbIcon(id),c=r.c||ic[1];
+  return{c,a:r.a||(PX_DED[b0]?['pxDed',id]:null),h:'<i class="pb-ti" style="color:'+c+'">'+ic[0]+'</i>'+(big!=null&&String(big).trim()!==''?'<div class="pb-big pb-md" style="color:'+c+'">'+big+'</div><small class="pb-s">'+cap+'</small>':'<small class="pb-s pb-d">'+esc(PXB[id]?PXB[id][1]:'')+'</small>')}};
+const pxSmall=id=>{const B=PXB[id];if(!B||B.__s)return;B.__s=1;const al=B[3];if(Array.isArray(al)){if(al.includes('s'))return;al.push('s')}else{if(String(al||'').includes('s'))return;B[3]=String(al||'w')+'s'}const f=B[4],o=(Array.isArray(al)?al[0]:String(al||'w')[0]);B[4]=sz=>sz==='s'?pxCompact(id,f(o)):f(sz)};
+const pxSmallAll=()=>{try{Object.keys(PXB).forEach(pxSmall)}catch(e){}};
+{const _pi=pxInst;pxInst=function(id){const r=_pi.apply(this,arguments);try{if(r&&PXB[id])pxSmall(id)}catch(e){}return r}}
+{const _pb=pbBlock;pbBlock=function(id,c,ed){let h=_pb.apply(this,arguments);try{const k=((c||pbCfg()).col||{})[id];if(k)h=h.replace(/style="--c:[^";]*/,'style="--c:'+k).replace('class="pxb ','class="pxb pb-tint ')}catch(e){}return h}}
+{const _pt=pbTile;pbTile=function(id,c){let h=_pt.apply(this,arguments);try{const k=((c||pbCfg()).col||{})[id];if(k)h=h.replace(/style="--c:[^";]*/,'style="--c:'+k)}catch(e){}return h}}
+const PX_COL=['#5b8cff','#bf8bff','#ff6b8a','#ff9f0a','#ffd60a','#30d158','#30d1a0','#64d2ff','#8e8e93'];
+const pxColRow=id=>{const k=(pbCfg().col||{})[id]||'';return '<div class="wke-l">Colour</div><div class="wke-col"><button data-wkc="" class="'+(k?'':'on')+'" aria-label="Automatic">Auto</button>'+PX_COL.map(x=>'<button data-wkc="'+x+'" class="'+(k===x?'on':'')+'" style="--k:'+x+'" aria-label="Colour"></button>').join('')+'</div>'};
+A.pxCol=i=>{const[id,k]=String(i).split('|'),c=pbCfg();c.col=c.col||{};if(k)c.col[id]=k;else delete c.col[id];pbPut(c);vib(6);render('card')};
+
+/* new tiles */
+Object.assign(PXB,{
+  k_rv:['To recite','Statements and methods due today','x_now','s',()=>{const{Q,P}=rvQueue(window.__pxSj||null),c='#bf8bff',mk=P.L.filter(x=>DSR.lv(x)>=3).length;return{c,a:['rvGo','s:'+(window.__pxSj||'')+'|'],h:'<div class="pb-big" style="color:'+c+'">'+Q.length+'</div><small class="pb-s">to recite · '+mk+' known</small>'+kMeter(P.L.length?mk/P.L.length:0,c)}}],
+  k_cw:['Colle week','Chapters of this week\'s colle','x_now','s',()=>{const by=CW.all(),ks=Object.keys(by),n=CW.lids(null).length,nx=CW.next(null),c=nx?C.sc(nx.subj):'#b57bff';return{c,a:['cwOpen'],m:'',h:'<div class="pb-big" style="color:'+c+'">'+(nx?pbUntil(nx):'–')+'</div><small class="pb-s">'+(ks.length?n+' chapter'+(n===1?'':'s')+' · '+ks.map(k=>esc((SUBJ[k]||{}).n||k)).join(', '):'No programme this week')+'</small>'}}],
+  k_bk:['Backup','Days since your last full backup; tap to save one','x_now','s',()=>{const t=+localStorage.getItem('lastFull')||0,d=t?Math.floor((Date.now()-t)/864e5):null,c=d==null||d>7?'#ff9f0a':'#30d158';return{c,a:['bkNow'],h:'<div class="pb-big" style="color:'+c+'">'+(d==null?'Never':d+'<span> d</span>')+'</div><small class="pb-s">'+(d==null?'tap to back up':d===0?'backed up today':'since the last backup')+'</small>'}}]});
+A.bkNow=()=>{try{document.getElementById('pv-exportf').click()}catch(e){toast('Open Settings, then Backup')}};
+Object.assign(PXB_IC,{k_rv:[null,'cards'],k_cw:[null,'colles'],k_bk:['book','#30d158']});
+PZ_CAT.forEach(c=>{if(c[0]==='tl')['k_rv','k_cw','k_bk'].forEach(k=>{if(!c[3].includes(k))c[3].push(k)});if(c[0]==='now'&&!c[3].includes('rv_s'))c[3].splice(1,0,'rv_s');if(c[0]==='les'&&!c[3].includes('rv_s'))c[3].push('rv_s')});
+pxSmallAll();setTimeout(pxSmallAll,0);setTimeout(pxSmallAll,600);
+setTimeout(()=>{try{const c=pbCfg();if(c.v11)return;c.v11=1;c.show=c.show||[];c.hide=c.hide||[];c.at=c.at||{};c.ord=c.ord||{};
+  if(!c.hide.includes('rv_s')){if(!c.show.includes('rv_s'))c.show.push('rv_s');c.at.rv_s='x_now';const o=c.ord.x_now||(c.ord.x_now=pbIds('x_now',c).filter(x=>x!=='rv_s'));if(!o.includes('rv_s'))o.splice(Math.min(1,o.length),0,'rv_s')}pbPut(c)}catch(e){}},180);
+
 
 /* editing: each block keeps its real size, so what you arrange is what you get */
 pbTile=function(id,c){const sz=pbSize(id,c),al=PXB[id][3],ic=pbIcon(id);
@@ -29225,7 +29376,7 @@ P.boot();
   if(has())lock();
   refresh();
 })();
-(function(){var n=document.getElementById('nav');function f(){if(n)document.documentElement.style.setProperty('--navh',n.offsetHeight+'px')}f();addEventListener('resize',f);addEventListener('orientationchange',function(){setTimeout(f,300)});setTimeout(f,400);setTimeout(f,1500)})();
+(function(){var n=document.getElementById('nav');function f(){if(n)document.documentElement.style.setProperty('--navh',n.offsetHeight+'px')}requestAnimationFrame(f);addEventListener('resize',f);addEventListener('orientationchange',function(){setTimeout(f,300)});setTimeout(f,400);setTimeout(f,1500)})();
 </script>
 <script>(function(){const f=()=>document.documentElement.classList.toggle('bgp',document.hidden);document.addEventListener('visibilitychange',f);f()})()</script><script>if('serviceWorker' in navigator){window.addEventListener('load',function(){try{var had=!!navigator.serviceWorker.controller;navigator.serviceWorker.register('./sw.js').catch(function(){});navigator.serviceWorker.addEventListener('controllerchange',function(){if(!had)return;var ae=document.activeElement,typing=ae&&/^(INPUT|TEXTAREA|SELECT)$/.test(ae.tagName);if(window.__aUpd&&!typing&&(performance.now()<20000||Date.now()-(window.__aVis||0)<8000)){location.reload();return}if(typeof toast==='function')toast('Aether was updated.',{label:'Reload',fn:function(){location.reload()}})});navigator.serviceWorker.addEventListener('message',function(e){if(e.data&&e.data.type==='update'&&typeof toast==='function')toast('A new version of Aether is ready.',{label:'Reload',fn:function(){location.reload()}})});}catch(e){}});}
 /* v187: auto-grow vocabulary textareas so words are never cut */
@@ -29234,7 +29385,7 @@ document.addEventListener('input',e=>{if(e.target.matches&&e.target.matches('.vr
 let tm;try{new MutationObserver(()=>{clearTimeout(tm);tm=setTimeout(all,30)}).observe(document.body,{childList:true,subtree:true})}catch(e){}
 window.addEventListener('resize',all);})();
 </script>
-<script>window.AETHER_BUILD='aether-v450';(function(){
+<script>window.AETHER_BUILD='aether-v451';(function(){
 async function chk(){try{if(!navigator.serviceWorker||location.protocol==='file:')return;const t=await (await fetch('sw.js?'+Date.now(),{cache:'no-store'})).text(),m=/CACHE\s*=\s*'([^']+)'/.exec(t);if(!m||m[1]===window.AETHER_BUILD)return;
  let g='';try{g=sessionStorage.getItem('aeth_upd')||''}catch(e){}if(g===m[1])return;try{sessionStorage.setItem('aeth_upd',m[1])}catch(e){}
  /* v373: install the new version in the background (only changed files download) instead of wiping everything; hard reset only if that stalls */
@@ -31914,7 +32065,7 @@ window.FIGX=(function(){
   /* ---------------- OPTIQUE ---------------- */
   const RC=['#ffd60a','#ff9f0a','#ff6b8a','#64d2ff'];
   function optique(src,over){const{L,P}=parse(src),V=vals(P,over),n=t=>num(t,V),mode=(get(L,'mode')||'').toLowerCase();
-    if(/refrac|snell|dioptre/.test(mode))return snell(L,n);if(/prism/.test(mode))return prism(L,n);
+    if(/refrac|snell|dioptre/.test(mode))return Object.assign(snell(L,n),{P});if(/prism/.test(mode))return Object.assign(prism(L,n),{P});
     const W=340,H=210,ay=H/2;
     const lens=all(L,'lentille').concat(all(L,'lens')).map(v=>{const[a,lab]=v.split(';');const t=a.trim().split(/\s+/);return{x:n(t[0]),f:n(t[1]),lab:(lab||'').trim()}}).filter(l=>isFinite(l.x)&&isFinite(l.f)&&l.f!==0).sort((a,b)=>a.x-b.x);
     const mr=(()=>{const v=get(L,'miroir')||get(L,'mirror');if(!v)return null;const[a,lab]=v.split(';'),t=a.trim().split(/\s+/),ty=(t[1]||'plan').toLowerCase(),f=Math.abs(n(t[2]));return{x:n(t[0]),ty,f:/plan/.test(ty)||!isFinite(f)?Infinity:(/convex/.test(ty)?-f:f),lab:(lab||'').trim()}})();
@@ -32037,16 +32188,102 @@ window.FIGX=(function(){
     h+='</table><svg width="0" height="0" style="position:absolute"><defs><marker id="fxah" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="currentColor"/></marker></defs></svg></div>';
     return{svg:h,info:'',P:[]}}
 
-  const R={optique,optics:optique,chimie,chem:chimie,variations,tableau:variations};
+
+  /* ---------------- MÉCANIQUE (v451) ---------------- */
+  const sci=(v,u)=>{if(v==null||!isFinite(v))return '∞';const a=Math.abs(v);if(a!==0&&(a<.01||a>=1e5)){const e=Math.floor(Math.log10(a)),m=v/Math.pow(10,e);return fmt(m,2)+'·10'+String(e).replace('-','⁻').replace(/\d/g,d=>'⁰¹²³⁴⁵⁶⁷⁸⁹'[d])+(u?' '+u:'')}return fmt(v)+(u?' '+u:'')};
+  const arw=(x1,y1,x2,y2,c,lab,w)=>{const L=Math.hypot(x2-x1,y2-y1);if(L<3)return '';const ux=(x2-x1)/L,uy=(y2-y1)/L,h=8;
+    return '<line x1="'+x1.toFixed(1)+'" y1="'+y1.toFixed(1)+'" x2="'+(x2-ux*h*.7).toFixed(1)+'" y2="'+(y2-uy*h*.7).toFixed(1)+'" stroke="'+c+'" stroke-width="'+(w||2.4)+'" stroke-linecap="round"/><path d="M'+x2.toFixed(1)+' '+y2.toFixed(1)+'L'+(x2-ux*h-uy*h*.5).toFixed(1)+' '+(y2-uy*h+ux*h*.5).toFixed(1)+'L'+(x2-ux*h+uy*h*.5).toFixed(1)+' '+(y2-uy*h-ux*h*.5).toFixed(1)+'z" fill="'+c+'"/>'+(lab?'<text x="'+(x2+ux*7+(ux>=0?2:-14)).toFixed(1)+'" y="'+(y2+uy*7+4).toFixed(1)+'" class="fx-lb" fill="'+c+'">'+lab+'</text>':'')};
+  const vec=t=>'<tspan font-style="italic" font-weight="700">'+t+'</tspan>',vh=t=>'<i>'+t+'</i>';
+  function meca(src,over){const{L,P}=parse(src),V=vals(P,over),n=t=>num(t,V),ty=(get(L,'type')||get(L,'mode')||'plan').toLowerCase();let r;
+    if(/proj|tir|balist|chute/.test(ty))r=proj(L,n);else if(/pend/.test(ty))r=pend(L,n);else if(/osc|phase|ressort|amorti/.test(ty))r=osc(L,n);else r=plan(L,n);r.P=P;return r}
+  const g0=(L,n)=>{const g=n(get(L,'g'));return isFinite(g)&&g>0?g:9.81};
+  function plan(L,n){const al=Math.max(0,Math.min(80,n(get(L,'angle')||get(L,'alpha'))||30)),m=n(get(L,'m'))||1,mu=Math.max(0,n(get(L,'mu')||get(L,'f'))||0),g=g0(L,n),d=Math.PI/180,W=330,H=220;
+    const ta=Math.tan(al*d),base=Math.min(270,al?150/ta:270),B=[300,192],Cc=[300-base,192-base*ta],A=[300-base,192];
+    const u=[Math.cos(al*d),Math.sin(al*d)],nr=[Math.sin(al*d),-Math.cos(al*d)],M=[(Cc[0]+B[0])/2,(Cc[1]+B[1])/2],s2=17,G=[M[0]+nr[0]*s2,M[1]+nr[1]*s2];
+    const Pw=m*g,N=Pw*Math.cos(al*d),Tg=Pw*Math.sin(al*d),stat=Tg<=mu*N+1e-9,fr=stat?Tg:mu*N,acc=stat?0:g*(Math.sin(al*d)-mu*Math.cos(al*d)),k=70/Math.max(Pw,1e-9);
+    const q=(p,a,b)=>[p[0]+u[0]*a+nr[0]*b,p[1]+u[1]*a+nr[1]*b],cs=[q(M,-s2,0),q(M,s2,0),q(M,s2,2*s2),q(M,-s2,2*s2)];
+    let s='<svg class="fx-svg" viewBox="0 0 '+W+' '+H+'"><polygon points="'+[A,B,Cc].map(p=>p.map(v=>v.toFixed(1)).join(',')).join(' ')+'" class="fx-glass"/><line x1="10" y1="192" x2="'+(W-10)+'" y2="192" class="fx-ax"/>';
+    s+='<polygon points="'+cs.map(p=>p.map(v=>v.toFixed(1)).join(',')).join(' ')+'" class="fx-blk"/>';
+    const r=26;s+='<path d="M'+(B[0]-r)+' 192A'+r+' '+r+' 0 0 1 '+(B[0]-r*Math.cos(al*d)).toFixed(1)+' '+(192-r*Math.sin(al*d)).toFixed(1)+'" class="fx-arc" fill="none"/><text x="'+(B[0]-r-22)+'" y="186" class="fx-lb">α</text>';
+    s+=arw(G[0],G[1],G[0],G[1]+Pw*k,'#6aa4ff',vec('P'))+arw(G[0],G[1],G[0]+nr[0]*N*k,G[1]+nr[1]*N*k,'#30d158',vec('N'))+(fr>1e-9?arw(G[0],G[1],G[0]-u[0]*fr*k,G[1]-u[1]*fr*k,'#ff9f0a',vec('f')):'');
+    if(!stat)s+=arw(G[0]+u[0]*30,G[1]+u[1]*30+30,G[0]+u[0]*60,G[1]+u[1]*60+30,'#ff6b8a','a',1.8);
+    s+='<text x="12" y="20" class="fx-lb">m = '+fmt(m)+' kg · μ = '+fmt(mu)+'</text></svg>';
+    return{svg:s,info:'α = '+fmt(al,1)+'° · P = mg = '+fmt(Pw)+' N · N = mg cos α = '+fmt(N)+' N · '+(stat?'le bloc reste immobile (tan α ≤ μ), f = mg sin α = '+fmt(fr)+' N':'il glisse : a = g(sin α − μ cos α) = '+fmt(acc)+' m·s⁻²')}}
+  function proj(L,n){const v0=n(get(L,'v0'))||10,al=n(get(L,'angle')||get(L,'alpha')),a=(isFinite(al)?al:45)*Math.PI/180,h0=Math.max(0,n(get(L,'h0')||get(L,'h'))||0),g=g0(L,n);
+    const vx=v0*Math.cos(a),vy=v0*Math.sin(a),T=(vy+Math.sqrt(vy*vy+2*g*h0))/g,R=vx*T,ts=Math.max(0,vy/g),ym=h0+vy*ts-g*ts*ts/2,p=[];for(let i=0;i<=80;i++){const t=T*i/80;p.push([vx*t,Math.max(0,h0+vy*t-g*t*t/2)])}
+    const xm=Math.max(R*1.08,1),yM=Math.max(ym*1.25,h0*1.1,.5),pts=[[R,0,'']];if(vy>0)pts.push([vx*ts,ym,'S']);
+    const svg=plot(330,214,[0,xm],[0,yM],[{p,c:'#ff9f0a'}],{xl:'x (m)',yl:'y (m)',nx:4,ny:4,pts,top:14});
+    return{svg,info:'portée = '+fmt(R)+' m · flèche = '+fmt(ym)+' m · durée = '+fmt(T)+' s · v₀ = '+fmt(v0)+' m·s⁻¹ à '+fmt(a*180/Math.PI,1)+'°'}}
+  const rk=(f,y,t,h)=>{const k1=f(t,y),k2=f(t+h/2,y.map((v,i)=>v+h/2*k1[i])),k3=f(t+h/2,y.map((v,i)=>v+h/2*k2[i])),k4=f(t+h,y.map((v,i)=>v+h*k3[i]));return y.map((v,i)=>v+h/6*(k1[i]+2*k2[i]+2*k3[i]+k4[i]))};
+  function pend(L,n){const l=n(get(L,'l'))||1,th=Math.max(-170,Math.min(170,n(get(L,'theta0')||get(L,'theta')||get(L,'angle'))||20)),g=g0(L,n),lam=Math.max(0,n(get(L,'amort')||get(L,'lambda'))||0),d=Math.PI/180,W=330,H=184;
+    const T0=2*Math.PI*Math.sqrt(l/g),O=[110,18],Lp=140,b=[O[0]+Lp*Math.sin(th*d),O[1]+Lp*Math.cos(th*d)];
+    let s='<svg class="fx-svg" viewBox="0 0 '+W+' '+H+'"><line x1="70" y1="18" x2="150" y2="18" class="fx-el"/><line x1="'+O[0]+'" y1="'+O[1]+'" x2="'+O[0]+'" y2="'+(O[1]+Lp+20)+'" class="fx-ax" stroke-dasharray="4 4"/>';
+    const ar=40,a2=[O[0]+ar*Math.sin(th*d),O[1]+ar*Math.cos(th*d)];s+='<path d="M'+O[0]+' '+(O[1]+ar)+'A'+ar+' '+ar+' 0 0 '+(th<0?1:0)+' '+a2[0].toFixed(1)+' '+a2[1].toFixed(1)+'" class="fx-arc" fill="none"/><text x="'+(O[0]+(th<0?-22:6))+'" y="'+(O[1]+ar+14)+'" class="fx-lb">θ</text>';
+    s+='<line x1="'+O[0]+'" y1="'+O[1]+'" x2="'+b[0].toFixed(1)+'" y2="'+b[1].toFixed(1)+'" class="fx-el"/>'+arw(b[0],b[1],b[0],b[1]+46,'#6aa4ff',vec('P'))+arw(b[0],b[1],b[0]+(O[0]-b[0])*.32,b[1]+(O[1]-b[1])*.32,'#30d158',vec('T'))+'<circle cx="'+b[0].toFixed(1)+'" cy="'+b[1].toFixed(1)+'" r="9" class="fx-bob"/>';
+    const p=[],q=[],h=T0/120;let y=[th*d,0],t=0;for(let i=0;i<=360;i++){p.push([t,y[0]/d]);q.push([t,th*Math.exp(-lam*t)*Math.cos(2*Math.PI*t/T0)]);y=rk((tt,z)=>[z[1],-g/l*Math.sin(z[0])-2*lam*z[1]],y,t,h);t+=h}
+    const A=Math.abs(th)*1.15||1;s+='</svg>'+plot(330,150,[0,t],[-A,A],[{p,c:'#ff9f0a'}].concat(Math.abs(th)>15&&!lam?[{p:q,c:'#8e8e93'}]:[]),{xl:'t (s)',yl:'θ (°)',nx:3,ny:2,top:12});
+    const Tr=T0*(1+th*th*d*d/16);return{svg:s,info:'T₀ = 2π√(ℓ/g) = '+fmt(T0)+' s'+(Math.abs(th)>10?' · à θ₀ = '+fmt(Math.abs(th),0)+'°, T ≈ T₀(1 + θ₀²/16) = '+fmt(Tr)+' s':'')+(Math.abs(th)>15&&!lam?' · orange : calcul exact, gris : approximation des petits angles':'')+(lam?' · amorti (λ = '+fmt(lam)+' s⁻¹)':'')}}
+  function osc(L,n){let w0=n(get(L,'w0')||get(L,'omega0'));const f0=n(get(L,'f0'));if(!isFinite(w0)&&isFinite(f0))w0=2*Math.PI*f0;if(!isFinite(w0)||w0<=0)w0=2*Math.PI;
+    const Q=Math.max(.05,n(get(L,'q'))||5),x0=isFinite(n(get(L,'x0')))?n(get(L,'x0')):1,v0=n(get(L,'v0'))||0,vu=(get(L,'vue')||'').toLowerCase(),T0=2*Math.PI/w0,h=T0/80,p=[],ph=[];let y=[x0,v0],t=0;
+    for(let i=0;i<=480;i++){p.push([t,y[0]]);ph.push([y[0],y[1]/w0]);y=rk((tt,z)=>[z[1],-w0/Q*z[1]-w0*w0*z[0]],y,t,h);t+=h}
+    const A=Math.max(...p.map(z=>Math.abs(z[1])),...ph.map(z=>Math.abs(z[1])))*1.1||1;
+    let svg='';if(!/phase/.test(vu))svg+=plot(330,170,[0,t],[-A,A],[{p,c:'#64d2ff'}],{xl:'t (s)',yl:'x',nx:3,ny:2,top:12});
+    if(!/temps|time/.test(vu))svg+=plot(330,200,[-A,A],[-A,A],[{p:ph,c:'#bf8bff'}],{xl:'x',yl:'ẋ/ω₀',nx:2,ny:2,top:12,pts:[[x0,v0/w0,'']]});
+    const rg=Q>.5?'pseudo-périodique, T = T₀/√(1 − 1/4Q²) = '+fmt(T0/Math.sqrt(1-1/(4*Q*Q)))+' s':Math.abs(Q-.5)<1e-3?'critique':'apériodique';
+    return{svg,info:'ẍ + (ω₀/Q) ẋ + ω₀² x = 0 · ω₀ = '+fmt(w0)+' rad·s⁻¹ · Q = '+fmt(Q)+' · régime '+rg}}
+
+  /* ---------------- ÉLECTROMAGNÉTISME (v451) ---------------- */
+  function em(src,over){const{L,P}=parse(src),V=vals(P,over),V0=vals(P,null),n=t=>num(t,V),n0=t=>num(t,V0),ty=(get(L,'type')||get(L,'mode')||'champ').toLowerCase();let r;
+    if(/lorentz|cyclo|particule|force/.test(ty))r=lorentz(L,n,n0);else r=champ(L,n);r.P=P;return r}
+  function champ(L,n){const W=320,H=260,sc=W/10,X=x=>W/2+x*sc,Y=y=>H/2-y*sc*(H/W)*(W/H);
+    const Q=all(L,'charge').map(v=>{const t=v.split(/[\s;]+/).map(n);return{x:t[0],y:t[1],q:t[2]}}).filter(c=>[c.x,c.y,c.q].every(isFinite)&&c.q!==0);if(!Q.length)Q.push({x:-2,y:0,q:1},{x:2,y:0,q:-1});
+    const E=(x,y)=>{let ex=0,ey=0;Q.forEach(c=>{const dx=x-c.x,dy=y-c.y,r2=dx*dx+dy*dy+1e-6,r3=r2*Math.sqrt(r2);ex+=c.q*dx/r3;ey+=c.q*dy/r3});return[ex,ey]};
+    const qm=Math.max(...Q.map(c=>Math.abs(c.q))),src=Q.some(c=>c.q>0)?Q.filter(c=>c.q>0):Q,sg=Q.some(c=>c.q>0)?1:-1;let s='<svg class="fx-svg" viewBox="0 0 '+W+' '+H+'">';
+    src.forEach(c=>{const N=Math.max(6,Math.round(12*Math.abs(c.q)/qm));for(let k=0;k<N;k++){const a=2*Math.PI*(k+.5)/N;let x=c.x+.22*Math.cos(a),y=c.y+.22*Math.sin(a);const pts=[[X(x),Y(y)]];let mid=null;
+      for(let i=0;i<700;i++){const e=E(x,y),m=Math.hypot(e[0],e[1])||1;x+=sg*.04*e[0]/m;y+=sg*.04*e[1]/m;pts.push([X(x),Y(y)]);if(i===40)mid=[pts[pts.length-2],pts[pts.length-1]];if(Math.abs(x)>5.6||Math.abs(y)>5.6*H/W||Q.some(z=>z!==c&&Math.hypot(x-z.x,y-z.y)<.18))break}
+      s+='<polyline points="'+pts.map(p=>p[0].toFixed(1)+','+p[1].toFixed(1)).join(' ')+'" class="fx-fl"/>';if(mid){const[a1,b1]=sg>0?mid:[mid[1],mid[0]],dx=b1[0]-a1[0],dy=b1[1]-a1[1],l=Math.hypot(dx,dy)||1,ux=dx/l,uy=dy/l,h=6;s+='<path d="M'+(b1[0]+ux*h).toFixed(1)+' '+(b1[1]+uy*h).toFixed(1)+'L'+(b1[0]-uy*h*.6).toFixed(1)+' '+(b1[1]+ux*h*.6).toFixed(1)+'L'+(b1[0]+uy*h*.6).toFixed(1)+' '+(b1[1]-ux*h*.6).toFixed(1)+'z" class="fx-fa"/>'}}});
+    Q.forEach(c=>{s+='<circle cx="'+X(c.x)+'" cy="'+Y(c.y)+'" r="10" class="'+(c.q>0?'fx-qp':'fx-qn')+'"/><text x="'+X(c.x)+'" y="'+(Y(c.y)+4.5)+'" class="fx-qs" text-anchor="middle">'+(c.q>0?'+':'−')+'</text>'});
+    s+='</svg>';const tot=Q.reduce((a,c)=>a+c.q,0);return{svg:s,info:'Lignes du champ '+vh('E')+' : elles partent des charges positives et vont vers les négatives ; plus elles sont serrées, plus le champ est intense · charge totale '+fmt(tot)}}
+  function lorentz(L,n,n0){const q=n(get(L,'q')),m=n(get(L,'m')),B=n(get(L,'b')),v=n(get(L,'v')),out=!/entr|in/.test((get(L,'sens')||'sortant').toLowerCase()),qq=isFinite(q)&&q?q:1.6e-19,mm=isFinite(m)&&m>0?m:9.11e-31,BB=isFinite(B)&&B>0?B:.01,vv=isFinite(v)&&v>0?v:1e6;
+    const R=mm*vv/(Math.abs(qq)*BB),T=2*Math.PI*mm/(Math.abs(qq)*BB),q0=n0(get(L,'q'))||qq,m0=n0(get(L,'m'))||mm,B0=n0(get(L,'b'))||BB,v0=n0(get(L,'v'))||vv,R0=Math.abs(m0*v0/(q0*B0))||R,W=320,H=240;
+    const Rp=Math.max(12,Math.min(150,70*R/R0)),down=(qq>0)===out,x0=40,y0=down?40:H-40,cy=y0+(down?Rp:-Rp);
+    let s='<svg class="fx-svg" viewBox="0 0 '+W+' '+H+'">';for(let i=0;i<6;i++)for(let j=0;j<5;j++){const x=30+i*52,y=24+j*48;s+=out?'<circle cx="'+x+'" cy="'+y+'" r="5" class="fx-bf"/><circle cx="'+x+'" cy="'+y+'" r="1.6" class="fx-bd"/>':'<circle cx="'+x+'" cy="'+y+'" r="5" class="fx-bf"/><path d="M'+(x-3)+' '+(y-3)+'L'+(x+3)+' '+(y+3)+'M'+(x+3)+' '+(y-3)+'L'+(x-3)+' '+(y+3)+'" class="fx-bd2"/>'}
+    const half=Rp>(W-x0-10)?Math.asin(Math.min(1,(W-x0-10)/Rp)):Math.PI,pts=[];for(let i=0;i<=60;i++){const t=half*i/60;pts.push([x0+Rp*Math.sin(t),cy-(down?Rp:-Rp)*Math.cos(t)])}
+    s+='<polyline points="'+pts.map(p=>p[0].toFixed(1)+','+p[1].toFixed(1)).join(' ')+'" fill="none" stroke="#ff9f0a" stroke-width="2.4"/>'+'<circle cx="'+x0+'" cy="'+y0+'" r="6" class="'+(qq>0?'fx-qp':'fx-qn')+'"/>'+arw(x0,y0,x0+44,y0,'#64d2ff',vec('v'))+arw(x0,y0,x0,y0+(down?36:-36),'#ff6b8a',vec('F'));
+    s+='<text x="'+(W-8)+'" y="'+(H-8)+'" class="fx-lb" text-anchor="end">'+vec('B')+' '+(out?'sortant':'entrant')+'</text></svg>';
+    return{svg:s,info:vh('F')+' = q '+vh('v')+' ∧ '+vh('B')+' · R = mv/(|q|B) = '+sci(R,'m')+' · T = 2πm/(|q|B) = '+sci(T,'s')+' · ω = |q|B/m = '+sci(Math.abs(qq)*BB/mm,'rad·s⁻¹')}}
+
+  const R={optique,optics:optique,chimie,chem:chimie,variations,tableau:variations,meca,mecanique:meca,'mécanique':meca,mechanics:meca,em,electromag:em,'électromag':em,electro:em};
   function inner(k,src,over){let r;try{r=R[k](src,over)}catch(e){return{cv:'<div class="fx-err">Figure illisible</div>',info:''}}return{cv:r.svg,info:r.info,P:r.P}}
-  function fig(k,src){k=String(k).toLowerCase();if(!R[k])return '';const r=inner(k,src,null);return '<figure class="fig fx" data-fx="'+k+'" data-src="'+E(encodeURIComponent(UN(src)))+'"><div class="fx-cv">'+r.cv+'</div><figcaption class="fx-i">'+(r.info||'')+'</figcaption>'+sliders(r.P||[])+'</figure>'}
+  /* v451: every figure can be edited in place: change a value, a position, a range; saved on this phone */
+  const hsh=s=>{let h=5381;for(let i=0;i<s.length;i++)h=((h<<5)+h+s.charCodeAt(i))|0;return(h>>>0).toString(36)};
+  const EDK='p_fxed',ED=()=>{try{return JSON.parse(localStorage.getItem(EDK)||'{}')||{}}catch(e){return{}}},EDput=o=>{try{localStorage.setItem(EDK,JSON.stringify(o))}catch(e){}};
+  const PEN='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20l4-1 11-11-3-3L5 16z"/><path d="M14 6l3 3"/></svg>';
+  const body=(k,src,ed)=>{const r=inner(k,src,null);return '<div class="fx-cv">'+r.cv+'</div><figcaption class="fx-i">'+(r.info||'')+'</figcaption>'+sliders(r.P||[])+'<button type="button" class="fx-edb" data-fxe aria-label="Edit the figure">'+PEN+(ed?'<span>Edited</span>':'')+'</button>'};
+  function fig(k,src){k=String(k).toLowerCase();if(!R[k])return '';const o=UN(src),h=hsh(o),e=ED()[h],cur=e||o;
+    return '<figure class="fig fx'+(e?' fx-edd':'')+'" data-fx="'+k+'" data-o="'+h+'" data-orig="'+E(encodeURIComponent(o))+'" data-src="'+E(encodeURIComponent(cur))+'">'+body(k,cur,!!e)+'</figure>'}
+  const lines=src=>String(src).split('\n').map(r=>r.trim()).filter(r=>r&&r[0]!=='#');
+  const edRows=src=>lines(src).map((r,i)=>{const m=/^([^:]+?)\s*:\s*(.*)$/.exec(r);if(!m)return '<label class="fx-er"><span>Ligne</span><input data-fl="'+i+'" data-raw="1" value="'+E(r)+'"></label>';
+    if(/^param$/i.test(m[1].trim())){const q=/^([A-Za-z_]\w*)\s*=\s*(-?[\d.]+)\s*(?:\[\s*(-?[\d.]+)\s*\.\.\s*(-?[\d.]+)\s*\])?\s*(.*)$/.exec(m[2]);if(q)return '<div class="fx-er fx-ep" data-fl="'+i+'" data-pn="'+E(q[1])+'" data-pl="'+E(q[5]||'')+'"><span>'+tex(q[5]||q[1])+'</span><input inputmode="decimal" data-pv="v" value="'+E(q[2])+'" aria-label="Value"><small>de</small><input inputmode="decimal" data-pv="a" value="'+E(q[3]!=null?q[3]:'')+'" aria-label="Min"><small>à</small><input inputmode="decimal" data-pv="b" value="'+E(q[4]!=null?q[4]:'')+'" aria-label="Max"></div>'}
+    return '<label class="fx-er"><span>'+E(m[1].trim())+'</span><input data-fl="'+i+'" data-k="'+E(m[1].trim())+'" value="'+E(m[2])+'" autocapitalize="off" autocomplete="off" spellcheck="false"></label>'}).join('');
+  const edSrc=p=>{const out=[];p.querySelectorAll('[data-fl]').forEach(x=>{if(x.classList.contains('fx-ep')){const g=k=>(x.querySelector('[data-pv="'+k+'"]').value||'').trim().replace(',','.');const a=g('a'),b=g('b');out.push('param: '+x.dataset.pn+'='+(g('v')||'0')+(a!==''&&b!==''?' ['+a+'..'+b+']':'')+(x.dataset.pl?' '+x.dataset.pl:''));return}if(x.tagName!=='INPUT')return;out.push(x.dataset.raw?x.value:x.dataset.k+': '+x.value)});return out.join('\n')};
+  const redraw=(f,src)=>{const k=f.dataset.fx,r=inner(k,src,null);f.dataset.src=encodeURIComponent(src);f.querySelector('.fx-cv').innerHTML=r.cv;f.querySelector('.fx-i').innerHTML=r.info||'';const o=f.querySelector('.fx-sl'),nw=sliders(r.P||[]);if(o)o.remove();if(nw)f.querySelector('.fx-i').insertAdjacentHTML('afterend',nw)};
+  const openEd=f=>{let p=f.querySelector('.fx-edp');if(p){p.remove();f.classList.remove('fx-on');return}const src=decodeURIComponent(f.dataset.src),orig=decodeURIComponent(f.dataset.orig||f.dataset.src);
+    f.classList.add('fx-on');f.insertAdjacentHTML('beforeend','<div class="fx-edp"><div class="fx-eh"><b>Edit the figure</b><small>Changes show at once; Save keeps them on this phone.</small></div><div class="fx-ers">'+edRows(src)+'</div><div class="fx-eb"><button type="button" data-fxa="save" class="on">Save</button>'+(src!==orig||f.classList.contains('fx-edd')?'<button type="button" data-fxa="orig">Original</button>':'')+'<button type="button" data-fxa="close">Close</button></div></div>')};
+  document.addEventListener('click',e=>{const t=e.target;if(!t.closest)return;const b=t.closest('.fx [data-fxe]');if(b){e.preventDefault();e.stopPropagation();openEd(b.closest('figure.fx'));return}
+    const a=t.closest('.fx-edp [data-fxa]');if(!a)return;e.preventDefault();e.stopPropagation();const f=a.closest('figure.fx'),p=f.querySelector('.fx-edp'),h=f.dataset.o,M=ED();
+    if(a.dataset.fxa==='close'){p.remove();f.classList.remove('fx-on');const sv=M[h]||decodeURIComponent(f.dataset.orig||'');if(sv)redraw(f,sv);return}
+    if(a.dataset.fxa==='orig'){delete M[h];EDput(M);const o=decodeURIComponent(f.dataset.orig||f.dataset.src);redraw(f,o);f.classList.remove('fx-edd');const eb=f.querySelector('.fx-edb span');if(eb)eb.remove();p.querySelector('.fx-ers').innerHTML=edRows(o);a.remove();return}
+    const src=edSrc(p),o=decodeURIComponent(f.dataset.orig||'');if(src===o)delete M[h];else M[h]=src;EDput(M);f.classList.toggle('fx-edd',src!==o);const eb=f.querySelector('.fx-edb');if(eb){const sp=eb.querySelector('span');if(src!==o&&!sp)eb.insertAdjacentHTML('beforeend','<span>Edited</span>');if(src===o&&sp)sp.remove()}
+    p.remove();f.classList.remove('fx-on');try{toast('Figure saved')}catch(_){}},true);
+  document.addEventListener('input',e=>{const p=e.target.closest&&e.target.closest('.fx-edp');if(!p)return;const f=p.closest('figure.fx');try{redraw(f,edSrc(p))}catch(_){}},true);
   document.addEventListener('input',e=>{const s=e.target.closest&&e.target.closest('.fx [data-fxp]');if(!s)return;const f=s.closest('figure.fx'),over={};f.querySelectorAll('[data-fxp]').forEach(i=>{over[i.dataset.fxp]=+i.value;const b=f.querySelector('[data-fxv="'+i.dataset.fxp+'"]');if(b)b.textContent=fmt(+i.value)});
     const r=inner(f.dataset.fx,decodeURIComponent(f.dataset.src),over);f.querySelector('.fx-cv').innerHTML=r.cv;f.querySelector('.fx-i').innerHTML=r.info||''},true);
-  ['pointerdown','touchstart','click'].forEach(ev=>document.addEventListener(ev,e=>{if(e.target.closest&&e.target.closest('.fx-sl'))e.stopPropagation()},true));
+  ['pointerdown','touchstart','click'].forEach(ev=>document.addEventListener(ev,e=>{if(e.target.closest&&e.target.closest('.fx-sl,.fx-edp'))e.stopPropagation()},true));
   return{fig,kinds:Object.keys(R),render:(k,src,over)=>inner(k,src,over)}})();
 
 /* the AI knows these blocks, everywhere it writes courses, corrections, colles and exercises */
-window.FIG_RULE="\n\nAUTRES FIGURES INTERACTIVES (dessinées par l'application ; utilise-les au lieu d'un ```svg quand elles conviennent) :\n- OPTIQUE, bloc ```optique : « lentille: x f' ; nom » (f' < 0 pour une divergente ; plusieurs lignes pour un système), « miroir: x concave|convexe|plan f ; nom » (f = distance focale, positive), « objet: x hauteur ; AB » ou « objet: inf angle_en_degrés », « ecran: x », « rayons: principaux|aucun », « axe: xmin xmax ». Les positions sont en cm sur l'axe optique, la lumière va de gauche à droite. L'application trace les rayons, les foyers et l'image, et affiche OA', γ et la nature de l'image. Exemple :\n```optique\nobjet: -30 2 ; AB\nlentille: 0 f ; L\nparam: f=10 [4..25]\n```\nRéfraction : « mode: refraction », « n1: 1 », « n2: 1.5 », « angle: i » (en degrés). Prisme : « mode: prisme », « A: 60 », « n: 1.5 », « i: 40 ».\n- CHIMIE, bloc ```chimie : « type: predominance » avec « axe: pH 0 14 » et une ligne « couple: CH3COOH/CH3COO- 4.8 » par couple (et « ph: 7 » pour marquer une valeur) ; « type: distribution » avec « pka: 2.1 7.2 12.3 » et « especes: H3PO4 H2PO4- HPO4^2- PO4^3- » ; « type: titrage » avec « titre: acide|base », « nature: faible|fort », « pka: 4.8 », « c: 0.1 » (concentration titrée, mol/L), « v0: 20 » (mL), « ct: 0.1 » (titrant). L'application calcule la courbe, V_E et la demi-équivalence.\n- MATHS, bloc ```variations (tableau de variations) : première ligne « x: -\\infty ; 0 ; 2 ; +\\infty » (valeurs séparées par « ; », en LaTeX), puis « f'(x): + ; 0 ; - ; 0 ; + » (signes ET valeurs aux bornes, 2n−1 cases, « || » pour une valeur interdite), puis « f(x): -\\infty ; 3 ; -1 ; +\\infty » (n valeurs ; les flèches suivent les signes).\n- Toute grandeur peut devenir réglable : écris un nom à la place d'un nombre et ajoute « param: nom=valeur [min..max] » ; l'élève fera varier le curseur dans la figure.\n\nVALEURS NUMÉRIQUES : en physique et en chimie, si l'énoncé ne donne pas de valeur, fixe toi-même des valeurs simples et réalistes pour les figures, simulations et applications numériques, et ÉCRIS-LE avant (« Pour la figure, on prend f' = 10 cm et AB = 2 cm. »).";
+window.FIG_RULE="\n\nAUTRES FIGURES INTERACTIVES (dessinées par l'application ; utilise-les au lieu d'un ```svg quand elles conviennent) :\n- OPTIQUE, bloc ```optique : « lentille: x f' ; nom » (f' < 0 pour une divergente ; plusieurs lignes pour un système), « miroir: x concave|convexe|plan f ; nom » (f = distance focale, positive), « objet: x hauteur ; AB » ou « objet: inf angle_en_degrés », « ecran: x », « rayons: principaux|aucun », « axe: xmin xmax ». Les positions sont en cm sur l'axe optique, la lumière va de gauche à droite. L'application trace les rayons, les foyers et l'image, et affiche OA', γ et la nature de l'image. Exemple :\n```optique\nobjet: -30 2 ; AB\nlentille: 0 f ; L\nparam: f=10 [4..25]\n```\nRéfraction : « mode: refraction », « n1: 1 », « n2: 1.5 », « angle: i » (en degrés). Prisme : « mode: prisme », « A: 60 », « n: 1.5 », « i: 40 ».\n- CHIMIE, bloc ```chimie : « type: predominance » avec « axe: pH 0 14 » et une ligne « couple: CH3COOH/CH3COO- 4.8 » par couple (et « ph: 7 » pour marquer une valeur) ; « type: distribution » avec « pka: 2.1 7.2 12.3 » et « especes: H3PO4 H2PO4- HPO4^2- PO4^3- » ; « type: titrage » avec « titre: acide|base », « nature: faible|fort », « pka: 4.8 », « c: 0.1 » (concentration titrée, mol/L), « v0: 20 » (mL), « ct: 0.1 » (titrant). L'application calcule la courbe, V_E et la demi-équivalence.\n- MATHS, bloc ```variations (tableau de variations) : première ligne « x: -\\infty ; 0 ; 2 ; +\\infty » (valeurs séparées par « ; », en LaTeX), puis « f'(x): + ; 0 ; - ; 0 ; + » (signes ET valeurs aux bornes, 2n−1 cases, « || » pour une valeur interdite), puis « f(x): -\\infty ; 3 ; -1 ; +\\infty » (n valeurs ; les flèches suivent les signes).\n- MÉCANIQUE, bloc ```meca : « type: plan » (plan incliné : « angle: 30 », « m: 2 », « mu: 0.2 », « g: 9.81 » ; l'application dessine P, N et f et dit s'il glisse) ; « type: projectile » (« v0: 10 », « angle: 45 », « h0: 0 ») ; « type: pendule » (« L: 1 », « theta0: 20 », « amort: 0 ») ; « type: oscillateur » (« w0: 6.28 », « Q: 5 », « x0: 1 », « v0: 0 », « vue: temps|phase » ; portrait de phase et x(t)).\n- ÉLECTROMAGNÉTISME, bloc ```em : « type: champ » avec une ligne « charge: x y q » par charge (x et y entre -5 et 5) : lignes de champ ; « type: lorentz » avec « q: 1.6e-19 », « m: 9.11e-31 », « B: 0.01 », « v: 1e6 », « sens: sortant|entrant » : trajectoire circulaire, R et T.\n- Toute grandeur peut devenir réglable : écris un nom à la place d'un nombre et ajoute « param: nom=valeur [min..max] » ; l'élève fera varier le curseur dans la figure.\n\nVALEURS NUMÉRIQUES : en physique et en chimie, si l'énoncé ne donne pas de valeur, fixe toi-même des valeurs simples et réalistes pour les figures, simulations et applications numériques, et ÉCRIS-LE avant (« Pour la figure, on prend f' = 10 cm et AB = 2 cm. »).";
 (function(){let n=0;const t=setInterval(()=>{if(window.CS_RULE&&window.CS_RULE.indexOf('AUTRES FIGURES INTERACTIVES')<0){window.CS_RULE+=window.FIG_RULE;clearInterval(t)}else if(++n>40)clearInterval(t)},100)})();
 </script>
 <style id="v447fx">
@@ -32154,6 +32391,96 @@ html:not(#_) #pbody .pxb .df-chs .df-kc{color:var(--kc);background:color-mix(in 
 .wke-ch button{padding:7px 11px;border:0;border-radius:11px;background:color-mix(in srgb,var(--text) 7%,transparent);color:var(--text);font:600 13px/1.2 inherit;cursor:pointer;text-align:left}
 .wke-ch button b{color:var(--sc,var(--text))}.wke-ch button.on{background:var(--acc,#6aa4ff);color:#fff}.wke-ch button.on b{color:#fff}
 .wke-dup{margin-top:8px}
+</style>
+<style id="v451dq">
+/* v451: statements one at a time, swiped inside the block, hidden until tapped like a question de cours */
+html:not(#_) .dq{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;scroll-behavior:smooth;margin:10px -2px 0;padding:2px 2px 4px;scrollbar-width:none;overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch}
+html:not(#_) .dq::-webkit-scrollbar{display:none}
+html:not(#_) .dq-c{position:relative;flex:0 0 100%;box-sizing:border-box;scroll-snap-align:start;scroll-snap-stop:always;display:flex;flex-direction:column;gap:9px;padding:14px 15px 12px;border-radius:20px;border:1.5px solid color-mix(in srgb,var(--kc) 62%,transparent);background:linear-gradient(165deg,color-mix(in srgb,var(--kc) 15%,var(--surf,#15151a)),var(--surf,#15151a) 62%);box-shadow:0 14px 30px -24px var(--kc);min-height:170px;text-align:left}
+html:not(#_) .dq-top{display:flex;align-items:center;gap:8px}
+html:not(#_) .dq-k{font-size:11px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--kc)}
+html:not(#_) .dq-n{font-size:11.5px;font-weight:650;color:var(--muted)}
+html:not(#_) .dq-cd{margin-left:auto;padding:2px 8px;border-radius:8px;font-size:11.5px;font-weight:750;color:var(--sc);background:color-mix(in srgb,var(--sc) 15%,transparent)}
+html:not(#_) .dq-q{align-self:flex-start;max-width:100%;padding:9px 13px;border-radius:16px 16px 16px 5px;background:color-mix(in srgb,var(--kc) 22%,transparent);font-size:15.5px;font-weight:700;line-height:1.35;color:var(--text)}
+html:not(#_) .dq-a{font-size:14px;line-height:1.55;color:var(--text);max-height:260px;overflow:auto;transition:filter .3s,opacity .3s;overscroll-behavior:contain}
+html:not(#_) .dq-a p{margin:0 0 6px}html:not(#_) .dq-a ul,html:not(#_) .dq-a ol{margin:0 0 6px;padding-left:20px}html:not(#_) .dq-a .katex-display{margin:6px 0;overflow-x:auto;overflow-y:hidden}
+html:not(#_) .dq-c.hid .dq-a{filter:blur(7px);opacity:.5;user-select:none;max-height:92px;overflow:hidden;pointer-events:none}
+html:not(#_) .dq-tap{display:none}html:not(#_) .dq-c.hid .dq-tap{display:block;position:absolute;left:50%;bottom:16px;transform:translateX(-50%);padding:7px 14px;border-radius:12px;background:color-mix(in srgb,var(--text) 10%,var(--surf,#15151a));font-size:12.5px;font-weight:700;color:var(--text);white-space:nowrap;box-shadow:0 6px 18px rgba(0,0,0,.25)}
+html:not(#_) .dq-c.hid{cursor:pointer}
+html:not(#_) .dq-r{display:flex;align-items:center;gap:8px;margin-top:auto;padding-top:4px}
+html:not(#_) .dq-c.hid .dq-r{visibility:hidden}
+html:not(#_) .dq-r button{padding:7px 14px;border:0;border-radius:12px;font:700 13px/1 inherit;cursor:pointer;color:var(--text);background:color-mix(in srgb,var(--text) 8%,transparent)}
+html:not(#_) .dq-r button[data-dq="1"]{background:color-mix(in srgb,#30d158 22%,transparent);color:#30d158}html:not(#_) .dq-r button[data-dq="0"]{color:#ff9f0a}
+html:not(#_) .dq-r button:first-of-type{margin-left:auto}
+html:not(#_) .dq-c.r-ok{border-color:#30d158}html:not(#_) .dq-c.r-ko{border-color:#ff9f0a}
+html:not(#_) .dq-c.r-ok .dq-r button,html:not(#_) .dq-c.r-ko .dq-r button{opacity:.45}
+html:not(#_) .dq-lv{display:inline-flex;gap:3px}html:not(#_) .dq-lv i{width:6px;height:6px;border-radius:50%;background:color-mix(in srgb,var(--text) 16%,transparent)}html:not(#_) .dq-lv i.on{background:var(--kc)}
+html:not(#_) .dq-ft{display:flex;align-items:center;gap:10px;margin:8px 2px 0;font-size:12px;color:var(--muted)}
+html:not(#_) .dq-dots{display:flex;gap:4px;align-items:center;min-width:0;overflow:hidden}html:not(#_) .dq-dots i{width:6px;height:6px;border-radius:3px;background:color-mix(in srgb,var(--text) 18%,transparent);transition:width .2s,background .2s}html:not(#_) .dq-dots i.on{width:16px;background:var(--c,var(--acc))}
+html:not(#_) .dq-dots b{color:var(--text)}
+html:not(#_) .dq-mk{flex:1;height:4px;border-radius:2px;background:color-mix(in srgb,var(--text) 10%,transparent);overflow:hidden;max-width:110px;margin-left:auto}html:not(#_) .dq-mk i{display:block;height:100%;background:#30d158;border-radius:2px}
+html:not(#_) .dq-hd{display:flex;align-items:center;gap:8px;margin-top:4px}
+html:not(#_) .dq-tg{display:inline-flex;padding:2px;border-radius:11px;background:color-mix(in srgb,var(--text) 7%,transparent)}
+html:not(#_) .dq-tg span{padding:5px 11px;border-radius:9px;font-size:12.5px;font-weight:700;color:var(--muted);cursor:pointer}html:not(#_) .dq-tg span.on{background:var(--surf2,color-mix(in srgb,var(--text) 14%,transparent));color:var(--text);box-shadow:0 1px 4px rgba(0,0,0,.2)}
+html:not(#_) .dq-go{padding:6px 12px;border-radius:11px;font-size:12.5px;font-weight:750;color:var(--c,var(--acc));background:color-mix(in srgb,var(--c,var(--acc)) 14%,transparent);cursor:pointer;white-space:nowrap}
+html:not(#_) .dq-hd .dq-go{margin-left:auto}
+html:not(#_) .dq-go.big{flex:1;text-align:center;padding:10px;color:#fff;background:var(--c,var(--acc))}
+html:not(#_) .dq-fs{display:grid;place-items:center;width:30px;height:30px;border-radius:10px;background:color-mix(in srgb,var(--text) 7%,transparent);color:var(--muted);cursor:pointer}html:not(#_) .dq-fs svg{width:15px;height:15px}
+html:not(#_) .dq-chs{display:flex;gap:6px;overflow-x:auto;margin:10px -14px 0;padding:0 14px 2px;scrollbar-width:none}html:not(#_) .dq-chs::-webkit-scrollbar{display:none}
+html:not(#_) .dq-chs span{flex:none;padding:6px 11px;border-radius:11px;font-size:12px;font-weight:700;background:color-mix(in srgb,var(--text) 7%,transparent);color:var(--text);cursor:pointer}html:not(#_) .dq-chs em{font-style:normal;color:var(--muted);font-weight:600}
+html:not(#_) .dq-chs .dq-kc{color:var(--kc)}html:not(#_) .dq-chs span.on{background:var(--kc,var(--c,var(--acc)));color:#fff}html:not(#_) .dq-chs span.on em{color:rgba(255,255,255,.8)}
+/* Recite block */
+html:not(#_) .rv-hero{display:grid;grid-template-columns:auto 1fr auto;align-items:end;gap:2px 10px;margin-top:4px}
+html:not(#_) .rv-hero .pb-big{grid-row:1;margin:0}html:not(#_) .rv-hero>.pb-s{grid-row:1;align-self:end;padding-bottom:7px}
+html:not(#_) .rv-cd{grid-row:1;align-self:center;display:flex;flex-direction:column;align-items:flex-end;padding:6px 10px;border-radius:12px;background:color-mix(in srgb,var(--sc) 15%,transparent);font-size:11px;font-weight:700;color:var(--sc);cursor:pointer;line-height:1.2}html:not(#_) .rv-cd b{font-size:17px}
+html:not(#_) .rv-mk{grid-column:1/-1}html:not(#_) .rv-mk small{display:block;margin-top:5px;font-size:12px;color:var(--muted)}
+html:not(#_) .rv-row{display:flex;gap:8px;margin-top:12px}
+/* session */
+.rv-pr{height:5px;border-radius:3px;background:color-mix(in srgb,var(--text) 10%,transparent);overflow:hidden;margin:0 0 6px}.rv-pr i{display:block;height:100%;background:#bf8bff;border-radius:3px;transition:width .3s}
+.rv-n{font-size:12.5px;color:var(--muted);margin-bottom:12px}
+html:not(#_) .rv-wrap .dq-c{min-height:min(36vh,320px)}html:not(#_) .rv-wrap .dq-a{max-height:none}html:not(#_) .rv-wrap .dq-c.hid .dq-a{max-height:160px}html:not(#_) .rv-wrap .dq-r,html:not(#_) .rv-wrap .dq-n{display:none!important}
+.rv-wrap .dq-c{position:relative;display:flex;flex-direction:column;gap:10px;padding:16px;border-radius:22px;border:1.5px solid color-mix(in srgb,var(--kc) 62%,transparent);background:linear-gradient(165deg,color-mix(in srgb,var(--kc) 15%,var(--surf,#15151a)),var(--surf,#15151a) 62%)}
+.rv-wrap .dq-top{display:flex;gap:8px;align-items:center}.rv-wrap .dq-k{font-size:11px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--kc)}.rv-wrap .dq-n{font-size:11.5px;color:var(--muted)}.rv-wrap .dq-cd{margin-left:auto;padding:2px 8px;border-radius:8px;font-size:11.5px;font-weight:750;color:var(--sc);background:color-mix(in srgb,var(--sc) 15%,transparent)}
+.rv-wrap .dq-q{align-self:flex-start;padding:10px 14px;border-radius:16px 16px 16px 5px;background:color-mix(in srgb,var(--kc) 22%,transparent);font-size:17px;font-weight:700;line-height:1.35}
+.rv-wrap .dq-a{font-size:15px;line-height:1.6;transition:filter .3s,opacity .3s}.rv-wrap .dq-a p{margin:0 0 8px}.rv-wrap .dq-c.hid .dq-a{filter:blur(8px);opacity:.5;overflow:hidden;pointer-events:none}
+.rv-wrap .dq-tap{display:none}.rv-wrap .dq-c.hid .dq-tap{display:block;position:absolute;left:50%;bottom:22px;transform:translateX(-50%);padding:9px 16px;border-radius:13px;background:color-mix(in srgb,var(--text) 12%,var(--surf,#15151a));font-weight:700;font-size:13.5px}
+.rv-bt{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px;opacity:.35;pointer-events:none;transition:opacity .2s}#sbody.rv-shown .rv-bt{opacity:1;pointer-events:auto}
+.rv-bt .btn{margin:0}html:not(#_) #sbody .rv-bt .btn[data-rv="1"]{background:#30d158!important;color:#fff!important;border-color:transparent!important;box-shadow:0 10px 24px -14px #30d158!important}html:not(#_) #sbody .rv-bt .btn[data-rv="0"]{color:#ff9f0a!important}
+.rv-end{text-align:center;padding:30px 0}.rv-end .pb-big{font-size:54px;font-weight:800}.rv-end .pb-big span{font-size:22px;color:var(--muted)}
+/* week sheet */
+.cw-s{margin:0 0 16px;padding:14px;border-radius:18px;border:1px solid color-mix(in srgb,var(--sc) 35%,transparent);background:color-mix(in srgb,var(--sc) 7%,transparent)}
+.cw-h{display:flex;align-items:center;gap:8px}.cw-h b{font-size:16px;color:var(--sc)}.cw-h span{margin-left:auto;font-size:12.5px;font-weight:700;padding:3px 9px;border-radius:9px;background:color-mix(in srgb,var(--sc) 16%,transparent);color:var(--sc)}
+.cw-p{display:block;margin:4px 0 12px;font-size:12px;color:var(--muted);line-height:1.4}
+.cw-n{display:flex;gap:14px;margin:0 0 12px;font-size:12.5px;color:var(--muted)}.cw-n b{color:var(--text);font-size:15px}
+.cw-s .btn{margin:0;width:100%}
+/* tiles: colour */
+.wke-col{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 16px;align-items:center}
+.wke-col button{width:30px!important;height:30px!important;min-width:0!important;min-height:0!important;flex:none;border-radius:50%;border:2px solid transparent;background:var(--k);cursor:pointer;padding:0}
+.wke-col button:first-child{width:auto!important;padding:0 12px;border-radius:15px;background:color-mix(in srgb,var(--text) 8%,transparent);color:var(--text);font:700 12.5px inherit}
+.wke-col button.on{border-color:var(--text);box-shadow:0 0 0 2px var(--bg,#000) inset}
+html:not(#_) #pbody .pxb.pb-tint{background:linear-gradient(160deg,color-mix(in srgb,var(--c) 16%,var(--surf,#15151a)),var(--surf,#15151a) 70%)!important;border-color:color-mix(in srgb,var(--c) 32%,transparent)!important}
+</style>
+<style id="v451fx">
+/* v451: mechanics, electromagnetism, and the figure editor */
+.fx .fx-blk{fill:color-mix(in srgb,#6aa4ff 30%,transparent);stroke:#6aa4ff;stroke-width:1.6}
+.fx .fx-bob{fill:#ff9f0a;stroke:#fff;stroke-width:1.2}
+.fx .fx-fl{fill:none;stroke:color-mix(in srgb,#64d2ff 75%,transparent);stroke-width:1.4}
+.fx .fx-fa{fill:#64d2ff}
+.fx .fx-qp{fill:#ff453a;stroke:#fff;stroke-width:1.3}.fx .fx-qn{fill:#0a84ff;stroke:#fff;stroke-width:1.3}.fx .fx-qs{fill:#fff;font:800 14px -apple-system,system-ui,sans-serif}
+.fx .fx-bf{fill:none;stroke:color-mix(in srgb,var(--text,#fff) 35%,transparent);stroke-width:1.1}.fx .fx-bd{fill:color-mix(in srgb,var(--text,#fff) 55%,transparent)}.fx .fx-bd2{stroke:color-mix(in srgb,var(--text,#fff) 45%,transparent);stroke-width:1.3}
+.fx .fx-cv svg+svg{margin-top:6px}
+figure.fx{position:relative}
+.fx-edb{position:absolute;top:8px;right:8px;display:flex;align-items:center;gap:5px;height:30px;min-width:30px;padding:0 8px;border:0;border-radius:10px;background:color-mix(in srgb,var(--text,#fff) 9%,transparent);color:var(--muted,#999);font:700 11.5px -apple-system,system-ui,sans-serif;cursor:pointer;z-index:2}
+.fx-edb svg{width:16px!important;height:16px!important;display:block;flex:none;padding:0!important;border:0!important;background:none!important;border-radius:0!important;max-height:none!important}.fx-edb svg path{fill:none!important;stroke:currentColor!important;stroke-width:2!important}.fx-edd .fx-edb{color:#ff9f0a}
+.fx-on .fx-edb{background:var(--acc,#6aa4ff);color:#fff}
+.fx-edp{margin:12px 0 0;padding:12px;border-radius:16px;background:color-mix(in srgb,var(--text,#fff) 5%,transparent);border:1px solid color-mix(in srgb,var(--text,#fff) 10%,transparent);text-align:left}
+.fx-eh b{display:block;font-size:14px}.fx-eh small{display:block;font-size:12px;color:var(--muted);margin:2px 0 10px}
+.fx-ers{display:flex;flex-direction:column;gap:7px}
+.fx-er{display:grid;grid-template-columns:minmax(60px,32%) 1fr;align-items:center;gap:8px;font-size:12.5px}
+.fx-er>span{font-weight:700;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.fx-er input{width:100%;box-sizing:border-box;min-width:0;padding:8px 10px;border-radius:10px;border:1px solid color-mix(in srgb,var(--text,#fff) 14%,transparent);background:var(--surf,#15151a);color:var(--text);font:500 14px ui-monospace,SFMono-Regular,Menlo,monospace}
+.fx-ep{grid-template-columns:minmax(60px,26%) 1fr auto 1fr auto 1fr}.fx-ep small{color:var(--muted)}
+.fx-eb{display:flex;gap:8px;margin-top:12px}.fx-eb button{flex:1;padding:9px;border:0;border-radius:11px;background:color-mix(in srgb,var(--text,#fff) 9%,transparent);color:var(--text);font:700 13px inherit;cursor:pointer}.fx-eb button.on{background:var(--acc,#6aa4ff);color:#fff}
 </style>
 </body>
 </html>
