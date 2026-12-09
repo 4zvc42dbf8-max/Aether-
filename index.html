@@ -11618,7 +11618,7 @@ const TICO={"phub":['#7d7aff','<rect x="4" y="4" width="7" height="7" rx="2"/><r
 const tabIco=k=>{const t=TICO[k];return t?'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+t[1]+'</svg>':''};
 const TABS=[['home','Overview'],['today','Next'],['map','Map'],['lessons','Lessons'],['lcs','Completed'],['vcs','Visual'],['mths','Methods'],['mists','Mistakes'],['cards','Cards'],['py','Python'],['calc','Mental'],['work','Exos & TD'],['tp','TP'],['oral','Oral'],['tests','Tests'],['exams','Exams'],['colles','Colles'],['grades','Grades'],['boards','Boards'],['teach','Teach'],['lit','Reading'],['circ','Circuits'],['cfr','Colle FR'],['und','Understand'],['sim','Colle sim'],['dbf','Debrief'],['qcd','Q. de cours'],['phub','Drills']];
 
-const TGR=[['start','Start',['home','today','map','boards']],['learn','Learn',['und','lessons','lcs','vcs','mths','mists','cards','teach','lit']],['prac','Practice',['phub','sim','dbf','qcd','work','circ','cfr','calc','py','tp','oral','tests']],['eval','Assess',['exams','colles','grades']]];
+const TGR=[['start','Start',['home','today','map','boards']],['learn','Learn',['und','lessons','lcs','vcs','mths','mists','cards','lit']],['prac','Practice',['phub','sim','dbf','qcd','work','circ','cfr','calc','py','tp','oral','tests']],['eval','Assess',['exams','colles','grades']]];
 const TLAB={phub:'Drills',dbf:'Debrief',qcd:'Q. de cours',sim:'Colle sim',und:'Understand',home:'Overview',map:'Map',boards:'Boards',lessons:'Lessons',lcs:'Done',vcs:'Visual',mths:'Methods',mists:'Mistakes',cards:'Cards',teach:'Teach',lit:'Reading',corr:'Correct',circ:'Circuits',cfr:'Colle FR',today:'Next',py:'Python',calc:'Mental',work:'Exos',tp:'TP',oral:'Oral',tests:'Tests',exams:'Exams',colles:'Colles',grades:'Grades'};
 function tabLayout(){
   let sv;try{sv=JSON.parse(localStorage.getItem('p_tabord')||'null')}catch(e){sv=null}
@@ -12518,7 +12518,7 @@ function origBar(o,kind,id){return '<div class="origbar">'+(o?'<button class="bt
 function vSheet(id){
   const p=S.progs.find(x=>x.id===id);if(!p){st.stack.pop();return ''}
   return backBar('Prep sheet','<button class="pmini" data-a="printSheet" data-i="'+id+'" aria-label="Print">⎙</button>')+
-  origBar(p.orig,'sheet',id)+'<div class="docseg d3 s-'+(st.seg||'ex')+'"><i></i><button class="'+(st.seg!=='co'&&st.seg!=='qc'?'on':'')+'" data-a="seg" data-i="ex">Exercises</button><button class="'+(st.seg==='co'?'on':'')+'" data-a="seg" data-i="co">Corrections</button><button class="'+(st.seg==='qc'?'on':'')+'" data-a="seg" data-i="qc">Cours</button></div>'+(st.seg==='qc'?'<div class="qc-bar"><button class="chip'+(QCH()?' on':'')+'" data-a="qchide">Hide answers</button></div>':'')+'<div class="card"><div class="doc'+(st.seg==='qc'&&QCH()?' qc-hide':'')+'" id="sheetdoc"><div class="shimmer" style="height:200px;border-radius:14px"></div></div></div>';
+  origBar(p.orig,'sheet',id)+'<div class="docseg d3 s-'+(st.seg||'ex')+'"><i></i><button class="'+(st.seg!=='co'&&st.seg!=='qc'?'on':'')+'" data-a="seg" data-i="ex">Exercises</button><button class="'+(st.seg==='co'?'on':'')+'" data-a="seg" data-i="co">Corrections</button><button class="'+(st.seg==='qc'?'on':'')+'" data-a="seg" data-i="qc">Cours</button></div>'+(st.seg==='qc'?qhTog(QCH()):'')+'<div class="card"><div class="doc'+(st.seg==='qc'&&QCH()?' qc-hide':'')+'" id="sheetdoc"><div class="shimmer" style="height:200px;border-radius:14px"></div></div></div>';
 }
 
 /* ----- v193 import normaliser: math-italic -> plain, headings, paragraphs, exercise/correction marker ----- */
@@ -13882,7 +13882,7 @@ const DSC=(function(){
   /* v369: ticks fill themselves from what you already did; a manual tap overrides */
   const nrm=t=>String(t||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').trim();
   function auto(x,c,s){try{const l=S.lessons.find(y=>y.subj===x.subj&&nrm(y.title)===nrm(c)),cn=nrm(c);
-      if(s==='c')return !!(l&&(l.status==='done'||(jl('p_undd',{})||{})['u'+l.id]));
+      if(s==='c')return !!(l&&(l.status==='done'||(jl('p_undd',{})||{})['u'+l.id]||(window.DBX&&(DBX.mast(l.id)||0)>=.7)));
       const P=S.progs.filter(p=>p.subj===x.subj&&(p.chapters||[]).some(z=>nrm(z.title).includes(cn)||cn.includes(nrm(z.title))));
       if(s==='f')return P.some(p=>p.sheetAt||p.fiAt||(window.QCD&&(p.cours||[]).length&&QCD.stat(p).pct>=80));
       const R=jl('p_cls',[]).filter(r=>r.subj===x.subj&&r.res&&((r.ch||[]).some(z=>nrm(z)===cn)||nrm(r.ex&&r.ex.ch).includes(cn)));
@@ -13913,6 +13913,7 @@ const DSC=(function(){
     if(L.length)h+='<div class="dsc-gh"><span></span>'+STEPS.map(s=>'<em>'+s[1]+'</em>').join('')+'</div>'+L.map((c,ci)=>'<div class="dsc-gr"><b>'+E(c)+'</b>'+STEPS.map(s=>{const v=cell(x,c,s[0]);return '<button class="'+(v===1?'on':v===2?'on au':'')+'" data-a="dscT" data-i="'+id+'|'+ci+'|'+s[0]+'" aria-label="'+s[1]+'"><svg viewBox="0 0 24 24"><path d="M6 12.5l4 4 8-9"/></svg></button>'}).join('')+'</div>').join('');
     else h+='<div class="sub" style="padding:12px 2px">No chapter yet</div>';
     h+='</div></div>';
+    try{h+='<div class="lgrp"><div class="lgrp-h">Before the DS</div><div class="bfd-pg">'+dbHtml(x,'dsc'+id,true)+'</div></div>'}catch(e){}
     const LS=S.lessons.filter(l=>l.subj===x.subj);
     h+='<div class="lgrp"><div class="lgrp-h">Chapters</div><div class="dsc-ch">'+LS.map(l=>'<button class="chip'+((o.main||[]).includes(l.title)?' on':'')+'" data-a="dscC" data-i="'+id+'|'+encodeURIComponent(l.title)+'">'+E(l.title)+'</button>').join('')+((all()[id]||{}).add||[]).map(t=>'<button class="chip on" data-a="dscX" data-i="'+id+'|'+encodeURIComponent(t)+'">'+E(t)+'</button>').join('')+'</div><input class="dsc-in" id="dsc-in" data-dsci="'+id+'" placeholder="Other chapter" enterkeyhint="done" autocomplete="off"></div>';
     const t=todayItems(x);
@@ -13945,7 +13946,7 @@ const DSC=(function(){
     if(b.dataset.dsc==='open'){try{show('prepa')}catch(_){}setTimeout(()=>go('dsc',b.dataset.id),60)}},true);
 
   document.addEventListener('visibilitychange',()=>{if(!document.hidden)setTimeout(()=>{try{paintHome()}catch(e){}},900)});
-  return window.DSC={page,list,ready,paintHome,nextStep,card,hero}
+  return window.DSC={page,list,ready,paintHome,nextStep,card,hero,chaps}
 })();
 
 /* ================= v365 Home block: Bounce for an hour ================= */
@@ -14550,7 +14551,7 @@ const pxSpace=t=>{t=t||st.tab;t=PXHUB_OF[t]||t;const s=PX_SP.find(x=>x[0]===t||x
 /* v418: similar tools combined into hubs. Each hub = one entry, with modes; every old tool still lives inside its hub */
 const PXHUB={
   h_mist:['Mistakes','mists',[['mists','All'],['v_drill','Drill']]],
-  h_colle:['Colle','sim',[['sim','Simulator'],['cfr','French'],['oral','Oral'],['v_exp','Explain'],['teach','Teach']]],
+  h_colle:['Colle','sim',[['sim','Simulator'],['cfr','French'],['oral','Oral'],['v_exp','Explain']]],
   h_rev:['Review','cards',[['cards','Cards'],['qcd','Questions de cours'],['v_fx','Formulas'],['v_hy','Hypotheses'],['v_mix','Mixed']]],
   h_prac:['Practice','work',[['work','TD'],['phub','Drills'],['tests','Tests'],['calc','Mental'],['py','Python'],['circ','Circuits'],['tp','TP'],['v_wr','Writing check']]],
   h_lib:['Library','lcs',[['lcs','Completed'],['vcs','Visual'],['und','Understand'],['lit','Reading']]],
@@ -14900,7 +14901,7 @@ function pbWk(id,r){try{if(!r||!r.h||!document)return r;const w=wkCfg(id);if(!(w
 A.pxWk=id=>{if(!PXB[id])return;const draw=()=>{let r={};try{r=pbPolish(PXB[id][4](pbSize(id))||{})}catch(e){}const w=wkCfg(id),P=wkApply(id,wkParts(String(r.h||'')));
     const up='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 14l6-6 6 6"/></svg>',dn='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 10l6 6 6-6"/></svg>';
     const base=String(id).replace(/[~@].*$/,''),bsj=(/~([^@]+)/.exec(id)||[])[1],bl=(pbCfg().bind||{})[id]||'';
-    const chap=['df_s','mt_s','cc_s'].includes(base)?'<div class="wke-l">Chapter</div><div class="wke-ch"><button data-wkb="" class="'+(bl?'':'on')+'">All</button>'+(base!=='cc_s'?'<button data-wkb="@colle" class="'+(bl==='@colle'?'on':'')+'">This week\'s colle</button>':'')+S.lessons.filter(l=>!bsj||l.subj===bsj).slice().sort((a,b)=>(a.subj===b.subj?0:a.subj<b.subj?-1:1)||((pxNum(a)||99)-(pxNum(b)||99))).map(l=>'<button data-wkb="'+l.id+'" class="'+(bl===l.id?'on':'')+'" style="--sc:'+C.sc(l.subj)+'"><b>'+esc(pxLc(l).replace(/^(Cours|TD)\s*-\s*/,''))+'</b> '+esc(l.title||'')+'</button>').join('')+'</div>':'';
+    const chap=['df_s','mt_s','cc_s'].includes(base)?'<div class="wke-l">Chapter</div><div class="wke-ch"><button data-wkb="" class="'+(bl?'':'on')+'">All</button>'+(base!=='cc_s'?'<button data-wkb="@colle" class="'+(bl==='@colle'?'on':'')+'">This week\'s colle</button><button data-wkb="@ds" class="'+(bl==='@ds'?'on':'')+'">Next DS</button>':'')+S.lessons.filter(l=>!bsj||l.subj===bsj).slice().sort((a,b)=>(a.subj===b.subj?0:a.subj<b.subj?-1:1)||((pxNum(a)||99)-(pxNum(b)||99))).map(l=>'<button data-wkb="'+l.id+'" class="'+(bl===l.id?'on':'')+'" style="--sc:'+C.sc(l.subj)+'"><b>'+esc(pxLc(l).replace(/^(Cours|TD)\s*-\s*/,''))+'</b> '+esc(l.title||'')+'</button>').join('')+'</div>':'';
     $('sbody').innerHTML='<h2 class="sh">'+esc(PXB[id][0])+'</h2>'+chap+pxColRow(id)+'<p class="wke-s">Choose what this block shows, and in which order.</p><div class="wke">'+P.map((x,i)=>{const off=(w.h||[]).includes(x.k);return '<div class="wke-r'+(off?' off':'')+'"><button class="wke-t" data-wke="tg|'+esc(x.k)+'" aria-label="Show or hide"><i></i></button><span>'+esc(x.l)+'</span><button data-wke="up|'+esc(x.k)+'"'+(i?'':' disabled')+' aria-label="Up">'+up+'</button><button data-wke="dn|'+esc(x.k)+'"'+(i<P.length-1?'':' disabled')+' aria-label="Down">'+dn+'</button></div>'}).join('')+'</div><button class="btn mute" data-wke="reset|">Reset</button><button class="btn wke-dup" data-wke="dup|">Add a copy of this block</button>';
     $('sbody').onclick=e=>{const kc=e.target.closest('[data-wkc]');if(kc){A.pxCol(id+'|'+kc.dataset.wkc);draw();return}const kb=e.target.closest('[data-wkb]');if(kb){A.pxBind(id+'|'+kb.dataset.wkb);draw();return}const b=e.target.closest('[data-wke]');if(!b||b.disabled)return;if(b.dataset.wke==='dup|'){A.pxDup(id);return}const[a,k]=b.dataset.wke.split('|'),c=pbCfg();c.wk=c.wk||{};const W2=c.wk[id]=c.wk[id]||{h:[],o:[]};W2.h=W2.h||[];
       if(a==='reset')delete c.wk[id];else if(a==='tg'){W2.h=W2.h.includes(k)?W2.h.filter(z=>z!==k):W2.h.concat(k)}else{const ks=P.map(x=>x.k),i=ks.indexOf(k),j=a==='up'?i-1:i+1;if(i<0||j<0||j>=ks.length)return;[ks[i],ks[j]]=[ks[j],ks[i]];W2.o=ks}
@@ -14914,7 +14915,7 @@ function pbBlock(id,c,ed){const sz=pbSize(id,c);let r;try{r=pbWk(id,pbPolish(pxR
 function pxNow(){return pxPage('x_now')}function pxLib(){return pxPage('x_lib')}function pxTrain(){return pxPage('x_tr')}function pxRes(){return pxPage('x_res')}
 
 /* ---------- v410: every tool and feature is a block; small uniform tiles while editing; rows without holes ---------- */
-const PXT_D={h_mist:'Your error log, and drills before each DS',h_colle:'Simulator, French, oral, explain, teach',h_rev:'Cards, questions de cours, formulas, hypotheses, mixed',h_prac:'TD, drills, tests, mental, Python, circuits, TP',h_lib:'Completed, visual, understand, reading',h_meth:'Chapter methods and your notebook',h_res:'Every DS and colle, its mark and debrief',today:'Your full plan',map:'Your week at a glance',boards:'Your boards',lessons:'All your lessons',lcs:'Lessons with proofs and examples',vcs:'The essentials, drawn',mths:'How to solve, chapter by chapter',mists:'Your error log',und:'Predict, play, see why',teach:'Explain it to learn it',lit:'Reading notes',work:'TD, DM and exercises',tp:'Lab sessions',phub:'Short targeted drills',sim:'Question de cours, then an exercise',circ:'Draw and simulate circuits',cfr:'French colle',calc:'Mental calculation',py:'Python practice',oral:'Speak and get feedback',tests:'Timed tests',exams:'Your DS',colles:'Your colles',grades:'All your marks',dbf:'Debrief each exam'};
+const PXT_D={h_mist:'Your error log, and drills before each DS',h_colle:'Simulator, French, oral, explain',h_rev:'Cards, questions de cours, formulas, hypotheses, mixed',h_prac:'TD, drills, tests, mental, Python, circuits, TP',h_lib:'Completed, visual, understand, reading',h_meth:'Chapter methods and your notebook',h_res:'Every DS and colle, its mark and debrief',today:'Your full plan',map:'Your week at a glance',boards:'Your boards',lessons:'All your lessons',lcs:'Lessons with proofs and examples',vcs:'The essentials, drawn',mths:'How to solve, chapter by chapter',mists:'Your error log',und:'Predict, play, see why',teach:'Explain it to learn it',lit:'Reading notes',work:'TD, DM and exercises',tp:'Lab sessions',phub:'Short targeted drills',sim:'Question de cours, then an exercise',circ:'Draw and simulate circuits',cfr:'French colle',calc:'Mental calculation',py:'Python practice',oral:'Speak and get feedback',tests:'Timed tests',exams:'Your DS',colles:'Your colles',grades:'All your marks',dbf:'Debrief each exam'};
 const PXT_ST={h_mist:()=>[mistOpen().length,'open'],h_rev:()=>[dueCards().length,'cards due'],h_res:()=>{const G=pbGrades();return[G.length?(G.reduce((a,x)=>a+x.g,0)/G.length).toFixed(1):'–','average']},h_prac:()=>[S.tds.length,'TD and DM'],h_lib:()=>[S.lessons.filter(l=>l.lc||l.vc).length,'courses'],h_colle:()=>[cal.filter(e=>e.kind==='colle'&&e.date>=iso()).length,'colles coming'],lessons:()=>[S.lessons.length,'lessons'],lcs:()=>[S.lessons.filter(l=>l.lc).length,'completed'],vcs:()=>[S.lessons.filter(l=>l.vc).length,'visual courses'],mths:()=>[S.lessons.filter(l=>l.mt).length,'method sheets'],mists:()=>[mistOpen().length,'open'],
   und:()=>[Object.keys(jl('p_undd',{})).length,'explored'],work:()=>[S.tds.length,'TD and DM'],tp:()=>[cal.filter(e=>e.kind==='tp'&&e.date>=iso()).length,'coming'],tests:()=>[cal.filter(e=>e.kind==='vt'&&e.date>=iso()).length,'coming'],
   exams:()=>[cal.filter(e=>e.kind==='ds'&&e.date>=iso()).length,'DS coming'],colles:()=>[cal.filter(e=>e.kind==='colle'&&e.date>=iso()).length,'coming'],grades:()=>{const G=pbGrades();return[G.length?(G.reduce((a,x)=>a+x.g,0)/G.length).toFixed(1):'–','average']},dbf:()=>[pbTodo().length,'to finish'],
@@ -15059,7 +15060,7 @@ Object.assign(PXB,{
     return{c:TICO.cards[0],m:'',h:'<div class="pb-row2"><div class="pb-big" style="color:'+TICO.cards[0]+'">'+dc+'</div><small class="pb-s">cards due now</small></div>'+pbRows([pbT('cards')&&['Cards',dc+' due',pbT('cards')],pbT('qcd')&&['Questions de cours',pbQc()+' this week',pbT('qcd')],['Formulas',pbFx()+' sheets','data-a="tab" data-i="v_fx"'],['Hypotheses',pbHy()+' questions','data-a="tab" data-i="v_hy"'],['Mixed session','','data-a="pxMix"']])}}],
   colle:['Colle','Your next colle and every way to rehearse it','x_tr','w',()=>{const e=pxUp(21,['colle'])[0];let rd=null;try{if(e&&OWN.includes(e.subj)){const r=readiness(e.subj,e.date);if(r)rd=r.pct}}catch(_){}const c=e?pxEC(e):TICO.sim[0];
     return{c,a:null,m:e?pxCode(e.subj):'',h:(e?'<div class="pb-row2"><div class="pb-big" style="color:'+c+'">'+pbUntil(e)+'</div><small class="pb-s">'+esc(e.title||'Colle')+' · '+pxDays(e.date)+(e.time?' '+e.time:'')+'</small></div>'+(rd!=null?'<div class="pb-meter"><i style="width:'+rd+'%;background:'+c+'"></i></div><small class="pb-s">'+rd+'% ready</small>':''):'<p class="pb-q">No colle in the next three weeks.</p>')+
-      pbRows([pbT('sim')&&['Simulator','question de cours, then an exercise',pbT('sim')],pbT('cfr')&&['French','',pbT('cfr')],pbT('oral')&&['Oral','',pbT('oral')],['Explain it back','','data-a="pxExpl"'],pbT('teach')&&['Teach','',pbT('teach')]])}}],
+      pbRows([pbT('sim')&&['Simulator','question de cours, then an exercise',pbT('sim')],pbT('cfr')&&['French','',pbT('cfr')],pbT('oral')&&['Oral','',pbT('oral')],['Explain it back','','data-a="pxExpl"']])}}],
   practice:['TD progress','TD, drills, tests, mental, Python','x_tr','w',()=>{const ex=S.tds.reduce((a,t)=>a+((t.exos||[]).length),0),dn=S.tds.reduce((a,t)=>a+((t.exos||[]).filter(x=>x.done).length),0),c=(TICO.work||['#6a8dff'])[0];
     return{c,m:S.tds.length+' TD',h:'<div class="pb-row2"><div class="pb-big" style="color:'+c+'">'+(ex?Math.round(dn/ex*100):0)+'<span>%</span></div><small class="pb-s">'+dn+' of '+ex+' exercises done</small></div>'+
       pbRows([pbT('work')&&['TD and exercises',S.tds.length,pbT('work')],pbT('phub')&&['Drills','',pbT('phub')],pbT('tests')&&['Tests',cal.filter(e=>e.kind==='vt'&&e.date>=iso()).length+' coming',pbT('tests')],pbT('calc')&&['Mental calculation','',pbT('calc')],pbT('py')&&['Python','',pbT('py')],pbT('circ')&&['Circuits','',pbT('circ')],pbT('tp')&&['TP','',pbT('tp')],['Check my writing',(jl('p_wrl',null)||{}).n!=null?jl('p_wrl',null).n+'/20':'','data-a="pxWr"']])}}],
@@ -15394,23 +15395,24 @@ const dqDeck=(id,L,read,max)=>{L=L.slice(0,max||80);if(!window.katex){try{PC.loa
 const dqDue=L=>L.filter(x=>{try{return DSR.due(x)}catch(e){return false}}).length;
 
 /* Definitions and Methods: one statement at a time, swipe left and right; the statement shows once tapped, like a question de cours */
-const dqBlock=(kind,col)=>sz=>{const id=window.__pxBlk||'',bsj=window.__pxSj||null,bind=window.__pxBind?__pxBind(id):'',cw=bind==='@colle',nm=kind==='Method'?'method':'statement';
-  let lids=null,lo=null;if(cw)lids=CW.lids(bsj);else if(bind){lo=S.lessons.find(l=>l.id===bind)||null;if(lo)lids=[bind]}
+const dqBlock=(kind,col)=>sz=>{const id=window.__pxBlk||'',bsj=window.__pxSj||null,bind=window.__pxBind?__pxBind(id):'',cw=bind==='@colle',dsb=bind==='@ds',dsx=dsb?DBX.next(bsj):null,nm=kind==='Method'?'method':'statement';
+  let lids=null,lo=null;if(cw)lids=CW.lids(bsj);else if(dsb)lids=DBX.lids(dsx);else if(bind){lo=S.lessons.find(l=>l.id===bind)||null;if(lo)lids=[bind]}
   const r=dqGet(kind,lo?lo.subj:bsj,lids),All=r.L,c=pbCfg(),read=((c.dqm||{})[id]||'r')==='l';
   if(!All.length){if(r.busy)return{c:col,h:'<div class="w-ghost"><i></i><i></i><i></i></div><small class="pb-s">Reading your lessons…</small>'};
+    if(dsb)return{c:col,m:'Next DS',h:'<p class="pb-q">'+(dsx?'Pick the chapters of '+esc(dsx.title||'your DS')+': their '+(kind==='Method'?'methods':'definitions')+' then show here.':'No DS in the next three weeks.')+'</p>'+(dsx?pbRows([['Pick the chapters','','data-a="dbDsc" data-i="'+dsx.id+'"']]):'')};
     if(cw)return{c:col,m:'This week',h:'<p class="pb-q">The chapters of this week\'s colle show here once your programme de colle is added.</p>'+pbRows([['Add a programme','','data-a="tab" data-i="colles"']])};
     return{c:col,h:'<p class="pb-q">'+(kind==='Method'?'The methods':'The definitions')+' of your lessons gather here once a lesson is read.</p>'}}
   let f=(c.dqf||{})[id],L=All,chips='';const one=lo||(lids&&lids.length===1);
   if(one){const ks=[...new Set(All.map(x=>x.k))];if(f&&/^k:/.test(f)&&ks.includes(f.slice(2)))L=All.filter(x=>x.k===f.slice(2));else f='*';
     if(ks.length>1)chips='<div class="dq-chs"><span data-dqf="*" class="'+(f==='*'?'on':'')+'">All <em>'+All.length+'</em></span>'+ks.map(k=>{const y=All.find(z=>z.k===k);return '<span data-dqf="k:'+esc(k)+'" style="--kc:'+(y&&y.c||col)+'" class="dq-kc'+(f==='k:'+k?' on':'')+'">'+esc(DQ_SH[k]||k)+' <em>'+All.filter(z=>z.k===k).length+'</em></span>'}).join('')+'</div>'}
   else{const ch=[];All.forEach(x=>{if(!ch.some(z=>z.lid===x.lid))ch.push({lid:x.lid,code:x.code,lt:x.lt,subj:x.subj,n:0});ch.find(z=>z.lid===x.lid).n++});
-    if(!f||(f!=='*'&&!ch.some(z=>z.lid===f))){if(cw)f='*';else{const lt=S.lessons.filter(l=>ch.some(z=>z.lid===l.id)).sort((a,b)=>String(b.date||'').localeCompare(String(a.date||'')))[0];f=lt?lt.id:'*'}}
+    if(!f||(f!=='*'&&!ch.some(z=>z.lid===f))){if(cw||dsb)f='*';else{const lt=S.lessons.filter(l=>ch.some(z=>z.lid===l.id)).sort((a,b)=>String(b.date||'').localeCompare(String(a.date||'')))[0];f=lt?lt.id:'*'}}
     if(f!=='*')L=All.filter(x=>x.lid===f);
     chips='<div class="dq-chs"><span data-dqf="*" class="'+(f==='*'?'on':'')+'">All <em>'+All.length+'</em></span>'+ch.map(z=>'<span data-dqf="'+z.lid+'" style="--kc:'+C.sc(z.subj)+'" class="dq-kc'+(f===z.lid?' on':'')+'">'+esc(z.code||String(z.lt).slice(0,18))+' <em>'+z.n+'</em></span>').join('')+'</div>'}
   const du=dqDue(All),sel=L[0]||{},nxt=cw?CW.next(bsj):null;
   const tg='<div class="dq-tg"><span data-dqm="r" class="'+(read?'':'on')+'">Recite</span><span data-dqm="l" class="'+(read?'on':'')+'">Read</span></div>';
-  return{c:col,k:[All.length,nm+(All.length>1?'s':'')+(du?' · '+du+' to recite':'')],m:(lo?esc(pxLc(lo).replace(/^(Cours|TD)\s*-\s*/,'')):cw?'This week'+(nxt?' · colle in '+pbUntil(nxt):''):'')+'',
-    h:'<div class="dq-hd">'+tg+'<span class="dq-go" data-a="rvGo" data-i="'+(cw?'cw:'+(bsj||''):lo?'l:'+lo.id:f&&f!=='*'?'l:'+f:'s:'+(bsj||''))+'|'+kind+'">Recite all</span><span class="dq-fs" data-a="dfOpen" data-i="'+kind+'|'+(bsj||'')+'|0|'+(lo?lo.id:f&&f!=='*'?f:'')+'" aria-label="Full view"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></span></div>'+dqDeck(id,L,read)+chips}};
+  return{c:col,k:[All.length,nm+(All.length>1?'s':'')+(du?' · '+du+' to recite':'')],m:(lo?esc(pxLc(lo).replace(/^(Cours|TD)\s*-\s*/,'')):cw?'This week'+(nxt?' · colle in '+pbUntil(nxt):''):dsb&&dsx?'Next DS · '+(DBX.days(dsx.date)<=0?'today':DBX.days(dsx.date)===1?'tomorrow':'in '+DBX.days(dsx.date)+' days'):'')+'',
+    h:'<div class="dq-hd">'+tg+'<span class="dq-go" data-a="rvGo" data-i="'+(dsb&&dsx?'ds:'+dsx.id:cw?'cw:'+(bsj||''):lo?'l:'+lo.id:f&&f!=='*'?'l:'+f:'s:'+(bsj||''))+'|'+kind+'">Recite all</span><span class="dq-fs" data-a="dfOpen" data-i="'+kind+'|'+(bsj||'')+'|0|'+(lo?lo.id:f&&f!=='*'?f:'')+'" aria-label="Full view"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></span></div>'+dqDeck(id,L,read)+chips}};
 PXB.df_s[4]=dqBlock('Definition','#5b8cff');PXB.mt_s[4]=dqBlock('Method','#ff6b8a');
 PXB.df_s[1]='Definitions, theorems, propositions and properties, one at a time: swipe, tap to check, mark known';PXB.mt_s[1]='Every method of your lessons, one at a time: swipe, tap to check, mark known';
 Object.keys(PXB).forEach(k=>{if(/^(df_s|mt_s)@/.test(k))PXB[k][4]=PXB[k.replace(/@.*$/,'')][4]});
@@ -15432,7 +15434,7 @@ new MutationObserver(()=>{if(window.__dqRaf)return;window.__dqRaf=requestAnimati
 
 /* Recite: what is due today, first the chapters of this week's colle */
 const rvPool=sj=>{const a=dqGet('Definition',sj,null),b=dqGet('Method',sj,null);return{L:a.L.concat(b.L),busy:a.busy||b.busy}};
-const rvQueue=(sj,cap)=>{const P=rvPool(sj),cwl=CW.lids(sj),seen=new Set(),Q=[];const push=x=>{const k=DSR.key(x);if(seen.has(k))return;seen.add(k);Q.push(x)};
+const rvQueue=(sj,cap)=>{const P=rvPool(sj),cwl=CW.lids(sj).concat(DBX.list(sj).filter(x=>DBX.days(x.date)<=10).reduce((a,x)=>a.concat(DBX.lids(x)),[])),seen=new Set(),Q=[];const push=x=>{const k=DSR.key(x);if(seen.has(k))return;seen.add(k);Q.push(x)};
   P.L.filter(x=>DSR.due(x)).sort((a,b)=>(DSR.st(a).d-DSR.st(b).d)||(DSR.lv(a)-DSR.lv(b))).forEach(push);
   let nw=P.L.filter(x=>DSR.isNew(x)&&cwl.includes(x.lid));if(!cwl.length){const rec=S.lessons.filter(l=>!sj||l.subj===sj).sort((a,b)=>String(b.date||'').localeCompare(String(a.date||''))).slice(0,2).map(l=>l.id);nw=P.L.filter(x=>DSR.isNew(x)&&rec.includes(x.lid))}
   nw.slice(0,cap==null?12:cap).forEach(push);return{Q,P,cwl}};
@@ -15446,6 +15448,7 @@ Object.assign(PXB_IC,{rv_s:[null,'cards']});PX_SJB.push('rv_s');
 /* a session, one card after the other */
 A.rvGo=i=>{const[sc,kind]=String(i||'').split('|'),[t,v]=[sc.slice(0,2),sc.slice(2)];let L;
   if(t==='l:')L=dqGet(kind||'Definition',null,[v]).L.concat(kind?[]:dqGet('Method',null,[v]).L);
+  else if(t==='ds'){const x=examList().find(y=>y.id===v.replace(/^:/,'')),l=DBX.lids(x);L=(kind?dqGet(kind,null,l).L:dqGet('Definition',null,l).L.concat(dqGet('Method',null,l).L));const due=L.filter(z=>DSR.due(z)||DSR.isNew(z));L=due.concat(L.filter(z=>!due.includes(z)))}
   else if(t==='cw'){const l=CW.lids(v.replace(/^:/,'')||null);L=(kind?dqGet(kind,null,l).L:dqGet('Definition',null,l).L.concat(dqGet('Method',null,l).L))}
   else{const sj=v||null;if(kind)L=dqGet(kind,sj,null).L;else{L=rvQueue(sj).Q;if(!L.length)L=rvPool(sj).L.slice().sort((a,b)=>DSR.lv(a)-DSR.lv(b)).slice(0,20)}}
   if(kind){const due=L.filter(x=>DSR.due(x)||DSR.isNew(x)),rest=L.filter(x=>!due.includes(x));L=due.concat(rest)}
@@ -15501,6 +15504,50 @@ PZ_CAT.forEach(c=>{if(c[0]==='tl')['k_rv','k_cw','k_bk'].forEach(k=>{if(!c[3].in
 pxSmallAll();setTimeout(pxSmallAll,0);setTimeout(pxSmallAll,600);
 setTimeout(()=>{try{const c=pbCfg();if(c.v11)return;c.v11=1;c.show=c.show||[];c.hide=c.hide||[];c.at=c.at||{};c.ord=c.ord||{};
   if(!c.hide.includes('rv_s')){if(!c.show.includes('rv_s'))c.show.push('rv_s');c.at.rv_s='x_now';const o=c.ord.x_now||(c.ord.x_now=pbIds('x_now',c).filter(x=>x!=='rv_s'));if(!o.includes('rv_s'))o.splice(Math.min(1,o.length),0,'rv_s')}pbPut(c)}catch(e){}},180);
+
+/* v452: Before the DS: the DS chapters gather their statements to recite, their methods and their exercises */
+const DBX={
+  nrm:t=>String(t||'').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').trim(),
+  list(sj){const td=iso();return examList().filter(x=>!x.vt&&x.date>=td&&(!sj||x.subj===sj)).sort((a,b)=>a.date.localeCompare(b.date)).filter(x=>DBX.days(x.date)<=21)},
+  days:d=>Math.round((new Date(d+'T12:00')-new Date(iso()+'T12:00'))/864e5),
+  next(sj){return DBX.list(sj)[0]||null},
+  chaps(x){try{return DSC.chaps(x)}catch(e){return(PDS.get(x.id).main||[]).slice()}},
+  lids(x){if(!x)return[];const L=S.lessons.filter(l=>l.subj===x.subj),out=[];DBX.chaps(x).forEach(c=>{const cn=DBX.nrm(c),T=uxTk(c);L.forEach(l=>{if(out.includes(l.id))return;if(DBX.nrm(l.title)===cn){out.push(l.id);return}const W=uxTk(l.title||'');let n=0;W.forEach(w=>{if(T.has(w))n++});if(W.size&&n/Math.min(W.size,4)>=.5)out.push(l.id)})});return out},
+  tds(x){const ids=DBX.lids(x),Ls=ids.map(i=>S.lessons.find(l=>l.id===i)).filter(Boolean);return(S.tds||[]).filter(t=>t.subj===x.subj&&t.kind!=='cours'&&(ids.includes(t.lid)||Ls.some(l=>{try{return t.num&&+t.num===+pxNum(l)}catch(e){return false}})||Ls.some(l=>DBX.nrm(t.otitle||t.title)===DBX.nrm(l.title))))},
+  exos(x){const R=[];DBX.tds(x).forEach(t=>(t.exos||[]).forEach((e,i)=>R.push({t,e,i})));return R},
+  mast(lid){const L=dqGet('Definition',null,[lid]).L.concat(dqGet('Method',null,[lid]).L);if(!L.length)return null;return L.filter(z=>DSR.lv(z)>=3).length/L.length},
+  stat(x){const ids=DBX.lids(x),St=dqGet('Definition',null,ids).L,Me=dqGet('Method',null,ids).L,Ex=DBX.exos(x),k=z=>DSR.lv(z)>=3;
+    return{ids,St,Me,Ex,sk:St.filter(k).length,mk:Me.filter(k).length,ed:Ex.filter(z=>z.e.done).length,due:St.concat(Me).filter(z=>DSR.due(z)||DSR.isNew(z)).length}}};
+window.DBX=DBX;
+const tdName=t=>{try{return DOC.code(t)}catch(e){return t.title||'TD'}},exName=(z)=>{try{return 'Ex. '+DOC.exN(z.e,z.i)}catch(e){return 'Ex. '+(z.i+1)}};
+A.dbTd=id=>{try{go('td',id)}catch(e){}};
+A.dbDsc=id=>{try{go('dsc',id)}catch(e){}};
+/* what the DS page and the block show */
+const dbHtml=(x,deckId,full)=>{const s=DBX.stat(x),col=C.sc(x.subj),chs=DBX.chaps(x);
+  if(!chs.length)return '<p class="pb-q bfd-e">Pick the chapters of this DS'+(full?' above':'')+': their definitions, methods and exercises then gather here.</p>'+(full?'':pbRows([['Pick the chapters','','data-a="dbDsc" data-i="'+x.id+'"']]));
+  const tl=(n,k,lab,c2,a)=>'<div class="bfd-t" style="--k:'+c2+'"'+(a?' '+a:'')+'><b>'+n+'</b><small>'+lab+'</small><div class="bfd-m"><i style="width:'+(n?k/n*100:0).toFixed(0)+'%"></i></div><em>'+k+' '+(lab==='exercises'?'done':'known')+'</em></div>';
+  const todo=s.Ex.filter(z=>!z.e.done).sort((a,b)=>(a.e.diff||3)-(b.e.diff||3)).slice(0,full?6:3);
+  let h='<div class="bfd-ts">'+tl(s.St.length,s.sk,'statements','#5b8cff','data-a="rvGo" data-i="ds:'+x.id+'|Definition"')+tl(s.Me.length,s.mk,'methods','#ff6b8a','data-a="rvGo" data-i="ds:'+x.id+'|Method"')+tl(s.Ex.length,s.ed,'exercises','#30d158','')+'</div>';
+  if(!s.ids.length)h+='<p class="pb-q bfd-e">None of these chapters matches one of your lessons yet: read or add the lesson to see its statements here.</p>';
+  if(s.St.length+s.Me.length)h+=dqDeck(deckId,s.St.concat(s.Me).sort((a,b)=>(DSR.due(b)||DSR.isNew(b))-(DSR.due(a)||DSR.isNew(a))),false,full?60:30);
+  h+='<div class="rv-row"><span class="dq-go big" style="--c:'+col+'" data-a="rvGo" data-i="ds:'+x.id+'|">Recite the DS chapters'+(s.due?' · '+s.due:'')+'</span></div>';
+  if(todo.length)h+='<div class="bfd-x"><div class="bfd-xh">Exercises to do</div>'+todo.map(z=>'<div class="bfd-xr" data-a="dbTd" data-i="'+z.t.id+'"><span class="bfd-xd">'+'●'.repeat(Math.max(1,Math.min(5,z.e.diff||3)))+'</span><b>'+esc(exName(z))+'</b><span class="bfd-xt">'+esc(z.e.title&&!/^ex/i.test(z.e.title)?z.e.title:tdName(z.t))+'</span><em>'+esc(tdName(z.t))+'</em></div>').join('')+'</div>';
+  else if(s.Ex.length)h+='<p class="pb-q bfd-e">Every exercise of these chapters is done. Redo the hardest without the corrigé.</p>';
+  else if(s.ids.length)h+='<p class="pb-q bfd-e">No TD linked to these chapters yet: add the TD sheet to see its exercises here.</p>';
+  return h};
+PXB.db_s=['Before the DS','Your next DS: countdown, the statements and methods of its chapters to recite, and the exercises left','x_now','wl',sz=>{const sj=window.__pxSj||null,x=DBX.next(sj),id=window.__pxBlk||'db_s';
+  if(!x)return{c:'#ff9f0a',h:'<p class="pb-q">No DS in the next three weeks'+(sj?' in this subject':'')+'. Add one in the calendar and its chapters gather here.</p>'};
+  const n=DBX.days(x.date),col=C.sc(x.subj),rd=(()=>{try{return DSC.ready(x)}catch(e){return null}})();
+  const head='<div class="bfd-hd" data-a="dbDsc" data-i="'+x.id+'"><div class="bfd-n" style="color:'+col+'">'+(n<=0?'<b class="w">Today</b>':n===1?'<b class="w">Tomorrow</b>':'<b>'+n+'</b><span>days</span>')+'</div><div class="bfd-l"><b>'+esc(x.title||'DS')+'</b><small>'+esc((SUBJ[x.subj]||{}).n||'')+' · '+fd(x.date)+(rd!=null?' · '+rd+'% ready':'')+'</small><small class="bfd-c">'+esc(DBX.chaps(x).join(' · ')||'No chapter picked')+'</small></div></div>';
+  const s=DBX.stat(x);return{c:col,k:[n<=0?'0':n,'days · '+(s.due?s.due+' to recite':(SUBJ[x.subj]||{}).n||'DS')],m:'',h:head+dbHtml(x,id,false)}}];
+PXB.k_db=['DS countdown','Days to your next DS and what is left to recite','x_now','s',()=>{const x=DBX.next(window.__pxSj||null);if(!x)return{c:'#ff9f0a',h:'<div class="pb-big" style="color:#ff9f0a">–</div><small class="pb-s">No DS planned</small>'};const s=DBX.stat(x),n=DBX.days(x.date),col=C.sc(x.subj),tot=s.St.length+s.Me.length;
+  return{c:col,a:['dbDsc',x.id],h:'<div class="pb-big" style="color:'+col+'">'+(n<=0?'Today':n===1?'1<span> day</span>':n+'<span> days</span>')+'</div><small class="pb-s">'+esc((SUBJ[x.subj]||{}).n||'DS')+(tot?' · '+(s.sk+s.mk)+'/'+tot+' known':'')+'</small>'+kMeter(tot?(s.sk+s.mk)/tot:0,col)}}];
+Object.assign(PXB_IC,{db_s:[null,'exams'],k_db:[null,'exams']});PX_SJB.push('db_s');
+PZ_CAT.forEach(c=>{if(c[0]==='tl'&&!c[3].includes('k_db'))c[3].push('k_db');if((c[0]==='now'||c[0]==='res')&&!c[3].includes('db_s'))c[3].splice(Math.min(2,c[3].length),0,'db_s')});
+try{pxSmall('db_s')}catch(e){}
+setTimeout(()=>{try{const c=pbCfg();if(c.v12)return;c.v12=1;c.show=c.show||[];c.hide=c.hide||[];c.at=c.at||{};c.ord=c.ord||{};
+  if(!c.hide.includes('db_s')){if(!c.show.includes('db_s'))c.show.push('db_s');c.at.db_s='x_now';const o=c.ord.x_now||(c.ord.x_now=pbIds('x_now',c).filter(x=>x!=='db_s'));if(!o.includes('db_s')){const k=o.indexOf('rv_s');o.splice(k>=0?k+1:Math.min(1,o.length),0,'db_s')}}pbPut(c)}catch(e){}},200);
+
 
 
 /* editing: each block keeps its real size, so what you arrange is what you get */
@@ -15651,7 +15698,9 @@ A.docs=()=>docsSheet();
 A.view=id=>view(id);
 A.seg=i=>{st.seg=i;render()};
 A.und=id=>UND.forLesson(id);
-A.qchide=()=>{try{localStorage.setItem('p_qch',QCH()?'0':'1')}catch(e){}render()};
+A.qchide=i=>{const v=i==null||i===''?(QCH()?'0':'1'):String(i);try{localStorage.setItem('p_qch',v)}catch(e){}vib(6);const d=document.getElementById('ccdoc');if(d&&d.closest('#sbody')){d.classList.toggle('qc-hide',v==='1');document.querySelectorAll('.qh-row').forEach(r=>r.outerHTML=qhTog(v==='1'));return}render()};
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('#sbody .qh-tg [data-a="qchide"]');if(!b)return;e.preventDefault();e.stopPropagation();A.qchide(b.dataset.i)},true);
+window.qhTog=on=>'<div class="qh-row"><div class="qh-tg" role="group" aria-label="Answers"><button type="button" data-a="qchide" data-i="0" class="'+(on?'':'on')+'"><svg viewBox="0 0 24 24"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>Read</button><button type="button" data-a="qchide" data-i="1" class="'+(on?'on':'')+'"><svg viewBox="0 0 24 24"><path d="M3 3l18 18M10.6 5.1A10.7 10.7 0 0 1 12 5c6.4 0 10 7 10 7a17 17 0 0 1-3.2 4M6.6 6.6A17 17 0 0 0 2 12s3.6 7 10 7a10 10 0 0 0 5.4-1.6"/><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2"/></svg>Recite</button></div><small>'+(on?'Answers and proofs hidden: tap one to see it':'Answers and proofs shown')+'</small></div>';
 document.addEventListener('click',e=>{const pg=e.target.closest&&e.target.closest('.qc-hide .pg-p:not(.qc-open)');if(!pg||e.target.closest('button,a'))return;pg.classList.add('qc-open');try{(window.__qcOpen=window.__qcOpen||new Set()).add((pg.querySelector('.pg-h')||pg).textContent.trim().slice(0,120))}catch(_){}try{navigator.vibrate&&navigator.vibrate(8)}catch(_){}},true);
 A.origopen=i=>window.PV.open(i);
 A.origadd=i=>{const [kind,id]=i.split(':');pickFile('application/pdf,image/*',async f=>{try{const key=(kind==='mock'?'MO':'SO')+id;await C.storeFile(key,f);const o=kind==='mock'?S.mocks.find(x=>x.id===id):S.progs.find(x=>x.id===id);o.orig=key;kind==='mock'?save.mocks():save.progs();toast('Original attached ✓');render()}catch(e){toast(e.message||'Could not attach')}})};
@@ -29385,7 +29434,7 @@ document.addEventListener('input',e=>{if(e.target.matches&&e.target.matches('.vr
 let tm;try{new MutationObserver(()=>{clearTimeout(tm);tm=setTimeout(all,30)}).observe(document.body,{childList:true,subtree:true})}catch(e){}
 window.addEventListener('resize',all);})();
 </script>
-<script>window.AETHER_BUILD='aether-v451';(function(){
+<script>window.AETHER_BUILD='aether-v453';(function(){
 async function chk(){try{if(!navigator.serviceWorker||location.protocol==='file:')return;const t=await (await fetch('sw.js?'+Date.now(),{cache:'no-store'})).text(),m=/CACHE\s*=\s*'([^']+)'/.exec(t);if(!m||m[1]===window.AETHER_BUILD)return;
  let g='';try{g=sessionStorage.getItem('aeth_upd')||''}catch(e){}if(g===m[1])return;try{sessionStorage.setItem('aeth_upd',m[1])}catch(e){}
  /* v373: install the new version in the background (only changed files download) instead of wiping everything; hard reset only if that stalls */
@@ -31544,7 +31593,11 @@ window.EVT=(function(){
   const E=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
   const IC='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5.5A1.5 1.5 0 0 1 5.5 4h13A1.5 1.5 0 0 1 20 5.5v9a1.5 1.5 0 0 1-1.5 1.5H10l-4.5 4v-4A1.5 1.5 0 0 1 4 14.5z"/><path d="M9.7 8.4a2.3 2.3 0 1 1 3.2 2.1c-.6.3-.9.7-.9 1.3M12 13.6v.01"/></svg>';
   const busy={},draft={};
-  /* what is on screen, with the formulas as LaTeX */
+  /* v453: Teach mode, and a boxed passage linked to the conversation instead of sent at once */
+  const TK='p_qteach',teachOn=()=>{try{return localStorage.getItem(TK)==='1'}catch(e){return false}};
+  const TEACH="Tu es le meilleur professeur de prépa MPSI, au tableau, face à un élève qui veut VRAIMENT comprendre. MODE ENSEIGNER : à partir de ce qu'il a sous les yeux et de sa question, tu enseignes la situation. Structure, en français, formules LaTeX entre $...$ et $$...$$ :\n### L'idée\nUne ou deux phrases : ce qui se passe vraiment, avec des mots simples.\n### Le schéma\nUNE représentation visuelle OBLIGATOIRE, avec l'outil de l'application le plus adapté (liste plus bas) : circuit, signal, optique, chimie, tableau de variations, mécanique, électromagnétisme, ou à défaut un petit ```svg propre. Mets des paramètres réglables (param:) quand faire varier une grandeur aide à comprendre. Si l'énoncé ne donne pas de valeurs, choisis des valeurs réalistes et dis-le.\n### Pas à pas\nL'explication étape par étape, en t'appuyant sur le schéma (« sur la figure, … »), en refaisant les calculs.\n### Un exemple\nUn mini-exemple chiffré ou un cas particulier.\n### À retenir\nDeux ou trois lignes, et le piège classique.\nEn maths pures, le schéma peut être un tableau de variations, une courbe (```signal ou ```variations) ou un dessin ```svg (ensembles, droites, plans). 250 à 450 mots hors figure. Pas d'emoji.";
+  const teachRules=()=>{let r=String(window.CS_RULE||'');if(r.indexOf('AUTRES FIGURES INTERACTIVES')<0)r+=String(window.FIG_RULE||'');return r};
+  const link={};
   function text(root){const c=root.cloneNode(true);c.querySelectorAll('.qa-bar,button,select,.xb-st,svg,script,style,.lrw-x').forEach(e=>e.remove());
     c.querySelectorAll('.katex').forEach(k=>{const a=k.querySelector('annotation');const d=!!k.closest('.katex-display');k.replaceWith(document.createTextNode(a?(d?'\n$$'+a.textContent+'$$\n':'$'+a.textContent+'$'):k.textContent))});
     c.querySelectorAll('.katex-display,.kd').forEach(k=>{if(!k.textContent.trim())k.remove()});
@@ -31553,15 +31606,17 @@ window.EVT=(function(){
   function sugg(root){const t=(root.textContent||'').toLowerCase();if(/correction du professeur|ta copie/.test(t))return['Why is this wrong?','Explain the step I missed','Is my method still valid?'];
     if(/correction|corrigé/.test(t))return['Explain the first step','Why this method?','Give me a similar exercise'];if(/exercice|montrer|calculer|déterminer/.test(t))return['What does the question ask?','Which lesson result do I need?','How do I start?'];return['Explain this more simply','Give me an example','What should I remember?']}
   function html(key,root){const L=(ld()[key]||{}).m||[],b=busy[key];
+    const tc=teachOn(),lk=link[key];
     return '<div class="qa-h">'+IC+'<span>Ask a question</span>'+(L.length?'<em data-qax="'+E(key)+'">New</em>':'')+'</div>'+
-      (L.length||b?'<div class="qa-th">'+L.map(m=>m.r==='u'?'<div class="qa-u">'+E(m.t)+'</div>':'<div class="qa-a"><div class="qa-av"><i>'+IC+'</i><b>Aether</b></div><div class="doc">'+((window.PC&&PC.md)?PC.md(m.t):E(m.t))+'</div></div>').join('')+(b?'<div class="qa-a" data-qalive="1"><div class="qa-av"><i>'+IC+'</i><b>Aether</b></div><div class="qa-dots"><i></i><i></i><i></i></div></div>':'')+'</div>':'<div class="qa-sug">'+sugg(root).map(s=>'<span data-qas="'+E(s)+'">'+E(s)+'</span>').join('')+'</div>')+
-      '<form class="qa-f" data-qaf="1"><textarea rows="1" placeholder="Ask about this…" enterkeyhint="send">'+E(draft[key]||'')+'</textarea><button type="submit" aria-label="Send"'+(b?' disabled':'')+'>↑</button></form>'}
+      (L.length||b?'<div class="qa-th">'+L.map(m=>m.r==='u'?(m.x?'<div class="qa-lq"><svg viewBox="0 0 24 24"><path d="M4 8V5.5A1.5 1.5 0 0 1 5.5 4H8M16 4h2.5A1.5 1.5 0 0 1 20 5.5V8M20 16v2.5a1.5 1.5 0 0 1-1.5 1.5H16M8 20H5.5A1.5 1.5 0 0 1 4 18.5V16"/></svg><span>'+E(m.x.slice(0,160))+'</span></div>':'')+'<div class="qa-u">'+(m.tc?'<em class="qa-tt">Teach</em>':'')+E(m.t)+'</div>':'<div class="qa-a"><div class="qa-av"><i>'+IC+'</i><b>Aether</b></div><div class="doc">'+((window.PC&&PC.md)?PC.md(m.t):E(m.t))+'</div></div>').join('')+(b?'<div class="qa-a" data-qalive="1"><div class="qa-av"><i>'+IC+'</i><b>Aether</b></div><div class="qa-dots"><i></i><i></i><i></i></div></div>':'')+'</div>':'<div class="qa-sug">'+(lk?['Explain this passage','Why is it true?','Give me an example']:tc?['Teach me this','Show me the situation','What happens if a value changes?']:sugg(root)).map(s=>'<span data-qas="'+E(s)+'">'+E(s)+'</span>').join('')+'</div>')+
+      (lk?'<div class="qa-lk"><svg viewBox="0 0 24 24"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/></svg><div><small>Linked passage</small><span>'+E(lk.q.slice(0,220))+'</span></div><b data-qlx="1" role="button" aria-label="Unlink">✕</b></div>':'')+
+      '<form class="qa-f" data-qaf="1"><textarea rows="1" placeholder="'+(lk?'Ask about the boxed passage…':tc?'Ask, Aether teaches it with a figure…':'Ask about this…')+'" enterkeyhint="send">'+E(draft[key]||'')+'</textarea><button type="submit" aria-label="Send"'+(b?' disabled':'')+'>↑</button></form>'}
   function paint(bar){const root=bar._root||bar.parentNode;bar.innerHTML=html(bar.dataset.qk,root);try{texAll(bar)}catch(e){}}
   async function send(bar,q){q=String(q||'').trim();const key=bar.dataset.qk;if(!q||busy[key])return;
     if(!(window.PC&&PC.hasKey&&PC.hasKey())){try{toast('Add your AI key in Settings to ask questions')}catch(e){}return}
-    const root=bar._root||bar.parentNode,ctx=text(root),o=ld(),th=o[key]||{m:[]};th.m.push({r:'u',t:q});th.t=Date.now();o[key]=th;sv(o);draft[key]='';busy[key]=1;paint(bar);bar.scrollIntoView({block:'end',behavior:'smooth'});
+    const root=bar._root||bar.parentNode,ctx=text(root),o=ld(),th=o[key]||{m:[]},tc=teachOn(),lk=link[key];th.m.push(Object.assign({r:'u',t:q},tc?{tc:1}:{},lk?{x:lk.q}:{}));th.t=Date.now();o[key]=th;sv(o);draft[key]='';busy[key]=1;paint(bar);bar.scrollIntoView({block:'end',behavior:'smooth'});
     try{const hist=th.m.slice(-9,-1).map(m=>(m.r==='u'?'Élève : ':'Toi : ')+m.t.slice(0,1500)).join('\n');let last=0;
-      const r=await PC.ai({system:SYS,content:[{type:'text',text:'CE QUE L\'ÉLÈVE A SOUS LES YEUX :\n'+ctx,cache:true},{type:'text',text:(hist?'CONVERSATION :\n'+hist+'\n\n':'')+'QUESTION : '+q}],max:3000,onText:t=>{const n=Date.now();if(n-last<350)return;last=n;const e=bar.querySelector('[data-qalive]');if(e)e.innerHTML='<div class="qa-av"><i>'+IC+'</i><b>Aether</b></div><div class="doc">'+PC.md(t)+'</div>'}});
+      const r=await PC.ai({system:tc?TEACH+teachRules():SYS,content:[{type:'text',text:'CE QUE L\'ÉLÈVE A SOUS LES YEUX :\n'+ctx,cache:true},{type:'text',text:(hist?'CONVERSATION :\n'+hist+'\n\n':'')+(lk?'PASSAGE QU\'IL A ENCADRÉ (sa question porte dessus) :\n'+lk.q+'\n\n':'')+'QUESTION : '+q}],max:tc?6000:3000,onText:t=>{const n=Date.now();if(n-last<350)return;last=n;const e=bar.querySelector('[data-qalive]');if(e)e.innerHTML='<div class="qa-av"><i>'+IC+'</i><b>Aether</b></div><div class="doc">'+PC.md(t)+'</div>'}});
       const o2=ld(),t2=o2[key]||{m:[]};t2.m.push({r:'a',t:String(r.text||'').trim()||'(no answer)'});t2.t=Date.now();o2[key]=t2;sv(o2)}
     catch(e){const o2=ld(),t2=o2[key]||{m:[]};t2.m.push({r:'a',t:'*'+String(e&&e.message||'It did not work. Try again.')+'*'});o2[key]=t2;sv(o2)}
     delete busy[key];document.querySelectorAll('.qa-bar').forEach(b=>{if(b.dataset.qk===key)paint(b)})}
@@ -31584,14 +31639,14 @@ window.EVT=(function(){
     if(c){const L=(ld()[c.k]||{}).m||[];B.classList.toggle('has',L.length>0)}
     if(PN&&(!c||c.k!==PN._k))closeP(true)}
   function openP(){const c=ctxRoot();if(!c)return;PN=document.createElement('div');PN.id='qap';PN._k=c.k;
-    PN.innerHTML='<div class="qap-g"><i></i></div><div class="qap-h">'+IC+'<b>Ask</b><span class="qap-sel" role="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 8V5.5A1.5 1.5 0 0 1 5.5 4H8M16 4h2.5A1.5 1.5 0 0 1 20 5.5V8M20 16v2.5a1.5 1.5 0 0 1-1.5 1.5H16M8 20H5.5A1.5 1.5 0 0 1 4 18.5V16"/></svg>Box a part</span><span class="qap-x" role="button" aria-label="Close">✕</span></div><div class="qa-bar qap-b"></div>';
+    PN.innerHTML='<div class="qap-g"><i></i></div><div class="qap-h">'+IC+'<b>Ask</b><span class="qap-tc'+(teachOn()?' on':'')+'" role="button" aria-pressed="'+teachOn()+'"><svg viewBox="0 0 24 24"><path d="M3 5h18v11H3z"/><path d="M8 20l4-4 4 4M7 9l3 3 2-2 4 4"/></svg>Teach</span><span class="qap-sel" role="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 8V5.5A1.5 1.5 0 0 1 5.5 4H8M16 4h2.5A1.5 1.5 0 0 1 20 5.5V8M20 16v2.5a1.5 1.5 0 0 1-1.5 1.5H16M8 20H5.5A1.5 1.5 0 0 1 4 18.5V16"/></svg>Box a part</span><span class="qap-x" role="button" aria-label="Close">✕</span></div><div class="qa-bar qap-b"></div>';
     document.body.appendChild(PN);const bar=PN.querySelector('.qap-b');bar.dataset.qk=c.k;bar._root=c.r;paint(bar);requestAnimationFrame(()=>PN.classList.add('in'));bub();
     const th=bar.querySelector('.qa-th');if(th)th.scrollTop=th.scrollHeight;
-    PN.querySelector('.qap-x').onclick=()=>closeP();PN.querySelector('.qap-sel').onclick=()=>{closeP(true);setTimeout(()=>{try{SELX.start()}catch(e){}},60)};
-    let x0=0,y0=0,dx=0,on=false;PN.addEventListener('touchstart',e=>{if(e.target.closest('textarea'))return;const t=e.touches[0];x0=t.clientX;y0=t.clientY;dx=0;on=true;PN.style.transition='none'},{passive:true});
+    PN.querySelector('.qap-x').onclick=()=>closeP();PN.querySelector('.qap-tc').onclick=e=>{const on=!teachOn();try{localStorage.setItem(TK,on?'1':'0')}catch(_){}const t=e.currentTarget;t.classList.toggle('on',on);t.setAttribute('aria-pressed',on);try{vib(6)}catch(_){}paint(bar)};PN.querySelector('.qap-sel').onclick=()=>{closeP(true);setTimeout(()=>{try{SELX.start()}catch(e){}},60)};
+    let x0=0,y0=0,dx=0,on=false;PN.addEventListener('touchstart',e=>{if(e.target.closest('textarea,.fx,.qa-lk'))return;const t=e.touches[0];x0=t.clientX;y0=t.clientY;dx=0;on=true;PN.style.transition='none'},{passive:true});
     PN.addEventListener('touchmove',e=>{if(!on)return;const t=e.touches[0];dx=t.clientX-x0;if(Math.abs(t.clientY-y0)>Math.abs(dx)&&dx<30){on=false;PN.style.transform='';return}if(dx>0)PN.style.transform='translateX('+dx+'px) rotate('+(dx/60)+'deg)'},{passive:true});
     PN.addEventListener('touchend',()=>{if(!on)return;on=false;PN.style.transition='';if(dx>90)closeP();else PN.style.transform=''})}
-  function closeP(quick){const p=PN;if(!p)return;PN=null;if(quick){p.remove();bub();return}p.classList.remove('in');p.classList.add('out');setTimeout(()=>{p.remove();bub()},280)}
+  function closeP(quick){const p=PN;if(!p)return;PN=null;Object.keys(link).forEach(k=>{const l=link[k];if(l&&l.box)l.box.remove();delete link[k]});if(quick){p.remove();bub();return}p.classList.remove('in');p.classList.add('out');setTimeout(()=>{p.remove();bub()},280)}
   setInterval(()=>{try{bub()}catch(e){}},800);
   let tm=0;const sched=()=>{clearTimeout(tm);tm=setTimeout(()=>{try{mount()}catch(e){}},180)};
   const start=()=>{const mo=new MutationObserver(ms=>{for(const m of ms){if(m.target.closest&&m.target.closest('.qa-bar'))continue;sched();return}});
@@ -31603,7 +31658,11 @@ window.EVT=(function(){
   document.addEventListener('input',e=>{const t=e.target;if(t.closest&&t.closest('.qa-f')){const bar=t.closest('.qa-bar');draft[bar.dataset.qk]=t.value;t.style.height='auto';t.style.height=Math.min(140,t.scrollHeight)+'px'}},true);
   document.addEventListener('click',e=>{const s=e.target.closest&&e.target.closest('[data-qas],[data-qax]');if(!s||!s.closest('.qa-bar'))return;e.preventDefault();e.stopPropagation();const bar=s.closest('.qa-bar');
     if(s.dataset.qax!=null){const o=ld();delete o[s.dataset.qax];sv(o);paint(bar);return}send(bar,s.dataset.qas)},true);
-  window.QA={mount,text,_send:send,open:openP,close:closeP};
+  /* a boxed passage: open the panel with it linked, nothing is sent until you ask */
+  function linkBox(q,box){let c=ctxRoot();if(!c){if(box)box.remove();return}if(!PN)openP();const k=PN._k;Object.keys(link).forEach(x=>{if(link[x]&&link[x].box&&link[x].box!==box)link[x].box.remove()});link[k]={q,box};
+    if(box){box.classList.add('lk');setTimeout(()=>{if(box.isConnected)box.classList.add('lk2')},1400)}const bar=PN.querySelector('.qap-b');paint(bar);const ta=bar.querySelector('textarea');if(ta)setTimeout(()=>{try{ta.focus({preventScroll:true})}catch(e){}},120)}
+  document.addEventListener('click',e=>{const x=e.target.closest&&e.target.closest('[data-qlx]');if(!x)return;e.preventDefault();e.stopPropagation();const bar=x.closest('.qa-bar'),k=bar.dataset.qk,l=link[k];if(l&&l.box)l.box.remove();delete link[k];paint(bar)},true);
+  window.QA={mount,text,_send:send,open:openP,close:closeP,link:linkBox,teachOn};
 })();
 </script>
 <style id="v434hn">
@@ -31711,13 +31770,13 @@ window.EVT=(function(){
     let n;while((n=w.nextNode())){if(n.nodeType===1){if(n.classList.contains('katex')&&hit(n.getBoundingClientRect(),R)){const a=n.querySelector('annotation');push(a?(n.closest('.katex-display')?' $$'+a.textContent+'$$ ':' $'+a.textContent+'$ '):n.textContent,n)}continue}
       const t=n.nodeValue,rg=document.createRange();let words='',re=/\S+\s*/g,m;while((m=re.exec(t))){rg.setStart(n,m.index);rg.setEnd(n,m.index+m[0].length);const rs=rg.getClientRects();for(const q of rs){if(hit(q,R)){words+=m[0];break}}}if(words.trim())push(words,n)}
     return out.join('').replace(/[ \t]+/g,' ').replace(/ ?\n ?/g,'\n').trim()}
-  function startSel(){const rt=root();if(!rt)return;const ov=document.createElement('div');ov.id='selx';ov.innerHTML='<div class="sx-tip">Draw a box around what you want explained<span data-sx="x">✕</span></div>';document.body.appendChild(ov);upd();
+  function startSel(){const rt=root();if(!rt)return;const ov=document.createElement('div');ov.id='selx';ov.innerHTML='<div class="sx-tip">Draw a box around what you want to ask about<span data-sx="x">✕</span></div>';document.body.appendChild(ov);upd();
     let x0=0,y0=0,box=null,on=false;
     ov.addEventListener('pointerdown',e=>{if(e.target.closest('[data-sx]')){end();return}on=true;x0=e.clientX;y0=e.clientY;box=document.createElement('div');box.className='sx-r';document.body.appendChild(box);ov.setPointerCapture(e.pointerId);mv(e)});
     const mv=e=>{if(!on)return;const l=Math.min(x0,e.clientX),t=Math.min(y0,e.clientY);Object.assign(box.style,{left:l+'px',top:t+'px',width:Math.abs(e.clientX-x0)+'px',height:Math.abs(e.clientY-y0)+'px'})};
     ov.addEventListener('pointermove',mv);
     ov.addEventListener('pointerup',e=>{if(!on)return;on=false;mv(e);const R=box.getBoundingClientRect();if(R.width<18||R.height<12){box.remove();return}
-      const txt=grab(R,rt);if(!txt){box.remove();try{toast('Nothing to read in that box')}catch(_){}return}box.classList.add('done');ov.remove();explain(txt,rt,box)});
+      const txt=grab(R,rt);if(!txt){box.remove();try{toast('Nothing to read in that box')}catch(_){}return}box.classList.add('done');ov.remove();try{QA.link(txt,box)}catch(_){box.remove()}upd()});
     function end(){ov.remove();if(box)box.remove();upd()}}
   function panel(){const p=cur;let h='<div class="sp-h">'+IC+'<span>Explain</span><b class="sp-x" data-sx="close">✕</b></div><div class="sp-b"><div class="sp-q"><div class="doc">'+PC.md(p.q)+'</div></div>';
     p.m.forEach(m=>{h+=m.r==='u'?'<div class="sp-u">'+E(m.t)+'</div>':'<div class="doc sp-a">'+PC.md(m.t)+'</div>'});if(p.busy)h+='<div class="doc sp-a" id="sp-live"><div class="qa-dots"><i></i><i></i><i></i></div></div>';
@@ -32338,7 +32397,8 @@ window.DFX=(function(){
   const code=l=>{try{const c=window.__pxLc?__pxLc(l):'';return String(c||'').replace(/^(Cours|TD)\s*-\s*/,'')}catch(e){return ''}};
   function load(l){if(busy.has(l.id)||!window.CCARDS)return;busy.add(l.id);CCARDS.list(l).then(v=>{C2[l.id]=v||[]}).catch(()=>{C2[l.id]=[]}).finally(()=>{busy.delete(l.id);clearTimeout(tick);tick=setTimeout(()=>{try{P._t&&P._t.render('card')}catch(e){}},250)})}
   async function open(kind,sj,at,lid){const nm=kind==='Method'?'Methods':'Definitions',lo=lid&&(PC.S.lessons||[]).find(x=>x.id===lid),sub=lo?lo.title:sj&&window.PC&&PC.SUBJ&&PC.SUBJ[sj]?PC.SUBJ[sj].n:'';
-    openSheet('<h2 class="sh">'+nm+(sub?' · '+sub:'')+'</h2><div class="cc-top"><span id="df-n">Gathering…</span></div><div class="doc" id="ccdoc"><div class="shimmer" style="height:160px;border-radius:16px"></div></div>');
+    const qh=(()=>{try{return localStorage.getItem('p_qch')==='1'}catch(e){return false}})();
+    openSheet('<h2 class="sh">'+nm+(sub?' · '+sub:'')+'</h2><div class="cc-top"><span id="df-n">Gathering…</span></div>'+(window.qhTog?qhTog(qh):'')+'<div class="doc'+(qh?' qc-hide':'')+'" id="ccdoc"><div class="shimmer" style="height:160px;border-radius:16px"></div></div>');
     try{await PC.loadKatex()}catch(e){}
     for(const l of lessons(sj,lid)){try{C2[l.id]=await CCARDS.list(l)||[]}catch(e){C2[l.id]=C2[l.id]||[]}}
     const I=get(kind,sj,lid).L,d=document.getElementById('ccdoc'),n=document.getElementById('df-n');if(!d)return;
@@ -32481,6 +32541,55 @@ figure.fx{position:relative}
 .fx-er input{width:100%;box-sizing:border-box;min-width:0;padding:8px 10px;border-radius:10px;border:1px solid color-mix(in srgb,var(--text,#fff) 14%,transparent);background:var(--surf,#15151a);color:var(--text);font:500 14px ui-monospace,SFMono-Regular,Menlo,monospace}
 .fx-ep{grid-template-columns:minmax(60px,26%) 1fr auto 1fr auto 1fr}.fx-ep small{color:var(--muted)}
 .fx-eb{display:flex;gap:8px;margin-top:12px}.fx-eb button{flex:1;padding:9px;border:0;border-radius:11px;background:color-mix(in srgb,var(--text,#fff) 9%,transparent);color:var(--text);font:700 13px inherit;cursor:pointer}.fx-eb button.on{background:var(--acc,#6aa4ff);color:#fff}
+</style>
+<style id="v452db">
+/* v452: Before the DS */
+html:not(#_) .bfd-hd{display:flex;align-items:center;gap:14px;margin:4px 0 2px;cursor:pointer}
+html:not(#_) .bfd-n{display:flex;flex-direction:column;align-items:center;min-width:58px;line-height:1}
+html:not(#_) .bfd-n b{font-size:38px;font-weight:800;letter-spacing:-.02em}html:not(#_) .bfd-n b.w{font-size:19px}html:not(#_) .bfd-n span{font-size:11.5px;font-weight:700;color:var(--muted);margin-top:3px}
+html:not(#_) .bfd-l{display:flex;flex-direction:column;gap:2px;min-width:0}html:not(#_) .bfd-l b{font-size:16px;color:var(--text)}html:not(#_) .bfd-l small{font-size:12px;color:var(--muted)}
+html:not(#_) .bfd-l .bfd-c{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--text);opacity:.8}
+html:not(#_) .bfd-ts{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px}
+html:not(#_) .bfd-t{display:flex;flex-direction:column;gap:3px;padding:10px 11px;border-radius:15px;background:color-mix(in srgb,var(--k) 11%,transparent);border:1px solid color-mix(in srgb,var(--k) 26%,transparent);cursor:pointer;min-width:0}
+html:not(#_) .bfd-t b{font-size:22px;font-weight:800;color:var(--k);line-height:1}html:not(#_) .bfd-t small{font-size:11.5px;font-weight:700;color:var(--text)}html:not(#_) .bfd-t em{font-style:normal;font-size:11px;color:var(--muted)}
+html:not(#_) .bfd-m{height:4px;border-radius:2px;background:color-mix(in srgb,var(--text) 10%,transparent);overflow:hidden;margin-top:3px}html:not(#_) .bfd-m i{display:block;height:100%;background:var(--k);border-radius:2px}
+html:not(#_) .bfd-x{margin-top:14px}html:not(#_) .bfd-xh{font-size:11px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin:0 2px 6px}
+html:not(#_) .bfd-xr{display:grid;grid-template-columns:auto auto 1fr;grid-template-rows:auto auto;column-gap:9px;align-items:center;padding:10px 12px;border-radius:14px;background:color-mix(in srgb,var(--text) 5%,transparent);margin-bottom:6px;cursor:pointer}
+html:not(#_) .bfd-xd{grid-row:1/3;font-size:7px;letter-spacing:1px;color:#30d158;writing-mode:vertical-rl;transform:rotate(180deg)}
+html:not(#_) .bfd-xr b{font-size:14px;color:var(--text)}html:not(#_) .bfd-xt{font-size:13.5px;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+html:not(#_) .bfd-xr em{grid-column:2/4;font-style:normal;font-size:11.5px;color:var(--muted)}
+html:not(#_) .bfd-e{margin-top:10px}
+html:not(#_) .bfd-pg{padding:4px 2px 2px}
+html:not(#_) .bfd-pg .dq-c{--surf:var(--card,#15151a)}
+</style>
+<style id="v452qh">
+/* v452: one clear Read / Recite switch wherever answers and proofs can be hidden */
+html:not(#_) .qh-row{display:flex;align-items:center;gap:12px;margin:2px 0 14px;flex-wrap:wrap}
+html:not(#_) .qh-tg{display:inline-flex;padding:3px;border-radius:14px;background:color-mix(in srgb,var(--text) 8%,transparent);flex:none}
+html:not(#_) .qh-tg button{display:inline-flex;align-items:center;gap:7px;min-height:40px;padding:0 16px;border:0;border-radius:11px;background:none;color:var(--muted);font:700 14px/1 inherit;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:background .2s,color .2s}
+html:not(#_) .qh-tg button svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+html:not(#_) .qh-tg button.on{background:var(--surf2,color-mix(in srgb,var(--text) 16%,var(--surf,#15151a)));color:var(--text);box-shadow:0 2px 8px rgba(0,0,0,.25)}
+html:not(#_) .qh-tg button[data-i="1"].on{color:#bf8bff}
+html:not(#_) .qh-row small{flex:1;min-width:120px;font-size:12px;line-height:1.35;color:var(--muted)}
+html:not(#_) .dq-tg span{min-height:30px;display:inline-flex;align-items:center}
+</style>
+<style id="v453t">
+/* v453: Teach switch in the Ask panel, and the linked box */
+#qap .qap-tc{display:inline-flex;align-items:center;gap:6px;height:32px;padding:0 12px;border-radius:16px;font-size:13px;font-weight:700;color:var(--muted);background:color-mix(in srgb,var(--text) 8%,transparent);cursor:pointer;transition:background .2s,color .2s;-webkit-tap-highlight-color:transparent}
+#qap .qap-tc svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#qap .qap-tc.on{color:#fff;background:linear-gradient(135deg,#8f5bff,#bf8bff);box-shadow:0 6px 16px -8px #bf8bff}
+.qa-lk{display:flex;align-items:flex-start;gap:10px;margin:0 0 10px;padding:9px 10px 9px 12px;border-radius:14px;background:color-mix(in srgb,#bf8bff 12%,transparent);border:1.5px dashed color-mix(in srgb,#bf8bff 60%,transparent)}
+.qa-lk svg{flex:none;width:17px;height:17px;margin-top:2px;fill:none;stroke:#bf8bff;stroke-width:2;stroke-linecap:round}
+.qa-lk div{flex:1;min-width:0}.qa-lk small{display:block;font-size:10.5px;font-weight:800;letter-spacing:.07em;text-transform:uppercase;color:#bf8bff;margin-bottom:2px}
+.qa-lk span{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;font-size:13px;line-height:1.4;color:var(--text)}
+.qa-lk b{flex:none;display:grid;place-items:center;width:26px;height:26px;border-radius:50%;background:color-mix(in srgb,var(--text) 10%,transparent);font-size:12px;cursor:pointer}
+.qa-lq{display:flex;gap:7px;align-items:flex-start;margin:10px 0 4px auto;max-width:85%;width:fit-content;padding:6px 10px;border-radius:12px;border:1px dashed color-mix(in srgb,#bf8bff 55%,transparent);font-size:12px;line-height:1.35;color:var(--muted)}
+.qa-lq svg{flex:none;width:14px;height:14px;fill:none;stroke:#bf8bff;stroke-width:2;stroke-linecap:round;margin-top:1px}
+.qa-lq+.qa-u{margin-top:2px!important}
+.qa-tt{display:inline-block;margin-right:6px;padding:1px 6px;border-radius:6px;font-style:normal;font-size:10.5px;font-weight:800;letter-spacing:.05em;text-transform:uppercase;background:rgba(255,255,255,.22)}
+.sx-r.lk{box-shadow:none;border-style:dashed;z-index:1989;transition:opacity .6s}.sx-r.lk2{opacity:0}
+#qap .qa-a .fx{margin:10px 0}
+#qap .qa-lk,#qap .qap-b>.qa-f,#qap .qap-b>.qa-sug{flex:none!important}#qap .qa-lk{margin-top:8px}
 </style>
 </body>
 </html>
