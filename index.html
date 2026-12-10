@@ -15993,7 +15993,18 @@ const atlList=()=>R(AK,[]);
 let AT={v:'home'};
 async function atlBuild(q,ctx,sj){const blocks=[];if(ctx)blocks.push({type:'text',text:'COURS DE L\'ÉLÈVE (extrait) :\n'+String(ctx).slice(0,5000),cache:true});
   blocks.push({type:'text',text:'MATIÈRE : '+(SN(sj)||'au choix')+'\nCE QU\'IL VEUT COMPRENDRE : '+q});
-  const t=await AI(SYS_ATL+ATX.SPEC,blocks,5000,sj);const j=J(t);ATX.prep(j);if(!(j.o||[]).length)throw new Error('The scene came back empty. Try again or say it differently.');return j}
+  if(window.ATLC)blocks.unshift({type:'text',text:atlCat(),cache:true});
+  const sys=SYS_ATL+ATX.SPEC;let t=await AI(sys,blocks,5000,sj),j=null,pb=[];
+  try{j=atlMerge(ATX.parse(t));pb=ATX.lint(j)}catch(e){pb=[e.message]}
+  if(pb.length){const t2=await AI(sys,blocks.concat([{type:'text',text:'TA SCÈNE PRÉCÉDENTE :\n'+String(t).slice(0,6000)},{type:'text',text:'Elle ne fonctionne pas : '+pb.join(' ; ')+'. Renvoie la scène COMPLÈTE corrigée, en JSON strict (nombres écrits en décimal, expressions entre guillemets). Tu peux aussi réutiliser une scène de la bibliothèque avec "base".'}]),5000,sj);
+    j=atlMerge(ATX.parse(t2));const p2=ATX.lint(j);if(p2.length&&!(j.o||[]).length)throw new Error('The scene could not be built. Try again or say it differently.')}
+  return j}
+function atlCat(){return 'BIBLIOTHÈQUE DE SCÈNES PRÊTES (à réutiliser dès qu\'une convient : renvoie {"base":"p03#1","title":"…","set":{"param":valeur},"s":[étapes adaptées au cours],"w":[…]} ; "o" et "def" ajoutés s\'ajoutent à la base) :\n'+ATLC.ALL.map(a=>a.key+' '+a.x.t).join('\n')}
+function atlMerge(j){if(!j||!j.base||!window.ATLC)return j;const a=ATLC.ALL.find(x=>x.key===String(j.base).trim());if(!a)return j;const b=ATLC.scene(a.ci,a.si);if(!b)return j;
+  const o=Object.assign({},b);if(j.title)o.title=j.title;if(Array.isArray(j.s)&&j.s.length)o.s=j.s;if(Array.isArray(j.w))o.w=j.w;if(j.v)o.v=j.v;if(j.t)o.t=j.t;
+  if(j.set&&typeof j.set==='object')o.p=(b.p||[]).map(p=>j.set[p[0]]!=null&&Number.isFinite(+j.set[p[0]])?[p[0],p[1],+j.set[p[0]],p[3],p[4],p[5]]:p);
+  if(Array.isArray(j.p))j.p.forEach(p=>{const n=Array.isArray(p)?p[0]:p&&p.n;if(n&&!(o.p||[]).some(q=>q[0]===n)&&(o.p||[]).length<6)o.p=(o.p||[]).concat([p])});
+  if(Array.isArray(j.def))o.def=(b.def||[]).concat(j.def).slice(0,24);if(Array.isArray(j.o))o.o=(b.o||[]).concat(j.o).slice(0,60);if(Array.isArray(j.g))o.g=j.g;delete o.base;return o}
 const ATLAS={
   open(arg){if(arg&&arg.scene){this.show(arg.scene,arg.id||null);return}if(arg&&arg.q){this.ask(arg.q,arg.ctx,arg.sj);return}this.home()},
   leave(){this.kill()},
@@ -16032,7 +16043,7 @@ window.ATX_EXL=ATX_EX;
 const ATLS='p_atls';
 function atlChs(){const B=(window.ATLC&&ATLC.CH)||[];const out=B.map((c,ci)=>({ci,id:c.id,sj:c.sj,n:c.n,t:c.t,kw:c.kw,S:c.S,lid:null}));
   let L=[];try{L=S.lessons.filter(l=>!l.note&&['maths','phys','chim'].includes(l.subj))}catch(e){}
-  L.slice().sort((a,b)=>String(b.date||'').localeCompare(String(a.date||''))).forEach(l=>{let best=null,bs=0;out.forEach(c=>{if(c.ci==null||c.sj!==l.subj)return;const s=ATLC.score(l.title,c.kw);if(s>bs){bs=s;best=c}});
+  L.slice().sort((a,b)=>String(b.date||'').localeCompare(String(a.date||''))).forEach(l=>{let best=null,bs=0;const cd=ATLC.code&&ATLC.code(l.title);if(cd)best=out.find(c=>c.id===cd&&c.ci!=null)||null;if(!best)out.forEach(c=>{if(c.ci==null||c.sj!==l.subj)return;const s=ATLC.score(l.title,c.kw);if(s>bs){bs=s;best=c}});
     if(best){if(!best.lid)best.lid=l.id}else out.push({ci:null,id:'L'+l.id,sj:l.subj,n:'',t:l.title||'Lesson',S:[],lid:l.id,auto:1})});
   return out}
 function atlChList(){const C=atlChs();AT.chs=C;const G=[['maths','Maths'],['phys','Physique'],['chim','Chimie']];
@@ -16054,6 +16065,7 @@ Object.assign(ATLAS,{
     const head=f=>'<div class="atl-hd" style="--lc:'+SC(c.sj)+'"><span class="atl-tag">'+(x.ai?'From your lesson':String(+k+1).padStart(2,'0')+' / '+String(AT.cs.length).padStart(2,'0'))+' · '+E(c.t)+'</span><h3>'+E(x.t)+'</h3>'+(f?MD('$$'+f+'$$','atl-fx'):'')+'<button class="atl-fb" data-s="afiche">'+IC.doc+'<span>Technical sheet</span></button></div>';
     const put=(j,f)=>{AT.sj=j;frame({t:c.t,back:'achb',c:SC(c.sj),body:head(f)+'<div id="atl-pl"></div>'+atlQuiz()+nav});const el=document.getElementById('atl-pl');if(el)AT.pl=ATX.mount(el,j,{noTitle:1})};
     if(!x.ai){const j=ATLC.scene(c.ci,x.k);if(!j){frame({t:c.t,back:'achb',body:fail('This situation could not be built.')});return}put(j,x.f);return}
+    if(window.ATLC&&ATLC.best){const b=ATLC.best(x.t,9);if(b){const j0=ATLC.scene(b.ci,b.si);if(j0){j0.title=x.t;x.f=x.f||b.x.f;put(j0,b.x.f);return}}}
     const key='ATS'+atlH(c.lid+'|'+x.t);let j=null;try{j=JSON.parse(String(await C.getText(key)||'null'))}catch(e){}
     if(j){put(j,(j.s||[]).map(q=>q.f).find(Boolean)||'');return}
     if(!hasKey()){try{needKey()}catch(e){}return}
@@ -30278,7 +30290,7 @@ document.addEventListener('input',e=>{if(e.target.matches&&e.target.matches('.vr
 let tm;try{new MutationObserver(()=>{clearTimeout(tm);tm=setTimeout(all,30)}).observe(document.body,{childList:true,subtree:true})}catch(e){}
 window.addEventListener('resize',all);})();
 </script>
-<script>window.AETHER_BUILD='aether-v463';(function(){
+<script>window.AETHER_BUILD='aether-v464';(function(){
 async function chk(){try{if(!navigator.serviceWorker||location.protocol==='file:')return;const t=await (await fetch('sw.js?'+Date.now(),{cache:'no-store'})).text(),m=/CACHE\s*=\s*'([^']+)'/.exec(t);if(!m||m[1]===window.AETHER_BUILD)return;
  let g='';try{g=sessionStorage.getItem('aeth_upd')||''}catch(e){}if(g===m[1])return;try{sessionStorage.setItem('aeth_upd',m[1])}catch(e){}
  /* v373: install the new version in the background (only changed files download) instead of wiping everything; hard reset only if that stalls */
@@ -32578,7 +32590,7 @@ window.EVT=(function(){
   function amd(t,live){t=String(t||'');const md_=x=>(window.PC&&PC.md)?PC.md(x):E(x),re=/```atlas\s*([\s\S]*?)(```|$)/g;let out='',i=0,m;
     while((m=re.exec(t))){out+=md_(t.slice(i,m.index));if(live||m[2]!=='```')out+='<div class="atx-wait"><i></i>Building the situation…</div>';else{const k='a'+(++axN);AXS[k]=m[1];out+='<div class="atx-emb" data-atx="'+k+'"></div>'}i=re.lastIndex;if(m[0]==='')break}
     return out+md_(t.slice(i))}
-  function axMount(root){root.querySelectorAll('.atx-emb:not([data-on])').forEach(e=>{e.dataset.on=1;let j=null;try{j=JSON.parse(String(AXS[e.dataset.atx]||'').replace(/^[^{]*/,'').replace(/[^}]*$/,''))}catch(_){}
+  function axMount(root){root.querySelectorAll('.atx-emb:not([data-on])').forEach(e=>{e.dataset.on=1;let j=null;try{j=ATX.parse(AXS[e.dataset.atx])}catch(_){}
     if(!j||!window.ATX){e.innerHTML='<div class="ax-err">The situation could not be drawn. Ask again.</div>';return}const pl=ATX.mount(e,j,{});if(pl){const b=document.createElement('button');b.className='atx-full';b.textContent='Open in Atlas';b.onclick=()=>{try{closeP()}catch(_){}setTimeout(()=>{try{STU.open('atlas',{scene:j})}catch(_){}},250)};e.appendChild(b)}})}
   const teachRules=()=>{let r=String(window.CS_RULE||'');if(r.indexOf('AUTRES FIGURES INTERACTIVES')<0)r+=String(window.FIG_RULE||'');return r};
   const link={};
@@ -34156,9 +34168,9 @@ const col=c=>typeof c==='string'&&/^#[0-9a-f]{3,8}$/i.test(c)?c:COL[Math.abs(+c|
 const FN={sin:Math.sin,cos:Math.cos,tan:Math.tan,asin:Math.asin,acos:Math.acos,atan:Math.atan,atan2:Math.atan2,exp:Math.exp,ln:Math.log,log:Math.log,log10:Math.log10,sqrt:Math.sqrt,abs:Math.abs,min:Math.min,max:Math.max,floor:Math.floor,ceil:Math.ceil,round:Math.round,sign:Math.sign,pow:Math.pow,sinh:Math.sinh,cosh:Math.cosh,tanh:Math.tanh,
   pi:Math.PI,e:Math.E,H:x=>x>=0?1:0,clamp:(x,a,b)=>Math.max(a,Math.min(b,x)),mod:(a,b)=>((a%b)+b)%b,sq:x=>x*x};
 /* expressions: numbers, the scene's names, + - * / ^ ( ) , comparisons and ? : ; nothing else can run */
-function comp(ex,names){if(typeof ex==='number')return()=>ex;if(ex==null||ex==='')return()=>NaN;let s=String(ex).trim().replace(/π/g,'pi').replace(/[·×]/g,'*').replace(/−/g,'-').replace(/\^/g,'**').replace(/(^|[(,?:*/+\-<>=])(\s*)-\s*(?=[\w.]+(\([^()]*\))?\*\*)/g,'$1$2(-1)*');
+function comp(ex,names){if(typeof ex==='number')return()=>ex;if(ex==null||ex==='')return()=>NaN;let s=String(ex).trim().replace(/π/g,'pi').replace(/[·×]/g,'*').replace(/−/g,'-').replace(/\^/g,'**');s=s.replace(/(^|[(,?:*/+\-<>=])(\s*)-/g,(m,p,w,off)=>(p==='*'&&s[off-1]==='*')?m:p+w+'(-1)*');
   if(!/^[\w\s.+\-*/(),<>=!?:&|%]*$/.test(s)||/=>|[^<>=!]=[^=]/.test(s))return()=>NaN;let bad=false;
-  s=s.replace(/(?<![\w.])[A-Za-z_]\w*/g,id=>{if(names.has(id))return 'V.'+id;if(FN[id]!=null)return 'F.'+id;bad=true;return id});if(bad)return()=>NaN;
+  s=s.replace(/(?<![\w.])[A-Za-z_]\w*/g,id=>{if(names.has(id))return 'V.'+id;if(FN[id]!=null)return 'F.'+id;if(id==='x'&&names.has('u'))return 'V.u';bad=true;if(comp.unk)comp.unk.add(id);return id});if(bad)return()=>NaN;
   try{const f=new Function('F','V','"use strict";return ('+s+')');return V=>{try{const r=f(FN,V);return typeof r==='boolean'?+r:+r}catch(e){return NaN}}}catch(e){return()=>NaN}}
 const ok=(...a)=>a.every(z=>Number.isFinite(z));
 const KX={};const tex=(t,d)=>{const k=(d?'D':'I')+t;if(KX[k])return KX[k];let h;try{h=window.katex?katex.renderToString(String(t),{displayMode:!!d,throwOnError:false,strict:'ignore'}):E(t)}catch(e){h=E(t)}if(window.katex)KX[k]=h;return h};
@@ -34174,7 +34186,7 @@ function prep(S){if(!S||typeof S!=='object')throw new Error('No scene');
   const yN=ode?ode.y.filter(n=>/^[A-Za-z_]\w*$/.test(n)):[];
   const D=(S.def||[]).slice(0,24).filter(d=>Array.isArray(d)&&/^[A-Za-z_]\w*$/.test(d[0]||''));
   const names=new Set([...P.map(p=>p.n),tv,...yN,...D.map(d=>d[0]),'u','X','Y']);
-  const C_=x=>comp(x,names);
+  comp.unk=new Set();const C_=x=>comp(x,names);
   const defs=D.map(d=>[d[0],C_(d[1])]);
   const sc={S,v,P,tv,T,ode:ode&&yN.length===ode.y.length?{y:yN,y0:ode.y0.map(C_),f:ode.f.map(C_)}:null,defs,names,C:C_,unit:S.tu||(tv==='t'?'s':''),dur:Math.max(3,Math.min(20,+S.dur||Math.min(10,T[1]-T[0]||10)))};
   const O=[];(S.o||[]).slice(0,60).forEach((o,i)=>{if(!o||!o.k)return;const c={drag:Array.isArray(o.drag)?o.drag:null,dragA:Array.isArray(o.dragA)?o.dragA:null,k:o.k,id:o.id||'',c:col(o.c==null?6:o.c),w:+o.w||0,dash:!!o.dash,op:o.op!=null?+o.op:1,l:o.l||'',side:+o.side||1,n:+o.n||0,fill:o.fill,src:o};
@@ -34185,9 +34197,39 @@ function prep(S){if(!S||typeof S!=='object')throw new Error('No scene');
   sc.B=(S.b||[]).slice(0,5).map(b=>({f:C_(b.v),l:b.l||String(b.v),c:col(b.c==null?2:b.c)}));
   sc.W=(S.w||[]).slice(0,8).map(w=>Array.isArray(w)?w:[w]).map(w=>({t:String(w[0]||''),fif:w[1]!=null&&w[1]!==''?C_(w[1]):null,c:col(w[2]==null?6:w[2])}));
   sc.St=(S.s||[]).slice(0,12).map(s=>({say:String(s.say||''),f:s.f?String(s.f):'',on:Array.isArray(s.on)?s.on:null,set:s.set&&typeof s.set==='object'?s.set:null,play:Array.isArray(s.play)?s.play.map(Number):null}));
-  sc.title=String(S.title||'');sc.sub=String(S.sub||'');
+  sc.title=String(S.title||'');sc.sub=String(S.sub||'');sc.unk=[...comp.unk];comp.unk=null;
   return sc}
 
+
+/* tolerant JSON for AI scenes: comments, trailing commas, bare expressions like 2*pi */
+function parseS(t){let s=String(t||'').replace(/```(?:json|atlas)?/g,'');const a=s.indexOf('{'),b=s.lastIndexOf('}');if(a<0||b<a)throw new Error('The answer had no scene in it.');s=s.slice(a,b+1);
+  try{return JSON.parse(s)}catch(e){}
+  let o='',i=0,ins=false,exp=false;const n=s.length;
+  while(i<n){const ch=s[i];
+    if(ins){o+=ch;if(ch==='\\'){o+=s[i+1]||'';i+=2;continue}if(ch==='"')ins=false;i++;continue}
+    if(ch==='"'){ins=true;o+=ch;i++;exp=false;continue}
+    if(ch==='/'&&s[i+1]==='/'){while(i<n&&s[i]!=='\n')i++;continue}
+    if(ch==='/'&&s[i+1]==='*'){const k=s.indexOf('*/',i+2);i=k<0?n:k+2;continue}
+    if(ch===':'||ch==='['||ch===','||ch==='{'){o+=ch;i++;exp=true;continue}
+    if(exp&&!/\s/.test(ch)){exp=false;if(/[{\["]/.test(ch)){continue}
+      let j=i,d=0;while(j<n){const c=s[j];if(c==='('){d++}else if(c===')'){if(!d)break;d--}else if(!d&&(c===','||c===']'||c==='}'))break;else if(!d&&c===':'&&/^\s*[A-Za-z_]\w*\s*$/.test(s.slice(i,j)))break;j++}
+      const tok=s.slice(i,j).trim();
+      if(!tok){i=j;continue}
+      if(s[j]===':'){o+=JSON.stringify(tok);i=j;continue}
+      if(/^(true|false|null)$/.test(tok))o+=tok;else if(/^[-+]?(\d+\.?\d*|\.\d+)([eE][-+]?\d+)?$/.test(tok))o+=String(Number(tok));
+      else if(/^[\d\s.+\-*/()eEpiπ]+$/.test(tok)&&/[*/+\-]|pi|π/.test(tok)){let v=NaN;try{v=Function('pi','return ('+tok.replace(/π/g,'pi')+')')(Math.PI)}catch(_){}o+=Number.isFinite(v)?String(+v.toFixed(6)):JSON.stringify(tok)}
+      else o+=JSON.stringify(tok);
+      i=j;continue}
+    o+=ch;i++}
+  o=o.replace(/,\s*([}\]])/g,'$1');
+  try{return JSON.parse(o)}catch(e){throw new Error('The scene was not valid JSON ('+String(e.message||'').slice(0,60)+').')}}
+function lint(j){const P=[];let sc;try{sc=prep(j)}catch(e){return['scène illisible : '+e.message]}
+  if(sc.unk&&sc.unk.length)P.push('noms inconnus (non définis dans p, def, ode ou tv) : '+sc.unk.slice(0,8).join(', '));
+  if(!sc.O.length)P.push('aucun objet dans "o"');
+  else{const M=Model(sc),V=M.at((sc.T[0]+sc.T[1])/2);let vis=0;sc.O.forEach(o=>{try{if(o.fe){const u=o.u||[sc.v[0],sc.v[1]];for(let m=0;m<=12;m++){V.u=u[0]+(u[1]-u[0])*m/12;if(ok(o.fe(V))){vis++;return}}return}
+      const pr=[['fx','fy'],['fx1','fy1'],['fx2','fy2']].find(q=>o[q[0]]&&o[q[1]]);if(pr){if(ok(o[pr[0]](V),o[pr[1]](V)))vis++;return}if(o.pts){if(o.pts.every(q=>ok(q[0](V),q[1](V))))vis++;return}if(o.k==='axes'||o.k==='text')vis++}catch(e){}});
+    if(vis<Math.min(2,sc.O.length))P.push('presque rien n\'est visible : les coordonnées donnent NaN (vérifie les noms et les formules)')}
+  return P}
 /* ---------- state at time t: parameters, the integrated system, then the definitions ---------- */
 function Model(sc){const pv={};sc.P.forEach(p=>pv[p.n]=p.v);let tab=null,dt=0;const N=1500;
   function base(t){const V=Object.assign({},pv);V[sc.tv]=t;return V}
@@ -34219,7 +34261,7 @@ function comp2(k,a,b,cl,on){const dx=b[0]-a[0],dy=b[1]-a[1],L=Math.hypot(dx,dy)|
 function arrowP(a,b,cl,w){const dx=b[0]-a[0],dy=b[1]-a[1],L=Math.hypot(dx,dy);if(L<1.5)return '';const ux=dx/L,uy=dy/L,hs=Math.min(10,L*.45);
   return '<path d="M'+f1(a[0])+' '+f1(a[1])+'L'+f1(b[0]-ux*hs*.6)+' '+f1(b[1]-uy*hs*.6)+'" style="stroke:'+cl+';stroke-width:'+(w||3)+';stroke-linecap:round"/><path d="M'+f1(b[0])+' '+f1(b[1])+'L'+f1(b[0]-ux*hs-uy*hs*.55)+' '+f1(b[1]-uy*hs+ux*hs*.55)+'L'+f1(b[0]-ux*hs+uy*hs*.55)+' '+f1(b[1]-uy*hs-ux*hs*.55)+'Z" style="fill:'+cl+'"/>'}
 function draw(sc,M,t,vw,hi){const V=M.at(t),{X,Y,k}=vw,L=[];let s='';
-  const pt=(fx,fy,V2)=>{const x=fx(V2||V),y=fy(V2||V);return ok(x,y)?[X(x),Y(y)]:null};
+  const pt=(fx,fy,V2)=>{if(typeof fx!=='function'||typeof fy!=='function')return null;const x=fx(V2||V),y=fy(V2||V);return ok(x,y)?[X(x),Y(y)]:null};
   for(let i=0;i<sc.O.length;i++){const o=sc.O[i];o._p=null;if(o.fif&&!(o.fif(V)>0))continue;const dim=hi&&o.id&&!hi.includes(o.id)?' ax-dim':hi&&o.id&&hi.includes(o.id)?' ax-hi':'',st='stroke:'+o.c+';opacity:'+o.op+(o.dash?';stroke-dasharray:6 5':'');let lp=null;
     switch(o.k){
       case 'wall':case 'ground':{const a=pt(o.fx1,o.fy1),b=pt(o.fx2,o.fy2);if(!a||!b)break;s+='<g class="ax-o'+dim+'"><path d="M'+f1(a[0])+' '+f1(a[1])+'L'+f1(b[0])+' '+f1(b[1])+'" style="stroke:'+o.c+';stroke-width:2.5"/><path d="'+hatch(a,b,o.side)+'" style="stroke:'+o.c+';stroke-width:1.3;opacity:.7"/></g>';lp=[(a[0]+b[0])/2,(a[1]+b[1])/2];break}
@@ -34235,6 +34277,8 @@ function draw(sc,M,t,vw,hi){const V=M.at(t),{X,Y,k}=vw,L=[];let s='';
       case 'trail':{const span=o.flen?o.flen(V):(sc.T[1]-sc.T[0])/4,t0=Math.max(sc.T[0],t-span);let d='',pen=0;for(let j=0;j<=70;j++){const tt=t0+(t-t0)*j/70,V2=M.at(tt),p=pt(o.fx,o.fy,V2);if(!p){pen=0;continue}d+=(pen?'L':'M')+f1(p[0])+' '+f1(p[1]);pen=1}
         s+='<path class="ax-o ax-tr'+dim+'" d="'+d+'" style="stroke:'+o.c+';stroke-width:'+(o.w||2)+';fill:none;opacity:'+(o.op*.8)+'"/>';break}
       case 'poly':{if(!o.pts)break;const P=o.pts.map(q=>pt(q[0],q[1]));if(P.some(q=>!q))break;s+='<path class="ax-o'+dim+'" d="M'+P.map(q=>f1(q[0])+' '+f1(q[1])).join('L')+'Z" style="stroke:'+o.c+';stroke-width:'+(o.w||1.6)+';fill:'+(o.fill!=null?col(o.fill):o.c)+';fill-opacity:'+(o.fill!=null?.45:.18)+(o.dash?';stroke-dasharray:6 5':'')+'"/>';lp=P[0];break}
+      case 'wave':{if(!o.fe)break;const u=o.u||[sc.v[0],sc.v[1]],n=Math.max(5,Math.min(80,o.n||31)),y0=o.fy?o.fy(V):0,L=(o.src.mode==='L');let d='',dots='';for(let j=0;j<n;j++){const uu=u[0]+(u[1]-u[0])*j/(n-1);const V2=Object.assign({},V,{u:uu});const e=o.fe(V2);if(!ok(e,y0))continue;const px=X(L?uu+e:uu),py=Y(L?y0:y0+e);d+=(d?'L':'M')+f1(px)+' '+f1(py);dots+=(L?'<path d="M'+f1(px)+' '+f1(py-14)+'L'+f1(px)+' '+f1(py+14)+'" style="stroke:'+o.c+';stroke-width:1.4;opacity:.55"/>':'')+'<circle cx="'+f1(px)+'" cy="'+f1(py)+'" r="'+(L?3:3.6)+'" style="fill:'+o.c+'"/>';if(j===n-1)lp=[px,py-14]}
+        s+='<g class="ax-o'+dim+'">'+(L?'':'<path d="'+d+'" style="'+st+';stroke-width:1.4;fill:none;opacity:'+(o.op*.6)+'"/>')+dots+'</g>';break}
       case 'fn':case 'curve':{if(!o.fe)break;const u=o.u||[sc.v[0],sc.v[1]];let d='',pen=0,last=null;for(let j=0;j<=160;j++){const uu=u[0]+(u[1]-u[0])*j/160;V.u=uu;const y=o.fe(V);if(!ok(y)||Math.abs(y)>1e6||(last!=null&&Math.abs(y-last)>(sc.v[3]-sc.v[2])*1.5)){pen=0;last=null;continue}d+=(pen?'L':'M')+f1(X(uu))+' '+f1(Y(y));pen=1;last=y;if(j===150)lp=[X(uu),Y(y)-8]}
         s+='<path class="ax-o'+dim+'" d="'+d+'" style="'+st+';stroke-width:'+(o.w||2.4)+';fill:none"/>';break}
       case 'pc':{const u=o.u||[0,1];let d='',pen=0;for(let j=0;j<=160;j++){V.u=u[0]+(u[1]-u[0])*j/160;const p=pt(o.fx,o.fy);if(!p){pen=0;continue}d+=(pen?'L':'M')+f1(p[0])+' '+f1(p[1]);pen=1;if(j===150)lp=[p[0],p[1]-8]}s+='<path class="ax-o'+dim+'" d="'+d+'" style="'+st+';stroke-width:'+(o.w||2.4)+';fill:none"/>';break}
@@ -34319,10 +34363,11 @@ const SPEC=`SCÈNE (JSON) — moteur de simulation d'Aether. Repère orthonormé
  wall/ground x1 y1 x2 y2 side(±1, côté des hachures) · line|rod|string|wire x1 y1 x2 y2 · spring x1 y1 x2 y2 n(spires) · block x y w h a(angle rad) · ball x y r · dot x y · pivot x y · wheel x y r a · arrow x y dx dy s(échelle) · trail x y len(durée) · poly pts:[[x,y],…] fill · fn e(en u) u:[a,b] (courbe y=f(u)) · pc x y (en u) u:[a,b] · angle x y a1 a2 r · R|C|L|bat|lamp|sw|src x1 y1 x2 y2 on (dipôles, norme française) · charge x y q · field ex ey (en X,Y) n · axes x y xl yl · text x y t.
  Toutes les coordonnées peuvent être des expressions (en t, paramètres, variables d'état).
 - g : 0 à 3 courbes tracées en direct (y en fonction de tv, ou de "x" si donné). b : barres (énergies…).
+- wave : onde le long d'un axe, {"k":"wave","e":"déplacement en fonction de u (position) et t","u":[a,b],"y":ordonnée de repos,"n":nombre de points (31),"mode":"T" transversale ou "L" longitudinale}. Ex. onde progressive : "e":"A*cos(w*t-k*u)".
 - w (option) : jusqu'à 6 valeurs en direct sous la scène, ["texte LaTeX avec {expr}", "condition optionnelle (affiché si >0)", couleur] ; ex. ["Q={Q}"], ["\\text{régime critique}","0.02-abs(Q-0.5)",3]. Sert aussi aux remarques qui changent selon les réglages.
 - s : 3 à 7 étapes d'explication, 1 à 3 phrases chacune (LaTeX $…$ permis), une formule "f" quand utile ; "on" met en évidence des objets par id, "set" change des paramètres (montre l'effet), "play" joue un intervalle.
 Règles : la physique doit être JUSTE (vérifie les signes, les équations, les unités), les valeurs réalistes, la scène lisible dans v. Pas de texte hors des champs.`;
-return{prep,mount,comp,SPEC,Model}})();
+return{prep,mount,comp,SPEC,Model,parse:parseS,lint}})();
 </script>
 <style id="v458atx">
 .ax{--axb:#0b0d14;display:block;color:#fff;font:14px/1.4 -apple-system,system-ui,sans-serif}
@@ -34795,6 +34840,45 @@ const P05=[
   s('Augmente $Q$ : la bande se resserre, le filtre devient sélectif (asymptotes $\\pm20$ dB/décade).','\\Delta\\omega=\\frac{\\omega_0}Q',{set:{Q:8}}),
   s('À $\\omega_0$ la sortie est en phase avec l\'entrée ; de part et d\'autre, le déphasage tend vers $\\pm90°$.','',{set:{lx:.3}})]})]];
 
+const P06=[
+['Exemples d\'ondes','\\text{une onde transporte de l\'énergie, pas de matière}',['exemples d\'ondes','exemple d\'onde','onde mecanique','ondes mecaniques','transversale','longitudinale','son','corde'],()=>Z('Transversale et longitudinale',{v:[-.3,8.3,-2.4,2.6],p:[['A','A',.45,.1,.7,'m'],['lam','\\lambda',3,1,6,'m']],t:[0,8],dur:10,
+ o:[T(4,2.25,'\\text{corde : onde transversale}',0),{k:'wave',e:'A*cos(2*pi*(t/2-u/lam))',u:[0,8],y:1.2,n:41,c:0,mode:'T'},D(4,'1.2+A*cos(2*pi*(t/2-4/lam))',3,'M'),
+  T(4,-.45,'\\text{ressort, son : onde longitudinale}',2),{k:'wave',e:'A*cos(2*pi*(t/2-u/lam))',u:[0,8],y:-1.4,n:41,c:2,mode:'L'},D('4+A*cos(2*pi*(t/2-4/lam))',-1.4,3,'P'),Ar(5.2,.35,1.6,0,6,'')],
+ s:[s('Sur la corde, chaque point bouge verticalement alors que la déformation avance horizontalement : onde transversale. Suis le point orange $M$ : il reste sur place.','',{play:[0,8]}),
+  s('Dans un ressort ou dans l\'air (son), les points bougent dans la direction de propagation : zones comprimées et dilatées. Onde longitudinale.'),
+  s('Dans les deux cas l\'onde transporte de l\'énergie sans transport de matière ; la distance entre deux zones identiques est la longueur d\'onde.','\\lambda=cT',{set:{lam:5}})]})],
+['Onde progressive','s(x,t)=f\\!\\left(t-\\frac xc\\right)',['propagation 1d','progressive','non dispersif','non absorbant','retard','celerite','propagation d\'un signal'],()=>Z('Un signal qui se propage',{v:[-.3,8.3,-.6,1.6],p:[['c','c',1.5,.5,3,'m/s'],['x2','x_2',5,2,7.5,'m']],t:[0,6],dur:8,def:[['tau','(x2-1)/c']],
+ o:[A('x','s'),F('exp(-((u-1-c*(t-1))/0.35)^2)',[0,8.3],0,'s(x,t)'),Ln(1,-.4,1,1.3,6,{dash:1,op:.5}),Ln('x2',-.4,'x2',1.3,6,{dash:1,op:.5}),D(1,'exp(-((c*(t-1))/0.35)^2)',3,'x_1'),D('x2','exp(-((x2-1-c*(t-1))/0.35)^2)',2,'x_2')],
+ g:[{y:'exp(-((c*(t-1))/0.35)^2)',l:'s(x_1,t)',c:3},{y:'exp(-((x2-1-c*(t-1))/0.35)^2)',l:'s(x_2,t)',c:2}],
+ w:[['\\tau=\\frac{x_2-x_1}c={tau}\\ \\mathrm s'],['c={c}\\ \\mathrm{m/s}',null,0]],
+ s:[s('Une impulsion avance à la célérité $c$ sans se déformer : le milieu est non dispersif et non absorbant.','s(x,t)=f\\!\\left(t-\\frac xc\\right)',{play:[0,6]}),
+  s('Le point $x_2$ reproduit exactement ce qu\'a fait $x_1$, avec un retard $\\tau$. Compare les deux courbes en bas.','s(x_2,t)=s(x_1,t-\\tau),\\quad\\tau=\\frac{x_2-x_1}c'),
+  s('Vers les $x$ décroissants, on écrirait $f(t+x/c)$. Augmente $c$ : le retard diminue.','',{set:{c:3},play:[0,6]})]})],
+['Onde progressive sinusoïdale','s=A\\cos(\\omega t-kx),\\quad\\lambda=cT,\\quad k=\\frac{2\\pi}\\lambda',['sinusoidale','double periodicite','longueur d\'onde','vecteur d\'onde','periodicite spatiale','onde progressive sinusoidale','ops'],()=>Z('Double périodicité',{v:[-.3,8.3,-1.6,1.9],p:[['T','T',2,.5,4,'s'],['lam','\\lambda',3,1,6,'m']],t:[0,8],dur:10,def:[['w','2*pi/T'],['k','2*pi/lam'],['c','lam/T'],['x0','mod(c*t,lam)']],
+ o:[A('x','s'),F('cos(w*t-k*u)',[0,8.3],0,''),Ar('x0',1.25,'lam',0,3,'\\lambda'),Ln('x0',1,'x0',1.25,3,{op:.6}),D(2,'cos(w*t-k*2)',2,'x_0')],
+ g:[{y:'cos(w*t-k*2)',l:'s(x_0,t)',c:2}],w:[['c=\\lambda/T={c}\\ \\mathrm{m/s}'],['k={k}\\ \\mathrm{rad/m}',null,0]],
+ s:[s('À $t$ fixé, la courbe est périodique en $x$ de période $\\lambda$ ; en $x$ fixé, le signal est périodique en $t$ de période $T$.','s(x+\\lambda,t)=s(x,t+T)=s(x,t)',{play:[0,8]}),
+  s('Pendant une période $T$, l\'onde avance d\'une longueur d\'onde : c\'est le lien entre les deux périodicités.','\\lambda=cT,\\qquad k=\\frac\\omega c'),
+  s('Change $T$ ou $\\lambda$ et regarde la célérité dans les pastilles.','',{set:{lam:5}})]})],
+['Interférences','A=2A_0\\left|\\cos\\frac{\\Delta\\varphi}2\\right|',['interference','superposition','dephasage','constructive','destructive','difference de marche'],()=>Z('Deux ondes qui se superposent',{v:[-.3,8.3,-2.4,2.4],p:[['dp','\\Delta\\varphi',60,0,360,'°']],t:[0,8],dur:10,def:[['ph','dp*pi/180'],['Am','2*abs(cos(ph/2))']],
+ o:[A('x','s'),F('cos(pi*t-2*u)',[0,8.3],0,'s_1',{dash:1,op:.6}),F('cos(pi*t-2*u-ph)',[0,8.3],2,'s_2',{dash:1,op:.6}),F('cos(pi*t-2*u)+cos(pi*t-2*u-ph)',[0,8.3],3,'s_1+s_2',{w:3})],
+ w:[['A/A_0={Am}'],['\\text{constructives}','cos(ph)-0.95',2],['\\text{destructives}','-0.95-cos(ph)',1]],
+ s:[s('Deux ondes de même fréquence et même amplitude, décalées de $\\Delta\\varphi$, s\'ajoutent (orange).','s=s_1+s_2',{play:[0,8]}),
+  s('En phase ($\\Delta\\varphi=0$ modulo $2\\pi$) : amplitude doublée, interférences constructives.','\\Delta\\varphi=2p\\pi',{set:{dp:0}}),
+  s('En opposition ($\\Delta\\varphi=\\pi$) : elles s\'annulent. Avec deux sources, $\\Delta\\varphi=\\frac{2\\pi}\\lambda\\delta$ où $\\delta$ est la différence de marche.','\\Delta\\varphi=\\pi+2p\\pi',{set:{dp:180}})]})],
+['Ondes stationnaires','s=2A\\cos(\\omega t)\\sin(kx),\\quad f_n=n\\frac c{2L}',['stationnaire','melde','noeud','ventre','mode propre','corde vibrante','corde fixee'],()=>Z('Corde de Melde',{v:[-.3,6.3,-1.8,1.8],p:[['m','n',2,1,5.99]],t:[0,8],dur:10,def:[['n','floor(m)'],['L','6']],
+ o:[{k:'wall',x1:0,y1:-1,x2:0,y2:1,side:-1,c:6},{k:'wall',x1:6,y1:-1,x2:6,y2:1,side:1,c:6},F('sin(n*pi*u/L)',[0,6],6,'',{dash:1,op:.3}),F('-sin(n*pi*u/L)',[0,6],6,'',{dash:1,op:.3}),
+  {k:'wave',e:'sin(n*pi*u/L)*cos(n*pi*t/2)',u:[0,6],y:0,n:49,c:0,mode:'T'},...R(6,j=>D('6*'+j+'/n',0,1,null,{if:'n-'+j+'+0.5'}))],
+ w:[['\\lambda_n=2L/n={2*L/n}\\ \\mathrm m',null,0]],
+ s:[s('La corde fixée aux deux bouts vibre sans que la forme avance : onde stationnaire. Les nœuds (rouges) ne bougent jamais.','s(x,t)=2A\\cos(\\omega t)\\sin(kx)',{play:[0,8]}),
+  s('Les extrémités fixes imposent un nombre entier de fuseaux : $L=n\\lambda/2$. Seules certaines fréquences sont possibles (modes propres).','L=n\\frac{\\lambda_n}2\\iff f_n=n\\frac c{2L}',{set:{m:3},play:[0,8]}),
+  s('Deux nœuds voisins sont distants de $\\lambda/2$ ; entre eux, un ventre d\'amplitude maximale.')]})],
+['Diffraction','\\sin\\theta\\approx\\frac\\lambda a',['diffraction','fente','ouverture'],()=>Z('Diffraction par une fente',{v:[-1.7,1.7,-.25,1.25],p:[['r','a/\\lambda',3,1,10]],t:[0,1],dur:4,def:[['th','asin(min(1,1/r))']],
+ o:[A('\\theta','I/I_0'),F('abs(u)<0.001?1:(sin(pi*r*sin(u))/(pi*r*sin(u)))^2',[-1.57,1.57],0,''),Ln('th',0,'th',1.1,3,{dash:1,l:'\\theta_1'}),Ln('-th',0,'-th',1.1,3,{dash:1})],
+ w:[['\\theta_1={th*180/pi}°'],['\\text{diffraction très marquée}','2-r',3]],
+ s:[s('Une onde qui passe par une ouverture de largeur $a$ s\'étale. L\'intensité est maximale au centre et s\'annule une première fois en $\\theta_1$.','\\sin\\theta_1=\\frac\\lambda a'),
+  s('Plus l\'ouverture est petite devant $\\lambda$, plus l\'onde s\'étale.','',{set:{r:1.5}}),
+  s('Pour $a\\gg\\lambda$, la diffraction devient négligeable : on retrouve l\'optique géométrique.','',{set:{r:10}})]})]];
 /* ---------- chimie ---------- */
 const C01=[
 ['Le gaz parfait','PV=nRT',['gaz','pression','etats de la matiere','phase','gaz parfait'],()=>Z('Compression isotherme',{v:[-.6,10.6,-.8,9],p:[['n','n',1,.2,2,'mol'],['T','T',300,200,500,'K']],t:[0,1],dur:6,
@@ -34878,6 +34962,7 @@ const CH=[
  ['m07','maths','07','Espaces vectoriels',['vectoriel','espace vectoriel','application lineaire'],M07],['m08','maths','08','Suites',['suite'],M08],['m09','maths','09','Matrices',['matrice'],M09],
  ['p01','phys','P1','Circuits électriques dans l\'ARQS',['arqs','circuits electriques','electrocinetique','circuit electrique'],P01],['p02','phys','P2','Circuits linéaires du premier ordre',['premier ordre','1er ordre','rc','rl','circuits lineaires'],P02],
  ['p03','phys','P3','Oscillateurs libres',['oscillateur','oscillateurs libres'],P03],['p04','phys','P4','Régime sinusoïdal forcé',['sinusoidal force','rsf','regime sinusoidal','resonance'],P04],['p05','phys','P5','Filtrage linéaire',['filtrage','filtre'],P05],
+ ['p06','phys','P6','Propagation d\'un signal',['onde','propagation','signal'],P06],
  ['c01','chim','C1','Description et transformation d\'un système chimique',['transformation','systeme chimique','description','avancement','etats de la matiere'],C01],['c02','chim','C2','Réactions acido-basiques',['acido','acide','base','ph'],C02],['c03','chim','C3','Oxydoréduction',['oxydo','redox','reduction','oxydoreduction'],C03]
 ].map(c=>({id:c[0],sj:c[1],n:c[2],t:c[3],kw:c[4],S:c[5].map(x=>({t:x[0],f:x[1],kw:x[2],sc:x[3]}))}));
 
@@ -34957,8 +35042,10 @@ function related(ci,si){const me=CH[ci].S[si],gi=ALL.findIndex(a=>a.ci===ci&&a.s
 function quiz(ci,si){const me=CH[ci].S[si];let pool=CH[ci].S.filter((x,k)=>k!==si);if(pool.length<3)pool=pool.concat(ALL.filter(a=>a.c.sj===CH[ci].sj&&a.ci!==ci).map(a=>a.x));
   const h=[...me.t].reduce((a,ch)=>(a*31+ch.charCodeAt(0))|0,7)>>>0;const pick=[];for(let i=0;pick.length<3&&i<pool.length*3;i++){const x=pool[(h+i*7)%pool.length];if(!pick.includes(x)&&x.f!==me.f)pick.push(x)}
   const opts=pick.map(x=>x.f);opts.splice(h%(opts.length+1),0,me.f);return{q:'Quelle relation correspond à « '+me.t+' » ?',o:opts,a:opts.indexOf(me.f)}}
+function code(t){const m=N(t).match(/^(maths?|ma|m|phy|ph|p|chi|ch|c)\s*-?\s*0*(\d{1,2})\b/);if(!m)return null;const L=m[1][0]==='p'?'p':m[1][0]==='c'?'c':'m';return L+('0'+m[2]).slice(-2)}
+function best(txt,min){let b=null,bs=min||0;ALL.forEach(a=>{const s=score(txt,a.x.kw);if(s>bs){bs=s;b=a}});return b}
 function scene(ci,si){const c=CH[ci],x=c&&c.S[si];if(!x)return null;let sc=x.sc;if(typeof sc==='string'){const ex=(window.ATX_EXL||[]).find(e=>e.id===sc);return ex?JSON.parse(JSON.stringify(ex)):null}try{const o=sc();o.subj=c.sj;const w=W[c.id+'#'+si];if(w)o.w=w;return o}catch(e){return null}}
-return{CH,N,score,scene,related,quiz,PPL,W,ALL,count:()=>CH.reduce((a,c)=>a+c.S.length,0)}})();
+return{CH,N,score,scene,related,quiz,PPL,W,ALL,code,best,count:()=>CH.reduce((a,c)=>a+c.S.length,0)}})();
 
 </script>
 <style>
