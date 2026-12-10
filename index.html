@@ -13830,7 +13830,7 @@ const UND=(function(){
       if(s.t==='key'&&s.b)steps.push(s)});
     return{fig:g0,steps}}
   function list(){const D=done(),a=all();
-    return '<div class="und-ask"><textarea id="und-q" rows="2" maxlength="300" placeholder="What do you want to understand?"></textarea><button class="btn primary" data-und="ask">Build the lesson</button></div><div class="cf-new"><button class="btn" data-und="pick">From one of my lessons</button></div><div class="card">'+a.map(u=>'<button class="lrw'+(D[u.id]?' on':'')+'" data-und="open" data-id="'+u.id+'"><span class="lrw-i und-i">'+E((SUBJ[u.subj]||{}).n?(SUBJ[u.subj].n[0]):'◆')+'</span><span class="lrw-t"><b>'+E(u.title)+'</b><small>'+E([(SUBJ[u.subj]||{}).n,u.chap,((u.steps||u.cards)||[]).length+' steps'].filter(Boolean).join(' · '))+'</small></span><span class="lrw-c">'+(D[u.id]?'✓':'›')+'</span></button>').join('')+'</div>'}
+    return '<button class="und-atl" onclick="try{STU.open(\'atlas\')}catch(e){}"><b>Atlas</b><span>Build any situation, change its parameters, watch it move</span></button><div class="und-ask"><textarea id="und-q" rows="2" maxlength="300" placeholder="What do you want to understand?"></textarea><button class="btn primary" data-und="ask">Build the lesson</button></div><div class="cf-new"><button class="btn" data-und="pick">From one of my lessons</button></div><div class="card">'+a.map(u=>'<button class="lrw'+(D[u.id]?' on':'')+'" data-und="open" data-id="'+u.id+'"><span class="lrw-i und-i">'+E((SUBJ[u.subj]||{}).n?(SUBJ[u.subj].n[0]):'◆')+'</span><span class="lrw-t"><b>'+E(u.title)+'</b><small>'+E([(SUBJ[u.subj]||{}).n,u.chap,((u.steps||u.cards)||[]).length+' steps'].filter(Boolean).join(' · '))+'</small></span><span class="lrw-c">'+(D[u.id]?'✓':'›')+'</span></button>').join('')+'</div>'}
   const md=t=>{try{return C.md(String(t||''))}catch(e){return E(t)}};
   let kOnce=false;async function math(){if(window.katex||kOnce)return;kOnce=true;try{await C.loadKatex();if(window.katex)render('card')}catch(e){}}
   const reset=()=>{st.undi=0;st.unda={};st.undx={};st.undv={};st.undg={};st.undr={};st.undb={}};
@@ -13906,7 +13906,7 @@ const UND=(function(){
     else if(a==='grade'){const ta=$('und-ta'),t=ta&&ta.value.trim();if(!t){toast('Write your explanation first');return}if(!needKey())return;st.undx=st.undx||{};const m=st.undx[st.undi]=st.undx[st.undi]||{};m.t=t;b.disabled=true;b.textContent='…';
       try{const c=u.cards[st.undi],r=await C.ai({system:'Tu es professeur de MPSI. Évalue en 2 ou 3 phrases, en français, l\'explication de l\'élève : ce qui est juste, ce qui manque ou est faux, sans réécrire toute la réponse. Termine par une note sur 5 au format « Note : x/5 ».',content:[{type:'text',text:'Question : '+c.q+'\nRéponse attendue : '+c.model+'\nExplication de l\'élève : '+t}],max:400,subj:u.subj});m.fb=String(r.text||'').trim()}catch(x){toast(x.message||'AI error')}render('card')}
     else if(a==='finish'){const D=done(),first=!D[u.id];D[u.id]=Date.now();js('p_undd',D);if(first)try{(window.__xs="Understand",window.__xl=u.title,gain)(15,innerWidth/2,innerHeight/2,null,u.subj)}catch(_){}try{SFX.play('win')}catch(_){}back()}},true);
-  return window.UND={list,page,one,forLesson,random,FIG,mount,SYS,clean,cond,reset}
+  return window.UND={list,page,one,all,done,forLesson,random,FIG,mount,SYS,clean,cond,reset}
 })();
 
 /* ================= workspace tabs: keep several lessons / categories open and switch between them ================= */
@@ -14733,7 +14733,7 @@ const pxCode=k=>(window.DOC&&DOC.SC&&DOC.SC[k])||((SUBJ[k]||{}).n||k);
 const pxLc=l=>{try{return DOC.lcode(l)}catch(e){return l.title}};
 const pxNum=l=>{try{return DOC.lnum(l)}catch(e){return 0}};
 const pxDays=d=>{const n=Math.round((D(d)-D(iso()))/864e5);return n<=0?'Today':n===1?'Tomorrow':n<7?D(d).toLocaleDateString('en-GB',{weekday:'long'}):'In '+n+' days'};
-const pxUp=(days,kinds)=>{const td=iso(),now=new Date().toTimeString().slice(0,5),lim=iso(addD(new Date(),days));return cal.filter(e=>(kinds||['colle','ds','vt']).includes(e.kind)&&e.date<=lim&&(e.date>td||(e.date===td&&(e.endTime||e.time||'23:59')>=now))).sort((a,b)=>(a.date+(a.time||'')).localeCompare(b.date+(b.time||'')))};
+const pxUp=(days,kinds)=>{const td=iso(),now=new Date().toTimeString().slice(0,5),lim=iso(addD(new Date(),days));return cal.filter(e=>(kinds||['colle','ds','vt']).includes(e.kind)&&!(window.__pxNoFr&&e.kind==='colle'&&e.subj==='fr')&&e.date<=lim&&(e.date>td||(e.date===td&&(e.endTime||e.time||'23:59')>=now))).sort((a,b)=>(a.date+(a.time||'')).localeCompare(b.date+(b.time||'')))};
 const pxEC=e=>{try{return e.subj?C.sc(e.subj):col(e.color)}catch(_){return '#6a8dff'}};
 const pxKind=e=>e.kind==='ds'?'DS':e.kind==='vt'?'Vocab test':'Colle';
 function pxBadge(){let a=0,r=0;try{a=dueCards().length+NXT.mDue().length}catch(e){}try{const td=iso(),lo=iso(addD(new Date(),-14));r=cal.filter(e=>(e.kind==='ds'||e.kind==='colle')&&e.date<td&&e.date>=lo&&!((e.kind==='ds'?S.exams:S.colles)[e.id]||{}).grade&&((e.kind==='ds'?S.exams:S.colles)[e.id]||{}).grade!==0).length}catch(e){}return{x_now:a,x_res:r}}
@@ -16002,10 +16002,20 @@ const ATLAS={
       '<div class="atl-ask"><textarea id="atl-q" rows="2" placeholder="What do you want to understand? e.g. a mass on a spring, a charging capacitor, the derivative as a slope"></textarea><button class="stu-send" data-s="aask" aria-label="Build">'+IC.up+'</button></div>'+
       '<div class="atl-src"><button data-s="alsn">'+IC.book+'<span>From one of my lessons</span></button></div>'+
       (L.length?'<div class="stu-lab">Yours</div><div class="stu-list">'+L.slice(0,12).map(x=>'<button class="stu-li" data-s="aopen" data-i="'+x.id+'"><i style="--lc:'+SC(x.subj||'phys')+'">'+IC.atlas+'</i><span><b>'+E(x.title||'Scene')+'</b><small>'+E(String(x.q||'').slice(0,60))+'</small></span>'+IC.chev+'</button>').join('')+'</div>':'')+
+      (()=>{let U=[];try{U=UND.all()}catch(e){}if(!U.length)return '';const Dn=(()=>{try{return UND.done()}catch(e){return{}}})();return '<div class="stu-lab">Step by step, by hand</div><div class="stu-list">'+U.slice(0,8).map(u=>'<button class="stu-li" data-s="aund" data-i="'+E(u.id)+'"><i style="--lc:'+SC(u.subj||'maths')+'">'+(Dn[u.id]?IC.check:IC.spark)+'</i><span><b>'+E(u.title||'')+'</b><small>'+E(u.chap||SN(u.subj||''))+'</small></span>'+IC.chev+'</button>').join('')+'</div>'})()+
       '<div class="stu-lab">Ready to play</div><div class="atl-ex">'+ATX_EX.map((x,i)=>'<button data-s="aex" data-i="'+i+'" style="--lc:'+SC(x.subj)+'"><b>'+E(x.title)+'</b><small>'+E(x.sub||'')+'</small></button>').join('')+'</div>'})},
   lessons(){const L=S.lessons.filter(l=>!l.note&&SUBJ[l.subj]&&!['ang','fr'].includes(l.subj)).sort((a,b)=>String(b.date||'').localeCompare(String(a.date||'')));
     frame({t:'From a lesson',back:'ahome',body:L.length?'<div class="stu-list">'+L.slice(0,30).map(l=>{let code='';try{code=pxLc(l)}catch(e){}return '<button class="stu-li" data-s="alsg" data-i="'+l.id+'"><i style="--lc:'+SC(l.subj)+'">'+IC.book+'</i><span><b>'+E(l.title||'')+'</b><small>'+E(code||SN(l.subj))+'</small></span>'+IC.chev+'</button>'}).join('')+'</div>':'<p class="stu-q">No lesson yet.</p>'})},
-  async fromLesson(lid){const l=S.lessons.find(x=>x.id===lid);if(!l)return;const tx=await lessonText(lid);this.ask('La situation centrale de ce chapitre : « '+(l.title||'')+' », celle qui fait comprendre l\'essentiel du cours.',tx,l.subj,l.title)},
+  /* a lesson: the whole chapter, or one of its parts */
+  async parts(lid){const l=S.lessons.find(x=>x.id===lid);if(!l)return;const tx=await lessonText(lid);AT.lt=tx;AT.ll=l;
+    const H=[];String(tx||'').split('\n').forEach((ln,i)=>{const m=ln.match(/^(#{2,3})\s+(.+)/);if(m)H.push({i,t:m[2].replace(/[*_`#]/g,'').trim(),d:m[1].length})});AT.lh=H;
+    if(!H.length){this.fromLesson(-1);return}
+    frame({t:l.title||'Lesson',back:'alsn',s:'Pick what to see',body:'<div class="stu-list"><button class="stu-li" data-s="alsp" data-i="-1"><i style="--lc:#64d2ff">'+IC.atlas+'</i><span><b>The whole chapter</b><small>Its central situation</small></span>'+IC.chev+'</button>'+
+      H.slice(0,30).map((h,k)=>'<button class="stu-li'+(h.d>2?' atl-sub':'')+'" data-s="alsp" data-i="'+k+'"><i style="--lc:'+SC(l.subj)+'">'+IC.spark+'</i><span><b>'+E(h.t.slice(0,80))+'</b></span>'+IC.chev+'</button>').join('')+'</div>'})},
+  fromLesson(k){const l=AT.ll,tx=String(AT.lt||'');if(!l)return;k=+k;
+    if(k<0||!AT.lh||!AT.lh[k]){this.ask('La situation centrale de ce chapitre : « '+(l.title||'')+' », celle qui fait comprendre l\'essentiel du cours.',tx,l.subj,l.title);return}
+    const L=tx.split('\n'),h=AT.lh[k],nx=AT.lh.slice(k+1).find(x=>x.d<=h.d),part=L.slice(h.i,nx?nx.i:L.length).join('\n');
+    this.ask('La partie « '+h.t+' » du chapitre « '+(l.title||'')+' » : construis la situation qui la fait comprendre.',part,l.subj,h.t)},
   async ask(q,ctx,sj,title){q=String(q||'').trim();if(!q){toast('Say what you want to understand');return}if(!hasKey()){try{needKey()}catch(e){}return}this.kill();AT.v='build';AT.q=q;
     frame({t:'Atlas',back:'ahome',s:E(title||q.slice(0,50)),body:busy('Building the situation…')});
     try{const j=await atlBuild(q,ctx,sj);if(AT.v!=='build')return;const id=uid();j.subj=j.subj||sj||'';try{await C.setText('AT'+id,JSON.stringify(j))}catch(e){}const L=atlList();L.unshift({id,title:j.title||q.slice(0,50),q,subj:sj||j.subj||'',ts:Date.now()});W(AK,L.slice(0,40));this.show(j,id)}
@@ -16013,7 +16023,7 @@ const ATLAS={
   async openSaved(id){let j=null;try{j=JSON.parse(String(await C.getText('AT'+id)||'null'))}catch(e){}if(!j){toast('This scene is gone');return}this.show(j,id)},
   show(j,id){this.kill();AT.v='scene';AT.id=id;AT.j=j;frame({t:j.title||'Atlas',back:'ahome',s:E(j.sub||''),right:id?'<button class="stu-end soft" data-s="adel" aria-label="Delete">'+IC.trash+'</button>':'',body:'<div id="atl-pl"></div>'});
     const el=document.getElementById('atl-pl');if(el)AT.pl=ATX.mount(el,j,{noTitle:1})}};
-Object.assign(AC,{aask:()=>{const q=(document.getElementById('atl-q')||{}).value||'';ATLAS.ask(q)},aagain:()=>ATLAS.ask(AT.q),ahome:()=>ATLAS.home(),alsn:()=>ATLAS.lessons(),alsg:i=>ATLAS.fromLesson(i),aopen:i=>ATLAS.openSaved(i),aex:i=>ATLAS.show(ATX_EX[+i],null),
+Object.assign(AC,{aask:()=>{const q=(document.getElementById('atl-q')||{}).value||'';ATLAS.ask(q)},aagain:()=>ATLAS.ask(AT.q),ahome:()=>ATLAS.home(),alsn:()=>ATLAS.lessons(),alsg:i=>ATLAS.parts(i),alsp:i=>ATLAS.fromLesson(i),aopen:i=>ATLAS.openSaved(i),aex:i=>ATLAS.show(ATX_EX[+i],null),aund:i=>{close();setTimeout(()=>{try{show('prepa');UND.reset();go('undu',i)}catch(e){}},280)},
   adel:async()=>{if(!AT.id)return;if(!await ask({title:'Delete this scene?',ok:'Delete',danger:1}))return;W(AK,atlList().filter(x=>x.id!==AT.id));try{C.setText('AT'+AT.id,'')}catch(e){}ATLAS.home()}});
 
 /* ================= 4. TP NOTEBOOK ================= */
@@ -16211,21 +16221,42 @@ A.stuOpen=i=>{vib(8);STU.open(i)};PXV.x_st=()=>pxPage('x_st');
   SB('st_tp','tp','TP Notebook','Measurements, uncertainties, the fit, the write-up, NumWorks','#30d158',()=>{const L=R_('p_tp',[]);if(!L.length)return null;return{m:L.length+' TP',h:'<b class="pb-t">'+esc(L[0].title||'TP')+'</b><small class="pb-s">'+esc((SUBJ[L[0].subj]||{}).n||'')+' · '+(L[0].rows||[]).filter(r=>r.some(v=>String(v).trim())).length+' rows</small>'}});
   SB('st_daily','daily','Daily Problem','One concours-style problem a day','#ff375f',()=>null);
   SB('st_energy','energy','Energy Log','Sleep and energy each morning, and what they do to your work','#ffd60a',()=>null);
-  Object.assign(PXB_IC,{st_oral:[null,'sim'],st_teach:['q','#ff9f0a'],st_atlas:['sig','#64d2ff'],st_tp:[null,'work'],st_daily:['pen','#ff375f'],st_energy:[null,'focus']});
+  Object.assign(PXB_IC,{st_oral:[null,'oral'],st_teach:[null,'teach'],st_atlas:[null,'und'],st_tp:[null,'tp'],st_daily:[null,'tests'],st_energy:[null,'today']});
   PXB_DEF.x_st=['st_atlas','st_oral','st_daily','st_teach','st_tp','st_energy'];
   if(!PZ_CAT.some(c=>c[0]==='st'))PZ_CAT.push(['st','Studio','Rooms of their own',['st_atlas','st_oral','st_daily','st_teach','st_tp','st_energy']]);
   /* French colle, a block of its own */
-  PXB.fr_s=['French colle','Your next French colle, your texts, and a quote to keep in mind','x_tr','wl',sz=>{const c='#ff7a9c';let L=[];try{L=CFR.L||[]}catch(e){}
+  PXB.fr_s=['French colle','Your next French colle on its own: countdown, prepare a text, quotes','x_now','wl',sz=>{const c='#ff7a9c';let L=[];try{L=CFR.L||[]}catch(e){}
     const nx=(cal||[]).filter(e=>e.kind==='colle'&&e.subj==='fr'&&e.date>=iso()).sort((a,b)=>(a.date+(a.time||'')).localeCompare(b.date+(b.time||'')))[0];
     let q=null;try{const Q=R_('p_cfq',[]).filter(x=>x.kind==='cit'&&x.t&&x.t.length<150);if(Q.length)q=Q[Math.floor(Date.now()/864e5)%Q.length]}catch(e){}
     const last=L[0];
-    return{c,m:nx?'colle '+pbUntil(nx).toLowerCase():'',h:(q?'<blockquote class="fr-qb">« '+esc(q.t)+' »<cite>'+esc(String(q.w||'').split(',')[0])+'</cite></blockquote>':'<p class="pb-q">Thirty minutes on a text, then about twenty with the examiner.</p>')+
+    return{c,m:last&&last.ev?'last '+esc(last.ev.note)+'/20':'',h:(nx?'<div class="pb-row2"><div class="pb-big" style="color:'+c+'">'+pbUntil(nx)+'</div><small class="pb-s">'+esc(nx.title||'Colle de français')+' · '+pxDays(nx.date)+(nx.time?' '+nx.time:'')+'</small></div>':'<p class="pb-q">No French colle planned. Thirty minutes on a text, then about twenty with the examiner.</p>')+
+      (q?'<blockquote class="fr-qb">« '+esc(q.t)+' »<cite>'+esc(String(q.w||'').split(',')[0])+'</cite></blockquote>':'')+
       '<div class="fr-rw">'+[['Prepare a text','30 min'],last&&['Continue · '+esc(String(last.title||'').slice(0,40)),last.ev?esc(last.ev.note)+'/20':''],['Works and quotes','']].filter(Boolean).map(r=>'<button data-a="tab" data-i="cfr"><span>'+r[0]+'</span><em>'+r[1]+'</em></button>').join('')+'</div>'}}];
-  PXB_IC.fr_s=['book','#ff7a9c'];
-  PZ_CAT.forEach(c=>{if(c[0]==='tr'&&!c[3].includes('fr_s'))c[3].splice(1,0,'fr_s')});
+  PXB.k_frc=['Next French colle','Countdown to your next French colle','x_now','s',()=>{const e=(cal||[]).filter(x=>x.kind==='colle'&&x.subj==='fr'&&x.date>=iso()).sort((a,b)=>(a.date+(a.time||'')).localeCompare(b.date+(b.time||'')))[0],c='#ff7a9c';
+    return e?{c,a:['tab','cfr'],m:'FR',h:'<div class="pb-big" style="color:'+c+'">'+pbUntil(e)+'</div><b class="pb-t">'+esc(e.title||'Colle de français')+'</b><small class="pb-s">'+D(e.date).toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short'})+(e.time?' · '+e.time:'')+'</small>'}:{c,a:['tab','cfr'],h:'<div class="pb-big pb-zero" style="color:'+c+'">–</div><small class="pb-s">No French colle planned</small>'}}];
+  /* while the French block is on, the other colle blocks leave French colles to it */
+  const frOn=()=>{try{const c=pbCfg();return pbOn('fr_s',c)||pbOn('k_frc',c)}catch(e){return false}};
+  ['z_ev','colle','k_colle'].forEach(id=>{if(!PXB[id])return;const f=PXB[id][4];PXB[id][4]=function(){const o=window.__pxNoFr;window.__pxNoFr=frOn();try{return f.apply(this,arguments)}finally{window.__pxNoFr=o}}});
+  PXB_IC.fr_s=[null,'cfr'];PXB_IC.k_frc=[null,'cfr'];
+  PZ_CAT.forEach(c=>{if((c[0]==='tr'||c[0]==='now')&&!c[3].includes('fr_s'))c[3].splice(1,0,'fr_s');if(c[0]==='tl'&&!c[3].includes('k_frc'))c[3].splice(Math.max(0,c[3].indexOf('k_colle')+1),0,'k_frc')});
   setTimeout(()=>{try{const c=pbCfg();if(c.v15)return;c.v15=1;c.show=c.show||[];c.hide=c.hide||[];c.at=c.at||{};c.ord=c.ord||{};
     PXB_DEF.x_st.forEach(id=>{if(c.hide.includes(id))return;if(!c.show.includes(id))c.show.push(id);c.at[id]='x_st'});c.ord.x_st=PXB_DEF.x_st.slice();
-    if(!c.hide.includes('fr_s')){if(!c.show.includes('fr_s'))c.show.push('fr_s');c.at.fr_s='x_tr';const o=c.ord.x_tr;if(o&&!o.includes('fr_s')){const k=o.indexOf('qc_s');o.splice(k>=0?k+1:o.length,0,'fr_s')}}pbPut(c)}catch(e){}},260);}
+    pbPut(c)}catch(e){}},260);
+  setTimeout(()=>{try{const c=pbCfg();if(c.v16)return;c.v16=1;c.show=c.show||[];c.hide=c.hide||[];c.at=c.at||{};c.ord=c.ord||{};
+    c.hide=c.hide.filter(x=>x!=='fr_s');if(!c.show.includes('fr_s'))c.show.push('fr_s');
+    const near=['z_ev','colle','k_colle','qc_s'].find(id=>pbOn(id,c))||'z_ev',sp=pbHome(near,c)||'x_now';c.at.fr_s=sp;
+    Object.keys(c.ord).forEach(k=>{if(k!==sp)c.ord[k]=(c.ord[k]||[]).filter(x=>x!=='fr_s')});const o=c.ord[sp]||(c.ord[sp]=pbIds(sp,c).filter(x=>x!=='fr_s'));if(!o.includes('fr_s')){const k=o.indexOf(near);o.splice(k>=0?k+1:Math.min(1,o.length),0,'fr_s')}
+    if(pbOn('k_colle',c)&&!c.show.includes('k_frc')){c.show.push('k_frc');c.at.k_frc=pbHome('k_colle',c);const o2=c.ord[c.at.k_frc];if(o2&&!o2.includes('k_frc')){const k=o2.indexOf('k_colle');o2.splice(k>=0?k+1:o2.length,0,'k_frc')}}
+    pbPut(c)}catch(e){}},280);
+  /* v459: the French block sits right after the block that shows the next colle */
+  setTimeout(()=>{try{const c=pbCfg();if(c.v17)return;c.v17=1;c.ord=c.ord||{};const near=['z_ev','colle','k_colle','qc_s'].find(id=>pbOn(id,c))||'z_ev',sp=pbHome(near,c)||'x_now';c.at=c.at||{};c.at.fr_s=sp;
+    Object.keys(c.ord).forEach(k=>{c.ord[k]=(c.ord[k]||[]).filter(x=>x!=='fr_s')});const o=c.ord[sp]||(c.ord[sp]=pbIds(sp,c).filter(x=>x!=='fr_s'));const k=o.indexOf(near);o.splice(k>=0?k+1:Math.min(1,o.length),0,'fr_s');pbPut(c)}catch(e){}},300);
+  /* v459: every tile shows a real preview: its value, and one line of what the block holds */
+  {const MEMO={};let mt=0;const run=id=>{const k=String(id);if(!mt){mt=1;setTimeout(()=>{for(const x in MEMO)delete MEMO[x];mt=0},0)}if(k in MEMO)return MEMO[k];let r={};try{r=pxRunB(k,'s')||{}}catch(e){}return MEMO[k]=r};
+    const txt=h=>String(h||'').replace(/<[^>]+>/g,' ').replace(/&nbsp;/g,' ').replace(/&amp;/g,'&').replace(/&#39;/g,"'").replace(/&quot;/g,'"').replace(/\s+/g,' ').trim();
+    const _pv=pbVal;pbVal=function(id){let v='';try{v=_pv(id)}catch(e){}if(v)return v;const r=run(id);if(r.k&&r.k[0]!=null&&String(r.k[0])!=='')return txt(r.k[0]).slice(0,10);const m=String(r.h||'').match(/class="pb-big[^"]*"[^>]*>([\s\S]*?)<\/div>/);if(m){const t=txt(m[1]);if(t&&t.length<=10)return t}return ''};
+    window.__pbSub=id=>{const r=run(id);let h=String(r.h||'');let t='';const a=h.match(/class="pb-(?:s|t)"[^>]*>([\s\S]*?)<\/(?:small|b)>/);if(a)t=txt(a[1]);if(!t&&r.m)t=txt(r.m);if(!t){const q=h.match(/class="pb-q"[^>]*>([\s\S]*?)<\/p>/);if(q)t=txt(q[1])}if(!t)t=txt(h).slice(0,80);return t.length>70?t.slice(0,68)+'…':t};
+    const _tv=pbTileV;pbTileV=function(id,c){let h=_tv(id,c);const sb=window.__pbSub(id);if(sb)h=h.replace(/<\/b><\/div>$/,'</b><small class="pbt-s">'+esc(sb)+'</small></div>');return h}}}
 
 
 
@@ -18042,7 +18073,7 @@ function settings(){
   const g=S.set.prov==='gemini';
   function drawAuto(){
     const has=C.hasKey(),gk=!!localStorage.getItem('p_gkey'),ck=!!localStorage.getItem('p_key');
-    openSheet('<h2 class="sh">AI settings</h2><div class="field"><label>AI provider</label><div class="chips" id="s-p"><button class="chip on" data-v="auto">Auto</button><button class="chip" data-v="gemini">Gemini only</button><button class="chip" data-v="claude">Claude only</button></div></div>'+
+    openSheet('<h2 class="sh">AI settings</h2><div class="ai-st"><span class="qap-ai" role="status"></span><small>'+(()=>{try{return AIST.state()[2]}catch(e){return ''}})()+'</small></div><div class="field"><label>AI provider</label><div class="chips" id="s-p"><button class="chip on" data-v="auto">Auto</button><button class="chip" data-v="gemini">Gemini only</button><button class="chip" data-v="claude">Claude only</button></div></div>'+
     '<div class="sub" style="margin:-4px 0 10px">Your free providers are tried first (in the order below), then Gemini (free), then Claude. If one is out of quota, busy or fails, the same job moves to the next automatically, so you are never stuck. Jobs with photos or PDFs skip the free providers (text only). Reading jobs (scans, programmes, cards) use the cheap model; writing jobs (exams, prep sheets, feedback) use the stronger one.</div>'+
     provHTML()+
     '<div class="field"><label>Anthropic API key (backup, paid)</label><input id="s-ck" type="password" autocomplete="off" autocapitalize="off" placeholder="'+(ck?'Saved on this phone — paste to replace':'sk-ant-…')+'"></div>'+
@@ -18073,7 +18104,7 @@ function settings(){
   const draw=()=>{
     if(S.set.prov==='auto')return drawAuto();
     const g=S.set.prov==='gemini',has=C.hasKey();
-    openSheet('<h2 class="sh">AI settings</h2><div class="field"><label>AI provider</label><div class="chips" id="s-p"><button class="chip '+(S.set.prov==='auto'?'on':'')+'" data-v="auto">Gemini + Claude backup</button><button class="chip '+(g?'on':'')+'" data-v="gemini">Gemini only</button><button class="chip '+(S.set.prov==='claude'?'on':'')+'" data-v="claude">Claude only</button></div></div>'+
+    openSheet('<h2 class="sh">AI settings</h2><div class="ai-st"><span class="qap-ai" role="status"></span><small>'+(()=>{try{return AIST.state()[2]}catch(e){return ''}})()+'</small></div><div class="field"><label>AI provider</label><div class="chips" id="s-p"><button class="chip '+(S.set.prov==='auto'?'on':'')+'" data-v="auto">Gemini + Claude backup</button><button class="chip '+(g?'on':'')+'" data-v="gemini">Gemini only</button><button class="chip '+(S.set.prov==='claude'?'on':'')+'" data-v="claude">Claude only</button></div></div>'+
     (g?'<div class="field"><label>Gemini API key</label><input id="s-k" type="text" name="aether-gemini-key" style="-webkit-text-security:disc" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="'+(has?'Saved on this phone — paste to replace':'Paste your key')+'"></div><div class="sub" style="margin:-4px 0 10px">Free: go to aistudio.google.com/apikey, sign in with a Google account, tap “Create API key”. No card needed. Free limits are small and can change, and on the free tier Google may use what you send to improve its products (your lessons and copies). The key stays on this phone only: not in backups, erased with “Forgot PIN”.</div><div class="field"><label>Model (you can type another id)</label><input id="s-m" list="s-ml" name="aether-gemini-model" value="'+esc(/^(gemini|gemma)/i.test(S.set.gmodel)?S.set.gmodel:'gemini-flash-latest')+'" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false"><datalist id="s-ml"><option value="gemini-flash-latest"><option value="gemini-flash-lite-latest"><option value="gemini-2.5-flash"><option value="gemini-2.5-pro"></datalist></div>'
     :'<div class="field"><label>Anthropic API key</label><input id="s-k" type="password" autocomplete="off" autocapitalize="off" placeholder="'+(has?'Saved on this phone — paste to replace':'sk-ant-…')+'"></div><div class="sub" style="margin:-4px 0 10px">Create it at console.anthropic.com → API keys, and add credit (billed separately from a Claude subscription). The key stays on this phone only.</div><div class="field"><label>Workspace ID (only if Claude asks for it)</label><input id="s-ws" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="wrkspc_…" value="'+esc(S.set.ws||'')+'"></div>'+'<div class="field"><label>Model</label><select id="s-m"><option value="claude-sonnet-5-5">Sonnet 5.5 — balanced (recommended)</option><option value="claude-opus-5-5">Opus 5.5 — best quality, costs more</option><option value="claude-haiku-5-5">Haiku 5.5 — cheapest, simpler sheets</option></select></div>')+
     gateHTML()+'<div class="field"><label>Meridian folder name</label><input id="s-n" value="'+esc(S.set.news)+'" autocapitalize="off"></div><button class="btn primary" id="s-s">Save</button><button class="btn" id="s-t">Test the key</button><div class="sub" id="s-r" style="margin-top:8px">Used so far: '+S.usage.n+' requests · '+S.usage.i.toLocaleString('en-GB')+' tokens in · '+S.usage.o.toLocaleString('en-GB')+' out</div><div class="sec2"><div class="lbl" style="margin:0">Calendar feed (iPhone)</div></div><div class="sub">Your colles and DS are already in Aether\'s calendar. To also get alerts from the iPhone Calendar app: Settings → Calendar → Accounts → Add Account → Other → Add Subscribed Calendar, then paste:</div><input id="s-u" readonly value="'+esc(icsUrl())+'" style="margin-top:8px"><button class="btn" id="s-c">Copy the link</button><button class="btn" id="s-re">Restore deleted</button>'+(has?'<button class="btn danger" id="s-d">Remove my API key</button>':''));
@@ -26113,6 +26144,27 @@ document.addEventListener('click',e=>{
   else if(a==='tk'){const t=tasks.find(x=>x.id===b.dataset.id);if(t){try{completeTask(t.id,b)}catch(x){}setTimeout(hwRefresh,400)}}
 });
 document.addEventListener('change',e=>{const i=e.target;if(i.dataset&&i.dataset.hw==='intin'){const d=jl('p_hwi',{}),k=iso();d[k]=Object.assign({t:'',x:0},d[k]);d[k].t=i.value.trim();js('p_hwi',d)}});
+/* v459: the Studio rooms as Home blocks. Energy Log is filled in right on Home */
+Object.assign(HW,{
+  energy:{n:'Energy Log',ic:'◐',d:'Your sleep and energy each morning, and what kind of day it makes.',opts:[],r(it,sz){const o=jl('p_energy',{}),t=o[iso()],EN=['Drained','Low','Okay','Good','Sharp'],EC=['#ff453a','#ff9f0a','#ffd60a','#9be15d','#30d158'];
+    if(!t){const sl=+(jl('p_hwen',{})[iso()]||0);return '<div class="hws-t">Sleep last night</div><div class="hws-ch">'+[6,7,7.5,8,9].map(h=>'<button data-hws="esl" data-v="'+h+'" class="'+(sl===h?'on':'')+'">'+h+' h</button>').join('')+'</div><div class="hws-t">Energy right now</div><div class="hws-ch hws-en">'+EN.map((n,i)=>'<button data-hws="een" data-v="'+(i+1)+'" style="--ec:'+EC[i]+'"><b>'+(i+1)+'</b><small>'+n+'</small></button>').join('')+'</div>'}
+    return '<div class="hws-now" style="--ec:'+EC[t.e-1]+'"><b>'+EN[t.e-1]+'</b><span>'+String(t.s).replace('.0','')+' h of sleep · '+(t.e<=2?'a light day: short, easy sessions':t.e>=4?'a good day for the hard stuff':'a normal day')+'</span></div><button class="hws-op" data-hws="open" data-v="energy">Open Energy Log</button>'}},
+  dproblem:{n:'Daily Problem',ic:'△',d:'Today\'s concours-style problem and your streak.',opts:[],r(it,sz){let o={};try{o=JSON.parse(localStorage.getItem('p_dprob')||'{}')}catch(e){}const c=o.cur&&o.cur.day===iso()?o.cur:null;let st='';try{st=STU.status('daily')}catch(e){}
+    return (c?'<div class="hws-pb"><b>'+esc(c.title)+'</b><span>'+esc(st)+'</span></div>':'<div class="hws-pb"><b>Today\'s problem</b><span>'+esc(st||'A new problem today')+'</span></div>')+'<button class="hws-op" data-hws="open" data-v="daily">'+(c&&c.state!=='open'?'See the solution':'Open the problem')+'</button>'}},
+  atlas:{n:'Atlas',ic:'∿',d:'Ask for any situation; it is built, explained and animated.',opts:[],r(it,sz){let L=[];try{L=JSON.parse(localStorage.getItem('p_atl')||'[]')}catch(e){}
+    return '<div class="hws-ask"><input data-hwsin="1" placeholder="What do you want to understand?" enterkeyhint="go"><button data-hws="atl" aria-label="Build">↑</button></div>'+(L.length?'<div class="hws-ls">'+L.slice(0,sz==='l'?4:2).map(x=>'<button data-hws="atlo" data-v="'+esc(x.id)+'">'+esc(x.title||'Scene')+'</button>').join('')+'</div>':'<button class="hws-op" data-hws="open" data-v="atlas">See the ready-made scenes</button>')}},
+  oralroom:{n:'Oral Room',ic:'◎',d:'A whole colle, out loud.',opts:[],r(it,sz){let st='';try{st=STU.status('oral')}catch(e){}return '<div class="hws-pb"><b>Oral Room</b><span>'+esc(st)+'</span></div><button class="hws-op" data-hws="open" data-v="oral">Start a colle</button>'}},
+  teachleo:{n:'Clueless Student',ic:'?',d:'Explain a statement until Léo gets it.',opts:[],r(it,sz){let st='';try{st=STU.status('teach')}catch(e){}return '<div class="hws-pb"><b>Clueless Student</b><span>'+esc(st)+'</span></div><button class="hws-op" data-hws="open" data-v="teach">Explain something</button>'}},
+  tpnb:{n:'TP Notebook',ic:'⚗',d:'Your practicals, the toolkit and NumWorks notes.',opts:[],r(it,sz){let st='';try{st=STU.status('tp')}catch(e){}return '<div class="hws-pb"><b>TP Notebook</b><span>'+esc(st)+'</span></div><button class="hws-op" data-hws="open" data-v="tp">Open</button>'}}});
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-hws]');if(!b)return;e.preventDefault();e.stopPropagation();const a=b.dataset.hws,v=b.dataset.v;
+  if(a==='esl'){const d=jl('p_hwen',{});d[iso()]=+v;js('p_hwen',d);hwMount();try{vib(6)}catch(_){}}
+  else if(a==='een'){const o=jl('p_energy',{}),sl=+(jl('p_hwen',{})[iso()]||7.5);o[iso()]={s:sl,e:+v,t:Date.now()};js('p_energy',o);hwMount();try{vib(10)}catch(_){}try{toast(+v<=2?'Logged · take it easy today':'Logged')}catch(_){}}
+  else if(a==='open'){try{STU.open(v)}catch(_){}}
+  else if(a==='atl'){const i=b.parentNode.querySelector('input'),q=(i&&i.value||'').trim();try{STU.open('atlas',q?{q}:undefined)}catch(_){}}
+  else if(a==='atlo'){try{STU.open('atlas');STU.ATLAS.openSaved(v)}catch(_){}}},true);
+document.addEventListener('keydown',e=>{const i=e.target;if(i&&i.dataset&&i.dataset.hwsin&&e.key==='Enter'){e.preventDefault();const q=i.value.trim();if(q)try{STU.open('atlas',{q})}catch(_){}}});
+/* first time: Energy Log and Daily Problem go on Home, at the top */
+setTimeout(()=>{try{if(localStorage.getItem('p_hwst'))return;localStorage.setItem('p_hwst','1');const o=hwLoad(),add=[];['dproblem','energy'].forEach(t=>{if(!o.items.some(i=>i.type===t)){const it={id:hwId(),type:t,s:'m',acc:'',t:'',o:{}};o.items.push(it);add.push(it.id)}});hwSave(o);hwMount();add.forEach(id=>{try{hMove('w:'+id,'top')}catch(_){}})}catch(e){}},1500);
 window.PHW={mount:hwMount,lib:hwLib,edit:hwEdit,types:HW};
 setTimeout(()=>{try{hwMount()}catch(e){}},350);
 
@@ -30136,7 +30188,7 @@ document.addEventListener('input',e=>{if(e.target.matches&&e.target.matches('.vr
 let tm;try{new MutationObserver(()=>{clearTimeout(tm);tm=setTimeout(all,30)}).observe(document.body,{childList:true,subtree:true})}catch(e){}
 window.addEventListener('resize',all);})();
 </script>
-<script>window.AETHER_BUILD='aether-v459';(function(){
+<script>window.AETHER_BUILD='aether-v460';(function(){
 async function chk(){try{if(!navigator.serviceWorker||location.protocol==='file:')return;const t=await (await fetch('sw.js?'+Date.now(),{cache:'no-store'})).text(),m=/CACHE\s*=\s*'([^']+)'/.exec(t);if(!m||m[1]===window.AETHER_BUILD)return;
  let g='';try{g=sessionStorage.getItem('aeth_upd')||''}catch(e){}if(g===m[1])return;try{sessionStorage.setItem('aeth_upd',m[1])}catch(e){}
  /* v373: install the new version in the background (only changed files download) instead of wiping everything; hard reset only if that stalls */
@@ -32450,11 +32502,11 @@ window.EVT=(function(){
   function html(key,root){const L=(ld()[key]||{}).m||[],b=busy[key];
     const tc=teachOn(),lk=link[key];
     return '<div class="qa-h">'+IC+'<span>Ask a question</span>'+(L.length?'<em data-qax="'+E(key)+'">New</em>':'')+'</div>'+
-      (L.length||b?'<div class="qa-th">'+L.map(m=>m.r==='u'?(m.x?'<div class="qa-lq"><svg viewBox="0 0 24 24"><path d="M4 8V5.5A1.5 1.5 0 0 1 5.5 4H8M16 4h2.5A1.5 1.5 0 0 1 20 5.5V8M20 16v2.5a1.5 1.5 0 0 1-1.5 1.5H16M8 20H5.5A1.5 1.5 0 0 1 4 18.5V16"/></svg><span>'+E(m.x.slice(0,160))+'</span></div>':'')+'<div class="qa-u">'+(m.tc?'<em class="qa-tt">Atlas</em>':'')+E(m.t)+'</div>':'<div class="qa-a"><div class="qa-av"><i>'+IC+'</i><b>Aether</b></div><div class="doc">'+amd(m.t)+'</div></div>').join('')+(b?'<div class="qa-a" data-qalive="1"><div class="qa-av"><i>'+IC+'</i><b>Aether</b></div><div class="qa-dots"><i></i><i></i><i></i></div></div>':'')+'</div>':'<div class="qa-sug">'+(lk?['Explain this passage','Why is it true?','Give me an example']:tc?['Build this situation','Show me what happens over time','What if a value changes?']:sugg(root)).map(s=>'<span data-qas="'+E(s)+'">'+E(s)+'</span>').join('')+'</div>')+
+      (L.length||b?'<div class="qa-th">'+L.map(m=>m.r==='u'?(m.x?'<div class="qa-lq"><svg viewBox="0 0 24 24"><path d="M4 8V5.5A1.5 1.5 0 0 1 5.5 4H8M16 4h2.5A1.5 1.5 0 0 1 20 5.5V8M20 16v2.5a1.5 1.5 0 0 1-1.5 1.5H16M8 20H5.5A1.5 1.5 0 0 1 4 18.5V16"/></svg><span>'+E(lkCut(m.x,180))+'</span></div>':'')+'<div class="qa-u">'+(m.tc?'<em class="qa-tt">Atlas</em>':'')+E(m.t)+'</div>':'<div class="qa-a"><div class="qa-av"><i>'+IC+'</i><b>Aether</b></div><div class="doc">'+amd(m.t)+'</div></div>').join('')+(b?'<div class="qa-a" data-qalive="1"><div class="qa-av"><i>'+IC+'</i><b>Aether</b></div><div class="qa-dots"><i></i><i></i><i></i></div></div>':'')+'</div>':'<div class="qa-sug">'+(lk?['Explain this passage','Why is it true?','Give me an example']:tc?['Build this situation','Show me what happens over time','What if a value changes?']:sugg(root)).map(s=>'<span data-qas="'+E(s)+'">'+E(s)+'</span>').join('')+'</div>')+
       (lk?'<div class="qa-lk"><svg viewBox="0 0 24 24"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/></svg><div><small>Linked passage</small><span class="qa-lkt">'+E(lkCut(lk.q))+'</span></div><b data-qlx="1" role="button" aria-label="Unlink">✕</b></div>':'')+
       '<form class="qa-f" data-qaf="1"><textarea rows="1" placeholder="'+(lk?'Ask about the boxed passage…':tc?'Ask, Aether builds the situation…':'Ask about this…')+'" enterkeyhint="send">'+E(draft[key]||'')+'</textarea><button type="submit" aria-label="Send"'+(b?' disabled':'')+'>↑</button></form>'}
   /* the linked passage keeps whole formulas: never cut inside $...$ */
-  function lkCut(q){q=String(q||'');if(q.length<=260)return q;let t=q.slice(0,260);const n=(t.match(/(?<!\\)\$/g)||[]).length;if(n%2){t=t.slice(0,t.lastIndexOf('$'))}return t.replace(/\s+\S*$/,'')+' …'}
+  function lkCut(q,lim){lim=lim||260;q=String(q||'');if(q.length<=lim)return q;let t=q.slice(0,lim);const n=(t.match(/(?<!\\)\$/g)||[]).length;if(n%2){t=t.slice(0,t.lastIndexOf('$'))}return t.replace(/\s+\S*$/,'')+' …'}
   function paint(bar){const root=bar._root||bar.parentNode;bar.innerHTML=html(bar.dataset.qk,root);try{texAll(bar)}catch(e){}try{axMount(bar)}catch(e){}if(!window.katex)try{PC.loadKatex().then(()=>{if(bar.isConnected)texAll(bar)}).catch(()=>{})}catch(e){}}
   async function send(bar,q){q=String(q||'').trim();const key=bar.dataset.qk;if(!q||busy[key])return;
     if(!(window.PC&&PC.hasKey&&PC.hasKey())){try{toast('Add your AI key in Settings to ask questions')}catch(e){}return}
@@ -33873,6 +33925,9 @@ html:not(#_) #stu .atl-ex{display:grid;grid-template-columns:1fr 1fr;gap:9px}
 html:not(#_) #stu .atl-ex button{display:flex;flex-direction:column;align-items:flex-start;gap:3px;min-height:78px;padding:13px;border:1px solid color-mix(in srgb,var(--lc) 25%,var(--line,#ffffff14));border-radius:17px;background:linear-gradient(160deg,color-mix(in srgb,var(--lc) 13%,var(--surf,#16171f)),var(--surf,#16171f));color:var(--text);font:inherit;text-align:left;cursor:pointer}
 html:not(#_) #stu .atl-ex b{font-size:15px}html:not(#_) #stu .atl-ex small{font-size:12.5px;color:var(--muted);line-height:1.3}
 html:not(#_) #stu #atl-pl{padding-top:2px}
+html:not(#_) #stu .atl-sub{margin-left:18px;width:calc(100% - 18px)}
+html:not(#_) .und-atl{display:flex;flex-direction:column;align-items:flex-start;gap:2px;width:100%;margin:0 0 12px;padding:14px 15px;border:1px solid color-mix(in srgb,#64d2ff 35%,transparent);border-radius:18px;background:linear-gradient(160deg,color-mix(in srgb,#64d2ff 14%,var(--surf,#15151a)),var(--surf,#15151a));color:var(--text);font:inherit;text-align:left;cursor:pointer}
+html:not(#_) .und-atl b{font-size:16px;color:#64d2ff}html:not(#_) .und-atl span{font-size:13px;color:var(--muted)}
 @media (prefers-reduced-motion:reduce){#stu.stu,#stu .stu-m,#stu .stu-bd{transition:none;animation:none}}
 </style>
 
@@ -34221,13 +34276,27 @@ return{prep,mount,comp,SPEC,Model}})();
     const s=get();if(s&&!s.ok&&Date.now()-s.ts<15*6e4)return['bad','AI unavailable',s.msg];return['ok','AI ready',s&&s.ok?'Last answer '+Math.max(1,Math.round((Date.now()-s.ts)/6e4))+' min ago.':'Your key is set.']}
   function paint(){const st=state();document.querySelectorAll('.qap-ai').forEach(e=>{e.className='qap-ai '+st[0];e.textContent=st[1];e.title=st[2];e.onclick=ev=>{ev.stopPropagation();try{toast(st[2])}catch(_){}}})}
   addEventListener('online',paint);addEventListener('offline',paint);setInterval(paint,30000);new MutationObserver(()=>{const e=document.querySelector('.qap-ai:empty');if(e)paint()}).observe(document.body,{childList:true});
+  {const sb=document.getElementById('sbody');if(sb)new MutationObserver(()=>{if(sb.querySelector('.qap-ai:empty'))paint()}).observe(sb,{childList:true})}
   window.AIST={get,state,paint};
 })();
 </script>
 <style id="v458ai">
 .qap-ai{display:inline-flex;align-items:center;gap:5px;height:26px;padding:0 9px;border-radius:13px;font-size:11.5px;font-weight:700;white-space:nowrap;cursor:pointer;background:color-mix(in srgb,var(--text) 7%,transparent);color:var(--muted)}
 .qap-ai:before{content:"";width:7px;height:7px;border-radius:50%;background:currentColor}
+.ai-st{display:flex;align-items:center;gap:10px;margin:0 0 12px}.ai-st small{font-size:12.5px;color:var(--muted)}
 .qap-ai.ok{color:#30d158}.qap-ai.bad{color:#ff6961;background:color-mix(in srgb,#ff453a 13%,transparent)}.qap-ai.off{color:#ff9f0a}
+</style>
+<style id="v459hw">
+html:not(#_) #pbody .pbtv .pbt-s{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;margin-top:2px;font-size:11px;line-height:1.3;color:var(--muted);font-weight:500}
+.hw .hws-t{font-size:12px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--muted);margin:2px 0 6px}
+.hw .hws-ch{display:flex;gap:6px;margin-bottom:10px}.hw .hws-ch button{flex:1;padding:9px 0;border:1px solid var(--line2,#ffffff22);border-radius:12px;background:var(--surf2,#ffffff10);color:var(--text);font:600 13.5px inherit;font-family:inherit;cursor:pointer}
+.hw .hws-ch button.on{background:var(--text);color:var(--bg)}.hw .hws-en button{display:flex;flex-direction:column;align-items:center;gap:1px}.hw .hws-en b{font-size:16px;color:var(--ec)}.hw .hws-en small{font-size:9.5px;color:var(--muted)}
+.hw .hws-now{display:flex;flex-direction:column;gap:2px;padding:12px 14px;border-radius:14px;background:radial-gradient(120% 140% at 0% 0%,color-mix(in srgb,var(--ec) 24%,transparent),transparent 70%),var(--surf2,#ffffff0a)}.hw .hws-now b{font-size:22px;font-weight:800;color:var(--ec)}.hw .hws-now span{font-size:13px;color:var(--muted)}
+.hw .hws-op{display:block;width:100%;margin-top:10px;padding:10px 0;border:0;border-radius:12px;background:var(--surf2,#ffffff12);color:var(--text);font:600 14px inherit;font-family:inherit;cursor:pointer}
+.hw .hws-pb{display:flex;flex-direction:column;gap:2px}.hw .hws-pb b{font-size:16px}.hw .hws-pb span{font-size:13px;color:var(--muted)}
+.hw .hws-ask{display:flex;gap:8px;align-items:center;padding:5px 5px 5px 12px;border-radius:14px;background:var(--surf2,#ffffff10);border:1px solid color-mix(in srgb,#64d2ff 35%,transparent)}.hw .hws-ask input{flex:1;min-width:0;border:0!important;background:none!important;color:var(--text);font:15px inherit;font-family:inherit;outline:none;padding:6px 0!important;height:auto!important;margin:0!important;box-shadow:none!important}
+.hw .hws-ask button{flex:none;width:32px;height:32px;border:0;border-radius:50%;background:#64d2ff;color:#000;font:700 16px/1 inherit;cursor:pointer}
+.hw .hws-ls{display:flex;flex-direction:column;gap:6px;margin-top:8px}.hw .hws-ls button{padding:9px 11px;border:0;border-radius:11px;background:var(--surf2,#ffffff0d);color:var(--text);font:600 13.5px inherit;font-family:inherit;text-align:left;cursor:pointer}
 </style>
 </body>
 </html>
