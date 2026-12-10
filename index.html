@@ -16001,10 +16001,10 @@ const ATLAS={
   home(){this.kill();AT.v='home';const L=atlList();
     frame({t:'Atlas',s:'Build any situation and watch it move',body:
       '<div class="atl-ask"><textarea id="atl-q" rows="2" placeholder="What do you want to understand? e.g. a mass on a spring, a charging capacitor, the derivative as a slope"></textarea><button class="stu-send" data-s="aask" aria-label="Build">'+IC.up+'</button></div>'+
-      '<div class="atl-src"><button data-s="alsn">'+IC.book+'<span>From one of my lessons</span></button></div>'+
+      atlChList()+'<div class="atl-src"><button data-s="alsn">'+IC.book+'<span>Any part of a lesson</span></button></div>'+
       (L.length?'<div class="stu-lab">Yours</div><div class="stu-list">'+L.slice(0,12).map(x=>'<button class="stu-li" data-s="aopen" data-i="'+x.id+'"><i style="--lc:'+SC(x.subj||'phys')+'">'+IC.atlas+'</i><span><b>'+E(x.title||'Scene')+'</b><small>'+E(String(x.q||'').slice(0,60))+'</small></span>'+IC.chev+'</button>').join('')+'</div>':'')+
       (()=>{let U=[];try{U=UND.all()}catch(e){}if(!U.length)return '';const Dn=(()=>{try{return UND.done()}catch(e){return{}}})();return '<div class="stu-lab">Step by step, by hand</div><div class="stu-list">'+U.slice(0,8).map(u=>'<button class="stu-li" data-s="aund" data-i="'+E(u.id)+'"><i style="--lc:'+SC(u.subj||'maths')+'">'+(Dn[u.id]?IC.check:IC.spark)+'</i><span><b>'+E(u.title||'')+'</b><small>'+E(u.chap||SN(u.subj||''))+'</small></span>'+IC.chev+'</button>').join('')+'</div>'})()+
-      '<div class="stu-lab">Ready to play</div><div class="atl-ex">'+ATX_EX.map((x,i)=>'<button data-s="aex" data-i="'+i+'" style="--lc:'+SC(x.subj)+'"><b>'+E(x.title)+'</b><small>'+E(x.sub||'')+'</small></button>').join('')+'</div>'})},
+      '<div class="stu-lab">More situations</div><div class="atl-ex">'+ATX_EX.map((x,i)=>['x-shm','x-pend','x-rc'].includes(x.id)?'':'<button data-s="aex" data-i="'+i+'" style="--lc:'+SC(x.subj)+'"><b>'+E(x.title)+'</b><small>'+E(x.sub||'')+'</small></button>').join('')+'</div>'})},
   lessons(){const L=S.lessons.filter(l=>!l.note&&SUBJ[l.subj]&&!['ang','fr'].includes(l.subj)).sort((a,b)=>String(b.date||'').localeCompare(String(a.date||'')));
     frame({t:'From a lesson',back:'ahome',body:L.length?'<div class="stu-list">'+L.slice(0,30).map(l=>{let code='';try{code=pxLc(l)}catch(e){}return '<button class="stu-li" data-s="alsg" data-i="'+l.id+'"><i style="--lc:'+SC(l.subj)+'">'+IC.book+'</i><span><b>'+E(l.title||'')+'</b><small>'+E(code||SN(l.subj))+'</small></span>'+IC.chev+'</button>'}).join('')+'</div>':'<p class="stu-q">No lesson yet.</p>'})},
   /* a lesson: the whole chapter, or one of its parts */
@@ -16027,6 +16027,40 @@ const ATLAS={
 Object.assign(AC,{aask:()=>{const q=(document.getElementById('atl-q')||{}).value||'';ATLAS.ask(q)},aagain:()=>ATLAS.ask(AT.q),ahome:()=>ATLAS.home(),alsn:()=>ATLAS.lessons(),alsg:i=>ATLAS.parts(i),alsp:i=>ATLAS.fromLesson(i),aopen:i=>ATLAS.openSaved(i),aex:i=>ATLAS.show(ATX_EX[+i],null),aund:i=>{close();setTimeout(()=>{try{show('prepa');UND.reset();go('undu',i)}catch(e){}},280)},
   adel:async()=>{if(!AT.id)return;if(!await ask({title:'Delete this scene?',ok:'Delete',danger:1}))return;W(AK,atlList().filter(x=>x.id!==AT.id));try{C.setText('AT'+AT.id,'')}catch(e){}ATLAS.home()}});
 
+/* v462: chapters → sections, built from the library and from his own lessons */
+window.ATX_EXL=ATX_EX;
+const ATLS='p_atls';
+function atlChs(){const B=(window.ATLC&&ATLC.CH)||[];const out=B.map((c,ci)=>({ci,id:c.id,sj:c.sj,n:c.n,t:c.t,kw:c.kw,S:c.S,lid:null}));
+  let L=[];try{L=S.lessons.filter(l=>!l.note&&['maths','phys','chim'].includes(l.subj))}catch(e){}
+  L.slice().sort((a,b)=>String(b.date||'').localeCompare(String(a.date||''))).forEach(l=>{let best=null,bs=0;out.forEach(c=>{if(c.ci==null||c.sj!==l.subj)return;const s=ATLC.score(l.title,c.kw);if(s>bs){bs=s;best=c}});
+    if(best){if(!best.lid)best.lid=l.id}else out.push({ci:null,id:'L'+l.id,sj:l.subj,n:'',t:l.title||'Lesson',S:[],lid:l.id,auto:1})});
+  return out}
+function atlChList(){const C=atlChs();AT.chs=C;const G=[['maths','Maths'],['phys','Physique'],['chim','Chimie']];
+  return '<div class="stu-lab">Chapters</div>'+G.map(([k,n])=>{const L=C.map((c,i)=>[c,i]).filter(x=>x[0].sj===k);if(!L.length)return '';
+    return '<div class="atl-gh" style="--lc:'+SC(k)+'">'+n+'</div><div class="stu-list">'+L.map(([c,i])=>'<button class="stu-li atl-chr" data-s="achp" data-i="'+i+'"><i class="atl-nb" style="--lc:'+SC(c.sj)+'">'+E(c.n||'·')+'</i><span><b>'+E(c.t)+'</b><small>'+(c.auto?'From your lesson':c.S.length+' situations'+(c.lid?' · with your lesson':''))+'</small></span>'+IC.chev+'</button>').join('')+'</div>'}).join('')}
+const atlH=s=>{let h=0;s=String(s);for(let i=0;i<s.length;i++)h=(h*31+s.charCodeAt(i))|0;return (h>>>0).toString(36)};
+Object.assign(ATLAS,{
+  async chap(i){this.kill();const c=(AT.chs||atlChs())[+i];if(!c)return;AT.ci=+i;AT.ch=c;AT.v='chap';
+    const base=c.S.map((x,k)=>({t:x.t,f:x.f,k,kw:x.kw}));AT.cs=base;
+    const draw=()=>frame({t:c.t,back:'ahome',c:SC(c.sj),s:E((c.n?c.n+' · ':'')+SN(c.sj)),body:AT.cs.length?'<div class="atl-secs">'+AT.cs.map((x,k)=>'<button class="atl-sec'+(x.ai?' ai':'')+'" data-s="asec" data-i="'+k+'" style="--lc:'+SC(c.sj)+'"><span class="atl-tag">'+(x.ai?'From your lesson':String(k+1).padStart(2,'0')+' / '+String(AT.cs.length).padStart(2,'0'))+(x.mine?' · in your lesson':'')+'</span><b>'+E(x.t)+'</b>'+(x.f?MD('$'+x.f+'$','atl-sf'):'<small>Built the first time you open it</small>')+'</button>').join('')+'</div>':busy('Reading your lesson…')});
+    draw();
+    if(c.lid){let tx='';try{tx=await lessonText(c.lid)}catch(e){}if(AT.v!=='chap'||AT.ch!==c)return;const lines=String(tx||'').split('\n'),H=[];
+      lines.forEach((ln,j)=>{const m=ln.match(/^(#{2,3})\s+(.+)/);if(m)H.push({i:j,t:m[2].replace(/[*_`#$]/g,'').trim(),d:m[1].length})});
+      const extra=[];H.forEach((h,j)=>{if(h.t.length<3)return;let hit=-1,bs=0;base.forEach((x,k)=>{const s=ATLC.score(h.t,x.kw);if(s>bs){bs=s;hit=k}});
+        if(hit>=0){base[hit].mine=1;return}if(h.d>2&&!c.auto)return;const nx=H.slice(j+1).find(x=>x.d<=h.d);extra.push({t:h.t,ai:1,part:lines.slice(h.i,nx?nx.i:lines.length).join('\n').slice(0,3500)})});
+      AT.cs=base.concat(extra.slice(0,c.auto?24:8));AT.lt=tx;draw()}},
+  async sec(k){this.kill();const c=AT.ch,x=AT.cs&&AT.cs[+k];if(!c||!x)return;AT.si=+k;AT.v='sec';
+    const nav='<div class="atl-nav">'+(k>0?'<button class="stu-btn soft" data-s="asec" data-i="'+(+k-1)+'">'+IC.back+'<span>Previous</span></button>':'<span></span>')+(+k<AT.cs.length-1?'<button class="stu-btn" data-s="asec" data-i="'+(+k+1)+'"><span>Next</span>'+IC.chev+'</button>':'')+'</div>';
+    const head=f=>'<div class="atl-hd" style="--lc:'+SC(c.sj)+'"><span class="atl-tag">'+(x.ai?'From your lesson':String(+k+1).padStart(2,'0')+' / '+String(AT.cs.length).padStart(2,'0'))+' · '+E(c.t)+'</span><h3>'+E(x.t)+'</h3>'+(f?MD('$$'+f+'$$','atl-fx'):'')+'</div>';
+    const put=(j,f)=>{frame({t:c.t,back:'achb',c:SC(c.sj),body:head(f)+'<div id="atl-pl"></div>'+nav});const el=document.getElementById('atl-pl');if(el)AT.pl=ATX.mount(el,j,{noTitle:1})};
+    if(!x.ai){const j=ATLC.scene(c.ci,x.k);if(!j){frame({t:c.t,back:'achb',body:fail('This situation could not be built.')});return}put(j,x.f);return}
+    const key='ATS'+atlH(c.lid+'|'+x.t);let j=null;try{j=JSON.parse(String(await C.getText(key)||'null'))}catch(e){}
+    if(j){put(j,(j.s||[]).map(q=>q.f).find(Boolean)||'');return}
+    if(!hasKey()){try{needKey()}catch(e){}return}
+    frame({t:c.t,back:'achb',c:SC(c.sj),body:head('')+busy('Building this situation from your lesson…')});
+    try{j=await atlBuild('La partie « '+x.t+' » du chapitre « '+c.t+' » : construis la situation qui la fait comprendre.',x.part||'',c.sj);if(AT.v!=='sec'||AT.si!==+k)return;j.subj=c.sj;try{await C.setText(key,JSON.stringify(j))}catch(e){}put(j,(j.s||[]).map(q=>q.f).find(Boolean)||'')}
+    catch(e){if(AT.v==='sec')frame({t:c.t,back:'achb',body:head('')+fail(e.message||'The situation could not be built.','asre')})}}});
+Object.assign(AC,{achp:i=>ATLAS.chap(i),asec:i=>ATLAS.sec(i),achb:()=>ATLAS.chap(AT.ci),asre:()=>ATLAS.sec(AT.si)});
 /* ================= 4. TP NOTEBOOK ================= */
 const PK='p_tp',PNK='p_tpn';
 const num=x=>{if(x==null)return NaN;const s=String(x).trim().replace(/\s/g,'').replace(',','.');if(!s||!/^[-+]?(\d+\.?\d*|\.\d+)(e[-+]?\d+)?$/i.test(s))return NaN;return +s};
@@ -30197,7 +30231,7 @@ document.addEventListener('input',e=>{if(e.target.matches&&e.target.matches('.vr
 let tm;try{new MutationObserver(()=>{clearTimeout(tm);tm=setTimeout(all,30)}).observe(document.body,{childList:true,subtree:true})}catch(e){}
 window.addEventListener('resize',all);})();
 </script>
-<script>window.AETHER_BUILD='aether-v461';(function(){
+<script>window.AETHER_BUILD='aether-v462';(function(){
 async function chk(){try{if(!navigator.serviceWorker||location.protocol==='file:')return;const t=await (await fetch('sw.js?'+Date.now(),{cache:'no-store'})).text(),m=/CACHE\s*=\s*'([^']+)'/.exec(t);if(!m||m[1]===window.AETHER_BUILD)return;
  let g='';try{g=sessionStorage.getItem('aeth_upd')||''}catch(e){}if(g===m[1])return;try{sessionStorage.setItem('aeth_upd',m[1])}catch(e){}
  /* v373: install the new version in the background (only changed files download) instead of wiping everything; hard reset only if that stalls */
@@ -34075,7 +34109,7 @@ const col=c=>typeof c==='string'&&/^#[0-9a-f]{3,8}$/i.test(c)?c:COL[Math.abs(+c|
 const FN={sin:Math.sin,cos:Math.cos,tan:Math.tan,asin:Math.asin,acos:Math.acos,atan:Math.atan,atan2:Math.atan2,exp:Math.exp,ln:Math.log,log:Math.log,log10:Math.log10,sqrt:Math.sqrt,abs:Math.abs,min:Math.min,max:Math.max,floor:Math.floor,ceil:Math.ceil,round:Math.round,sign:Math.sign,pow:Math.pow,sinh:Math.sinh,cosh:Math.cosh,tanh:Math.tanh,
   pi:Math.PI,e:Math.E,H:x=>x>=0?1:0,clamp:(x,a,b)=>Math.max(a,Math.min(b,x)),mod:(a,b)=>((a%b)+b)%b,sq:x=>x*x};
 /* expressions: numbers, the scene's names, + - * / ^ ( ) , comparisons and ? : ; nothing else can run */
-function comp(ex,names){if(typeof ex==='number')return()=>ex;if(ex==null||ex==='')return()=>NaN;let s=String(ex).trim().replace(/π/g,'pi').replace(/[·×]/g,'*').replace(/−/g,'-').replace(/\^/g,'**');
+function comp(ex,names){if(typeof ex==='number')return()=>ex;if(ex==null||ex==='')return()=>NaN;let s=String(ex).trim().replace(/π/g,'pi').replace(/[·×]/g,'*').replace(/−/g,'-').replace(/\^/g,'**').replace(/(^|[(,?:*/+\-<>=])(\s*)-\s*(?=[\w.]+(\([^()]*\))?\*\*)/g,'$1$2(-1)*');
   if(!/^[\w\s.+\-*/(),<>=!?:&|%]*$/.test(s)||/=>|[^<>=!]=[^=]/.test(s))return()=>NaN;let bad=false;
   s=s.replace(/(?<![\w.])[A-Za-z_]\w*/g,id=>{if(names.has(id))return 'V.'+id;if(FN[id]!=null)return 'F.'+id;bad=true;return id});if(bad)return()=>NaN;
   try{const f=new Function('F','V','"use strict";return ('+s+')');return V=>{try{const r=f(FN,V);return typeof r==='boolean'?+r:+r}catch(e){return NaN}}}catch(e){return()=>NaN}}
@@ -34170,7 +34204,7 @@ function draw(sc,M,t,vw,hi){const V=M.at(t),{X,Y,k}=vw,L=[];let s='';
     if(o.l&&lp&&o.k!=='text')L.push({k:i+'l',t:o.l,x:lp[0],y:lp[1],c:o.c,dim})}
   return{svg:s,L,V}}
 /* {expr} inside a label shows its live value */
-function live(t,V,sc){return String(t).replace(/\{([^{}]+)\}/g,(m,x)=>{const f=sc.C(x);return fmt(f(V))})}
+function live(t,V,sc){return String(t).replace(/\{([^{}]+)\}/g,(m,x)=>{if(!(x.match(/[A-Za-z_]\w*/g)||[]).some(id=>sc.names.has(id)))return m;const f=sc.C(x);return fmt(f(V))})}
 
 /* ---------- the player ---------- */
 function mount(el,S,opt){opt=opt||{};let sc;try{sc=prep(S)}catch(e){el.innerHTML='<div class="ax-err">This scene could not be built.</div>';return null}
@@ -34322,5 +34356,487 @@ html:not(#_) #pbody .pbtv .pbt-s{display:-webkit-box;-webkit-line-clamp:2;-webki
 .hw .hws-ask button{flex:none;width:32px;height:32px;border:0;border-radius:50%;background:#64d2ff;color:#000;font:700 16px/1 inherit;cursor:pointer}
 .hw .hws-ls{display:flex;flex-direction:column;gap:6px;margin-top:8px}.hw .hws-ls button{padding:9px 11px;border:0;border-radius:11px;background:var(--surf2,#ffffff0d);color:var(--text);font:600 13.5px inherit;font-family:inherit;text-align:left;cursor:pointer}
 </style>
+<style>
+html:not(#_) .atl-gh{font:700 12px/1 inherit;letter-spacing:.06em;text-transform:uppercase;color:var(--lc);margin:14px 4px 7px}
+html:not(#_) .atl-nb{font-style:normal;font:800 12.5px/1 inherit!important;color:var(--lc)}
+html:not(#_) .atl-secs{display:flex;flex-direction:column;gap:10px}
+html:not(#_) .atl-sec{display:flex;flex-direction:column;align-items:flex-start;gap:6px;text-align:left;padding:14px 15px 12px;border:0;border-radius:18px;background:radial-gradient(120% 140% at 0 0,color-mix(in srgb,var(--lc) 16%,transparent),transparent 60%),color-mix(in srgb,var(--text,#fff) 6%,transparent);color:var(--text,#fff);font:inherit;cursor:pointer;overflow:hidden}
+html:not(#_) .atl-sec b{font-size:16px;font-weight:700;color:var(--lc);line-height:1.25}
+html:not(#_) .atl-sec small{font-size:12.5px;color:var(--muted,#999)}
+html:not(#_) .atl-sec.ai{background:color-mix(in srgb,var(--text,#fff) 5%,transparent);outline:1px dashed color-mix(in srgb,var(--lc) 40%,transparent)}
+html:not(#_) .atl-tag{display:inline-block;font:700 10.5px/1 inherit;letter-spacing:.07em;text-transform:uppercase;padding:5px 9px;border-radius:99px;background:color-mix(in srgb,var(--lc) 18%,transparent);color:color-mix(in srgb,var(--lc) 70%,#fff)}
+html:not(#_) .atl-sf{max-width:100%;overflow-x:auto;font-size:14px;opacity:.92}
+html:not(#_) .atl-sf p{margin:0}
+html:not(#_) .atl-hd{text-align:center;padding:16px 12px 8px;margin:-4px -4px 8px;border-radius:20px;background:radial-gradient(90% 120% at 50% 0,color-mix(in srgb,var(--lc) 18%,transparent),transparent 70%)}
+html:not(#_) .atl-hd h3{margin:10px 0 2px;font-size:20px;font-weight:750;color:var(--lc);line-height:1.2}
+html:not(#_) .atl-fx{font-size:17px;overflow-x:auto;overflow-y:hidden}
+html:not(#_) .atl-fx .katex-display{margin:.5em 0}
+html:not(#_) .atl-nav{display:flex;justify-content:space-between;gap:10px;margin:14px 0 6px}
+html:not(#_) .atl-nav .stu-btn{display:inline-flex;align-items:center;gap:6px}
+html:not(#_) .atl-nav svg{width:16px;height:16px}
+</style>
+<script>
+/* v462 Atlas library: every chapter of the MPSI year, each section with its own live situation */
+window.ATLC=(function(){
+const A=(xl,yl,o)=>Object.assign({k:'axes',x:0,y:0,xl,yl},o||{}),
+F=(e,u,c,l,o)=>Object.assign({k:'fn',e,u,c},l?{l}:{},o||{}),
+D=(x,y,c,l,o)=>Object.assign({k:'dot',x,y,c},l?{l}:{},o||{}),
+Ln=(x1,y1,x2,y2,c,o)=>Object.assign({k:'line',x1,y1,x2,y2,c},o||{}),
+Ar=(x,y,dx,dy,c,l,o)=>Object.assign({k:'arrow',x,y,dx,dy,c},l?{l}:{},o||{}),
+T=(x,y,t,c)=>({k:'text',x,y,t,c:c==null?6:c}),
+P=(pts,c,o)=>Object.assign({k:'poly',pts,c},o||{}),
+R=(n,f)=>{const o=[];for(let i=0;i<n;i++){const r=f(i);if(Array.isArray(r))o.push(...r);else if(r)o.push(r)}return o},
+s=(say,f,o)=>Object.assign({say},f?{f}:{},o||{}),
+Z=(title,o)=>Object.assign({title},o);
+const CIRC={k:'pc',x:'cos(u)',y:'sin(u)',u:[0,6.2832],c:6,op:.35,dash:1};
+
+/* ---------- maths ---------- */
+const M01=[
+['Formes d\'un nombre complexe','z=a+ib=\\rho\\,e^{i\\theta}',['forme','algebrique','trigonometrique','exponentielle','module','argument','differentes formes'],()=>Z('Forme algébrique et exponentielle',{v:[-2.4,2.4,-2,2],p:[['a','a',1.2,-2,2],['b','b',0.9,-1.8,1.8]],t:[0,1],dur:4,
+ def:[['r','sqrt(a^2+b^2)'],['th','atan2(b,a)']],
+ o:[A('\\mathrm{Re}','\\mathrm{Im}'),{k:'pc',x:'r*cos(u)',y:'r*sin(u)',u:[0,6.2832],c:6,op:.3,dash:1},Ln(0,0,'a','b',0,{w:2.5,l:'|z|={r}'}),Ln('a','b','a',0,6,{dash:1,op:.6}),Ln('a','b',0,'b',6,{dash:1,op:.6}),
+  {k:'angle',x:0,y:0,a1:0,a2:'th*t',r:.45,c:3,l:'\\theta'},D('a','b',0,'z',{drag:['a','b']}),T('a',-.22,'a={a}',6),T(-.42,'b','b={b}',6),T(-1.4,1.75,'\\theta={th*180/pi}°',3)],
+ s:[s('Un complexe est un point du plan : sa partie réelle $a$ en abscisse, sa partie imaginaire $b$ en ordonnée. Fais glisser $z$.','z=a+ib'),
+  s('Sa distance à l\'origine est le module, l\'angle avec l\'axe réel est un argument (défini à $2\\pi$ près).','\\rho=|z|=\\sqrt{a^2+b^2},\\qquad \\cos\\theta=\\frac a\\rho,\\ \\sin\\theta=\\frac b\\rho',{play:[0,1]}),
+  s('Les deux écritures décrivent le même point : la forme exponentielle sert pour les produits et les puissances.','z=\\rho(\\cos\\theta+i\\sin\\theta)=\\rho\\,e^{i\\theta}',{set:{a:-1,b:1.2}})]})],
+['Conjugaison et module','|z|^2=z\\bar z',['conjug','module'],()=>Z('Conjugué',{v:[-2.4,2.4,-2,2],p:[['a','a',1.1,-1.1,1.1],['b','b',1,-1.8,1.8]],t:[0,1],dur:4,def:[['m2','a^2+b^2']],
+ o:[A('\\mathrm{Re}','\\mathrm{Im}'),Ln('a','b','a','-b',6,{dash:1,op:.5}),Ar(0,0,'2*a',0,2,'z+\\bar z'),Ar(0,0,0,'2*b*t',5,'z-\\bar z'),D('a','b',0,'z',{drag:['a','b']}),D('a','-b',1,'\\bar z'),T(-1.5,-1.7,'z\\bar z={m2}',3)],
+ s:[s('Le conjugué est le symétrique de $z$ par rapport à l\'axe réel.','\\bar z=a-ib'),
+  s('La somme est réelle, la différence imaginaire pure : on en tire parties réelle et imaginaire.','\\mathrm{Re}\\,z=\\frac{z+\\bar z}2,\\qquad \\mathrm{Im}\\,z=\\frac{z-\\bar z}{2i}',{play:[0,1]}),
+  s('Le produit $z\\bar z$ est le carré du module, réel positif. C\'est ce qu\'on utilise pour diviser : on multiplie par le conjugué.','\\frac1z=\\frac{\\bar z}{|z|^2}')]})],
+['Racines n-ièmes de l\'unité','\\omega_k=e^{2ik\\pi/n},\\qquad\\sum_{k=0}^{n-1}\\omega_k=0',['racine','unite','n-ieme'],()=>Z('Racines de l\'unité',{v:[-1.5,1.5,-1.5,1.5],p:[['n','n',5,2,12.9]],t:[0,1],dur:10,
+ def:[['N','floor(n)'],['a','2*pi*t']],
+ o:[A('',''),CIRC,...R(12,k=>Ln('cos(2*pi*'+k+'/N)','sin(2*pi*'+k+'/N)','cos(2*pi*'+(k+1)+'/N)','sin(2*pi*'+(k+1)+'/N)',0,{op:.55,if:'N-'+k+'-0.5'})),...R(12,k=>D('cos(2*pi*'+k+'/N)','sin(2*pi*'+k+'/N)',0,null,{if:'N-'+k+'-0.5'})),
+  Ln(0,0,'cos(a)','sin(a)',3,{op:.6}),D('cos(a)','sin(a)',3,'z'),D('cos(N*a)','sin(N*a)',1,'z^n')],
+ s:[s('Les $n$ racines de $z^n=1$ sont régulièrement espacées sur le cercle unité : elles forment un polygone régulier. Change $n$.','\\mathbb U_n=\\{e^{2ik\\pi/n},\\ 0\\le k\\le n-1\\}'),
+  s('Le point orange fait un tour ; son image $z^n$ tourne $n$ fois plus vite. Chaque fois que $z$ passe sur une racine, $z^n$ passe par $1$.','z=e^{i\\theta}\\Rightarrow z^n=e^{in\\theta}',{play:[0,1]}),
+  s('La somme des racines est nulle : c\'est une somme géométrique de raison $\\omega\\neq1$, et le polygone est centré en $0$.','\\sum_{k=0}^{n-1}\\omega^k=\\frac{1-\\omega^n}{1-\\omega}=0')]})],
+['Complexes et géométrie plane','z\\mapsto e^{i\\theta}z\\ \\text{(rotation)},\\quad z\\mapsto az+b',['geometrie','rotation','similitude','plane','equilateral'],()=>Z('Rotations et similitudes',{v:[-2.6,2.6,-2.2,2.2],p:[['th','\\theta',90,0,360,'°'],['k','|a|',1,.4,1.8]],t:[0,1],dur:5,
+ def:[['g','t*th*pi/180'],['s','1+(k-1)*t'],['c','s*cos(g)'],['d','s*sin(g)']],
+ o:[A('',''),P([[.4,.2],[1.6,.3],[.8,1.3]],6,{dash:1}),P([['c*.4-d*.2','d*.4+c*.2'],['c*1.6-d*.3','d*1.6+c*.3'],['c*.8-d*1.3','d*.8+c*1.3']],0),{k:'angle',x:0,y:0,a1:0,a2:'g',r:.35,c:3,l:'\\theta'},D(0,0,6,'O')],
+ s:[s('Multiplier par $e^{i\\theta}$ fait tourner chaque point d\'un angle $\\theta$ autour de $O$ : le triangle tourne sans se déformer.','z\'=e^{i\\theta}z',{play:[0,1]}),
+  s('Avec $a=k\\,e^{i\\theta}$, on tourne et on agrandit d\'un rapport $k$ : c\'est une similitude.','z\'=az,\\qquad a=k\\,e^{i\\theta}',{set:{k:1.6,th:60},play:[0,1]}),
+  s('Un triangle $ABC$ est équilatéral direct quand $C-A=e^{i\\pi/3}(B-A)$ : une rotation de $60°$ envoie un côté sur l\'autre.','c-a=e^{i\\pi/3}(b-a)',{set:{k:1,th:60}})]})]];
+
+const M02=[
+['Quantificateurs : une suite majorée','\\exists M\\in\\mathbb R,\\ \\forall n\\in\\mathbb N,\\ u_n\\le M',['logique','quantificateur','negation','element de logique','assertion'],()=>Z('Majorée, ou pas',{v:[-.4,7.6,-.6,3.2],p:[['M','M',2.4,.2,3]],t:[0,16],dur:8,
+ o:[A('n','u_n'),Ln(-.2,'M',7.5,'M',3,{w:2,l:'y=M'}),{k:'block',x:7.2,y:'M',w:.25,h:.25,c:3,drag:[null,'M'],fill:3},
+  ...R(16,n=>{const e='1.7+0.5*sin(1.3*'+n+')-1.2/('+n+'+1)';return[D(n*.45,e,2,null,{if:'min(t-'+n+',M-('+e+'))'}),D(n*.45,e,1,null,{if:'min(t-'+n+',('+e+')-M)'})]})],
+ s:[s('$u$ est majorée s\'il existe UN réel $M$ au-dessus de TOUS les termes. Fais glisser le carré orange : tant qu\'aucun point n\'est rouge, $M$ majore la suite.','\\exists M\\ \\forall n,\\ u_n\\le M',{play:[0,16]}),
+  s('La négation échange les quantificateurs et nie la fin : pour tout $M$, on trouve un terme au-dessus. Ici, descends $M$ : un point rouge apparaît toujours.','\\forall M\\ \\exists n,\\ u_n>M',{set:{M:1.4}}),
+  s('L\'ordre compte : « $\\forall n\\ \\exists M,\\ u_n\\le M$ » est toujours vrai (prendre $M=u_n$), alors que « $\\exists M\\ \\forall n$ » demande un même $M$ pour tous.')]})],
+['Ensembles : union, intersection, différence symétrique','A\\,\\Delta\\,B=(A\\cup B)\\setminus(A\\cap B)',['ensemble','union','intersection','difference','symetrique','parties'],()=>Z('Opérations sur les ensembles',{v:[-5,5,-3.2,3.6],p:[['a','A',-1,-3.5,3.5]],t:[0,6.2832],dur:10,
+ def:[['b','1.6*sin(t)+0.3'],['a1','a-1.2'],['a2','a+1.2'],['b1','b-1.6'],['b2','b+1.6'],['lo','max(a1,b1)'],['hi','min(a2,b2)'],['ov','hi-lo']],
+ o:[T(-4.6,3,'A',0),Ln('a1',3,'a2',3,0,{w:9}),{k:'block',x:'a',y:3,w:.3,h:.3,c:0,fill:0,drag:['a',null]},
+  T(-4.6,2,'B',2),Ln('b1',2,'b2',2,2,{w:9}),
+  T(-4.6,.8,'A\\cup B',3),Ln('min(a1,b1)',.8,'max(a2,b2)',.8,3,{w:9,if:'ov'}),Ln('a1',.8,'a2',.8,3,{w:9,if:'-ov'}),Ln('b1',.8,'b2',.8,3,{w:9,if:'-ov'}),
+  T(-4.6,-.4,'A\\cap B',5),Ln('lo',-.4,'hi',-.4,5,{w:9,if:'ov'}),T(3.6,-.4,'\\emptyset',5),
+  T(-4.6,-1.6,'A\\setminus B',1),Ln('a1',-1.6,'min(a2,b1)',-1.6,1,{w:9,if:'b1-a1'}),Ln('max(a1,b2)',-1.6,'a2',-1.6,1,{w:9,if:'a2-b2'}),
+  T(-4.6,-2.8,'A\\,\\Delta\\,B',6),Ln('min(a1,b1)',-2.8,'max(a1,b1)',-2.8,6,{w:9,if:'ov'}),Ln('min(a2,b2)',-2.8,'max(a2,b2)',-2.8,6,{w:9,if:'ov'}),Ln('a1',-2.8,'a2',-2.8,6,{w:9,if:'-ov'}),Ln('b1',-2.8,'b2',-2.8,6,{w:9,if:'-ov'})],
+ s:[s('Deux parties de $\\mathbb R$ (des intervalles). $B$ se déplace ; déplace $A$ avec le carré bleu. Chaque ligne montre une opération.','x\\in A\\cup B\\iff(x\\in A\\ \\text{ou}\\ x\\in B)',{play:[0,6.28]}),
+  s('Quand $A$ et $B$ ne se touchent plus, l\'intersection est vide et la réunion se coupe en deux morceaux.','A\\cap B=\\emptyset'),
+  s('La différence symétrique garde ce qui est dans exactement un des deux : c\'est un « ou exclusif ».','x\\in A\\Delta B\\iff(x\\in A)\\ \\text{xor}\\ (x\\in B)')]})],
+['Applications : injective, surjective','\\forall y\\in F,\\ \\exists!\\,x\\in E,\\ f(x)=y',['application','injecti','surjecti','bijecti','antecedent','image'],()=>Z('Combien d\'antécédents ?',{v:[-2.6,2.6,-1.4,4.6],p:[['Dm','\\text{restreindre à }\\mathbb R_+',0,0,1]],t:[0,1],dur:8,
+ def:[['y','5*t-1.2'],['q','sqrt(max(y,0))'],['nb','y>0?(Dm>0.5?1:2):(y<0?0:1)']],
+ o:[A('x','y'),F('Dm>0.5?(u<0?1/0:u^2):u^2',[-2.3,2.3],0,'f(x)=x^2'),Ln(-2.5,'y',2.5,'y',3,{dash:1}),D('q','y',2,null,{if:'y'}),D('-q','y',2,null,{if:'min(y,0.5-Dm)'}),
+  Ln('q','y','q',0,2,{dash:1,op:.5,if:'y'}),Ln('-q','y','-q',0,2,{dash:1,op:.5,if:'min(y,0.5-Dm)'}),T(1.6,-.9,'{nb}\\ \\text{antécédent(s)}',3)],
+ s:[s('On balaie toutes les valeurs $y$ et on compte leurs antécédents par $f:x\\mapsto x^2$ définie sur $\\mathbb R$.','',{play:[0,1]}),
+  s('Les $y<0$ n\'ont aucun antécédent : $f$ n\'est pas surjective sur $\\mathbb R$. Les $y>0$ en ont deux : $f$ n\'est pas injective.','f(-x)=f(x)'),
+  s('Restreinte à $\\mathbb R_+$ et vue vers $\\mathbb R_+$, chaque $y\\ge0$ a exactement un antécédent : c\'est une bijection, de réciproque $\\sqrt{\\ }$.','f:\\mathbb R_+\\to\\mathbb R_+\\ \\text{bijective}',{set:{Dm:1},play:[0,1]})]})]];
+
+const RIE='1+0.6*sin(1.4*u)+0.15*u';
+const M03=[
+['Partie entière','\\lfloor x\\rfloor\\le x<\\lfloor x\\rfloor+1',['partie entiere','ordonne','r ordonne','borne','valeur absolue','ensemble ordonne'],()=>Z('Partie entière',{v:[-3.3,4.3,-3.3,4.3],t:[-3,3.99],dur:12,def:[['E','floor(t)']],
+ o:[A('x','y'),F('u',[-3.3,4.3],6,'y=x',{dash:1,op:.4}),...R(7,i=>{const k=i-3;return[Ln(k,k,k+1,k,0,{w:3}),D(k,k,0)]}),Ln('t',0,'t','E',3,{dash:1,op:.5}),D('t','E',3,'\\lfloor x\\rfloor'),D('t',0,6,'x'),T(2.4,-2.6,'x={t}\\ \\Rightarrow\\ \\lfloor x\\rfloor={E}',3)],
+ s:[s('$\\lfloor x\\rfloor$ est le plus grand entier inférieur ou égal à $x$ : un escalier, fermé à gauche, ouvert à droite.','\\lfloor x\\rfloor=\\max\\{n\\in\\mathbb Z,\\ n\\le x\\}',{play:[-3,4]}),
+  s('Le graphe reste sous la droite $y=x$ et à moins de $1$ d\'elle : c\'est l\'encadrement à retenir.','x-1<\\lfloor x\\rfloor\\le x'),
+  s('Attention aux négatifs : $\\lfloor-0{,}5\\rfloor=-1$, pas $0$.','\\lfloor -x\\rfloor=-\\lfloor x\\rfloor-1\\ \\text{si}\\ x\\notin\\mathbb Z')]})],
+['Limite en un point : ε et δ','\\forall\\varepsilon>0,\\exists\\delta>0,\\ |x-a|<\\delta\\Rightarrow|f(x)-\\ell|<\\varepsilon',['limite','epsilon','fonction reelle'],()=>Z('Définition de la limite',{v:[-.3,4,-.3,3.6],p:[['ep','\\varepsilon',.6,.08,.9]],t:[0,12.57],dur:10,
+ def:[['de','2*sqrt(1+ep)-2'],['x','2+de*0.95*sin(t)'],['y','x^2/4+1']],
+ o:[A('x','y'),P([['2-de',-.3],['2+de',-.3],['2+de',3.6],['2-de',3.6]],0,{op:.5}),P([[-.3,'2-ep'],[4,'2-ep'],[4,'2+ep'],[-.3,'2+ep']],3,{op:.5}),
+  F('u^2/4+1',[-.3,4],6,'f'),Ln(2,0,2,2,6,{dash:1,op:.5}),D(2,2,6,'(a,\\ell)'),D('x','y',2),T(3.3,'2+ep+.15','\\varepsilon={ep}',3),T('2+de+.45',.2,'\\delta={de}',0)],
+ s:[s('Une bande horizontale de demi-largeur $\\varepsilon$ autour de $\\ell=2$. On cherche une bande verticale autour de $a=2$ dont tout le morceau de courbe reste dans la bande horizontale.','',{play:[0,12.5]}),
+  s('Rétrécis $\\varepsilon$ : on trouve toujours un $\\delta$ qui marche, plus petit. C\'est exactement la définition de $\\lim_{x\\to a}f(x)=\\ell$.','',{set:{ep:.15}}),
+  s('$\\delta$ dépend de $\\varepsilon$ (et de $a$) : l\'ordre des quantificateurs « $\\forall\\varepsilon\\ \\exists\\delta$ » est essentiel.')]})],
+['Continuité : valeurs intermédiaires','f\\ \\text{continue sur}\\ [a,b]\\Rightarrow\\forall y\\in[f(a),f(b)],\\ \\exists c,\\ f(c)=y',['continuite','valeurs intermediaires','tvi','bijection'],()=>Z('Théorème des valeurs intermédiaires',{v:[-2.3,2.3,-2.6,2.6],t:[0,6.2832],dur:10,
+ def:[['y','1.9*sin(t)'],['al','acos(y/2)'],['c0','2*cos(al/3)'],['c1','2*cos((al-2*pi)/3)'],['c2','2*cos((al+2*pi)/3)']],
+ o:[A('x','y'),F('u^3-3*u',[-2,2],0,'f'),Ln(-2.2,'y',2.2,'y',3,{dash:1}),...['c0','c1','c2'].map(c=>[Ln(c,'y',c,0,2,{dash:1,op:.5}),D(c,'y',2)]).flat(),D(-2,-2,6,'f(a)'),D(2,2,6,'f(b)')],
+ s:[s('$f(x)=x^3-3x$ est continue sur $[-2,2]$, avec $f(-2)=-2$ et $f(2)=2$. Chaque valeur $y$ entre les deux est atteinte.','',{play:[0,6.28]}),
+  s('Le théorème donne l\'existence d\'au moins un $c$, pas l\'unicité : ici certaines valeurs ont trois antécédents.'),
+  s('Si en plus $f$ est strictement monotone, $c$ est unique : $f$ réalise une bijection de $[a,b]$ sur $[f(a),f(b)]$.')]})],
+['Dérivation : de la sécante à la tangente','f\'(a)=\\lim_{h\\to0}\\frac{f(a+h)-f(a)}{h}',['derivation','derivee','tangente','derivable','taux'],()=>Z('Nombre dérivé',{v:[-2.6,2.6,-1.2,3],p:[['a','a',-.8,-2,2]],t:[0,.97],dur:8,
+ def:[['h','1.6*(1-t)'],['fa','0.3*a^3-a+1'],['fh','0.3*(a+h)^3-(a+h)+1'],['m','(fh-fa)/h'],['d','0.9*a^2-1']],
+ o:[A('x','y'),F('0.3*u^3-u+1',[-2.6,2.6],0,'f'),F('fa+d*(u-a)',[-2.6,2.6],2,'',{dash:1}),F('fa+m*(u-a)',[-2.6,2.6],3),D('a','fa',6,'A',{drag:['a',null]}),D('a+h','fh',3,'M'),T(-1.6,2.7,'\\text{pente}={m}',3),T(-1.6,2.3,'f\'(a)={d}',2)],
+ s:[s('La sécante passe par $A(a,f(a))$ et $M(a+h,f(a+h))$ ; sa pente est le taux d\'accroissement.','\\tau(h)=\\frac{f(a+h)-f(a)}h'),
+  s('Quand $h\\to0$, $M$ glisse vers $A$ et la sécante tourne vers la tangente : sa pente tend vers $f\'(a)$.','',{play:[0,.97]}),
+  s('Déplace $A$ : la tangente a pour équation $y=f(a)+f\'(a)(x-a)$. Là où elle est horizontale, $f\'(a)=0$.','y=f(a)+f\'(a)(x-a)',{set:{a:1.05}})]})],
+['Rolle et accroissements finis','f(b)-f(a)=f\'(c)\\,(b-a)',['rolle','accroissements finis','taf'],()=>Z('Égalité des accroissements finis',{v:[-2.6,2.6,-1.2,3],p:[['a','a',-1.8,-2.4,0],['b','b',1.6,.2,2.4]],t:[0,1],dur:6,
+ def:[['fa','0.3*a^3-a+1'],['fb','0.3*b^3-b+1'],['m','(fb-fa)/(b-a)'],['c','sqrt(max((m+1)/0.9,0))'],['fc','0.3*c^3-c+1'],['fd','0.3*c^3*(-1)+c+1'],['x','a+(b-a)*t'],['fx','0.3*x^3-x+1'],['dx','0.9*x^2-1']],
+ o:[A('x','y'),F('0.3*u^3-u+1',[-2.6,2.6],0,'f'),Ln('a','fa','b','fb',3,{l:'\\text{corde}'}),D('a','fa',6,'A',{drag:['a',null]}),D('b','fb',6,'B',{drag:['b',null]}),
+  F('fx+dx*(u-x)',[-2.6,2.6],6,'',{op:.35}),D('x','fx',6),F('fc+m*(u-c)',[-2.6,2.6],2,'',{dash:1,if:'min(c-a,b-c)'}),D('c','fc',2,'c',{if:'min(c-a,b-c)'}),F('fd+m*(u+c)',[-2.6,2.6],2,'',{dash:1,if:'min(-c-a,b+c)'}),D('-c','fd',2,'c',{if:'min(-c-a,b+c)'})],
+ s:[s('La tangente grise parcourt la courbe. Au moins une fois, elle est parallèle à la corde $[AB]$.','',{play:[0,1]}),
+  s('En ce point $c$, la pente de la tangente vaut la pente de la corde : c\'est l\'égalité des accroissements finis ($f$ continue sur $[a,b]$, dérivable sur $]a,b[$).','\\exists c\\in]a,b[,\\ f\'(c)=\\frac{f(b)-f(a)}{b-a}'),
+  s('Si $f(a)=f(b)$, la corde est horizontale : on retrouve Rolle, $f\'(c)=0$. Place $A$ et $B$ à la même hauteur.','f(a)=f(b)\\Rightarrow\\exists c,\\ f\'(c)=0',{set:{a:-1.92,b:1.92}})]})],
+['Intégrale : sommes de Riemann','\\frac{b-a}n\\sum_{k=0}^{n-1}f\\!\\left(a+k\\tfrac{b-a}n\\right)\\xrightarrow[n\\to\\infty]{}\\int_a^bf',['integr','riemann','primitive','integration'],()=>Z('Sommes de Riemann',{v:[-.3,4.3,-.3,2.3],t:[0,1],dur:10,def:[['N','floor(1+19*t)'],['dx','4/N']],
+ o:[A('x','y'),...R(20,k=>P([[k+'*dx',0],[k+'*dx','1+0.6*sin(1.4*'+k+'*dx)+0.15*'+k+'*dx'],['('+(k+1)+')*dx','1+0.6*sin(1.4*'+k+'*dx)+0.15*'+k+'*dx'],['('+(k+1)+')*dx',0]],0,{if:'N-'+k+'-0.5',w:1})),F(RIE,[0,4],3,'f'),T(3.3,2.1,'n={N}',0)],
+ s:[s('On découpe $[0,4]$ en $n$ morceaux égaux et on remplace $f$ par une constante sur chacun : l\'aire des rectangles approche l\'aire sous la courbe.','S_n=\\frac{b-a}n\\sum_{k=0}^{n-1}f(x_k)',{play:[0,1]}),
+  s('Quand $n$ augmente, l\'erreur sur chaque morceau diminue : pour $f$ continue, $S_n$ converge vers l\'intégrale.','\\lim_{n\\to\\infty}S_n=\\int_0^4f(x)\\,dx'),
+  s('C\'est le lien avec les sommes : une limite de la forme $\\frac1n\\sum f(k/n)$ se calcule comme $\\int_0^1f$.','\\frac1n\\sum_{k=0}^{n-1}f\\!\\left(\\tfrac kn\\right)\\to\\int_0^1f')]})]];
+
+const M04=[
+['Polynômes : racines et coefficients','P=(X-r_1)(X-r_2)(X-r_3),\\quad r_1+r_2+r_3=-a_2',['polynome','racine','coefficient','factoris','degre'],()=>Z('Racines d\'un polynôme',{v:[-3,3,-3,3],p:[['r1','r_1',-1.8,-2.8,2.8],['r2','r_2',.3,-2.8,2.8],['r3','r_3',1.6,-2.8,2.8]],t:[0,1],dur:5,
+ def:[['s1','r1+r2+r3'],['p3','r1*r2*r3']],
+ o:[A('x','y'),F('0.4*(u-r1)*(u-r2)*(u-r3)',[-3,3],0,'P'),D('r1',0,3,'r_1',{drag:['r1',null]}),D('r2',0,3,'r_2',{drag:['r2',null]}),D('r3',0,3,'r_3',{drag:['r3',null]}),T(-1.9,2.6,'\\sum r_i={s1}',2),T(-1.9,2.15,'\\prod r_i={p3}',5)],
+ s:[s('Un polynôme unitaire de degré 3 à racines réelles s\'écrit comme un produit. Fais glisser les racines : la courbe coupe l\'axe exactement là.','P(X)=(X-r_1)(X-r_2)(X-r_3)'),
+  s('En développant, les coefficients s\'expriment avec les racines (relations de Viète).','P=X^3-\\sigma_1X^2+\\sigma_2X-\\sigma_3,\\ \\ \\sigma_1=\\sum r_i,\\ \\sigma_3=\\prod r_i'),
+  s('Pose deux racines au même endroit : racine double, la courbe est tangente à l\'axe (et $P\'$ s\'annule aussi).','r\\ \\text{double}\\iff P(r)=P\'(r)=0',{set:{r2:1.6}})]})],
+['Sommes : Σk = n(n+1)/2','\\sum_{k=1}^nk=\\frac{n(n+1)}2',['somme','produit','telescop','sigma'],()=>Z('Somme des entiers',{v:[-.5,11,-.5,11.5],t:[0,1],dur:9,def:[['N','floor(1+9*t)'],['S','N*(N+1)/2']],
+ o:[...R(10,i=>{const k=i+1;return[P([[i,0],[k,0],[k,k],[i,k]],0,{if:'N-'+i+'-0.5',w:1}),P([[i,k],[k,k],[k,'N+1'],[i,'N+1']],3,{if:'N-'+i+'-0.5',w:1,dash:1,op:.6})]}),T(2.5,10.8,'n={N}\\quad\\sum k={S}',6)],
+ s:[s('Colonne $k$ de hauteur $k$ : l\'escalier bleu a une aire $1+2+\\dots+n$.','',{play:[0,1]}),
+  s('Son copie retournée (en orange) le complète en un rectangle $n\\times(n+1)$ : deux sommes font $n(n+1)$.','2\\sum_{k=1}^nk=n(n+1)'),
+  s('Même idée pour les sommes télescopiques : $\\sum(a_{k+1}-a_k)=a_{n+1}-a_1$, tout se simplifie sauf les bouts.','\\sum_{k=1}^n(a_{k+1}-a_k)=a_{n+1}-a_1')]})],
+['Trigonométrie : le cercle','\\cos^2\\theta+\\sin^2\\theta=1',['trigonometr','cosinus','sinus','cercle'],()=>Z('Cercle trigonométrique',{v:[-1.5,1.8,-1.5,1.5],t:[0,6.2832],dur:10,def:[['c','cos(t)'],['si','sin(t)']],
+ o:[A('',''),CIRC,Ln(0,0,'c','si',6,{w:2}),Ln('c','si','c',0,1,{dash:1}),Ln(0,0,'c',0,0,{w:4,l:'\\cos'}),Ln('c',0,'c','si',1,{w:4,l:'\\sin'}),Ln(1,-1.5,1,1.5,6,{op:.3}),Ln(1,0,1,'clamp(si/c,-1.5,1.5)',2,{w:4,l:'\\tan',if:'abs(c)-0.1'}),{k:'angle',x:0,y:0,a1:0,a2:'t',r:.25,c:3,l:'\\theta'},D('c','si',3,'M')],
+ g:[{y:'c',l:'\\cos\\theta',c:0},{y:'si',l:'\\sin\\theta',c:1}],
+ s:[s('Le point $M$ parcourt le cercle unité : son abscisse est $\\cos\\theta$, son ordonnée $\\sin\\theta$.','M=(\\cos\\theta,\\sin\\theta)',{play:[0,6.28]}),
+  s('Pythagore dans le triangle donne la relation fondamentale ; la tangente se lit sur la droite $x=1$.','\\tan\\theta=\\frac{\\sin\\theta}{\\cos\\theta}'),
+  s('Les symétries du cercle donnent toutes les formules : $\\cos(\\pi-\\theta)=-\\cos\\theta$, $\\sin(\\pi/2-\\theta)=\\cos\\theta$…','\\cos(a+b)=\\cos a\\cos b-\\sin a\\sin b')]})],
+['Suites récurrentes linéaires d\'ordre 2','u_{n+2}=a\\,u_{n+1}+b\\,u_n,\\qquad r^2=ar+b',['recurrence','lineaire','ordre 2','arithmetico','geometrique','suite recurrente lineaire'],()=>{const d=[['u0','1'],['u1','1']];for(let n=2;n<=14;n++)d.push(['u'+n,'a*u'+(n-1)+'+b*u'+(n-2)]);d.push(['De','a^2+4*b']);
+ return Z('Récurrence linéaire d\'ordre 2',{v:[-.5,7.6,-3.6,3.6],p:[['a','a',1,-2,2],['b','b',-.5,-1,1.2]],t:[0,15],dur:8,def:d,
+ o:[A('n','u_n'),...R(15,n=>[Ln(n*.5,0,n*.5,'clamp(u'+n+',-3.5,3.5)',0,{op:.35,if:'t-'+n}),D(n*.5,'clamp(u'+n+',-3.5,3.5)',0,null,{if:'t-'+n})]),T(5.6,3.2,'\\Delta={De}',3)],
+ s:[s('Chaque terme dépend des deux précédents. Le comportement se lit sur l\'équation caractéristique $r^2=ar+b$.','u_{n+2}=au_{n+1}+bu_n',{play:[0,15]}),
+  s('$\\Delta<0$ : racines complexes $\\rho e^{\\pm i\\theta}$, la suite oscille, amortie si $\\rho<1$.','u_n=\\rho^n(\\lambda\\cos n\\theta+\\mu\\sin n\\theta),\\ \\rho=\\sqrt{-b}'),
+  s('$a=b=1$ : Fibonacci. $\\Delta>0$, deux racines réelles, la plus grande ($\\varphi\\approx1{,}618$) l\'emporte : croissance géométrique.','u_n=\\lambda r_1^n+\\mu r_2^n',{set:{a:1,b:1},play:[0,15]})]})}],
+['Systèmes linéaires 2×2','\\begin{cases}x+my=2\\\\2x-y=1\\end{cases},\\qquad\\det=-1-2m',['systeme','lineaire','gauss','pivot','cramer'],()=>Z('Deux droites, un système',{v:[-3,3,-3,3],p:[['m','m',1,-2,2]],t:[0,1],dur:4,def:[['de','1+2*m'],['x','(2+m)/de'],['y','2*x-1']],
+ o:[A('x','y'),F('abs(m)>0.02?(2-u)/m:1/0',[-3,3],0,'x+my=2'),Ln('2','-3','2','3',0,{if:'0.02-abs(m)'}),F('2*u-1',[-3,3],3,'2x-y=1'),D('x','y',2,'({x},{y})',{if:'abs(de)-0.03'}),T(-2,2.6,'\\det={-de}',6)],
+ s:[s('Chaque équation est une droite ; une solution est un point commun. Ici le déterminant est non nul : une unique solution.','\\det\\neq0\\iff\\text{solution unique}'),
+  s('Pour $m=-\\tfrac12$ les droites sont parallèles : le déterminant s\'annule, aucune solution (ou une infinité si elles sont confondues).','\\det=0',{set:{m:-.5}}),
+  s('La méthode de Gauss fait la même chose par combinaisons de lignes : $L_2\\leftarrow L_2-2L_1$ élimine $x$.','(1+2m)\\,y=\\dots')]})]];
+
+const M05=[
+['Exponentielle et logarithme','\\ln(e^x)=x,\\qquad e^{\\ln y}=y',['logarithme','exponentielle','ln','exp','puissance'],()=>Z('exp et ln',{v:[-3,4,-3,4],t:[-2.5,1.35],dur:8,def:[['y','exp(t)']],
+ o:[A('x','y'),F('u',[-3,4],6,'y=x',{dash:1,op:.4}),F('exp(u)',[-3,1.4],0,'\\exp'),F('ln(u)',[.02,4],3,'\\ln'),Ln('t','y','y','t',6,{dash:1,op:.5}),D('t','y',0),D('y','t',3),D(0,1,6),D(1,0,6)],
+ s:[s('$\\ln$ est la réciproque de $\\exp$ : leurs courbes sont symétriques par rapport à $y=x$.','y=e^x\\iff x=\\ln y',{play:[-2.5,1.35]}),
+  s('$\\exp$ transforme les sommes en produits, $\\ln$ les produits en sommes.','e^{a+b}=e^ae^b,\\qquad\\ln(ab)=\\ln a+\\ln b'),
+  s('Croissances comparées : l\'exponentielle écrase toute puissance, le logarithme est écrasé par toute puissance.','\\frac{e^x}{x^a}\\to+\\infty,\\qquad\\frac{\\ln x}{x^a}\\to0')]})],
+['Fonctions puissances','x^a=e^{a\\ln x}\\ \\ (x>0)',['puissance','x^a','racine'],()=>Z('Puissances réelles',{v:[-.3,3.3,-.3,3.3],p:[['a','a',.5,-2,3]],t:[.05,3],dur:6,def:[['y','exp(a*ln(t))']],
+ o:[A('x','y'),F('u',[0,3.3],6,'',{dash:1,op:.3}),F('exp(a*ln(u))',[.01,3.3],0,'x^{a}'),F('exp(2*ln(u))',[.01,3.3],6,'',{op:.25}),F('sqrt(u)',[0,3.3],6,'',{op:.25}),D(1,1,3,'(1,1)'),D('t','y',0),T(2.5,3,'a={a}',0)],
+ s:[s('Pour $x>0$ on définit $x^a$ par l\'exponentielle : toutes les courbes passent par $(1,1)$.','x^a=e^{a\\ln x}',{play:[.05,3]}),
+  s('$a>1$ : convexe, tangente horizontale en $0$. $0<a<1$ : concave, tangente verticale. $a<0$ : décroissante.','(x^a)\'=a\\,x^{a-1}',{set:{a:2.5}}),
+  s('Les règles de calcul restent vraies, mais seulement pour $x>0$.','x^ax^b=x^{a+b},\\ (x^a)^b=x^{ab}',{set:{a:-1}})]})],
+['Fonctions trigonométriques réciproques','\\arcsin:[-1,1]\\to\\left[-\\tfrac\\pi2,\\tfrac\\pi2\\right]',['arcsin','arccos','arctan','reciproque','trigonometriques'],()=>Z('arcsin, arccos, arctan',{v:[-2,3.3,-2,3.3],t:[-1.5708,1.5708],dur:8,def:[['y','sin(t)']],
+ o:[A('x','y'),F('u',[-2,3.3],6,'',{dash:1,op:.35}),F('sin(u)',[-1.5708,1.5708],0,'\\sin'),F('asin(u)',[-1,1],3,'\\arcsin'),F('acos(u)',[-1,1],2,'\\arccos',{op:.6}),F('atan(u)',[-2,3.3],5,'\\arctan',{op:.6}),D('t','y',0),D('y','t',3),Ln('t','y','y','t',6,{dash:1,op:.4})],
+ s:[s('$\\sin$ n\'est pas injective sur $\\mathbb R$ ; restreinte à $[-\\pi/2,\\pi/2]$, elle est bijective sur $[-1,1]$. Sa réciproque est $\\arcsin$ (symétrique par rapport à $y=x$).','\\arcsin(\\sin x)=x\\ \\text{si}\\ |x|\\le\\tfrac\\pi2',{play:[-1.57,1.57]}),
+  s('Tangente verticale en $\\pm1$ : $\\arcsin$ n\'y est pas dérivable.','\\arcsin\'(x)=\\frac1{\\sqrt{1-x^2}}'),
+  s('$\\arctan$ est définie sur tout $\\mathbb R$, à valeurs dans $]-\\pi/2,\\pi/2[$.','\\arctan\'(x)=\\frac1{1+x^2},\\qquad\\arccos x+\\arcsin x=\\frac\\pi2')]})],
+['Fonctions hyperboliques','\\operatorname{ch}^2x-\\operatorname{sh}^2x=1',['hyperbolique','ch','sh','th','cosh','sinh'],()=>Z('ch et sh',{v:[-.5,4,-2.6,2.6],t:[-1.6,1.6],dur:8,def:[['c','(exp(t)+exp(-t))/2'],['si','(exp(t)-exp(-t))/2']],
+ o:[A('',''),{k:'pc',x:'(exp(u)+exp(-u))/2',y:'(exp(u)-exp(-u))/2',u:[-1.65,1.65],c:6,op:.5,l:'x^2-y^2=1'},Ln(0,0,'c','si',6,{op:.5}),Ln('c',0,'c','si',1,{dash:1,l:'\\operatorname{sh}'}),Ln(0,0,'c',0,0,{w:3,l:'\\operatorname{ch}'}),D('c','si',3)],
+ g:[{y:'c',l:'\\operatorname{ch}t',c:0},{y:'si',l:'\\operatorname{sh}t',c:1},{y:'si/c',l:'\\operatorname{th}t',c:2}],
+ s:[s('Comme $(\\cos t,\\sin t)$ parcourt le cercle, $(\\operatorname{ch}t,\\operatorname{sh}t)$ parcourt une branche d\'hyperbole.','\\operatorname{ch}t=\\frac{e^t+e^{-t}}2,\\ \\operatorname{sh}t=\\frac{e^t-e^{-t}}2',{play:[-1.6,1.6]}),
+  s('$\\operatorname{ch}$ est paire, $\\operatorname{sh}$ impaire ; leurs dérivées s\'échangent, sans signe moins.','\\operatorname{ch}\'=\\operatorname{sh},\\quad\\operatorname{sh}\'=\\operatorname{ch}'),
+  s('$\\operatorname{th}=\\operatorname{sh}/\\operatorname{ch}$ est bornée par $1$.','\\operatorname{th}\'=1-\\operatorname{th}^2')]})]];
+
+const M06=[
+['Équations du premier ordre','y\'+ay=b\\iff y=\\frac ba+Ce^{-ax}',['premier ordre','equations differentielles du premier','lineaire du premier','y\'+ay'],()=>Z('y\' + a y = b',{v:[-.3,5,-1,3],p:[['a','a',1,.2,2],['b','b',1,-.8,2.5],['y0','y(0)',2.5,-.8,2.9]],t:[0,5],dur:8,def:[['L','b/a'],['y','L+(y0-L)*exp(-a*t)']],
+ o:[{k:'field',ex:'1',ey:'b-a*Y',n:11,c:6},A('x','y'),Ln(0,'L',5,'L',3,{dash:1,l:'y=b/a'}),F('L+(y0-L)*exp(-a*u)',[0,5],0,'y'),D(0,'y0',0,'y(0)',{drag:[null,'y0']}),D('t','y',0)],
+ s:[s('Les flèches donnent la pente $y\'=b-ay$ en chaque point. Une solution suit les flèches ; fais glisser la condition initiale.','y\'=b-ay',{play:[0,5]}),
+  s('Toutes les solutions tendent vers la solution constante $b/a$ (si $a>0$) : $y$ = solution particulière + solution de l\'homogène.','y(x)=\\frac ba+\\left(y_0-\\frac ba\\right)e^{-ax}'),
+  s('Un problème de Cauchy (une valeur imposée en un point) a une unique solution : les courbes ne se croisent jamais.','\\exists!\\,y,\\ y(x_0)=y_0',{set:{y0:-.5}})]})],
+['Équations du second ordre','y\'\'+2\\lambda y\'+\\omega^2y=0,\\quad r^2+2\\lambda r+\\omega^2=0',['second ordre','equations differentielles du second','caracteristique','y\'\''],()=>Z('Les trois régimes',{v:[-.3,10,-1.6,1.6],p:[['l','\\lambda',.25,0,3.5],['w','\\omega',2,.5,4]],t:[0,10],dur:10,
+ ode:{y:['y','v'],y0:['1','0'],f:['v','-2*l*v-w^2*y']},def:[['De','l^2-w^2']],
+ o:[A('x','y'),{k:'trail',x:'t',y:'y',len:10,c:0,w:2.5},F('exp(-l*u)',[0,10],6,'',{dash:1,op:.35,if:'-De'}),F('-exp(-l*u)',[0,10],6,'',{dash:1,op:.35,if:'-De'}),D('t','y',0),T(7.5,1.35,'\\Delta\'={De}',3)],
+ s:[s('On cherche $y=e^{rx}$ : $r$ doit être racine de l\'équation caractéristique. Le signe du discriminant décide de tout.','\\Delta\'=\\lambda^2-\\omega^2',{play:[0,10]}),
+  s('$\\Delta\'<0$ : racines $-\\lambda\\pm i\\Omega$, oscillations amorties dans l\'enveloppe $e^{-\\lambda x}$.','y=e^{-\\lambda x}(A\\cos\\Omega x+B\\sin\\Omega x),\\ \\Omega=\\sqrt{\\omega^2-\\lambda^2}'),
+  s('$\\Delta\'=0$ : racine double, $y=(A+Bx)e^{-\\lambda x}$, retour le plus rapide sans osciller.','',{set:{l:2,w:2},play:[0,10]}),
+  s('$\\Delta\'>0$ : deux racines réelles négatives, retour lent sans osciller.','y=Ae^{r_1x}+Be^{r_2x}',{set:{l:3.5,w:2},play:[0,10]})]})]];
+
+const M07=[
+['Combinaisons linéaires, Vect','w=\\lambda u+\\mu v\\in\\mathrm{Vect}(u,v)',['espace vectoriel','vect','combinaison','sous-espace','famille','espaces vectoriels'],()=>Z('Engendrer le plan',{v:[-3,3,-3,3],p:[['la','\\lambda',1.2,-2,2],['mu','\\mu',.7,-2,2],['vx','v_x',-.5,-2,2],['vy','v_y',1.2,-2,2]],t:[0,1],dur:4,
+ def:[['wx','la*1.2+mu*vx'],['wy','la*0.4+mu*vy'],['de','1.2*vy-0.4*vx']],
+ o:[A('',''),Ln('la*1.2','la*0.4','wx','wy',6,{dash:1,op:.5}),Ln('mu*vx','mu*vy','wx','wy',6,{dash:1,op:.5}),Ar(0,0,1.2,.4,0,'u'),Ar(0,0,'vx','vy',2,'v'),{k:'dot',x:'vx',y:'vy',c:2,drag:['vx','vy']},Ar(0,0,'wx','wy',3,'w'),T(-2.2,2.6,'\\det(u,v)={de}',6)],
+ s:[s('$w$ est obtenu en allant de $\\lambda$ fois $u$ puis $\\mu$ fois $v$. Change $\\lambda$, $\\mu$ : $w$ décrit $\\mathrm{Vect}(u,v)$.','\\mathrm{Vect}(u,v)=\\{\\lambda u+\\mu v\\}'),
+  s('Si $u,v$ ne sont pas colinéaires, on atteint tout le plan : $(u,v)$ est une base de $\\mathbb R^2$.','\\det(u,v)\\neq0'),
+  s('Rends $v$ colinéaire à $u$ : toutes les combinaisons restent sur une droite, $\\mathrm{Vect}(u,v)$ n\'est plus le plan.','v=\\alpha u\\Rightarrow\\mathrm{Vect}(u,v)=\\mathbb Ru',{set:{vx:-1.2,vy:-.4}})]})],
+['Applications linéaires du plan','f(x,y)=(ax+by,\\ cx+dy)',['application lineaire','applications lineaires','endomorphisme','noyau','image','ker','rang'],()=>Z('Une application linéaire',{v:[-3.2,3.2,-3,3],p:[['a','a',1.4,-2,2],['b','b',.6,-2,2],['c','c',.3,-2,2],['d','d',1,-2,2]],t:[0,1],dur:5,
+ def:[['A','1+(a-1)*t'],['B','b*t'],['Cc','c*t'],['Dd','1+(d-1)*t'],['de','a*d-b*c']],
+ o:[...R(5,i=>{const k=i-2;return[Ln('A*('+k+')-B*2','Cc*('+k+')-Dd*2','A*('+k+')+B*2','Cc*('+k+')+Dd*2',6,{op:.3}),Ln('-A*2+B*('+k+')','-Cc*2+Dd*('+k+')','A*2+B*('+k+')','Cc*2+Dd*('+k+')',6,{op:.3})]}),
+  P([[0,0],['A','Cc'],['A+B','Cc+Dd'],['B','Dd']],3),Ar(0,0,'A','Cc',0,'f(e_1)'),Ar(0,0,'B','Dd',2,'f(e_2)'),T(-2.4,2.6,'\\det={de}',3)],
+ s:[s('Le quadrillage se déforme sans se courber : les droites restent des droites, l\'origine reste fixe. C\'est ce que signifie « linéaire ».','f(\\lambda x+\\mu y)=\\lambda f(x)+\\mu f(y)',{play:[0,1]}),
+  s('Tout est déterminé par les images de la base : $f(e_1)=(a,c)$, $f(e_2)=(b,d)$. Le carré unité devient un parallélogramme d\'aire $|\\det|$.','\\det=ad-bc'),
+  s('Si $\\det=0$, le plan est écrasé sur une droite : $f$ n\'est pas injective, son noyau est une droite.','\\ker f\\neq\\{0\\}\\iff\\det=0',{set:{a:1,b:2,c:.5,d:1},play:[0,1]})]})],
+['Sous-espaces supplémentaires','\\mathbb R^2=F\\oplus G:\\ x=x_F+x_G\\ \\text{(unique)}',['supplementaire','somme directe','sommes','somme de sous'],()=>Z('Décomposer selon F et G',{v:[-3,3,-3,3],p:[['al','F',20,0,180,'°'],['be','G',110,0,180,'°'],['px','x_1',1.6,-2.5,2.5],['py','x_2',1.4,-2.5,2.5]],t:[0,1],dur:4,
+ def:[['fx','cos(al*pi/180)'],['fy','sin(al*pi/180)'],['gx','cos(be*pi/180)'],['gy','sin(be*pi/180)'],['de','fx*gy-fy*gx'],['sF','(px*gy-py*gx)/de'],['rG','(fx*py-fy*px)/de']],
+ o:[Ln('-4*fx','-4*fy','4*fx','4*fy',0,{op:.5,l:'F'}),Ln('-4*gx','-4*gy','4*gx','4*gy',2,{op:.5,l:'G'}),Ln('sF*fx','sF*fy','px','py',6,{dash:1,op:.5}),Ln('rG*gx','rG*gy','px','py',6,{dash:1,op:.5}),
+  Ar(0,0,'sF*fx','sF*fy',0,'x_F'),Ar(0,0,'rG*gx','rG*gy',2,'x_G'),Ar(0,0,'px','py',3,'x'),{k:'dot',x:'px',y:'py',c:3,drag:['px','py']}],
+ s:[s('Deux droites distinctes $F$ et $G$. Tout vecteur $x$ se décompose de façon unique : on trace le parallélogramme. Déplace $x$.','x=x_F+x_G'),
+  s('Unicité ⟺ $F\\cap G=\\{0\\}$ ; existence ⟺ $F+G=\\mathbb R^2$. Les deux ensemble : somme directe.','F\\oplus G=E\\iff F\\cap G=\\{0\\}\\ \\text{et}\\ F+G=E'),
+  s('Quand $G$ se rapproche de $F$, les composantes explosent : à la limite, plus de décomposition.','',{set:{be:30}})]})],
+['Projecteurs et symétries','p\\circ p=p,\\qquad s=2p-\\mathrm{id},\\ s\\circ s=\\mathrm{id}',['projecteur','projection','symetrie','p^2'],()=>Z('Projeter, symétriser',{v:[-3,3,-3,3],p:[['al','F',15,0,180,'°'],['be','G',100,0,180,'°']],t:[0,6.2832],dur:10,
+ def:[['px','1.7*cos(t)'],['py','1.7*sin(t)'],['fx','cos(al*pi/180)'],['fy','sin(al*pi/180)'],['gx','cos(be*pi/180)'],['gy','sin(be*pi/180)'],['de','fx*gy-fy*gx'],['sF','(px*gy-py*gx)/de'],['rG','(fx*py-fy*px)/de']],
+ o:[Ln('-4*fx','-4*fy','4*fx','4*fy',0,{op:.5,l:'F'}),Ln('-4*gx','-4*gy','4*gx','4*gy',2,{op:.5,l:'G'}),{k:'trail',x:'sF*fx-rG*gx',y:'sF*fy-rG*gy',len:6.3,c:5,op:.5},
+  Ln('px','py','sF*fx-rG*gx','sF*fy-rG*gy',6,{dash:1,op:.5}),Ar(0,0,'px','py',3,'x'),D('sF*fx','sF*fy',0,'p(x)'),D('sF*fx-rG*gx','sF*fy-rG*gy',5,'s(x)')],
+ s:[s('$p$ projette sur $F$ parallèlement à $G$ : on garde $x_F$, on oublie $x_G$. Projeter deux fois ne change rien.','p(x)=x_F,\\quad p\\circ p=p',{play:[0,6.28]}),
+  s('$s$ garde $x_F$ et retourne $x_G$ : $s(x)=x_F-x_G$. Appliquée deux fois, elle redonne $x$.','s=2p-\\mathrm{id},\\quad s\\circ s=\\mathrm{id}'),
+  s('$F=\\ker(p-\\mathrm{id})=\\mathrm{Im}\\,p$ et $G=\\ker p$ : un projecteur est entièrement donné par ce couple.','E=\\mathrm{Im}\\,p\\oplus\\ker p')]})]];
+
+const ue=[1,2,2.5,2.666667,2.708333,2.716667,2.718056,2.718254,2.718279,2.718282];
+const M08=[
+['Limite d\'une suite : ε et N','\\forall\\varepsilon>0,\\ \\exists N,\\ \\forall n\\ge N,\\ |u_n-\\ell|<\\varepsilon',['limite','notion de limite','convergen','suite'],()=>Z('Convergence',{v:[-.4,6.4,-.4,3.2],p:[['ep','\\varepsilon',.5,.08,1]],t:[0,20],dur:8,def:[['N','max(0,-floor(1-1.5/ep))']],
+ o:[A('n','u_n'),P([[0,'1-ep'],[6.3,'1-ep'],[6.3,'1+ep'],[0,'1+ep']],3,{op:.5}),Ln(0,1,6.3,1,3,{dash:1,l:'\\ell'}),Ln('N*0.3',-.3,'N*0.3',3.1,2,{dash:1,l:'N'}),
+  ...R(20,n=>{const e='1+(-1)^'+n+'*1.5/('+n+'+1)';return[D(n*.3,e,6,null,{if:'min(t-'+n+',N-'+n+'-0.5)'}),D(n*.3,e,2,null,{if:'min(t-'+n+','+n+'-N+0.5)'})]})],
+ s:[s('Les termes oscillent autour de $\\ell=1$ en s\'en rapprochant. Une bande de largeur $2\\varepsilon$ autour de $\\ell$.','u_n=1+\\frac{(-1)^n\\,1{,}5}{n+1}',{play:[0,20]}),
+  s('À partir d\'un rang $N$, tous les termes (verts) sont dans la bande. Rétrécis $\\varepsilon$ : $N$ recule, mais existe toujours.','|u_n-\\ell|<\\varepsilon\\ \\text{dès}\\ n\\ge N',{set:{ep:.12}}),
+  s('Les premiers termes ne comptent pas : modifier un nombre fini de termes ne change pas la limite.')]})],
+['Suites monotones et adjacentes','u\\nearrow,\\ v\\searrow,\\ v_n-u_n\\to0\\Rightarrow\\text{même limite}',['monotone','adjacente','majoree','croissante','decroissante','theoreme de la limite monotone'],()=>Z('Deux suites qui se rejoignent',{v:[-.3,6.2,-.4,4.4],t:[0,10],dur:8,
+ o:[Ln(0,(Math.E-2)*4,6,(Math.E-2)*4,3,{dash:1,l:'e'}),...R(9,i=>{const n=i+1,u=(ue[n]-2)*4,v=(ue[n]+1/(n*[1,1,2,6,24,120,720,5040,40320,362880][n])-2)*4;return[Ln(n*.6,u,n*.6,v,6,{op:.4,if:'t-'+n}),D(n*.6,u,0,n===1?'u_n':null,{if:'t-'+n}),D(n*.6,v,1,n===1?'v_n':null,{if:'t-'+n})]})],
+ s:[s('$u_n=\\sum_{k=0}^n\\frac1{k!}$ croît, $v_n=u_n+\\frac1{n\\cdot n!}$ décroît, et l\'écart tend vers $0$.','u_n=\\sum_{k=0}^{n}\\frac1{k!},\\qquad v_n=u_n+\\frac1{n\\,n!}',{play:[0,10]}),
+  s('Les deux suites sont adjacentes : elles convergent vers la même limite, ici $e$, coincée dans des intervalles de plus en plus fins.','u_n\\le e\\le v_n'),
+  s('Le théorème de la limite monotone en est la base : croissante et majorée ⟹ convergente.','u\\nearrow\\ \\text{et majorée}\\Rightarrow u\\ \\text{converge}')]})],
+['Suites récurrentes','u_{n+1}=f(u_n),\\quad \\ell=f(\\ell)',['recurrente','f(u_n)','point fixe','u_{n+1}','escalier','toile'],()=>{const d=[['u0','x0']];for(let n=1;n<=10;n++)d.push(['u'+n,'2*ln(1+u'+(n-1)+')']);
+ return Z('Escalier vers le point fixe',{v:[-.3,5,-.3,3.6],p:[['x0','u_0',.4,0,4.8]],t:[0,10],dur:10,def:d,
+ o:[A('x','y'),F('u',[-.3,5],6,'y=x',{dash:1,op:.5}),F('2*ln(1+u)',[0,5],0,'y=f(x)'),D(2.5129,2.5129,3,'\\ell'),
+  ...R(10,k=>[Ln('u'+k,k?'u'+k:0,'u'+k,'u'+(k+1),2,{if:'t-'+k,op:.8}),Ln('u'+k,'u'+(k+1),'u'+(k+1),'u'+(k+1),2,{if:'t-'+k,op:.8})]),{k:'dot',x:'x0',y:0,c:2,l:'u_0',drag:['x0',null]}],
+ s:[s('On monte sur la courbe pour lire $u_{n+1}=f(u_n)$, puis on revient sur la droite $y=x$ pour reporter cette valeur en abscisse.','u_{n+1}=2\\ln(1+u_n)',{play:[0,10]}),
+  s('Si $u$ converge vers $\\ell$ et $f$ est continue, alors $\\ell=f(\\ell)$ : la limite est un point fixe, intersection des deux courbes.','\\ell=f(\\ell)'),
+  s('Pars au-dessus du point fixe : l\'escalier redescend. $f$ croissante ⟹ $u$ monotone, de sens donné par $u_1-u_0$.','f\\nearrow\\Rightarrow u\\ \\text{monotone}',{set:{x0:4.6},play:[0,10]})]})}],
+['Suite implicite','x_n^n+x_n=1,\\qquad x_n\\xrightarrow[n\\to\\infty]{}1',['implicite'],()=>{const d=[['n','1+floor(t)'],['z0','1']];for(let i=1;i<=8;i++)d.push(['z'+i,'z'+(i-1)+'-(z'+(i-1)+'^n+z'+(i-1)+'-1)/(n*z'+(i-1)+'^(n-1)+1)']);
+ return Z('Une suite définie par une équation',{v:[-.15,1.3,-1.15,1.15],t:[0,11.99],dur:12,def:d,
+ o:[A('x','y'),F('u^n+u-1',[0,1.3],0,'f_n'),D('z8',0,3,'x_n'),Ln(1,-1.1,1,1.1,6,{dash:1,op:.4}),T(.2,.95,'n={n}\\quad x_n={z8}',3)],
+ g:[{y:'z8',l:'x_n',c:3}],
+ s:[s('Pour chaque $n$, $f_n(x)=x^n+x-1$ est strictement croissante sur $[0,1]$, de $-1$ à $1$ : elle s\'annule en un unique $x_n$.','f_n(x_n)=0',{play:[0,12]}),
+  s('On ne sait pas calculer $x_n$, mais on l\'étudie : $f_{n+1}(x_n)=x_n^{n+1}+x_n-1<0$, donc $x_n<x_{n+1}$ : la suite croît.','x_n^{n+1}<x_n^n'),
+  s('Croissante et majorée par $1$, elle converge ; si la limite $\\ell$ était $<1$, $x_n^n\\to0$ donnerait $\\ell=1$. Contradiction : $x_n\\to1$.')]})}]];
+
+const M09=[
+['Produit de matrices = composition','(AB)X=A(BX),\\qquad AB\\neq BA',['produit','matrice','matrices','structure','composition'],()=>Z('Composer deux transformations',{v:[-2.8,2.8,-2.4,2.4],p:[['th','\\theta',90,0,180,'°'],['k','k',1.8,.3,2]],t:[0,1],dur:4,
+ def:[['c','cos(th*pi/180)'],['si','sin(th*pi/180)']],
+ o:[A('',''),P([[0,0],[1,0],[1,.5],[0,.5]],6,{dash:1}),P([[0,0],['k*c','k*si'],['k*c-0.5*si','k*si+0.5*c'],['-0.5*si','0.5*c']],3,{l:'AB'}),P([[0,0],['k*c','si'],['k*c-0.5*k*si','si+0.5*c'],['-0.5*k*si','0.5*c']],5,{l:'BA'})],
+ s:[s('$B$ étire selon $x$ (facteur $k$), $A$ tourne d\'un angle $\\theta$. Le rectangle pointillé est l\'original.','A=\\begin{pmatrix}\\cos\\theta&-\\sin\\theta\\\\\\sin\\theta&\\cos\\theta\\end{pmatrix},\\ B=\\begin{pmatrix}k&0\\\\0&1\\end{pmatrix}'),
+  s('$AB$ : on étire puis on tourne (orange). $BA$ : on tourne puis on étire (violet). Les résultats diffèrent : le produit n\'est pas commutatif.','AB\\neq BA'),
+  s('Pour $\\theta=0$ ou $k=1$ les deux coïncident : deux matrices commutent dans des cas particuliers.','',{set:{k:1}})]})],
+['Inverse et déterminant','A^{-1}=\\frac1{ad-bc}\\begin{pmatrix}d&-b\\\\-c&a\\end{pmatrix}',['inverse','inversible','determinant'],()=>Z('Défaire une transformation',{v:[-3,3,-2.6,2.6],p:[['a','a',1.5,-2,2],['b','b',.5,-2,2],['c','c',.4,-2,2],['d','d',1,-2,2]],t:[0,6.2832],dur:8,
+ def:[['x','cos(t)'],['y','sin(t)'],['X','a*x+b*y'],['Y','c*x+d*y'],['de','a*d-b*c']],
+ o:[A('',''),CIRC,{k:'pc',x:'a*cos(u)+b*sin(u)',y:'c*cos(u)+d*sin(u)',u:[0,6.2832],c:3,op:.6},Ar(0,0,'x','y',0,'X'),Ar(0,0,'X','Y',3,'AX'),T(-2.4,2.3,'\\det A={de}',3)],
+ s:[s('$A$ envoie le cercle unité sur une ellipse. Tant qu\'elle n\'est pas aplatie, on peut revenir en arrière : $A$ est inversible.','AX=Y\\iff X=A^{-1}Y',{play:[0,6.28]}),
+  s('Le déterminant mesure le facteur d\'aire. S\'il est nul, l\'ellipse s\'écrase sur un segment : deux $X$ différents ont même image.','\\det A=0\\iff A\\ \\text{non inversible}',{set:{a:1,b:2,c:.5,d:1}}),
+  s('En $2\\times2$, l\'inverse se calcule directement : échange de la diagonale, opposé du reste, division par le déterminant.')]})],
+['Puissances et suites','X_{n+1}=AX_n\\Rightarrow X_n=A^nX_0',['puissance','matrices et systemes','A^n','suite'],()=>{const d=[['c','r*cos(th*pi/180)'],['si','r*sin(th*pi/180)'],['x0','2'],['y0','0']];for(let n=1;n<=10;n++)d.push(['x'+n,'c*x'+(n-1)+'-si*y'+(n-1)],['y'+n,'si*x'+(n-1)+'+c*y'+(n-1)]);
+ return Z('Itérer une matrice',{v:[-2.6,2.6,-2.4,2.4],p:[['r','r',.9,.6,1.1],['th','\\theta',35,0,90,'°']],t:[0,10],dur:8,def:d,
+ o:[A('',''),...R(10,n=>[Ln('x'+n,'y'+n,'x'+(n+1),'y'+(n+1),0,{op:.5,if:'t-'+(n+1)}),D('clamp(x'+n+',-2.5,2.5)','clamp(y'+n+',-2.3,2.3)',n?0:3,n?null:'X_0',{if:'t-'+n+'+0.5'})])],
+ s:[s('$A=r\\,R_\\theta$ : tourner de $\\theta$ et multiplier par $r$. Les points $X_n=A^nX_0$ tournent en spirale.','A^n=r^n\\begin{pmatrix}\\cos n\\theta&-\\sin n\\theta\\\\\\sin n\\theta&\\cos n\\theta\\end{pmatrix}',{play:[0,10]}),
+  s('$r<1$ : la spirale converge vers $0$. $r=1$ : les points restent sur le cercle. $r>1$ : ils s\'éloignent.','',{set:{r:1},play:[0,10]}),
+  s('C\'est ainsi qu\'on traite une récurrence linéaire : on l\'écrit $X_{n+1}=AX_n$ et on calcule $A^n$.')]})}]];
+
+/* ---------- physique ---------- */
+const bode=(kind)=>{const H={pb:['1/sqrt(1+x^2)','-atan(x)'],ph:['x/sqrt(1+x^2)','pi/2-atan(x)'],pp:['1/sqrt(1+Q^2*(x-1/x)^2)','-atan(Q*(x-1/x))']}[kind],g=H[0].replace(/x/g,'(10^u)'),G=(kind==='pp'?g.replace(/10\^u/g,'exp(2.3026*u)'):g.replace(/10\^u/g,'exp(2.3026*u)'));
+ return{v:[-2.3,2.3,-4.6,.9],p:kind==='pp'?[['lx','\\log(\\omega/\\omega_0)',0,-2,2],['Q','Q',2,.2,10]]:[['lx','\\log(\\omega/\\omega_c)',-1,-2,2]],t:[0,12.57],dur:8,tu:'',
+  def:[['x','exp(2.3026*lx)'],['G',H[0]],['ph',H[1]],['GdB','20*ln(G)/2.3026']],
+  o:[A('\\log\\omega','G_{dB}/10',{y:0,x:-2.3}),F('2*ln('+G+')/2.3026',[-2.3,2.3],0,'G_{dB}'),
+   ...(kind==='pb'?[F('u>0?-2*u:0',[-2.3,2.3],6,'',{dash:1,op:.5})]:kind==='ph'?[F('u<0?2*u:0',[-2.3,2.3],6,'',{dash:1,op:.5})]:[F('u<0?2*u-2*ln(Q)/2.3026:-2*u-2*ln(Q)/2.3026',[-2.3,2.3],6,'',{dash:1,op:.5})]),
+   Ln(-2.3,-.3,2.3,-.3,3,{dash:1,op:.4,l:'-3\\ \\mathrm{dB}'}),D('lx','GdB/10',3,'G={G}',{drag:['lx',null]})],
+  g:[{y:'cos(t)',l:'e(t)',c:6},{y:'G*cos(t+ph)',l:'s(t)',c:3}]}};
+const P01=[
+['L\'approximation des régimes quasi stationnaires','\\tau=\\frac Lc\\ll T',['arqs','quasi','generalites','cadre de l\'etude'],()=>Z('ARQS',{v:[0,4,-1.7,1.7],p:[['f','f',10,1,300,'MHz'],['Lc','L',1,.1,4,'m']],t:[0,3],tu:'T',dur:9,def:[['lam','300/f']],
+ o:[A('x\\ (\\mathrm m)','u'),F('cos(2*pi*(t-u/lam))',[0,4],0,'u(x,t)'),Ln('Lc',-1.6,'Lc',1.6,6,{dash:1,l:'L'}),D(0,'cos(2*pi*t)',2,'u(0)'),D('Lc','cos(2*pi*(t-Lc/lam))',1,'u(L)'),T(2.9,1.5,'L/\\lambda={Lc/lam}',3)],
+ s:[s('Un signal de fréquence $f$ se propage à $c$ le long des fils : sa longueur d\'onde est $\\lambda=c/f$. Le circuit a une taille $L$.','\\lambda=\\frac cf'),
+  s('À 10 MHz, $\\lambda=30$ m : sur 1 m le signal est le même partout à chaque instant. On peut parler de « la » tension d\'une branche : c\'est l\'ARQS.','L\\ll\\lambda\\iff\\frac Lc\\ll T',{play:[0,3]}),
+  s('Monte à 300 MHz : $u(0)\\neq u(L)$ au même instant, l\'ARQS ne tient plus (lois de Kirchhoff fausses).','',{set:{f:300},play:[0,3]})]})],
+['Lois de Kirchhoff : pont diviseur','u_2=\\frac{R_2}{R_1+R_2}\\,E',['kirchhoff','maille','noeud','diviseur','association','loi des mailles','dipole','resistance'],()=>Z('Diviseur de tension',{v:[-1,6,-.8,3],p:[['E','E',6,1,12,'V'],['R1','R_1',1,.1,5,'kΩ'],['R2','R_2',2,.1,5,'kΩ']],t:[0,1],dur:3,
+ def:[['i','E/(R1+R2)'],['u1','R1*i'],['u2','R2*i']],
+ o:[{k:'bat',x1:0,y1:0,x2:0,y2:2,c:3,l:'E'},{k:'wire',x1:0,y1:2,x2:1,y2:2},{k:'R',x1:1,y1:2,x2:3,y2:2,c:0,l:'R_1'},{k:'wire',x1:3,y1:2,x2:4,y2:2},{k:'R',x1:4,y1:2,x2:4,y2:0,c:2,l:'R_2'},{k:'wire',x1:4,y1:0,x2:0,y2:0},
+  Ar(1.2,2.5,1.6,0,0,'u_1={u1}\\ \\mathrm V'),Ar(5.1,.1,0,1.8,2,'u_2={u2}\\ \\mathrm V'),Ar(.2,2.25,.6,0,1,'i={i}\\ \\mathrm{mA}')],
+ b:[{v:'u1',l:'u_1',c:0},{v:'u2',l:'u_2',c:2}],
+ s:[s('Une seule maille : le même courant traverse $R_1$ et $R_2$ (loi des nœuds). La loi des mailles impose $u_1+u_2=E$.','E=u_1+u_2=(R_1+R_2)\\,i'),
+  s('La tension se partage en proportion des résistances : c\'est le pont diviseur, à n\'utiliser que si les deux résistances sont parcourues par le même courant.','u_2=\\frac{R_2}{R_1+R_2}E'),
+  s('Double $R_2$ : $u_2$ augmente mais pas du double.','',{set:{R2:4}})]})],
+['Point de fonctionnement','u=E-ri\\quad\\text{et}\\quad u=Ri',['caracteristique','fonctionnement','generateur','thevenin','norton','point de fonctionnement'],()=>Z('Générateur réel et résistance',{v:[-.3,4.3,-.4,4.3],p:[['E','E',4,1,4,'V'],['r','r',1,.1,3,'Ω'],['R','R',2,.2,8,'Ω']],t:[0,1],dur:3,def:[['i','E/(R+r)'],['u','R*i']],
+ o:[A('i\\ (\\mathrm A)','u\\ (\\mathrm V)'),F('E-r*u',[0,4.3],3,'u=E-ri'),F('R*u',[0,4.3],0,'u=Ri'),Ln('i',0,'i','u',6,{dash:1,op:.5}),Ln(0,'u','i','u',6,{dash:1,op:.5}),D('i','u',2,'({i}\\,\\mathrm A,\\ {u}\\,\\mathrm V)'),D(0,'E',3,'E'),D('E/r',0,3,'\\eta=E/r',{if:'4.3-E/r'})],
+ s:[s('La caractéristique du générateur (convention générateur) est une droite qui part de $E$ et descend avec la résistance interne $r$.','u=E-ri'),
+  s('Branché sur $R$, le circuit fonctionne à l\'intersection des deux caractéristiques.','i=\\frac E{R+r},\\qquad u=\\frac{R}{R+r}E'),
+  s('$R\\gg r$ : on récupère presque $E$. $R\\to0$ : court-circuit, $i=E/r$ maximal.','',{set:{R:.3}})]})]];
+
+const P02=[
+['Charge d\'un condensateur (RC)','\\tau\\frac{du_C}{dt}+u_C=E,\\quad\\tau=RC',['rc','charge','condensateur','echelon','reponse a un echelon'],'x-rc'],
+['Décharge : régime libre','u_C(t)=E\\,e^{-t/\\tau}',['libre','decharge','regime libre'],()=>Z('Décharge du condensateur',{v:[-.8,4.8,-.9,2.8],p:[['E','u_C(0)',5,1,12,'V'],['R','R',1,.2,2,'kΩ'],['C','C',200,50,470,'µF']],t:[0,2],dur:8,
+ def:[['tau','R*C*1e-3'],['uC','E*exp(-t/tau)'],['i','uC/R'],['Ec','0.5*C*1e-6*uC^2*1000']],
+ o:[{k:'C',x1:0,y1:0,x2:0,y2:2,c:0,l:'u_C={uC}\\ \\mathrm V'},{k:'wire',x1:0,y1:2,x2:1,y2:2},{k:'R',x1:1,y1:2,x2:3,y2:2,c:5,l:'R'},{k:'wire',x1:3,y1:2,x2:4,y2:2},{k:'sw',x1:4,y1:2,x2:4,y2:0,c:6,on:1},{k:'wire',x1:4,y1:0,x2:0,y2:0},Ar(1.5,2.45,'i/E*R*1.2',0,2,'i')],
+ g:[{y:'uC',l:'u_C(t)\\ (\\mathrm V)',c:0},{y:'i',l:'i(t)\\ (\\mathrm{mA})',c:2}],b:[{v:'Ec',l:'\\mathcal E_C\\ (\\mathrm{mJ})',c:0}],
+ s:[s('Le condensateur chargé sous $E$ se décharge dans $R$. Pas de générateur : c\'est le régime libre.','RC\\frac{du_C}{dt}+u_C=0',{play:[0,2]}),
+  s('$u_C$ est continue : elle part de $E$ ; le courant, lui, saute de $0$ à $E/R$ à la fermeture.','u_C(0^+)=u_C(0^-)=E'),
+  s('Toute l\'énergie stockée $\\frac12CE^2$ est dissipée par effet Joule dans $R$.','\\mathcal E_J=\\int_0^\\infty Ri^2dt=\\tfrac12CE^2')]})],
+['Établissement du courant (RL)','i(t)=\\frac ER\\left(1-e^{-t/\\tau}\\right),\\quad\\tau=\\frac LR',['rl','bobine','inductance','etablissement'],()=>Z('Circuit RL',{v:[-1.2,5.2,-.9,3],p:[['E','E',6,1,12,'V'],['R','R',100,20,500,'Ω'],['L','L',.5,.1,1,'H']],t:[0,.05],dur:8,
+ def:[['tau','L/R'],['i','E/R*(1-exp(-t/tau))'],['uL','E*exp(-t/tau)'],['Em','0.5*L*i^2']],
+ o:[{k:'bat',x1:0,y1:0,x2:0,y2:2,c:3,l:'E'},{k:'wire',x1:0,y1:2,x2:1,y2:2},{k:'R',x1:1,y1:2,x2:3,y2:2,c:5,l:'R'},{k:'wire',x1:3,y1:2,x2:4,y2:2},{k:'L',x1:4,y1:2,x2:4,y2:0,c:0,l:'u_L={uL}\\ \\mathrm V'},{k:'wire',x1:4,y1:0,x2:0,y2:0},Ar(1.5,2.45,'i*R/E*1.2',0,2,'i')],
+ g:[{y:'1000*i',l:'i(t)\\ (\\mathrm{mA})',c:2},{y:'uL',l:'u_L(t)\\ (\\mathrm V)',c:0}],b:[{v:'Em',l:'\\tfrac12Li^2',c:0}],
+ s:[s('Dans une bobine, c\'est le courant qui est continu : il part de $0$ et ne peut pas sauter.','u_L=L\\frac{di}{dt},\\qquad i(0^+)=i(0^-)=0',{play:[0,.05]}),
+  s('La loi des mailles donne une équation du premier ordre de constante de temps $L/R$.','\\frac LR\\frac{di}{dt}+i=\\frac ER'),
+  s('En régime permanent la bobine se comporte comme un fil : $u_L\\to0$, $i\\to E/R$. Augmente $L$ : plus lent.','',{set:{L:1},play:[0,.05]})]})],
+['Constante de temps, temps de réponse','u(\\tau)=63\\,\\%\\,E,\\quad t_{99\\%}\\approx4{,}6\\,\\tau',['constante de temps','temps de reponse','premier ordre','tangente a l\'origine','circuits lineaires du 1er ordre'],()=>Z('Lire τ sur une courbe',{v:[-.4,6.3,-.25,1.35],p:[['tau','\\tau',1,.3,2,'s']],t:[0,6],dur:8,def:[['y','1-exp(-t/tau)']],
+ o:[A('t','u/E'),Ln(0,1,6.2,1,6,{dash:1,op:.4}),F('u/tau<1.12?u/tau:1/0',[0,6.2],3,'\\text{tangente}',{dash:1}),F('1-exp(-u/tau)',[0,6.2],0,''),
+  Ln('tau',0,'tau',.632,2,{dash:1}),T('tau',-.12,'\\tau',2),D('tau',.632,2,'63\\,\\%'),D('3*tau',.95,6,'95\\,\\%',{if:'6.2-3*tau'}),D('5*tau',.993,6,'99\\,\\%',{if:'6.2-5*tau'}),D('t','y',0)],
+ s:[s('La tangente à l\'origine coupe l\'asymptote à $t=\\tau$ : c\'est la méthode graphique pour lire $\\tau$.','',{play:[0,6]}),
+  s('À $t=\\tau$ on a fait 63 % du chemin, à $3\\tau$ 95 %, à $5\\tau$ plus de 99 % : on considère le régime permanent atteint.','1-e^{-1}\\approx0{,}63,\\quad 1-e^{-3}\\approx0{,}95'),
+  s('Change $\\tau$ : toutes les courbes sont la même, dilatée en temps.','',{set:{tau:.5},play:[0,6]})]})]];
+
+const P03=[
+['Signaux sinusoïdaux','s(t)=A\\cos(\\omega t+\\varphi)',['sinusoid','signal','dephasage','phase a l\'origine','pulsation','amplitude','analyse de signaux'],()=>Z('Un signal sinusoïdal',{v:[-1.7,1.7,-1.7,1.7],p:[['A','A',1.2,.3,1.5],['w','\\omega',2,.5,4,'rad/s'],['ph','\\varphi',45,-180,180,'°']],t:[0,10],dur:10,def:[['a','w*t+ph*pi/180'],['s','A*cos(a)']],
+ o:[A('',''),{k:'pc',x:'A*cos(u)',y:'A*sin(u)',u:[0,6.2832],c:6,op:.3,dash:1},Ar(0,0,'A*cos(a)','A*sin(a)',3,'A'),Ln('s','A*sin(a)','s',0,6,{dash:1,op:.5}),D('s',0,0,'s(t)'),{k:'angle',x:0,y:0,a1:0,a2:'mod(a,2*pi)',r:.3,c:5}],
+ g:[{y:'s',l:'s(t)',c:0}],
+ s:[s('Un vecteur de longueur $A$ tourne à la vitesse angulaire $\\omega$ ; sa projection sur l\'axe horizontal est le signal (représentation de Fresnel).','s(t)=A\\cos(\\omega t+\\varphi)',{play:[0,10]}),
+  s('$\\varphi$ est l\'angle de départ (phase à l\'origine). La période et la fréquence se lisent sur $\\omega$.','T=\\frac{2\\pi}\\omega,\\qquad f=\\frac1T',{set:{ph:-90}}),
+  s('Deux signaux de même pulsation se comparent par leur déphasage $\\Delta\\varphi$.','\\Delta\\varphi=\\varphi_2-\\varphi_1')]})],
+['Oscillateur harmonique','\\ddot x+\\omega_0^2x=0',['oscillateur harmonique','ressort','masse','oscillateur','lc'],'x-shm'],
+['Pendule simple','\\ddot\\theta+\\frac gL\\sin\\theta=0',['pendule'],'x-pend'],
+['Oscillateur amorti : les régimes','\\ddot x+\\frac{\\omega_0}Q\\dot x+\\omega_0^2x=0',['oscillateur amorti','amorti','frottement','regimes','facteur de qualite','pseudo','aperiodique','critique'],()=>Z('Amortissement',{v:[-2.7,2.3,-.6,1.8],p:[['Q','Q',5,.2,20]],t:[0,8],dur:10,
+ ode:{y:['x','v'],y0:['1','0'],f:['v','-(2*pi/Q)*v-4*pi^2*x']},def:[['Ec','0.5*v^2'],['Ep','0.5*4*pi^2*x^2']],
+ o:[{k:'ground',x1:-2.5,y1:-.05,x2:2.2,y2:-.05,side:-1,c:6},{k:'wall',x1:-2.5,y1:-.05,x2:-2.5,y2:1.2,side:1,c:6},{k:'spring',x1:-2.5,y1:.25,x2:'x-0.25',y2:.25,n:12,c:0},{k:'block',x:'x',y:.2,w:.5,h:.5,c:6,l:'m'},Ar('x',.95,'-0.12*v',0,1,'\\vec f'),Ln(0,-.05,0,1.4,6,{dash:1,op:.3})],
+ g:[{y:'x',l:'x(t)',c:0}],b:[{v:'Ec',l:'E_c',c:2},{v:'Ep',l:'E_p',c:3},{v:'Ec+Ep',l:'E_m',c:6}],
+ s:[s('Un frottement fluide $-\\alpha\\vec v$ s\'ajoute à l\'oscillateur. Le facteur de qualité $Q$ mesure à quel point il est faible.','m\\ddot x+\\alpha\\dot x+kx=0',{play:[0,8]}),
+  s('$Q>1/2$ : pseudo-périodique, environ $Q$ oscillations visibles. L\'énergie mécanique décroît.','',{set:{Q:12},play:[0,8]}),
+  s('$Q=1/2$ : régime critique, retour le plus rapide sans dépasser.','',{set:{Q:.5},play:[0,8]}),
+  s('$Q<1/2$ : apériodique, retour lent.','\\Delta=\\omega_0^2\\left(\\frac1{Q^2}-4\\right)',{set:{Q:.2},play:[0,8]})]})],
+['Circuit RLC série libre','L\\ddot q+R\\dot q+\\frac qC=0',['rlc','circuit rlc','electrique'],()=>Z('RLC libre',{v:[-1.2,5.2,-.9,3],p:[['R','R',20,0,400,'Ω'],['L','L',.1,.02,.5,'H'],['C','C',10,1,50,'µF']],t:[0,.04],dur:10,
+ ode:{y:['q','i'],y0:['C*1e-6*5','0'],f:['i','-(R*i+q/(C*1e-6))/L']},def:[['uC','q/(C*1e-6)'],['EC','0.5*q*uC*1000'],['EL','0.5*L*i^2*1000'],['Qf','sqrt(L/(C*1e-6))/max(R,1e-3)']],
+ o:[{k:'C',x1:0,y1:0,x2:0,y2:2,c:0,l:'u_C={uC}\\ \\mathrm V'},{k:'wire',x1:0,y1:2,x2:1,y2:2},{k:'R',x1:1,y1:2,x2:3,y2:2,c:5,l:'R'},{k:'wire',x1:3,y1:2,x2:4,y2:2},{k:'L',x1:4,y1:2,x2:4,y2:0,c:2,l:'L'},{k:'wire',x1:4,y1:0,x2:0,y2:0},Ar(1.5,2.45,'clamp(i*40,-1.5,1.5)',0,3,'i'),T(2,1,'Q={Qf}',6)],
+ g:[{y:'uC',l:'u_C(t)\\ (\\mathrm V)',c:0},{y:'1000*i',l:'i(t)\\ (\\mathrm{mA})',c:3}],b:[{v:'EC',l:'\\mathcal E_C',c:0},{v:'EL',l:'\\mathcal E_L',c:2}],
+ s:[s('Le condensateur chargé sous 5 V se décharge dans $R$ et $L$. L\'énergie passe du condensateur à la bobine et revient : le circuit oscille.','\\omega_0=\\frac1{\\sqrt{LC}},\\qquad Q=\\frac1R\\sqrt{\\frac LC}',{play:[0,.04]}),
+  s('C\'est la même équation que l\'oscillateur mécanique : $q\\leftrightarrow x$, $L\\leftrightarrow m$, $R\\leftrightarrow\\alpha$, $1/C\\leftrightarrow k$.','\\ddot q+\\frac{\\omega_0}Q\\dot q+\\omega_0^2q=0'),
+  s('Monte $R$ au-delà de $R_c=2\\sqrt{L/C}$ : plus d\'oscillation.','R_c=2\\sqrt{\\frac LC}',{set:{R:300},play:[0,.04]})]})]];
+
+const P04=[
+['Du régime transitoire au régime forcé','x(t)=x_h(t)+X_m\\cos(\\omega t+\\varphi)',['transitoire','mise en equation','force','presentation du probleme','excitation'],()=>Z('Oscillateur excité',{v:[-3.3,2.7,-.6,1.8],p:[['w','\\omega',4,1,12,'rad/s'],['Q','Q',4,.5,10]],t:[0,20],dur:14,
+ ode:{y:['x','v'],y0:['0','0'],f:['v','-(2*pi/Q)*v-4*pi^2*(x-0.25*cos(w*t))']},def:[['e','0.25*cos(w*t)']],
+ o:[{k:'ground',x1:-3.2,y1:-.05,x2:2.6,y2:-.05,side:-1,c:6},{k:'block',x:'e-2.9',y:.4,w:.15,h:1,c:3,fill:3,l:'\\text{excitateur}'},{k:'spring',x1:'e-2.82',y1:.25,x2:'x-0.25',y2:.25,n:14,c:0},{k:'block',x:'x',y:.2,w:.5,h:.5,c:6,l:'m'}],
+ g:[{y:'x',l:'x(t)',c:0},{y:'e',l:'\\text{excitation}',c:3}],
+ s:[s('On force l\'oscillateur ($\\omega_0=2\\pi$) en faisant bouger le bout du ressort à la pulsation $\\omega$.','\\ddot x+\\frac{\\omega_0}Q\\dot x+\\omega_0^2x=\\omega_0^2X_e\\cos\\omega t',{play:[0,20]}),
+  s('Au début, les oscillations propres (pulsation $\\approx\\omega_0$) se mélangent à la réponse forcée : c\'est le transitoire. Il s\'amortit en quelques $Q/\\omega_0$.','x=x_{\\text{libre}}+x_{\\text{forcé}}'),
+  s('Ensuite il ne reste que le régime sinusoïdal forcé : même pulsation que l\'excitation, amplitude et phase dépendant de $\\omega$. Approche $\\omega_0\\approx6{,}3$ : l\'amplitude explose.','',{set:{w:6.2},play:[0,20]})]})],
+['Notation complexe','\\underline x=X_me^{j(\\omega t+\\varphi)},\\quad\\dot{\\underline x}=j\\omega\\underline x',['complexe','notation complexe','impedance','phaseur','amplitude complexe'],()=>Z('Dériver, c\'est tourner',{v:[-2,2,-2,2],p:[['w','\\omega',1.5,.5,2.5,'rad/s'],['ph','\\varphi',0,-180,180,'°']],t:[0,10],dur:10,def:[['a','w*t+ph*pi/180']],
+ o:[A('\\mathrm{Re}','\\mathrm{Im}'),Ar(0,0,'cos(a)','sin(a)',0,'\\underline x'),Ar(0,0,'-w*sin(a)*0.6','w*cos(a)*0.6',2,'j\\omega\\underline x'),Ar(0,0,'-w^2*cos(a)*0.35','-w^2*sin(a)*0.35',1,'-\\omega^2\\underline x'),D('cos(a)',0,0)],
+ g:[{y:'cos(a)',l:'x(t)',c:0},{y:'-w*sin(a)',l:'\\dot x(t)',c:2}],
+ s:[s('On associe au signal un complexe qui tourne ; le signal réel est sa partie réelle.','x(t)=\\mathrm{Re}\\,\\underline x(t)',{play:[0,10]}),
+  s('Dériver revient à multiplier par $j\\omega$ : l\'amplitude est multipliée par $\\omega$ et le vecteur tourne de $+\\pi/2$ (avance de phase).','\\dot{\\underline x}=j\\omega\\underline x,\\quad\\ddot{\\underline x}=-\\omega^2\\underline x'),
+  s('L\'équation différentielle devient une équation algébrique : on en tire directement amplitude et phase.','\\underline X_m=\\frac{\\omega_0^2X_e}{\\omega_0^2-\\omega^2+j\\omega\\omega_0/Q}')]})],
+['Résonance','X_m(x)=\\frac{X_e}{\\sqrt{(1-x^2)^2+x^2/Q^2}},\\ x=\\frac\\omega{\\omega_0}',['resonance','bande passante','reponse en amplitude','amplitude','acuite'],()=>Z('Résonance en élongation',{v:[-.15,3.1,-.4,5.4],p:[['Q','Q',3,.3,5]],tv:'x',t:[.05,3],tu:'',dur:8,def:[['X','1/sqrt((1-x^2)^2+x^2/Q^2)'],['ph','-atan2(x/Q,1-x^2)']],
+ o:[A('\\omega/\\omega_0','X_m/X_e'),Ln(1,0,1,5.3,6,{dash:1,op:.3}),F('1/sqrt((1-u^2)^2+u^2/Q^2)',[.02,3.1],0,''),F('1/sqrt(1+Q^2*(u-1/u)^2)',[.02,3.1],2,'I/I_{max}',{dash:1,op:.7}),Ln('x',0,'x','X',6,{dash:1,op:.4}),D('x','X',3,'{X}')],
+ g:[{y:'ph*180/pi',l:'\\varphi\\ (°)',c:5}],
+ s:[s('On balaie la pulsation d\'excitation. Pour $Q$ assez grand l\'amplitude passe par un maximum : c\'est la résonance, près de $\\omega_0$.','',{play:[.05,3]}),
+  s('Plus $Q$ est grand, plus le pic est haut ($\\approx Q$) et étroit. Pour $Q<1/\\sqrt2$, plus de résonance en élongation.','x_r=\\sqrt{1-\\frac1{2Q^2}}',{set:{Q:.5},play:[.05,3]}),
+  s('En intensité (RLC), la résonance a toujours lieu exactement en $\\omega_0$, avec une bande passante $\\Delta\\omega=\\omega_0/Q$ (pointillés verts).','\\Delta\\omega=\\frac{\\omega_0}Q',{set:{Q:4}})]})]];
+
+const sq=k=>'H(N-'+(k-.5)+')*sin('+k+'*u)/'+k;
+const P05=[
+['Analyse spectrale','s(t)=\\frac4\\pi\\sum_{p\\ge0}\\frac{\\sin((2p+1)\\omega t)}{2p+1}',['spectr','fourier','harmonique','analyse spectrale','decomposition'],()=>Z('Construire un créneau',{v:[-.3,12.9,-3.3,1.7],t:[0,8],dur:12,def:[['N','1+2*floor(t)']],
+ o:[Ln(0,0,12.6,0,6,{op:.3}),F('1.273*('+[1,3,5,7,9,11,13,15].map(sq).join('+')+')',[0,12.57],0,'s(t)'),F('u<3.1416?1:(u<6.2832?-1:(u<9.4248?1:-1))',[0,12.57],6,'',{op:.25,dash:1}),
+  Ln(0,-3.1,12.6,-3.1,6,{op:.4}),T(11.6,-2.75,'f',6),...R(8,i=>{const k=2*i+1;return Ln(k*.75,-3.1,k*.75,-3.1+1.6/k,3,{w:5,if:'N-'+(k-.5)})}),T(3.2,1.5,'\\text{harmoniques}: {N}',3)],
+ s:[s('Un signal périodique est une somme de sinusoïdes : le fondamental (fréquence $f$) et les harmoniques ($2f,3f,\\dots$).','s(t)=\\sum_n A_n\\cos(n\\omega t+\\varphi_n)',{play:[0,8]}),
+  s('Pour un créneau, seules les harmoniques impaires sont présentes, d\'amplitude $\\propto1/n$. Le spectre (en bas) montre ces amplitudes.','A_n=\\frac4{n\\pi}\\ (n\\ \\text{impair})'),
+  s('Un filtre linéaire traite chaque harmonique séparément : on obtient la sortie par superposition.')]})],
+['Filtre passe-bas du premier ordre','\\underline H=\\frac1{1+j\\omega/\\omega_c},\\quad G_{dB}=20\\log|\\underline H|',['passe-bas','passe bas','fonction de transfert','diagramme de bode','bode','quadripole','filtre'],()=>Object.assign(Z('Passe-bas (RC)',bode('pb')),{s:[
+  s('Diagramme de Bode : gain en décibels en fonction de $\\log\\omega$. Fais glisser le point pour choisir la pulsation, et regarde l\'entrée et la sortie en bas.','G_{dB}=-10\\log\\left(1+\\frac{\\omega^2}{\\omega_c^2}\\right)',{play:[0,12.5]}),
+  s('Basses fréquences : $G\\approx1$, le signal passe. Hautes : asymptote $-20$ dB par décade, le signal est atténué et déphasé jusqu\'à $-90°$.','\\omega\\gg\\omega_c:\\ G_{dB}\\approx-20\\log\\frac\\omega{\\omega_c}',{set:{lx:1}}),
+  s('À $\\omega_c$ : $G=1/\\sqrt2$, soit $-3$ dB, et $\\varphi=-45°$ : c\'est la pulsation de coupure.','\\omega_c=\\frac1{RC}',{set:{lx:0}})]})],
+['Filtre passe-haut du premier ordre','\\underline H=\\frac{j\\omega/\\omega_c}{1+j\\omega/\\omega_c}',['passe-haut','passe haut','derivateur'],()=>Object.assign(Z('Passe-haut (CR)',bode('ph')),{s:[
+  s('On échange R et C : les hautes fréquences passent, les basses sont coupées. Asymptote $+20$ dB par décade à gauche.','\\omega\\ll\\omega_c:\\ \\underline H\\approx j\\frac\\omega{\\omega_c}',{play:[0,12.5]}),
+  s('En basse fréquence, $\\underline H\\approx j\\omega/\\omega_c$ : la sortie est proportionnelle à la dérivée de l\'entrée (avance de $90°$).','s\\approx\\frac1{\\omega_c}\\frac{de}{dt}',{set:{lx:-1.5}}),
+  s('Un passe-haut sert à retirer la composante continue d\'un signal.')]})],
+['Filtre passe-bande (RLC)','\\underline H=\\frac1{1+jQ\\left(x-\\frac1x\\right)},\\quad\\Delta\\omega=\\frac{\\omega_0}Q',['passe-bande','passe bande','selectif'],()=>Object.assign(Z('Passe-bande',bode('pp')),{s:[
+  s('Le RLC avec sortie aux bornes de $R$ ne laisse passer qu\'une bande autour de $\\omega_0$.','G_{max}=1\\ \\text{en}\\ \\omega_0',{play:[0,12.5]}),
+  s('Augmente $Q$ : la bande se resserre, le filtre devient sélectif (asymptotes $\\pm20$ dB/décade).','\\Delta\\omega=\\frac{\\omega_0}Q',{set:{Q:8}}),
+  s('À $\\omega_0$ la sortie est en phase avec l\'entrée ; de part et d\'autre, le déphasage tend vers $\\pm90°$.','',{set:{lx:.3}})]})]];
+
+/* ---------- chimie ---------- */
+const C01=[
+['Le gaz parfait','PV=nRT',['gaz','pression','etats de la matiere','phase','gaz parfait'],()=>Z('Compression isotherme',{v:[-.6,10.6,-.8,9],p:[['n','n',1,.2,2,'mol'],['T','T',300,200,500,'K']],t:[0,1],dur:6,
+ def:[['V','50-40*t'],['Pb','n*8.314*T/(V*100)']],
+ o:[A('V/5\\ (\\mathrm L)','P\\ (\\mathrm{bar})'),F('n*8.314*T/(5*u*100)',[1.6,10.4],0,'PV=nRT'),Ln('V/5',0,'V/5','Pb',6,{dash:1,op:.4}),D('V/5','Pb',3,'{Pb}\\ \\mathrm{bar}'),T(8,8.3,'V={V}\\ \\mathrm L',3)],
+ s:[s('À température fixée, on comprime le gaz : $P$ et $V$ sont inversement proportionnels (une hyperbole).','PV=nRT\\Rightarrow P=\\frac{nRT}V',{play:[0,1]}),
+  s('Attention aux unités SI : $P$ en Pa, $V$ en m³, $T$ en K, $R=8{,}314$ J·mol⁻¹·K⁻¹. 1 bar = $10^5$ Pa.','1\\ \\mathrm L=10^{-3}\\ \\mathrm m^3'),
+  s('Chauffe ou ajoute du gaz : l\'hyperbole monte. Pour un mélange, chaque gaz a sa pression partielle $P_i=x_iP$.','P_i=\\frac{n_i}{n_{tot}}P',{set:{T:500,n:1.5}})]})],
+['Avancement d\'une réaction','n_i(\\xi)=n_{i,0}+\\nu_i\\,\\xi',['avancement','tableau','reactif limitant','transformation','stoechiometri','xi'],()=>Z('N₂ + 3 H₂ = 2 NH₃',{v:[-.5,6.5,-.9,4.6],p:[['a','n_0(\\mathrm{N_2})',1,.2,2,'mol'],['b','n_0(\\mathrm{H_2})',2,.2,4,'mol']],t:[0,1],dur:8,
+ def:[['xm','min(a,b/3)'],['xi','xm*t'],['n1','a-xi'],['n2','b-3*xi'],['n3','2*xi']],
+ o:[{k:'ground',x1:-.3,y1:0,x2:6.3,y2:0,side:-1,c:6},P([[.4,0],[1.6,0],[1.6,'n1'],[.4,'n1']],0,{l:'\\mathrm{N_2}: {n1}'}),P([[2.4,0],[3.6,0],[3.6,'n2'],[2.4,'n2']],2,{l:'\\mathrm{H_2}: {n2}'}),P([[4.4,0],[5.6,0],[5.6,'n3'],[4.4,'n3']],3,{l:'\\mathrm{NH_3}: {n3}'}),T(3,4.3,'\\xi={xi}\\ \\mathrm{mol}',6)],
+ g:[{y:'n1',x:'xi',l:'n(\\mathrm{N_2})',c:0},{y:'n2',x:'xi',l:'n(\\mathrm{H_2})',c:2},{y:'n3',x:'xi',l:'n(\\mathrm{NH_3})',c:3}],
+ s:[s('L\'avancement $\\xi$ (en mol) suit la réaction : chaque espèce varie de son coefficient stœchiométrique fois $\\xi$.','n(\\mathrm{H_2})=n_0-3\\xi,\\quad n(\\mathrm{NH_3})=2\\xi',{play:[0,1]}),
+  s('La réaction (supposée totale) s\'arrête quand un réactif est épuisé : c\'est le réactif limitant, qui fixe $\\xi_{max}$.','\\xi_{max}=\\min\\left(n_0(\\mathrm{N_2}),\\tfrac{n_0(\\mathrm{H_2})}3\\right)'),
+  s('Mélange stœchiométrique ($n_0(\\mathrm{H_2})=3\\,n_0(\\mathrm{N_2})$) : les deux réactifs disparaissent en même temps.','',{set:{a:1,b:3},play:[0,1]})]})],
+['Quotient de réaction et sens d\'évolution','Q_r<K^\\circ\\Rightarrow\\text{sens direct},\\quad Q_{r,eq}=K^\\circ',['quotient','constante d\'equilibre','sens d\'evolution','equilibre','k°','activite'],()=>Z('Évolution vers l\'équilibre',{v:[-3.5,3.5,-1.4,2.6],p:[['lK','\\log K^\\circ',1,-2,2],['b0','[\\mathrm B]_0',.05,.01,.99,'mol/L']],t:[0,4],dur:8,
+ def:[['K','exp(2.3026*lK)'],['be','K/(1+K)'],['B','be+(b0-be)*exp(-2*t)'],['Aa','1-B'],['lQ','ln(B/Aa)/2.3026']],
+ o:[Ln(-3.3,0,3.3,0,6,{w:2}),...R(7,i=>T(i-3,-.3,String(i-3),6)),T(3.1,.35,'\\log Q',6),Ln('lK',-.2,'lK',1.4,3,{w:3,l:'K^\\circ'}),Ar('lQ',.6,'0.8*sign(lK-lQ)*min(1,abs(lK-lQ))',0,2,'\\text{évolution}',{if:'abs(lK-lQ)-0.05'}),D('lQ',0,0,'Q_r'),
+  P([[-2.5,1.2],[-2.1,1.2],[-2.1,'1.2+Aa'],[-2.5,'1.2+Aa']],5,{l:'[\\mathrm A]'}),P([[-1.7,1.2],[-1.3,1.2],[-1.3,'1.2+B'],[-1.7,'1.2+B']],2,{l:'[\\mathrm B]'})],
+ g:[{y:'lQ',l:'\\log Q_r(t)',c:0}],
+ s:[s('Réaction $\\mathrm A=\\mathrm B$ en solution : $Q_r=[\\mathrm B]/[\\mathrm A]$. On part avec peu de B : $Q_r<K^\\circ$.','Q_r=\\frac{a(\\mathrm B)}{a(\\mathrm A)}',{play:[0,4]}),
+  s('Le système évolue dans le sens qui rapproche $Q_r$ de $K^\\circ$ : ici sens direct, B se forme, jusqu\'à $Q_r=K^\\circ$.','Q_r<K^\\circ\\ \\Rightarrow\\ \\text{sens direct}'),
+  s('Pars avec beaucoup de B : $Q_r>K^\\circ$, la réaction avance en sens inverse. Les solides et le solvant ont une activité 1.','Q_r>K^\\circ\\ \\Rightarrow\\ \\text{sens indirect}',{set:{b0:.97},play:[0,4]})]})]];
+
+const C02=[
+['pH et prédominance','\\mathrm{pH}=\\mathrm pK_a+\\log\\frac{[\\mathrm A^-]}{[\\mathrm{AH}]}',['ph','predominance','pka','acidite','basicite','couple','generalites','diagramme'],()=>Z('Diagramme de prédominance',{v:[-.6,14.6,-1.6,4],p:[['pK','\\mathrm pK_a',4.8,1,13]],tv:'pH',t:[0,14],tu:'',dur:10,def:[['fa','1/(1+exp(2.3026*(pH-pK)))']],
+ o:[A('pH','',{y:0}),F('3*(1/(1+exp(2.3026*(u-pK))))',[0,14],5,'\\mathrm{AH}'),F('3*(1-1/(1+exp(2.3026*(u-pK))))',[0,14],0,'\\mathrm A^-'),Ln('pK',0,'pK',3.3,6,{dash:1,l:'\\mathrm pK_a'}),
+  Ln(0,-.9,'pK',-.9,5,{w:10}),Ln('pK',-.9,14,-.9,0,{w:10}),T('pK/2',-1.35,'\\mathrm{AH}',5),T('(pK+14)/2',-1.35,'\\mathrm A^-',0),D('pH','3*fa',5),D('pH','3*(1-fa)',0),Ln('pH',-.4,'pH',3.3,3,{op:.6})],
+ s:[s('On balaie le pH. En dessous du $\\mathrm pK_a$ la forme acide AH prédomine, au-dessus la base A⁻.','\\mathrm{pH}<\\mathrm pK_a\\iff[\\mathrm{AH}]>[\\mathrm A^-]',{play:[0,14]}),
+  s('À $\\mathrm{pH}=\\mathrm pK_a$ les deux formes sont en quantités égales (demi-équivalence d\'un titrage).','[\\mathrm A^-]=[\\mathrm{AH}]\\iff\\mathrm{pH}=\\mathrm pK_a'),
+  s('Une espèce est majoritaire à 90 % dès qu\'on est à une unité de pH du $\\mathrm pK_a$.','\\mathrm{pH}>\\mathrm pK_a+1\\Rightarrow[\\mathrm A^-]>10[\\mathrm{AH}]',{set:{pK:9.2}})]})],
+['Réactions acide-base et constante','K^\\circ=10^{\\,\\mathrm pK_{a2}-\\mathrm pK_{a1}}',['reaction acido','equation acido','constante d\'acidite','echelle','ka','acide fort','base forte'],()=>Z('Prévoir une réaction acide-base',{v:[-3,3,-.6,14.6],p:[['p1','\\mathrm pK_{a1}',4.8,0,14],['p2','\\mathrm pK_{a2}',9.2,0,14]],t:[0,1],dur:4,def:[['lK','p2-p1']],
+ o:[Ar(0,0,0,14.3,6,'\\mathrm pK_a'),Ln(-.4,'p1',.4,'p1',5,{w:3}),T(-1.6,'p1','\\mathrm{A_1H}',5),T(1.6,'p1','\\mathrm{A_1^-}',5),Ln(-.4,'p2',.4,'p2',0,{w:3}),T(-1.6,'p2','\\mathrm{A_2H}',0),T(1.6,'p2','\\mathrm{A_2^-}',0),
+  Ln(-1.2,'p1',1.2,'p2',3,{w:2,if:'p2-p1'}),Ln(-1.2,'p2',1.2,'p1',3,{w:2,if:'p1-p2'}),T(0,-.4,'\\log K^\\circ={lK}',3)],
+ s:[s('On place les couples sur une échelle de $\\mathrm pK_a$, acides à gauche, bases à droite. Plus le $\\mathrm pK_a$ est petit, plus l\'acide est fort.','K_a=\\frac{[\\mathrm A^-][\\mathrm H_3\\mathrm O^+]}{[\\mathrm{AH}]c^\\circ}'),
+  s('L\'acide le plus fort réagit avec la base la plus forte (la ligne orange descend de gauche à droite) : la constante est grande.','\\mathrm{A_1H}+\\mathrm{A_2^-}=\\mathrm{A_1^-}+\\mathrm{A_2H},\\quad K^\\circ=\\frac{K_{a1}}{K_{a2}}'),
+  s('Inverse les couples : $K^\\circ<1$, réaction peu avancée.','',{set:{p1:9.2,p2:4.8}})]})],
+['Solution tampon','\\mathrm{pH}=\\mathrm pK_a+\\log\\frac{n(\\mathrm A^-)}{n(\\mathrm{AH})}',['tampon','henderson'],()=>Z('Un tampon résiste',{v:[-.5,6.5,-.6,14.6],p:[['pK','\\mathrm pK_a',4.8,3,10]],t:[0,4.5],tu:'mmol',dur:8,
+ def:[['b','t'],['pT','pK+ln((5+b)/(5-b))/2.3026'],['pW','b>0.0001?14+ln(b*1e-3/0.1)/2.3026:7']],
+ o:[A('','\\mathrm{pH}',{x:-.3}),...R(8,i=>T(-.35,i*2,String(i*2),6)),Ln(1,0,1,14,6,{op:.3}),Ln(4,0,4,14,6,{op:.3}),Ln(.7,'pT',1.3,'pT',2,{w:6}),Ln(3.7,'pW',4.3,'pW',1,{w:6}),T(1,-.4,'\\text{tampon}',2),T(4,-.4,'\\text{eau}',1),T(1.9,'pT','{pT}',2),T(4.9,'pW','{pW}',1)],
+ g:[{y:'pT',l:'\\mathrm{pH}\\ \\text{tampon}',c:2},{y:'pW',l:'\\mathrm{pH}\\ \\text{eau}',c:1}],
+ s:[s('On ajoute de la soude goutte à goutte dans 100 mL d\'eau pure, et dans 100 mL d\'un mélange 5 mmol AH + 5 mmol A⁻.','',{play:[0,4.5]}),
+  s('Dans l\'eau, le pH bondit dès la première goutte. Dans le tampon, $\\mathrm{OH^-}$ est consommé par AH : le rapport $n(\\mathrm A^-)/n(\\mathrm{AH})$ change peu, le pH aussi.','\\mathrm{AH}+\\mathrm{HO^-}\\to\\mathrm A^-+\\mathrm H_2\\mathrm O'),
+  s('Un tampon fixe le pH autour de son $\\mathrm pK_a$ : on le choisit selon le pH voulu.','',{set:{pK:9.2},play:[0,4.5]})]})],
+['Titrage acide fort par base forte','C_aV_a=C_bV_{b,E}',['titrage','dosage','equivalence','burette'],()=>Z('Titrage pH-métrique',{v:[0,6,-.3,5.2],p:[['Ca','C_a',.1,.02,.2,'mol/L']],tv:'Vb',t:[0,40],tu:'mL',dur:12,
+ def:[['c','(Ca*20-0.1*Vb)/(20+Vb)'],['sq2','sqrt(c^2+4e-14)'],['h','c>0?(c+sq2)/2:2e-14/(sq2-c)'],['pH','-ln(h)/2.3026'],['Ve','Ca*200']],
+ o:[P([[2.75,3],[3.05,3],[3.05,5],[2.75,5]],6,{fill:'#ffffff00'}),P([[2.77,3],[3.03,3],[3.03,'5-1.9*Vb/40'],[2.77,'5-1.9*Vb/40']],0),Ln(2.9,3,2.9,2.7,6,{w:2}),D(2.9,'2.6-mod(Vb*2,1)*0.4',0,null,{if:'40-Vb'}),
+  P([[1.6,.2],[4.2,.2],[4.2,'0.2+(20+Vb)/60*1.6'],[1.6,'0.2+(20+Vb)/60*1.6']],5,{if:'pH-8.2'}),P([[1.6,.2],[4.2,.2],[4.2,'0.2+(20+Vb)/60*1.6'],[1.6,'0.2+(20+Vb)/60*1.6']],0,{if:'8.2-pH',op:.5}),
+  Ln(1.6,2,1.6,.2,6,{w:2}),Ln(1.6,.2,4.2,.2,6,{w:2}),Ln(4.2,.2,4.2,2,6,{w:2}),T(5.2,1.2,'pH = {pH}',3),T(5.2,.7,'V_b={Vb}\\ \\mathrm{mL}',6)],
+ g:[{y:'pH',l:'\\mathrm{pH}=f(V_b)',c:3}],
+ s:[s('On verse de la soude ($C_b=0{,}1$ mol/L) dans 20 mL d\'acide chlorhydrique. La réaction support est totale.','\\mathrm H_3\\mathrm O^++\\mathrm{HO^-}\\to2\\,\\mathrm H_2\\mathrm O',{play:[0,40]}),
+  s('Avant l\'équivalence l\'acide est en excès : pH bas. Au voisinage de l\'équivalence, un saut de pH ; à l\'équivalence pH = 7. L\'indicateur (phénolphtaléine) vire au rose.','V_{b,E}=\\frac{C_aV_a}{C_b}'),
+  s('Divise $C_a$ par deux : l\'équivalence arrive à la moitié du volume, le saut est un peu moins haut.','',{set:{Ca:.05},play:[0,40]})]})]];
+
+const C03=[
+['La pile Daniell','e=E^\\circ_{\\mathrm{Cu}}-E^\\circ_{\\mathrm{Zn}}+0{,}03\\log\\frac{[\\mathrm{Cu^{2+}}]}{[\\mathrm{Zn^{2+}}]}',['pile','daniell','electrode','oxydant','reducteur','oxydants et reducteurs','demi-equation','electron'],()=>Z('Une pile qui se décharge',{v:[-.3,6.3,-.4,4.2],t:[0,1],dur:10,
+ def:[['x','0.98*t'],['cu','0.1*(1-x)'],['zn','0.1*(1+x)'],['e','1.10+0.03*ln(cu/zn)/2.3026']],
+ o:[P([[.3,.2],[2.5,.2],[2.5,1.8],[.3,1.8]],0,{op:.5}),P([[3.5,.2],[5.7,.2],[5.7,1.8],[3.5,1.8]],0,{op:.5}),{k:'block',x:1.4,y:1.5,w:.35,h:1.8,c:6,fill:6,l:'\\mathrm{Zn}'},{k:'block',x:4.6,y:1.5,w:.35,h:1.8,c:3,fill:3,l:'\\mathrm{Cu}'},
+  Ln(1.4,2.4,1.4,3.5,6,{w:2}),Ln(1.4,3.5,4.6,3.5,6,{w:2}),Ln(4.6,3.5,4.6,2.4,6,{w:2}),Ln(2.1,1.2,3.9,1.2,6,{w:6,op:.4,l:'\\text{pont salin}'}),
+  ...R(5,i=>D('1.4+3.2*mod(t*12+'+i/5+',1)',3.5,0)),T(3,3.95,'e^-\\ \\to',0),T(3,2.4,'e={e}\\ \\mathrm V',3),T(1.4,-.2,'\\mathrm{Zn}\\to\\mathrm{Zn^{2+}}+2e^-',6),T(4.6,-.2,'\\mathrm{Cu^{2+}}+2e^-\\to\\mathrm{Cu}',6)],
+ g:[{y:'e',l:'e\\ (\\mathrm V)',c:3}],
+ s:[s('Le zinc s\'oxyde (anode, pôle −) et libère des électrons, qui traversent le circuit jusqu\'au cuivre où $\\mathrm{Cu^{2+}}$ est réduit (cathode, pôle +).','\\mathrm{Zn}+\\mathrm{Cu^{2+}}\\to\\mathrm{Zn^{2+}}+\\mathrm{Cu}',{play:[0,1]}),
+  s('La force électromotrice est la différence des potentiels des deux électrodes (formule de Nernst).','e=E_+-E_-'),
+  s('Au fil de la décharge, $[\\mathrm{Cu^{2+}}]$ diminue et $e$ baisse lentement, puis chute quand $\\mathrm{Cu^{2+}}$ est épuisé.')]})],
+['Formule de Nernst','E=E^\\circ+\\frac{0{,}06}n\\log\\frac{[\\mathrm{Ox}]}{[\\mathrm{Red}]}',['nernst','potentiel','potentiel d\'electrode','e°'],()=>Z('Potentiel d\'un couple',{v:[-3.4,3.4,-.6,1.6],p:[['E0','E^\\circ',.77,0,1.2,'V'],['n','n',1,1,2.99]],tv:'r',t:[-3,3],tu:'',dur:8,def:[['N','floor(n)'],['E','E0+0.06/N*r']],
+ o:[A('\\log\\frac{[\\mathrm{Ox}]}{[\\mathrm{Red}]}','E\\ (\\mathrm V)'),F('E0+0.06/floor(n)*u',[-3.3,3.3],0,''),Ln(-3.3,'E0',3.3,'E0',6,{dash:1,op:.4,l:'E^\\circ'}),D('r','E',3,'E={E}\\ \\mathrm V'),T(-2.6,'E0+0.35','\\mathrm{Ox}\\ \\text{prédomine}',5),T(-2.6,'E0-0.35','\\mathrm{Red}\\ \\text{prédomine}',2)],
+ s:[s('Le potentiel d\'un couple dépend des concentrations : il augmente de $0{,}06/n$ V quand le rapport Ox/Red est multiplié par 10.','E=E^\\circ+\\frac{0{,}06}n\\log\\frac{a(\\mathrm{Ox})}{a(\\mathrm{Red})}',{play:[-3,3]}),
+  s('Quand $[\\mathrm{Ox}]=[\\mathrm{Red}]$, $E=E^\\circ$. Au-dessus de $E^\\circ$ l\'oxydant prédomine, en dessous le réducteur : c\'est le diagramme de prédominance.'),
+  s('Avec $n=2$ électrons échangés, la pente est divisée par deux.','',{set:{n:2}})]})],
+['Prévoir une réaction d\'oxydoréduction','K^\\circ=10^{\\frac{n(E_1^\\circ-E_2^\\circ)}{0{,}06}}',['prevoir','constante','gamma','oxydo-reduction','redox','equilibrer','reactions d\'oxydo','nombre d\'oxydation'],()=>Z('Règle du gamma',{v:[-3,3,-.85,1.95],p:[['a','E^\\circ_1',.77,-.8,1.8,'V'],['b','E^\\circ_2',-.44,-.8,1.8,'V'],['n','n',2,1,6]],t:[0,1],dur:4,
+ o:[Ar(0,-.8,0,2.7,6,'E^\\circ\\ (\\mathrm V)'),Ln(-.3,'a',.3,'a',5,{w:3}),T(-1.3,'a','\\mathrm{Ox_1}',5),T(1.3,'a','\\mathrm{Red_1}',5),Ln(-.3,'b',.3,'b',0,{w:3}),T(-1.3,'b','\\mathrm{Ox_2}',0),T(1.3,'b','\\mathrm{Red_2}',0),
+  Ln(-1,'a',1,'b',3,{w:2,if:'a-b'}),Ln(-1,'b',1,'a',3,{w:2,if:'b-a'}),T(0,-.7,'\\log K^\\circ={n*(a-b)/0.06}',3)],
+ s:[s('On place les couples par $E^\\circ$ croissant : oxydants à gauche, réducteurs à droite. Ici $\\mathrm{Fe^{3+}/Fe^{2+}}$ et $\\mathrm{Fe^{2+}/Fe}$.','',{}),
+  s('L\'oxydant le plus fort (en haut à gauche) réagit avec le réducteur le plus fort (en bas à droite) : le tracé forme un γ.','\\mathrm{Ox_1}+\\mathrm{Red_2}\\to\\mathrm{Red_1}+\\mathrm{Ox_2}'),
+  s('La constante est d\'autant plus grande que les $E^\\circ$ sont écartés : au-delà de $\\approx0{,}25$ V, la réaction est quasi totale.','\\log K^\\circ=\\frac{n\\,(E_1^\\circ-E_2^\\circ)}{0{,}06}',{set:{b:.6}})]})]];
+
+const CH=[
+ ['m01','maths','01','Nombres complexes',['complexe'],M01],['m02','maths','02','Logique et ensembles',['logique','ensemble','application'],M02],
+ ['m03','maths','03','Compléments d\'analyse',['analyse','limite','continuite','derivation','integration'],M03],['m04','maths','04','Compléments d\'algèbre',['algebre','polynome','somme','trigonometrie','systeme'],M04],
+ ['m05','maths','05','Fonctions usuelles',['usuelle','fonctions usuelles','logarithme','hyperbolique'],M05],['m06','maths','06','Équations différentielles',['differentielle','equation diff'],M06],
+ ['m07','maths','07','Espaces vectoriels',['vectoriel','espace vectoriel','application lineaire'],M07],['m08','maths','08','Suites',['suite'],M08],['m09','maths','09','Matrices',['matrice'],M09],
+ ['p01','phys','P1','Circuits électriques dans l\'ARQS',['arqs','circuits electriques','electrocinetique','circuit electrique'],P01],['p02','phys','P2','Circuits linéaires du premier ordre',['premier ordre','1er ordre','rc','rl','circuits lineaires'],P02],
+ ['p03','phys','P3','Oscillateurs libres',['oscillateur','oscillateurs libres'],P03],['p04','phys','P4','Régime sinusoïdal forcé',['sinusoidal force','rsf','regime sinusoidal','resonance'],P04],['p05','phys','P5','Filtrage linéaire',['filtrage','filtre'],P05],
+ ['c01','chim','C1','Description et transformation d\'un système chimique',['transformation','systeme chimique','description','avancement','etats de la matiere'],C01],['c02','chim','C2','Réactions acido-basiques',['acido','acide','base','ph'],C02],['c03','chim','C3','Oxydoréduction',['oxydo','redox','reduction','oxydoreduction'],C03]
+].map(c=>({id:c[0],sj:c[1],n:c[2],t:c[3],kw:c[4],S:c[5].map(x=>({t:x[0],f:x[1],kw:x[2],sc:x[3]}))}));
+
+const N=s=>String(s||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9'^ ]+/g,' ').replace(/\s+/g,' ').trim();
+/* score a heading or a lesson title against keywords */
+function score(txt,kw){const t=' '+N(txt)+' ';let s=0;(kw||[]).forEach(k=>{const n=N(k);if(n&&t.includes(n.length<4?' '+n+' ':n))s+=n.length});return s}
+function scene(ci,si){const c=CH[ci],x=c&&c.S[si];if(!x)return null;let sc=x.sc;if(typeof sc==='string'){const ex=(window.ATX_EXL||[]).find(e=>e.id===sc);return ex?JSON.parse(JSON.stringify(ex)):null}try{const o=sc();o.subj=c.sj;return o}catch(e){return null}}
+return{CH,N,score,scene,count:()=>CH.reduce((a,c)=>a+c.S.length,0)}})();
+
+</script>
 </body>
 </html>
