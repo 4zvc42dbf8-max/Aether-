@@ -6460,7 +6460,7 @@ const v9md=t=>{try{return C.md(String(t||''))}catch(e){return esc(String(t||''))
 const v9days=(a,b)=>Math.round((D(b)-D(a))/864e5);
 const v9L=()=>S.lessons.filter(l=>!l.note&&l.subj&&SUBJ[l.subj]);
 const v9Ld=()=>v9L().filter(l=>l.status==='done');
-const v9code=l=>{try{return pxLc(l)}catch(e){return l.title}};
+const v9code=l=>{try{return String(pxLc(l)||l.title).replace(/^(Cours|TD)\s*-\s*/,'')}catch(e){return l.title}};
 async function v9text(l,max){let t='';try{t=(await C.getText('LC'+l.id))||''}catch(e){}if(!t){try{t=(await C.getText('L'+l.id))||''}catch(e){}}return String(t).slice(0,max||14000)}
 function v9mist(sj,lid,text,fix,from,tags){S.mist.push({id:uid(),subj:sj,lid:lid||'',src:'v9|'+uid(),ref:'',from,date:iso(),text:String(text).slice(0,500),fix:String(fix||'').slice(0,500),tags:(tags||[]).slice(0,3),done:0});try{save.mist()}catch(e){}}
 const v9busy=t=>'<div class="v9-busy"><span class="v9-sp"></span><span>'+t+'</span></div>';
@@ -6716,7 +6716,7 @@ function cmdItems(){const I=[],P_=k=>()=>{show('prepa');setTimeout(()=>{try{A.ta
   add('Start a focus session','Do','timer pomodoro travail',()=>show('focus'),'Do','#5b8cff');
   [['tkbtn','New task','todo tache'],['plbtn','Plan my week','planning semaine'],['jrbtn','Journal','ecrire'],['qstbtn','Quest','quete'],['coachbtn','Companion','coach mascotte'],['trtbtn','Traits',''],['shopbtn','Shop','boutique'],['thm','Settings','reglages parametres theme']].forEach(([id,t,k])=>{if(document.getElementById(id))add(t,'Do',k,()=>{const b=document.getElementById(id);if(b)b.click()},'Do')});
   add('Import my colloscope','Do','colles calendrier',()=>{show('prepa');setTimeout(()=>{try{COLLO.open()}catch(e){}},0)},'Do');
-  [['Home','home','accueil today'],['Calendar','calendar','calendrier agenda'],['Tasks','tasks','taches'],['Focus','focus','minuteur'],['Prépa','prepa','prepa']].forEach(([t,v,k])=>add(t,'Page',k,()=>show(v),'Pages'));
+  [['Today','home','accueil home'],['Learn','learn','definitions methodes cours chapitres apprendre'],['Practice','practice','exercices td entrainement'],['Desk','focus','focus minuteur bureau'],['Plan','calendar','calendrier agenda semaine'],['Tasks','tasks','taches'],['All Prépa tools','prepa','prepa']].forEach(([t,v,k])=>add(t,'Page',k,()=>show(v),'Pages'));
   try{PX_SP.forEach(x=>add(x[1],'Prépa',x[2],P_(x[0]),'Pages'));Object.keys(PXHUB).forEach(h=>pxHubModes(h).forEach(m=>add(m[1],'Prépa · '+PXHUB[h][0],TLAB[m[0]]||'',P_(m[0]),'Pages')))}catch(e){}
   try{[['oral','Oral Room'],['eng','English colle'],['atlas','Atlas'],['tp','TP Lab'],['daily','Daily problem'],['teach','Clueless student'],['energy','Energy']].forEach(([id,t])=>add(t,'Studio','studio room',()=>{show('prepa');setTimeout(()=>{try{STU.open(id)}catch(e){}},0)},'Studio'))}catch(e){}
   S.lessons.filter(l=>!l.note&&SUBJ[l.subj]).forEach(l=>add(v9code(l)+' · '+l.title,SUBJ[l.subj].n,'cours lecon chapitre',()=>{show('prepa');setTimeout(()=>{try{A.pxL(l.id)}catch(e){}},0)},'Lessons',C.sc(l.subj)));
@@ -6738,6 +6738,90 @@ A.v9cmd=()=>cmdOpen();
 A.v9mk=()=>{const L=v9Ld();if(!L.length){toast('Add a lesson first: Subjects, then Scan');return}openSheet('<h2 class="sh">Cards from a lesson</h2>'+v9list(L,'v9mkL'));document.querySelectorAll('#sheet [data-a="v9mkL"]').forEach(x=>x.onclick=()=>{closeSheet();A.makeCards(x.dataset.i)})};
 {const _pp=pxPage;pxPage=function(sp){const h=_pp(sp);if(sp!=='x_now'||st.pxEd)return h;let d=0,m=0;try{d=dueCards().length}catch(e){}try{m=NXT.mDue().length}catch(e){}
   return '<div class="v9-qb"><button data-a="quick" class="v9-q1"><b>2-minute review</b><small>'+(d||m?d+' card'+(d===1?'':'s')+(m?' · '+m+' mistake'+(m===1?'':'s'):'')+' due':'nothing due')+'</small></button><button data-a="v9cmd" class="v9-q2" aria-label="Search">'+PX_SV('<circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/>')+'<span>Go to…</span></button></div>'+h}}
+/* ================= v471: four places — Today, Learn, Practice, Desk — plus Plan ================= */
+const NV={sj:null,lid:null};
+const nvGo=(tab,fn)=>{window.__navTab=tab;document.body.classList.add('nav-sub');show('prepa');setTimeout(()=>{try{fn()}catch(e){console.log(e)}window.scrollTo(0,0)},0)};
+const nvI={chev:'<svg class="nv-ch" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg>',
+  def:'<svg viewBox="0 0 24 24"><path d="M5 4.5h10.5L19 8v11.5H5z"/><path d="M8.5 10h7M8.5 13.5h7M8.5 17h4"/></svg>',
+  meth:'<svg viewBox="0 0 24 24"><path d="M4 19l5-5M9 14l2-6 6-2-2 6z"/><circle cx="17.5" cy="6.5" r="1.4"/></svg>',
+  ex:'<svg viewBox="0 0 24 24"><path d="M4 20l4-1 11-11-3-3L5 16z"/><path d="M14 6l3 3"/></svg>',
+  card:'<svg viewBox="0 0 24 24"><rect x="3.5" y="6" width="13" height="14" rx="2.5"/><path d="M8 3.5h10a2.5 2.5 0 0 1 2.5 2.5v11"/></svg>',
+  atl:'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c3 3 3 14 0 17M12 3.5c-3 3-3 14 0 17"/></svg>',
+  play:'<svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>',
+  plus:'<svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>',
+  pen:'<svg viewBox="0 0 24 24"><path d="M5 19h14M7 15l9-9 2 2-9 9H7z"/></svg>',
+  ear:'<svg viewBox="0 0 24 24"><path d="M7 10a5 5 0 0 1 10 0c0 3-3 4-3 7a2.5 2.5 0 0 1-5 0"/><path d="M10 10a2 2 0 0 1 4 0"/></svg>',
+  mix:'<svg viewBox="0 0 24 24"><path d="M4 7h4l8 10h4M4 17h4l2.5-3M14 9.5L16 7h4M18 5l2 2-2 2M18 15l2 2-2 2"/></svg>',
+  clock:'<svg viewBox="0 0 24 24"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2.5M9.5 2.5h5"/></svg>',
+  help:'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M9.6 9.5a2.5 2.5 0 1 1 3.4 2.3c-.7.3-1 .8-1 1.5V14M12 17h.01"/></svg>'};
+const nvSubj=()=>{const by={};v9L().forEach(l=>by[l.subj]=(by[l.subj]||0)+1);return Object.keys(SUBJ).filter(k=>by[k]&&!['ang','fr'].includes(k)).sort((a,b)=>by[b]-by[a])};
+const nvLast=()=>{let L=[];try{L=JSON.parse(localStorage.getItem('p_nvlast')||'[]')}catch(e){}return L.map(id=>S.lessons.find(l=>l.id===id)).filter(Boolean)};
+const nvTouch=id=>{let L=[];try{L=JSON.parse(localStorage.getItem('p_nvlast')||'[]')}catch(e){}L=[id].concat(L.filter(x=>x!==id)).slice(0,6);try{localStorage.setItem('p_nvlast',JSON.stringify(L))}catch(e){}};
+const nvRow=(a,i,ic,t,s,c,badge)=>'<button class="nv-row" data-nv="'+a+'" data-i="'+esc(i||'')+'" style="--c:'+(c||'var(--text)')+'"><i>'+ic+'</i><span><b>'+t+'</b>'+(s?'<small>'+s+'</small>':'')+'</span>'+(badge?'<em>'+badge+'</em>':'')+nvI.chev+'</button>';
+const nvCnt=(l,k)=>{try{const x=k==='def'?DFX.get('Definition',l.subj,l.id):DFX.get('Method',l.subj,l.id);return x&&x.L?x.L.length:0}catch(e){return 0}};
+/* ---------- Today ---------- */
+function nvToday(el){const td=iso(),now=new Date(),hh=now.getHours();let due=0,mi=0;try{due=dueCards().length}catch(e){}try{mi=NXT.mDue().length}catch(e){}
+  let up=[];try{up=pxUp(10)}catch(e){}const nx=up[0];const fb=(()=>{try{return fbDue()}catch(e){return []}})();const last=nvLast()[0];
+  const ev=(()=>{try{return evOn(td).filter(e=>e.kind!=='focus').sort((a,b)=>String(a.time||'').localeCompare(String(b.time||'')))}catch(e){return []}})();
+  const tk=(()=>{try{return tasks.filter(t=>!t.done&&(!t.due||t.due<=td)).slice(0,5)}catch(e){return []}})();
+  const greet=hh<5?'Late night':hh<12?'Good morning':hh<18?'Good afternoon':'Good evening';
+  let h='<div class="nv-top"><small>'+now.toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long'})+'</small><h2>'+greet+'</h2></div>';
+  if(nx){const d=pxDays(nx.date);h+='<button class="nv-next" data-nv="ev" data-i="'+esc(nx.id)+'" style="--c:'+pxEC(nx)+'"><small>'+esc(pxKind(nx))+' · '+esc(d)+(nx.time?' · '+esc(nx.time):'')+'</small><b>'+esc(nx.title||pxKind(nx))+'</b><span>Prepare it</span>'+nvI.chev+'</button>'}
+  const N=[];if(due||mi)N.push(nvRow('quick','',nvI.card,'2-minute review',due+' card'+(due===1?'':'s')+(mi?' · '+mi+' mistake'+(mi===1?'':'s'):'')+' due','#30d158'));
+  if(fb.length)N.push(nvRow('fb',fb[0].id,nvI.pen,'Feuille blanche',esc(v9code(fb[0]))+' · rewrite a proof from memory','#bf5af2'));
+  if(last)N.push(nvRow('ch',last.id,nvI.def,'Continue '+esc(v9code(last)),esc(last.title),C.sc(last.subj)));
+  if(!N.length)N.push(nvRow('learn','',nvI.def,'Open your chapters','definitions, methods, exercises'));
+  h+='<div class="nv-lab">Now</div><div class="nv-list">'+N.slice(0,3).join('')+'</div>';
+  h+='<button class="nv-desk" data-nv="desk"><i>'+nvI.clock+'</i><span><b>Desk</b><small>Start a focus session</small></span><em>'+nvI.play+'</em></button>';
+  h+='<div class="nv-lab">Today'+(ev.length||tk.length?'':'<button class="nv-lk" data-nv="plan">Plan</button>')+'</div><div class="nv-day">'+(ev.length?ev.slice(0,6).map(e=>'<button class="nv-ev" data-nv="evc" data-i="'+esc(e.id)+'" style="--c:'+(()=>{try{return pxEC(e)}catch(_){return '#5b8cff'}})()+'"><time>'+esc(e.time||'')+'</time><b>'+esc(e.title||'')+'</b></button>').join(''):'')+
+    (tk.length?tk.map(t=>'<div class="nv-tk"><button class="nv-cb" data-nv="tk" data-i="'+esc(t.id)+'" aria-label="Done"></button><span>'+esc(t.text||'')+'</span></div>').join(''):'')+(!ev.length&&!tk.length?'<p class="nv-q">Nothing planned. Your week plan and calendar are under Plan.</p>':'')+'</div>';
+  h+='<div class="nv-foot"><button data-nv="plan">'+nvI.clock+'<span>Plan my week</span></button><button data-nv="cmd">'+'<svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg><span>Search</span></button></div>';
+  el.innerHTML='<div class="nv">'+h+'</div>'}
+/* ---------- Learn ---------- */
+function nvLearn(el){if(NV.lid&&S.lessons.some(l=>l.id===NV.lid))return nvChap(el,S.lessons.find(l=>l.id===NV.lid));const SJ=nvSubj();if(!NV.sj||!SJ.includes(NV.sj))NV.sj=SJ[0]||'maths';
+  const L=v9L().filter(l=>l.subj===NV.sj).sort((a,b)=>String(b.date||b.at||'').localeCompare(String(a.date||a.at||'')));const last=nvLast().filter(l=>l.subj!=='ang').slice(0,3);
+  let h='<div class="nv-top"><h2>Learn</h2><small>Definitions, methods and cards, chapter by chapter</small></div>';
+  if(last.length)h+='<div class="nv-lab">Recent</div><div class="nv-rec">'+last.map(l=>'<button data-nv="ch" data-i="'+l.id+'" style="--c:'+C.sc(l.subj)+'"><small>'+esc(v9code(l))+'</small><b>'+esc(l.title)+'</b></button>').join('')+'</div>';
+  h+='<div class="nv-seg">'+SJ.map(k=>'<button data-nv="sj" data-i="'+k+'" class="'+(k===NV.sj?'on':'')+'" style="--c:'+C.sc(k)+'">'+esc(SUBJ[k].n)+'</button>').join('')+'</div>';
+  h+=L.length?'<div class="nv-list">'+L.map(l=>{const d=nvCnt(l,'def'),m=nvCnt(l,'meth');return nvRow('ch',l.id,'<b class="nv-code">'+esc(v9code(l))+'</b>',esc(l.title),[d?d+' definitions':'',m?m+' methods':'',l.status==='done'?'':'not read yet'].filter(Boolean).join(' · '),C.sc(l.subj))}).join('')+'</div>':'<p class="nv-q">No chapter here yet.</p>';
+  h+='<button class="nv-add" data-nv="addL">'+nvI.plus+'<span>Add a lesson</span></button>';
+  el.innerHTML='<div class="nv">'+h+'</div>'}
+function nvChap(el,l){nvTouch(l.id);const d=nvCnt(l,'def'),m=nvCnt(l,'meth');if(!d&&!m&&!NV.rt){NV.rt=setTimeout(()=>{NV.rt=0;if(NV.lid===l.id&&!document.getElementById('learn').classList.contains('hidden'))nvChap(el,l)},900)}let cc=0,cd=0;try{cc=S.cards.filter(c=>c.lid===l.id).length;cd=dueCards().filter(c=>c.lid===l.id).length}catch(e){}
+  const td=S.tds.filter(t=>t.subj===l.subj);let fbh={};try{fbh=(JSON.parse(localStorage.getItem('p_fb')||'{}'))[l.id]||{}}catch(e){}const fm=Object.values(fbh.m||{});
+  let at=null;try{at=window.ATLC&&ATLC.best?ATLC.best(l.title+' '+String(l.title),0.5):null;if(at&&at.c&&at.c.sj&&at.c.sj!==l.subj)at=null}catch(e){}
+  let h='<button class="nv-back" data-nv="lback">'+nvI.chev+'<span>'+esc(SUBJ[l.subj]?SUBJ[l.subj].n:'Learn')+'</span></button><div class="nv-top nv-ct" style="--c:'+C.sc(l.subj)+'"><small>'+esc(v9code(l))+'</small><h2>'+esc(l.title)+'</h2></div>';
+  h+='<div class="nv-big">'+[['dd',nvI.def,'Definitions','and proofs',d],['meth',nvI.meth,'Methods','how to start',m],['ex',nvI.ex,'Exercises',td.length?td.length+' TD':'quiz on methods','']].map(x=>'<button data-nv="'+x[0]+'" data-i="'+l.id+'" style="--c:'+C.sc(l.subj)+'"><i>'+x[1]+'</i><b>'+x[2]+'</b><small>'+(x[4]?x[4]+' · ':'')+x[3]+'</small></button>').join('')+'</div>';
+  h+='<div class="nv-list">'+nvRow('cards',l.id,nvI.card,'Cards',cc?(cd?cd+' due · ':'')+cc+' cards':'make them from this lesson','#30d158',cd||'')+nvRow('fb',l.id,nvI.pen,'Feuille blanche',fm.length?'last '+fm[fm.length-1]+'/5':'rewrite a proof from memory','#bf5af2')+
+    (at?nvRow('atl',l.id,nvI.atl,'See it move','Atlas · '+esc(at.x&&at.x.t||''),'#64d2ff'):'')+nvRow('aud',l.id,nvI.ear,'Listen','a spoken version, about 6 minutes','#ff9f0a')+nvRow('more',l.id,'<svg viewBox="0 0 24 24"><circle cx="6" cy="12" r="1.3"/><circle cx="12" cy="12" r="1.3"/><circle cx="18" cy="12" r="1.3"/></svg>','Everything else','course, visual course, formulas, quizzes')+'</div>';
+  el.innerHTML='<div class="nv">'+h+'</div>'}
+/* ---------- Practice ---------- */
+function nvPractice(el){const SJ=nvSubj();if(!NV.psj)NV.psj='all';const T=S.tds.filter(t=>NV.psj==='all'||t.subj===NV.psj).sort((a,b)=>String(b.date||b.at||'').localeCompare(String(a.date||a.at||''))).slice(0,12);
+  let h='<div class="nv-top"><h2>Practice</h2><small>Exercises, mixed sets, DS, and Atlas to see it move</small></div>';
+  h+='<div class="nv-big nv-b2">'+[['mel',nvI.mix,'Mélange','several chapters, shuffled','#ff9f43'],['atlas',nvI.atl,'Atlas','build and watch any situation','#64d2ff'],['stk',nvI.help,'Stuck?','hints one at a time','#ff6b6b'],['dsb',nvI.clock,'DS blanc','in real conditions','#5b8cff']].map(x=>'<button data-nv="'+x[0]+'" style="--c:'+x[4]+'"><i>'+x[1]+'</i><b>'+x[2]+'</b><small>'+x[3]+'</small></button>').join('')+'</div>';
+  h+='<div class="nv-lab">Your TD</div><div class="nv-seg">'+['all'].concat(SJ).map(k=>'<button data-nv="psj" data-i="'+k+'" class="'+(k===NV.psj?'on':'')+'" style="--c:'+(k==='all'?'var(--text)':C.sc(k))+'">'+(k==='all'?'All':esc(SUBJ[k].n))+'</button>').join('')+'</div>';
+  h+=T.length?'<div class="nv-list">'+T.map(t=>{const n=(t.ex||t.exs||[]).length;return nvRow('td',t.id,'<b class="nv-code">'+esc(pxCode(t.subj)||'TD')+'</b>',esc(t.title||'TD'),n?n+' exercises':'',C.sc(t.subj))}).join('')+'</div>':'<p class="nv-q">No TD yet.</p>';
+  h+='<button class="nv-add" data-nv="addTD">'+nvI.plus+'<span>Add a TD</span></button>';
+  el.innerHTML='<div class="nv">'+h+'</div>'}
+function nvAct(a,i,b){const L=id=>S.lessons.find(l=>l.id===id);
+  switch(a){
+    case 'quick':quickReview();break;case 'desk':show('focus');break;case 'plan':show('calendar');break;case 'cmd':cmdOpen();break;case 'learn':show('learn');break;
+    case 'ev':nvGo('learn',()=>A.evOpen(i));break;case 'evc':try{openEv(i)}catch(e){nvGo('learn',()=>A.evOpen(i))}break;
+    case 'tk':{const t=tasks.find(x=>x.id===i);if(t){try{completeTask(i,b)}catch(e){t.done=true;sv()}setTimeout(()=>{try{V9.today()}catch(_){}},650)}break}
+    case 'sj':NV.sj=i;nvLearn(document.getElementById('learn'));break;case 'psj':NV.psj=i;nvPractice(document.getElementById('practice'));break;
+    case 'ch':NV.lid=i;if(document.getElementById('learn').classList.contains('hidden'))show('learn');else nvLearn(document.getElementById('learn'));window.scrollTo(0,0);break;
+    case 'lback':NV.lid=null;nvLearn(document.getElementById('learn'));window.scrollTo(0,0);break;
+    case 'dd':nvGo('learn',()=>A.dd(i));break;case 'meth':nvGo('learn',()=>A.meth(i));break;
+    case 'ex':{const l=L(i);const T=S.tds.filter(t=>t.subj===l.subj);if(T.length)nvGo('learn',()=>{tab('work')});else nvGo('learn',()=>A.lessonXQ(i));break}
+    case 'cards':{let n=0;try{n=S.cards.filter(c=>c.lid===i).length}catch(e){}nvGo('learn',()=>{if(n){tab('cards');try{const q=dueCards().filter(c=>c.lid===i);if(q.length){st.rev={q:q.map(c=>c.id),done:0,flip:false,ok:0};render()}}catch(_){}}else A.makeCards(i)});break}
+    case 'fb':nvGo('learn',()=>A.fbGo(i));break;case 'aud':A.audOpen(i);break;case 'more':nvGo('learn',()=>A.pxL(i));break;
+    case 'atl':{const l=L(i);try{const at=ATLC.best(l.title+' '+l.title,0.5);STU.open('atlas');if(at){const k=(STU.AT.chs||[]).findIndex(c=>c.id===at.c.id);if(k>=0){STU.ATLAS.chap(k);STU.ATLAS.sec(at.si)}}}catch(e){}break}
+    case 'addL':nvGo('learn',()=>A.addLesson());break;case 'addTD':nvGo('practice',()=>{tab('work');setTimeout(()=>{const x=document.querySelector('[data-a="addTD"]');x&&x.click()},50)});break;
+    case 'td':nvGo('practice',()=>A.td(i));break;case 'mel':nvGo('practice',()=>tab('v_mel'));break;case 'stk':nvGo('practice',()=>tab('v_stk'));break;
+    case 'dsb':nvGo('practice',()=>tab('h_colle'));break;case 'atlas':try{STU.open('atlas')}catch(e){}break}}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-nv]');if(!b||!b.closest('#home,#learn,#practice'))return;nvAct(b.dataset.nv,b.dataset.i,b)});
+V9.today=()=>{const h=document.getElementById('home');if(!h)return;let t=document.getElementById('v9today');if(!t){t=document.createElement('div');t.id='v9today';h.prepend(t)}h.classList.add('v9t');nvToday(t)};
+V9.learn=()=>nvLearn(document.getElementById('learn'));V9.practice=()=>nvPractice(document.getElementById('practice'));V9.nv=NV;V9.nvAct=nvAct;
+
 window.V9=V9;
 
 const pxOff=t=>!!(window.FEAT&&FEAT.offTab(t));
@@ -8028,10 +8112,18 @@ const ATLAS={
   home(){this.kill();AT.v='home';const L=atlList();
     frame({t:'Atlas',s:'Build any situation and watch it move',body:
       '<div class="atl-ask"><textarea id="atl-q" rows="2" placeholder="What do you want to understand? e.g. a mass on a spring, a charging capacitor, the derivative as a slope"></textarea><button class="stu-send" data-s="aask" aria-label="Build">'+IC.up+'</button></div>'+
-      atlChList()+'<div class="atl-src"><button data-s="alsn">'+IC.book+'<span>Any part of a lesson</span></button><button data-s="agr">'+IC.graph+'<span>Graph</span></button><button data-s="amap">'+IC.map+'<span>Map of the year</span></button></div>'+
+      atlChList()+'<div class="atl-src"><button data-s="alsn">'+IC.book+'<span>Any part of a lesson</span></button><button data-s="agr">'+IC.graph+'<span>Graph</span></button><button data-s="amap">'+IC.map+'<span>Map of the year</span></button><button data-s="afilm">'+IC.cam+'<span>Film an exercise</span></button></div>'+
       (L.length?'<div class="stu-lab">Yours</div><div class="stu-list">'+L.slice(0,12).map(x=>'<button class="stu-li" data-s="aopen" data-i="'+x.id+'"><i style="--lc:'+SC(x.subj||'phys')+'">'+IC.atlas+'</i><span><b>'+E(x.title||'Scene')+'</b><small>'+E(String(x.q||'').slice(0,60))+'</small></span>'+IC.chev+'</button>').join('')+'</div>':'')+
       (()=>{let U=[];try{U=UND.all()}catch(e){}if(!U.length)return '';const Dn=(()=>{try{return UND.done()}catch(e){return{}}})();return '<div class="stu-lab">Step by step, by hand</div><div class="stu-list">'+U.slice(0,8).map(u=>'<button class="stu-li" data-s="aund" data-i="'+E(u.id)+'"><i style="--lc:'+SC(u.subj||'maths')+'">'+(Dn[u.id]?IC.check:IC.spark)+'</i><span><b>'+E(u.title||'')+'</b><small>'+E(u.chap||SN(u.subj||''))+'</small></span>'+IC.chev+'</button>').join('')+'</div>'})()+
       '<div class="stu-lab">More situations</div><div class="atl-ex">'+ATX_EX.map((x,i)=>['x-shm','x-pend','x-rc'].includes(x.id)?'':'<button data-s="aex" data-i="'+i+'" style="--lc:'+SC(x.subj)+'"><b>'+E(x.title)+'</b><small>'+E(x.sub||'')+'</small></button>').join('')+'</div>'})},
+  filmForm(){this.kill();AT.v='film';AT.fim=AT.fim||[];
+    frame({t:'Film an exercise',back:'ahome',s:'Explained out loud, drawn step by step',body:'<p class="stu-q">Give an exercise or a situation. Atlas builds the scene, then explains it like a teacher at the board: each step is drawn and read aloud.</p><textarea id="atl-fq" class="eg-ta" rows="5" placeholder="e.g. A truck crosses a bridge: where is the bending moment maximal? Or paste your exercise"></textarea>'+(AT.fim.length?'<p class="stu-q">'+AT.fim.length+' photo'+(AT.fim.length>1?'s':'')+' added</p>':'')+'<div class="atl-src"><button data-s="afph">'+IC.cam+'<span>Photo of the exercise</span></button><button data-s="afsj" data-i="phys" class="'+((AT.fsj||'phys')==='phys'?'on':'')+'"><span>Physique</span></button><button data-s="afsj" data-i="maths" class="'+(AT.fsj==='maths'?'on':'')+'"><span>Maths</span></button></div><button class="stu-go" data-s="afgo">Make the film</button>'})},
+  async filmGo(){const q=((document.getElementById('atl-fq')||{}).value||'').trim(),sj=AT.fsj||'phys';if(q.length<8&&!AT.fim.length){toast('Write or photograph the exercise');return}if(!hasKey()){try{needKey()}catch(e){}return}
+    AT.v='fbuild';frame({t:'Film an exercise',back:'ahome',body:busy('Writing the film: scene, steps, narration…')});
+    try{let txt=q;if(AT.fim.length){const t=await AI('Tu transcris fidèlement l\'énoncé d\'exercice photographié (texte et données, formules en LaTeX). Réponds seulement par l\'énoncé.',[...AT.fim.map(x=>x.b),{type:'text',text:'Transcris.'}],2500,sj);txt=(q?q+'\n\n':'')+String(t||'').trim()}
+      const j=await atlBuild('FILM COMMENTÉ. Explique cet exercice comme au tableau, en 5 à 7 étapes, en faisant apparaître les objets (avec id) un par un grâce à "on", avec "play" pour montrer le mouvement, et la formule clé de chaque étape dans "f". Mets "theme":"board".\n\nEXERCICE :\n'+txt,'',sj);if(AT.v!=='fbuild')return;
+      j.theme=j.theme||'board';j.subj=j.subj||sj;const id=uid();try{await C.setText('AT'+id,JSON.stringify(j))}catch(e){}const L=atlList();L.unshift({id,title:j.title||txt.slice(0,50),q:'Film · '+txt.slice(0,80),subj:sj,ts:Date.now(),film:1});W(AK,L.slice(0,40));AT.fim=[];
+      this.show(j,id);setTimeout(()=>{try{ATX.film(j,{theme:'board'})}catch(e){}},400)}catch(e){if(AT.v==='fbuild')frame({t:'Film an exercise',back:'afilm',body:fail(e.message||'Could not build the film','afgo')})}},
   lessons(){const L=S.lessons.filter(l=>!l.note&&SUBJ[l.subj]&&!['ang','fr'].includes(l.subj)).sort((a,b)=>String(b.date||'').localeCompare(String(a.date||'')));
     frame({t:'From a lesson',back:'ahome',body:L.length?'<div class="stu-list">'+L.slice(0,30).map(l=>{let code='';try{code=pxLc(l)}catch(e){}return '<button class="stu-li" data-s="alsg" data-i="'+l.id+'"><i style="--lc:'+SC(l.subj)+'">'+IC.book+'</i><span><b>'+E(l.title||'')+'</b><small>'+E(code||SN(l.subj))+'</small></span>'+IC.chev+'</button>'}).join('')+'</div>':'<p class="stu-q">No lesson yet.</p>'})},
   /* a lesson: the whole chapter, or one of its parts */
@@ -8051,7 +8143,7 @@ const ATLAS={
   async openSaved(id){let j=null;try{j=JSON.parse(String(await C.getText('AT'+id)||'null'))}catch(e){}if(!j){toast('This scene is gone');return}this.show(j,id)},
   show(j,id){this.kill();AT.v='scene';AT.id=id;AT.j=j;frame({t:j.title||'Atlas',back:'ahome',s:E(j.sub||''),right:id?'<button class="stu-end soft" data-s="adel" aria-label="Delete">'+IC.trash+'</button>':'',body:'<div id="atl-pl"></div>'});
     const el=document.getElementById('atl-pl');if(el)AT.pl=ATX.mount(el,j,{noTitle:1})}};
-Object.assign(AC,{aask:()=>{const q=(document.getElementById('atl-q')||{}).value||'';ATLAS.ask(q)},aagain:()=>ATLAS.ask(AT.q),ahome:()=>ATLAS.home(),alsn:()=>ATLAS.lessons(),alsg:i=>ATLAS.parts(i),alsp:i=>ATLAS.fromLesson(i),aopen:i=>ATLAS.openSaved(i),aex:i=>ATLAS.show(ATX_EX[+i],null),aund:i=>{close();setTimeout(()=>{try{show('prepa');UND.reset();go('undu',i)}catch(e){}},280)},
+Object.assign(AC,{afilm:()=>ATLAS.filmForm(),afgo:()=>ATLAS.filmGo(),afsj:v=>{AT.fsj=v;document.querySelectorAll('#stu [data-s="afsj"]').forEach(b=>b.classList.toggle('on',b.dataset.i===v))},afph:async()=>{const im=await photos(3);if(!im.length)return;AT.fim=(AT.fim||[]).concat(im).slice(0,4);const q=(document.getElementById('atl-fq')||{}).value||'';ATLAS.filmForm();const t=document.getElementById('atl-fq');if(t)t.value=q},aask:()=>{const q=(document.getElementById('atl-q')||{}).value||'';ATLAS.ask(q)},aagain:()=>ATLAS.ask(AT.q),ahome:()=>ATLAS.home(),alsn:()=>ATLAS.lessons(),alsg:i=>ATLAS.parts(i),alsp:i=>ATLAS.fromLesson(i),aopen:i=>ATLAS.openSaved(i),aex:i=>ATLAS.show(ATX_EX[+i],null),aund:i=>{close();setTimeout(()=>{try{show('prepa');UND.reset();go('undu',i)}catch(e){}},280)},
   adel:async()=>{if(!AT.id)return;if(!await ask({title:'Delete this scene?',ok:'Delete',danger:1}))return;W(AK,atlList().filter(x=>x.id!==AT.id));try{C.setText('AT'+AT.id,'')}catch(e){}ATLAS.home()}});
 
 /* v462: chapters → sections, built from the library and from his own lessons */

@@ -320,8 +320,8 @@ function orb(size,sleepy){
 const TIPS=['Drink some water 💧','One small step beats zero.','Phone away, mind on.','Future you says thanks.','Breathe. Then begin.','Done is better than perfect.','Tiny wins add up ✨'];
 
 /* ================= navigation ================= */
-const VIEWS=['home','calendar','tasks','focus','prepa'];
-const TITLES={home:'Home',calendar:'Calendar',tasks:'Tasks',focus:'Focus',stats:'Stats',prepa:'Prépa',journal:'Journal'};
+const VIEWS=['home','learn','practice','focus','calendar'];
+const TITLES={home:'Today',learn:'Learn',practice:'Practice',calendar:'Plan',tasks:'Plan',focus:'Desk',stats:'Stats',prepa:'Prépa',journal:'Journal'};
 let cur='home';
 function show(v,first){
   if(v==='stats'){window._kt=1;show('focus');setFTab('stats');return}
@@ -332,7 +332,8 @@ function show(v,first){
   const sec=$(v);sec.classList.remove('hidden','enter');
   [...sec.children].forEach((k,i)=>k.style.setProperty('--i',i));
   void sec.offsetWidth;sec.classList.add('enter');
-  const idx=VIEWS.indexOf(v);
+  if(v!=='prepa')document.body.classList.remove('nav-sub');
+  const idx=v==='prepa'?(window.__navTab==='practice'?2:window.__navTab==='learn'?1:-1):v==='tasks'?4:VIEWS.indexOf(v);
   document.querySelectorAll('.nb').forEach((b,i)=>b.classList.toggle('on',i===idx));
   if(idx>-1)$('nind').style.setProperty('--n',idx);
   const h=$('pt');h.classList.add('sw');setTimeout(()=>{h.textContent=TITLES[v]||'Aether';h.classList.remove('sw')},140);
@@ -341,7 +342,9 @@ function show(v,first){
   if(v==='home')rHome();
   if(v==='tasks')rTasks(true);
   if(v==='calendar')rCal();
-  if(v==='focus'){fRender(true);rStats()}
+  if(v==='learn')try{V9.learn()}catch(e){console.log(e)}
+  if(v==='practice')try{V9.practice()}catch(e){console.log(e)}
+  if(v==='focus'){fRender(true);clearTimeout(window.__rst);window.__rst=setTimeout(()=>{try{rStats()}catch(e){}},120)}
   if(v==='prepa'&&window.P)P.render();
 }
 function showJournal(){
@@ -844,7 +847,7 @@ function sndRender(){
     const c=e.target.closest&&e.target.closest('#sndcard [data-sm]');if(c)sndTimer(+c.dataset.sm)});
   sndRender();
 })();
-function rHome(){
+function rHome(){if(localStorage.getItem('p_classic')!=='1'&&window.V9&&V9.today){try{V9.today();return}catch(e){console.log(e)}}document.getElementById('home').classList.remove('v9t');
   vtSeed();
   const now=new Date(),hr=now.getHours();
   const g=hr<5?'Still up?':hr<12?'Good morning':hr<18?'Good afternoon':'Good evening';
