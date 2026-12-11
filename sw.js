@@ -1,6 +1,6 @@
 // Offline support for Aether. Bump CACHE when you change files to force a refresh.
-const CACHE = 'aether-v468';
-const FILES = ["./", "./index.html", "./manifest.webmanifest", "./icon-180.png", "./icon-192.png", "./icon-512.png", "./lib/katex.css", "./lib/katex.js", "./lib/pdf.mjs", "./lib/pdf.worker.mjs"];
+const CACHE = 'aether-v469';
+const FILES = ["./", "./index.html", "./core.js?v=469", "./app.js?v=469", "./manifest.webmanifest", "./icon-180.png", "./icon-192.png", "./icon-512.png", "./lib/katex.css", "./lib/katex.js", "./lib/pdf.mjs", "./lib/pdf.worker.mjs"];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => Promise.all(FILES.map(f => c.add(new Request(f, {cache: 'reload'})).catch(() => {})))).then(() => self.skipWaiting()));
 });
