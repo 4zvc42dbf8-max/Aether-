@@ -333,7 +333,8 @@ function show(v,first){
   [...sec.children].forEach((k,i)=>k.style.setProperty('--i',i));
   void sec.offsetWidth;sec.classList.add('enter');
   if(v!=='prepa')document.body.classList.remove('nav-sub');
-  const idx=v==='prepa'?(window.__navTab==='practice'?2:window.__navTab==='learn'?1:-1):(v==='tasks'||v==='journal'||v==='perso')?4:VIEWS.indexOf(v);
+  if(['home','learn','practice','focus','prepa'].includes(v))window.__navPlan=0;
+  const idx=v==='prepa'?(window.__navTab==='practice'?2:window.__navTab==='learn'?1:-1):(v==='tasks'||v==='journal'||v==='perso'||(v==='stats'&&window.__navPlan))?4:VIEWS.indexOf(v);
   document.querySelectorAll('.nb').forEach((b,i)=>b.classList.toggle('on',i===idx));
   if(idx>-1)$('nind').style.setProperty('--n',idx);
   const h=$('pt');h.classList.add('sw');setTimeout(()=>{h.textContent=TITLES[v]||'Aether';h.classList.remove('sw')},140);
@@ -344,7 +345,7 @@ function show(v,first){
   if(v==='calendar')rCal();
   if(v==='learn')try{V9.learn()}catch(e){console.log(e)}
   if(v!=='perso'){try{window.v9PlanLeave&&v9PlanLeave()}catch(e){}}
-  if(['calendar','tasks','journal','perso'].includes(v)){if(v!=='perso')window.__plan=v;try{v9PlanBar(v)}catch(e){}}
+  if(['calendar','tasks','journal','perso'].includes(v)||(v==='stats'&&window.__navPlan)){if(v!=='perso')window.__plan=v;try{v9PlanBar(v)}catch(e){}}else if(v==='stats'){const q=document.querySelector('#stats > .pl-cyc');if(q)q.remove()}
   if(v==='practice')try{V9.practice()}catch(e){console.log(e)}
   if(v==='focus'){fRender(true);try{V9.desk()}catch(e){}clearTimeout(window.__rst);window.__rst=setTimeout(()=>{try{rStats()}catch(e){}},120)}
   if(v==='prepa'&&window.P)P.render();
