@@ -338,13 +338,13 @@ function show(v,first){
   if(idx>-1)$('nind').style.setProperty('--n',idx);
   const h=$('pt');h.classList.add('sw');setTimeout(()=>{h.textContent=TITLES[v]||'Aether';h.classList.remove('sw')},140);
   $('fab').classList.toggle('show',v==='calendar'||v==='tasks');
-  window.scrollTo(0,0);
+  {const _sc=document.getElementById('scr');if(_sc){window.__scrY=0;requestAnimationFrame(()=>{_sc.scrollTop=0})}else window.scrollTo(0,0)}
   if(v==='home')rHome();
   if(v==='tasks')rTasks(true);
   if(v==='calendar')rCal();
   if(v==='learn')try{V9.learn()}catch(e){console.log(e)}
   if(v==='practice')try{V9.practice()}catch(e){console.log(e)}
-  if(v==='focus'){fRender(true);clearTimeout(window.__rst);window.__rst=setTimeout(()=>{try{rStats()}catch(e){}},120)}
+  if(v==='focus'){fRender(true);try{V9.desk()}catch(e){}clearTimeout(window.__rst);window.__rst=setTimeout(()=>{try{rStats()}catch(e){}},120)}
   if(v==='prepa'&&window.P)P.render();
 }
 function showJournal(){

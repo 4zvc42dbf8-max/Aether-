@@ -3297,10 +3297,11 @@ function vMeth(id){
   const l=S.lessons.find(x=>x.id===id);if(!l){st.stack.pop();return ''}
   const key='K'+id;
   let h=backBar('Key methods','<button class="pmini" data-a="printMeth" data-i="'+id+'" aria-label="Print">⎙</button>');
-  h+='<div class="card"><div class="t" style="font-size:17px;font-weight:700">'+esc(l.title)+'</div><div class="sub" style="margin-top:6px">'+SUBJ[l.subj].n+' · each method with when to use it, why it works, the model write-up and an example</div>';
+  if(l.mt&&!live[key]&&!errs[key]){h+='<div class="v9-hd"><b>'+esc(l.title)+'</b><button data-a="mkMeth" data-i="'+id+'">Redo</button></div>'}else{
+  h+='<div class="card"><div class="t" style="font-size:17px;font-weight:700">'+esc(l.title)+'</div><div class="sub" style="margin-top:6px">'+(l.mt?'':SUBJ[l.subj].n+' · each method: when to use it, the steps, and an example.')+'</div>';
   if(live[key])h+=liveBox(key);
   else{if(errs[key])h+='<div class="hidecorr" style="margin-top:10px">'+esc(errs[key])+'</div>';h+='<button class="btn '+(l.mt?'':'primary')+'" style="margin-top:12px" data-a="mkMeth" data-i="'+id+'">'+(l.mt?'Redo':'Key methods')+'</button>'}
-  h+='</div>';
+  h+='</div>'}
   if(l.mt&&!live[key])h+='<div class="card"><div class="doc" id="methdoc"><div class="shimmer" style="height:200px;border-radius:14px"></div></div></div>';
   return h;
 }
@@ -3358,13 +3359,12 @@ function vDD(id){
   const l=S.lessons.find(x=>x.id===id);if(!l){st.stack.pop();return ''}
   const key='DD'+id;
   let h=backBar('Definitions & proofs','<button class="pmini" data-a="printDD" data-i="'+id+'" aria-label="Print">⎙</button>');
-  h+='<div class="card"><div class="t" style="font-size:17px;font-weight:700">'+esc(l.title)+'</div><div class="sub" style="margin-top:6px">'+SUBJ[l.subj].n+' · every definition and theorem of the lesson with its exact statement, the trap, and the full proof, naming the method used.</div>';
+  if(l.dd&&!live[key]&&!errs[key]){h+='<div class="v9-hd"><b>'+esc(l.title)+'</b><button data-a="mkDD" data-i="'+id+'">Redo</button></div>'}else{
+  h+='<div class="card"><div class="t" style="font-size:17px;font-weight:700">'+esc(l.title)+'</div><div class="sub" style="margin-top:6px">'+(l.dd?'':SUBJ[l.subj].n+' · every definition and theorem, with the exact statement, the trap and the proof.')+'</div>';
   if(live[key])h+=liveBox(key);
   else{if(errs[key])h+='<div class="hidecorr" style="margin-top:10px">'+esc(errs[key])+'</div>';h+='<button class="btn '+(l.dd?'':'primary')+'" style="margin-top:12px" data-a="mkDD" data-i="'+id+'">'+(l.dd?'Redo':'Write definitions & proofs')+'</button>'}
-  h+='</div>';
+  h+='</div>'}
   if(l.dd&&!live[key])h+='<div class="card"><div class="doc" id="dddoc"><div class="shimmer" style="height:200px;border-radius:14px"></div></div></div>';
-  if(l.mt)h+='<button class="btn" data-a="meth" data-i="'+id+'" style="margin-bottom:8px">📐 Methods of this chapter</button>';
-  if(l.vc)h+='<button class="btn" data-a="vc" data-i="'+id+'">🧭 Visual course</button>';
   return h;
 }
 function mkMeth(id){
@@ -3766,7 +3766,7 @@ function vTDpage(id){
     h+='<div class="card"><div class="cardhead"><div class="lbl">Exercises</div><span class="gpill todo">'+dn+'/'+nx+'</span></div><div class="pbar" style="margin-bottom:8px"><i style="width:'+Math.round(100*dn/nx)+'%"></i></div>';
     h+='<div class="sub" style="margin:0 0 8px">'+got+' / '+tot+' XP</div>';
     if(window.DOC){h+=DOC.exGrid(t)}
-    h+=t.exos.map((e,ei)=>{const st=kpStar({subj:t.subj,diff:e.diff,done:e.done,txt:(t.title||'TD')+' '+e.title+' '+(e.summary||'')});return '<div class="todo tdex '+(e.done?'done':'')+(st?' kstar':'')+'" data-a="tdEx" data-i="'+id+'|'+e.id+'"><span class="cb">'+ico.ck+'</span><span class="tx"><b>'+(st?'<span class="kst" title="Key exercise: it trains course items you do not master yet, comes back in your colle programmes or DS, or is hard">⭐</span> ':'')+esc(window.DOC?DOC.exName(t,e,ei):e.title)+'</b>'+(e.summary?'<div class="sub">'+esc(e.summary)+'</div>':'')+'</span><span class="dpill" data-a="tdDiff" data-i="'+id+'|'+e.id+'" title="Change difficulty">'+'★'.repeat(e.diff||3)+'<small>+'+(window.xpv&&!e.got?xpv(XPD[e.diff||3]):XPD[e.diff||3])+(e.got?' ✓':'')+'</small></span><span class="hintb" data-a="tdHint" data-i="'+id+'|'+e.id+'" title="Hint from your course" aria-label="Hint">💡</span></div>'}).join('');
+    h+=t.exos.map((e,ei)=>{const st=kpStar({subj:t.subj,diff:e.diff,done:e.done,txt:(t.title||'TD')+' '+e.title+' '+(e.summary||'')});return '<div class="todo tdex '+(e.done?'done':'')+(st?' kstar':'')+'" data-st="'+(e.st||(e.done?'ok':'nt'))+'" data-a="tdEx" data-i="'+id+'|'+e.id+'"><span class="cb">'+ico.ck+'</span><span class="tx"><b>'+(st?'<span class="kst" title="Key exercise: it trains course items you do not master yet, comes back in your colle programmes or DS, or is hard">⭐</span> ':'')+esc(window.DOC?DOC.exName(t,e,ei):e.title)+'</b>'+(e.summary?'<div class="sub">'+esc(e.summary)+'</div>':'')+'</span><span class="dpill" data-a="tdDiff" data-i="'+id+'|'+e.id+'" title="Change difficulty">'+'★'.repeat(e.diff||3)+'<small>+'+(window.xpv&&!e.got?xpv(XPD[e.diff||3]):XPD[e.diff||3])+(e.got?' ✓':'')+'</small></span><span class="hintb" data-a="tdHint" data-i="'+id+'|'+e.id+'" title="Hint from your course" aria-label="Hint">💡</span></div>'}).join('');
     h+='<div class="two2" style="margin-top:10px"><input id="td-new" placeholder="Add an exercise, e.g. Exercice 7"><button class="btn sm" style="flex:none" data-a="tdAddEx" data-i="'+id+'">Add</button></div></div>';
   }
   if((t.skills||[]).length){
@@ -5637,7 +5637,7 @@ if(WT.a>=WT.l.length)WT.a=0;
 {const e=WT.l[WT.a];if(e){st.tab=e.tab||'home';st.stack=(e.stack||[]).slice()}}
 let wtNext=false,wtSup=0;
 const wtSave=()=>{try{localStorage.setItem(WTK,JSON.stringify(WT))}catch(e){}};
-function wtSync(){WT.l[WT.a]={tab:st.tab,stack:st.stack.map(x=>({v:x.v,id:x.id})),sc:Math.round(window.scrollY||0)};wtSave()}
+function wtSync(){WT.l[WT.a]={tab:st.tab,stack:st.stack.map(x=>({v:x.v,id:x.id})),sc:Math.round(window.__scrY||0)};wtSave()}
 const WTAB={maths:'Mat',phys:'Phy',chim:'Chi',ang:'Ang',fr:'Fr',ipt:'Inf'};
 const wtNum=t=>{const m=/(\d{1,3})/.exec(String(t||''));return m?m[1]:''};
 const wtPad=n=>n?String(n).padStart(2,'0'):'';
@@ -6770,6 +6770,7 @@ function nvToday(el){const td=iso(),now=new Date(),hh=now.getHours();let due=0,m
   const N=[];if(due||mi)N.push(nvRow('quick','',nvI.card,'2-minute review',due+' card'+(due===1?'':'s')+(mi?' · '+mi+' mistake'+(mi===1?'':'s'):'')+' due','#30d158'));
   if(fb.length)N.push(nvRow('fb',fb[0].id,nvI.pen,'Feuille blanche',esc(v9code(fb[0]))+' · rewrite a proof from memory','#bf5af2'));
   if(last)N.push(nvRow('ch',last.id,nvI.def,'Continue '+esc(v9code(last)),esc(last.title),C.sc(last.subj)));
+  {const W=v9L().map(l=>[l,chProg(l)]).filter(x=>x[1]!=null&&x[1]<60&&(!last||x[0].id!==last.id)).sort((a,b)=>a[1]-b[1])[0];if(W)N.push(nvRow('ch',W[0].id,nvI.meth,'Strengthen '+esc(v9code(W[0])),W[1]+'% known · '+esc(W[0].title),'#ff9f0a'))}
   if(!N.length)N.push(nvRow('learn','',nvI.def,'Open your chapters','definitions, methods, exercises'));
   h+='<div class="nv-lab">Now</div><div class="nv-list">'+N.slice(0,3).join('')+'</div>';
   h+='<button class="nv-desk" data-nv="desk"><i>'+nvI.clock+'</i><span><b>Desk</b><small>Start a focus session</small></span><em>'+nvI.play+'</em></button>';
@@ -6783,13 +6784,13 @@ function nvLearn(el){if(NV.lid&&S.lessons.some(l=>l.id===NV.lid))return nvChap(e
   let h='<div class="nv-top"><h2>Learn</h2><small>Definitions, methods and cards, chapter by chapter</small></div>';
   if(last.length)h+='<div class="nv-lab">Recent</div><div class="nv-rec">'+last.map(l=>'<button data-nv="ch" data-i="'+l.id+'" style="--c:'+C.sc(l.subj)+'"><small>'+esc(v9code(l))+'</small><b>'+esc(l.title)+'</b></button>').join('')+'</div>';
   h+='<div class="nv-seg">'+SJ.map(k=>'<button data-nv="sj" data-i="'+k+'" class="'+(k===NV.sj?'on':'')+'" style="--c:'+C.sc(k)+'">'+esc(SUBJ[k].n)+'</button>').join('')+'</div>';
-  h+=L.length?'<div class="nv-list">'+L.map(l=>{const d=nvCnt(l,'def'),m=nvCnt(l,'meth');return nvRow('ch',l.id,'<b class="nv-code">'+esc(v9code(l))+'</b>',esc(l.title),[d?d+' definitions':'',m?m+' methods':'',l.status==='done'?'':'not read yet'].filter(Boolean).join(' · '),C.sc(l.subj))}).join('')+'</div>':'<p class="nv-q">No chapter here yet.</p>';
+  h+=L.length?'<div class="nv-list">'+L.map(l=>{const d=nvCnt(l,'def'),m=nvCnt(l,'meth');const pg=chProg(l);return nvRow('ch',l.id,'<b class="nv-code">'+esc(v9code(l))+'</b>',esc(l.title),[d?d+' definitions':'',m?m+' methods':'',l.status==='done'?'':'not read yet'].filter(Boolean).join(' · '),C.sc(l.subj)).replace('<svg class="nv-ch"',chRing(pg)+'<svg class="nv-ch"')}).join('')+'</div>':'<p class="nv-q">No chapter here yet.</p>';
   h+='<button class="nv-add" data-nv="addL">'+nvI.plus+'<span>Add a lesson</span></button>';
   el.innerHTML='<div class="nv">'+h+'</div>'}
 function nvChap(el,l){nvTouch(l.id);const d=nvCnt(l,'def'),m=nvCnt(l,'meth');if(!d&&!m&&!NV.rt){NV.rt=setTimeout(()=>{NV.rt=0;if(NV.lid===l.id&&!document.getElementById('learn').classList.contains('hidden'))nvChap(el,l)},900)}let cc=0,cd=0;try{cc=S.cards.filter(c=>c.lid===l.id).length;cd=dueCards().filter(c=>c.lid===l.id).length}catch(e){}
   const td=S.tds.filter(t=>t.subj===l.subj);let fbh={};try{fbh=(JSON.parse(localStorage.getItem('p_fb')||'{}'))[l.id]||{}}catch(e){}const fm=Object.values(fbh.m||{});
   let at=null;try{at=window.ATLC&&ATLC.best?ATLC.best(l.title+' '+String(l.title),0.5):null;if(at&&at.c&&at.c.sj&&at.c.sj!==l.subj)at=null}catch(e){}
-  let h='<button class="nv-back" data-nv="lback">'+nvI.chev+'<span>'+esc(SUBJ[l.subj]?SUBJ[l.subj].n:'Learn')+'</span></button><div class="nv-top nv-ct" style="--c:'+C.sc(l.subj)+'"><small>'+esc(v9code(l))+'</small><h2>'+esc(l.title)+'</h2></div>';
+  let h='<button class="nv-back" data-nv="lback">'+nvI.chev+'<span>'+esc(SUBJ[l.subj]?SUBJ[l.subj].n:'Learn')+'</span></button><div class="nv-top nv-ct" style="--c:'+C.sc(l.subj)+'"><small>'+esc(v9code(l))+'</small><h2>'+esc(l.title)+'</h2>'+(()=>{const pg=chProg(l);return pg==null?'':'<div class="nv-pg"><i><i style="width:'+pg+'%;background:'+VBAR.mix(pg/100)+'"></i></i><span>'+pg+'% known</span></div>'})()+'</div>';
   h+='<div class="nv-big">'+[['dd',nvI.def,'Definitions','and proofs',d],['meth',nvI.meth,'Methods','how to start',m],['ex',nvI.ex,'Exercises',td.length?td.length+' TD':'quiz on methods','']].map(x=>'<button data-nv="'+x[0]+'" data-i="'+l.id+'" style="--c:'+C.sc(l.subj)+'"><i>'+x[1]+'</i><b>'+x[2]+'</b><small>'+(x[4]?x[4]+' · ':'')+x[3]+'</small></button>').join('')+'</div>';
   h+='<div class="nv-list">'+nvRow('cards',l.id,nvI.card,'Cards',cc?(cd?cd+' due · ':'')+cc+' cards':'make them from this lesson','#30d158',cd||'')+nvRow('fb',l.id,nvI.pen,'Feuille blanche',fm.length?'last '+fm[fm.length-1]+'/5':'rewrite a proof from memory','#bf5af2')+
     (at?nvRow('atl',l.id,nvI.atl,'See it move','Atlas · '+esc(at.x&&at.x.t||''),'#64d2ff'):'')+nvRow('aud',l.id,nvI.ear,'Listen','a spoken version, about 6 minutes','#ff9f0a')+nvRow('more',l.id,'<svg viewBox="0 0 24 24"><circle cx="6" cy="12" r="1.3"/><circle cx="12" cy="12" r="1.3"/><circle cx="18" cy="12" r="1.3"/></svg>','Everything else','course, visual course, formulas, quizzes')+'</div>';
@@ -6804,7 +6805,7 @@ function nvPractice(el){const SJ=nvSubj();if(!NV.psj)NV.psj='all';const T=S.tds.
   el.innerHTML='<div class="nv">'+h+'</div>'}
 function nvAct(a,i,b){const L=id=>S.lessons.find(l=>l.id===id);
   switch(a){
-    case 'quick':quickReview();break;case 'desk':show('focus');break;case 'plan':show('calendar');break;case 'cmd':cmdOpen();break;case 'learn':show('learn');break;
+    case 'quick':quickReview();break;case 'desk':show('focus');break;case 'plan':try{v9Week()}catch(e){show('calendar')}break;case 'cmd':cmdOpen();break;case 'learn':show('learn');break;
     case 'ev':nvGo('learn',()=>A.evOpen(i));break;case 'evc':try{openEv(i)}catch(e){nvGo('learn',()=>A.evOpen(i))}break;
     case 'tk':{const t=tasks.find(x=>x.id===i);if(t){try{completeTask(i,b)}catch(e){t.done=true;sv()}setTimeout(()=>{try{V9.today()}catch(_){}},650)}break}
     case 'sj':NV.sj=i;nvLearn(document.getElementById('learn'));break;case 'psj':NV.psj=i;nvPractice(document.getElementById('practice'));break;
@@ -6821,6 +6822,80 @@ function nvAct(a,i,b){const L=id=>S.lessons.find(l=>l.id===id);
 document.addEventListener('click',e=>{const b=e.target.closest('[data-nv]');if(!b||!b.closest('#home,#learn,#practice'))return;nvAct(b.dataset.nv,b.dataset.i,b)});
 V9.today=()=>{const h=document.getElementById('home');if(!h)return;let t=document.getElementById('v9today');if(!t){t=document.createElement('div');t.id='v9today';h.prepend(t)}h.classList.add('v9t');nvToday(t)};
 V9.learn=()=>nvLearn(document.getElementById('learn'));V9.practice=()=>nvPractice(document.getElementById('practice'));V9.nv=NV;V9.nvAct=nvAct;
+
+/* ================= v473: definitions & methods as cards, exercises with a status, a calm desk, chapter progress ================= */
+const V9MK='p_mast';const mGet=()=>v9j(V9MK,{});
+const mKey=t=>v9n(String(t||'').replace(/^\s*[\d.)\-–]+\s*/,'')).replace(/[^a-z0-9 ]/g,'').trim().slice(0,80);
+const V9KIND=[[/^(d[ée]finition|def\b)/i,'Définition','def'],[/^(th[ée]or[èe]me|thm)/i,'Théorème','thm'],[/^(proposition|propri[ée]t[ée]|prop\b)/i,'Propriété','pro'],[/^(lemme)/i,'Lemme','pro'],[/^(corollaire)/i,'Corollaire','pro'],[/^(m[ée]thode)/i,'Méthode','met'],[/^(formule|loi|relation)/i,'Formule','for']];
+function v9Cards(boxId,lid){const box=document.getElementById(boxId);if(!box||!lid)return;const isM=boxId==='methdoc';
+  if(isM&&!box.dataset.ddc){try{window.ddCards(box)}catch(e){}}
+  const C_=[...box.querySelectorAll('.dd-c')];if(!C_.length)return;const M=mGet(),mm=M[lid]||{};
+  C_.forEach((c,i)=>{if(c.dataset.v9){const h3=c.querySelector('h3'),x3=h3&&h3.querySelector('.xe-b'),ft=c.querySelector('.v9-ft');if(x3&&ft){if(ft.querySelector('.xe-b'))x3.remove();else{x3.classList.add('v9-b');x3.textContent=isM?'Try one':'Exercise';ft.insertBefore(x3,ft.querySelector('.v9-kn'))}}return}c.dataset.v9=1;const h=c.querySelector('h3');if(!h)return;
+    const raw=[...h.childNodes].filter(n=>!(n.nodeType===1&&n.classList.contains('xe-b'))).map(n=>n.textContent).join('').trim();let k=null;V9KIND.some(K=>{if(K[0].test(raw)){k=K;return true}});if(!k)k=isM?[0,'Méthode','met']:[0,'À savoir','sav'];
+    const key=mKey(raw);c.dataset.k=key;c.dataset.txt=v9n(c.textContent);
+    const chip=document.createElement('span');chip.className='v9k k-'+k[2];chip.textContent=k[1];h.prepend(chip);
+    const st=document.createElement('div');st.className='v9-st';let n=h.nextSibling;const stop=x=>x&&x.nodeType===1&&(x.classList.contains('dd-pb')||x.classList.contains('dd-pf'));while(n&&!stop(n)){const x=n.nextSibling;st.appendChild(n);n=x}h.after(st);
+    if(isM){const ps=[...st.children];const ix=ps.findIndex(el=>/^(Exemple|Rédaction|Mini-exemple|Example)/i.test((el.textContent||'').trim()));if(ix>0){const pf=document.createElement('div');pf.className='dd-pf v9-exf';ps.slice(ix).forEach(el=>pf.appendChild(el));st.after(pf);const b=document.createElement('button');b.type='button';b.className='dd-pb';b.innerHTML='Example';pf.before(b)}}
+    const ft=document.createElement('div');ft.className='v9-ft';const pb=c.querySelector('.dd-pb');if(pb){pb.classList.add('v9-b');if(!isM)pb.innerHTML='Proof';ft.appendChild(pb)}
+    const xe=h.querySelector('.xe-b');if(xe){xe.classList.add('v9-b');xe.textContent=isM?'Try one':'Exercise';ft.appendChild(xe)}
+    const kn=document.createElement('button');kn.type='button';kn.className='v9-b v9-kn'+(mm[key]?' on':'');kn.dataset.mk=lid+'|'+key;kn.innerHTML='<svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span>'+(mm[key]?'Known':'I know it')+'</span>';ft.appendChild(kn);
+    const pf=c.querySelector('.dd-pf');c.appendChild(ft);if(pf&&pb)ft.after(pf);if(mm[key])c.classList.add('known')});
+  let tb=document.getElementById('v9tb-'+boxId);const host=box.closest('.card');
+  if(!tb&&host){tb=document.createElement('div');tb.id='v9tb-'+boxId;tb.className='v9-tb';host.before(tb)}
+  if(tb){const l=S.lessons.find(x=>x.id===lid);tb.innerHTML='<div class="v9-sw"><button data-v9sw="dd" class="'+(isM?'':'on')+'">Definitions</button><button data-v9sw="meth" class="'+(isM?'on':'')+'">Methods</button></div><div class="v9-tr"><label class="v9-se"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg><input placeholder="Search in this chapter" data-v9q="'+boxId+'"></label><button class="v9-tm" data-v9tm="'+boxId+'">Test me</button></div><div class="v9-cnt" id="v9cnt-'+boxId+'"></div>';tb.dataset.lid=lid}
+  try{const T=v9j('p_mtot',{});T[lid]=Object.assign(T[lid]||{},{[isM?'k':'d']:C_.length});v9w('p_mtot',T)}catch(e){}
+  v9Cnt(boxId,lid)}
+function v9Cnt(boxId,lid){const box=document.getElementById(boxId),e=document.getElementById('v9cnt-'+boxId);if(!box||!e)return;const C_=[...box.querySelectorAll('.dd-c')],k=C_.filter(c=>c.classList.contains('known')).length;e.innerHTML='<i style="--p:'+(C_.length?k/C_.length:0)+'"></i><span>'+k+' / '+C_.length+' known</span>'}
+document.addEventListener('click',e=>{const k=e.target.closest('[data-mk]');if(k){e.stopPropagation();const [lid,key]=k.dataset.mk.split('|');const M=mGet();M[lid]=M[lid]||{};const on=!M[lid][key];if(on)M[lid][key]=1;else delete M[lid][key];v9w(V9MK,M);k.classList.toggle('on',on);k.querySelector('span').textContent=on?'Known':'I know it';const c=k.closest('.dd-c');if(c)c.classList.toggle('known',on);vib(on?12:6);const b=k.closest('[id$="doc"]');if(b)v9Cnt(b.id,lid);return}
+  const sw=e.target.closest('[data-v9sw]');if(sw){const lid=sw.closest('.v9-tb').dataset.lid;try{st.stack.pop();A[sw.dataset.v9sw](lid)}catch(_){}return}
+  const tm=e.target.closest('[data-v9tm]');if(tm){const b=document.getElementById(tm.dataset.v9tm);if(!b)return;const on=!b.classList.contains('v9-test');b.classList.toggle('v9-test',on);tm.classList.toggle('on',on);tm.textContent=on?'Show all':'Test me';b.querySelectorAll('.dd-c').forEach(c=>c.classList.remove('rv'));return}
+  const card=e.target.closest('.v9-test .dd-c');if(card&&!e.target.closest('button,a')){card.classList.add('rv')}},true);
+document.addEventListener('input',e=>{const q=e.target.closest('[data-v9q]');if(!q)return;const b=document.getElementById(q.dataset.v9q);if(!b)return;const T=v9n(q.value).trim().split(/\s+/).filter(Boolean);b.querySelectorAll('.dd-c').forEach(c=>{c.style.display=!T.length||T.every(t=>(c.dataset.txt||'').includes(t))?'':'none'})});
+V9.cards=v9Cards;
+
+/* ---------- chapter progress: known items, proofs from memory, stable cards ---------- */
+function chProg(l){const P=[];const mm=mGet()[l.id]||{},kn=Object.keys(mm).length,TT=v9j('p_mtot',{})[l.id]||{},tot=(TT.d||0)+(TT.k||0)||(nvCnt(l,'def')+nvCnt(l,'meth'));if(tot)P.push(Math.min(1,kn/tot));
+  let fb={};try{fb=(JSON.parse(localStorage.getItem('p_fb')||'{}'))[l.id]||{}}catch(e){}const fm=Object.values(fb.m||{});if(fm.length)P.push(fm.reduce((a,x)=>a+x,0)/fm.length/5);
+  const cc=S.cards.filter(c=>c.lid===l.id);if(cc.length)P.push(cc.filter(c=>(c.fs&&c.fs.s>=7)||(c.box||0)>=3).length/cc.length);
+  return P.length?Math.round(P.reduce((a,x)=>a+x,0)/P.length*100):null}
+const chRing=p=>p==null?'':'<svg class="v9-ring" viewBox="0 0 36 36"><circle cx="18" cy="18" r="15"/><circle cx="18" cy="18" r="15" class="on" style="stroke-dasharray:'+(94.25*p/100).toFixed(1)+' 94.25;stroke:'+VBAR.mix(p/100)+'"/><text x="18" y="22">'+p+'</text></svg>';
+V9.prog=chProg;
+
+/* ---------- exercises: a status for each, and a sheet to work it ---------- */
+const EXST={nt:['Not tried','#8e8e93'],ok:['Solved','#30d158'],re:['To redo','#ff9f0a']};
+const exSt=x=>x.st||(x.done?'ok':'nt');
+const SYS_EXC=`Tu corriges la copie d'un élève de MPSI pour UN exercice de TD (photo de sa feuille). Compare avec le corrigé s'il est fourni, sinon résous toi-même.
+Réponds en Markdown, en français, court et précis :
+## Verdict
+une ligne : juste / partiellement juste / faux, et pourquoi.
+## Ligne par ligne
+les étapes de l'élève, chacune marquée juste ou fausse, avec la correction quand il faut.
+## À retenir
+une ou deux phrases : l'idée ou le piège.
+Formules en LaTeX entre $...$.`;
+let EXPV=null;
+function exSheet(id,eid){const t=S.tds.find(x=>x.id===id),x=t&&t.exos.find(q=>q.id===eid);if(!t||!x)return;const s=exSt(x);
+  openSheet('<h2 class="sh">'+esc(x.title||'Exercise')+'</h2><div class="sub" style="margin:-4px 0 12px">'+esc(window.DOC?DOC.code(t):(t.title||'TD'))+(x.summary?' · '+esc(x.summary):'')+'</div>'+
+    '<div class="v9-exs">'+Object.keys(EXST).map(k=>'<button data-exs="'+k+'" class="'+(s===k?'on':'')+'" style="--c:'+EXST[k][1]+'">'+EXST[k][0]+'</button>').join('')+'</div>'+
+    '<div class="v9-exa"><button class="btn primary" id="ex-ph">Photo of my work: correct it</button><button class="btn" id="ex-stk">I am stuck: hints</button></div><div id="ex-out"></div>');
+  document.querySelectorAll('[data-exs]').forEach(b=>b.onclick=()=>{const k=b.dataset.exs;v9exSet(t,x,k,b);document.querySelectorAll('[data-exs]').forEach(y=>y.classList.toggle('on',y===b))});
+  document.getElementById('ex-stk').onclick=()=>{closeSheet();setTimeout(()=>{window.__navTab='practice';document.body.classList.add('nav-sub');show('prepa');tab('v_stk');setTimeout(()=>{const a=document.getElementById('stk-x');if(a)a.value=(x.title||'')+(x.summary?' : '+x.summary:'')+' ('+(t.title||'TD')+')'},80)},250)};
+  document.getElementById('ex-ph').onclick=async()=>{const fs=await C.pickFiles();if(!fs.length)return;if(!needKey())return;const o=document.getElementById('ex-out');o.innerHTML=v9busy('Reading your page and correcting…');
+    try{const rec=await C.addFiles(fs);const src=await tdSource(rec,'COPIE');let tx='',co='';try{tx=(await C.getText('T'+id))||''}catch(_){}try{co=(await C.getText('TCO'+id))||''}catch(_){}
+      const r=await C.ai({subj:t.subj,system:SYS_EXC+VERIF.add(t.subj),content:[{type:'text',text:'EXERCICE : '+x.title+(x.summary?' ('+x.summary+')':'')+'\n\nÉNONCÉ DU TD (extrait) :\n'+tx.slice(0,12000)+(co?'\n\nCORRIGÉ :\n'+co.slice(0,12000):'')}].concat(src.slice(0,6)),max:4000});
+      const md=VERIF.post(String(r.text||''));x.cor=md.slice(0,12000);save.tds();await C.loadKatex();o.innerHTML='<div class="doc v9-cor">'+v9md(md)+'</div><div class="sub" style="margin-top:8px">Then set the status above.</div>'}catch(e){o.innerHTML='<div class="hidecorr">'+esc(e.message||'Try again')+'</div>'}};
+  if(x.cor)C.loadKatex().then(()=>{const o=document.getElementById('ex-out');if(o)o.innerHTML='<div class="sub" style="margin:4px 0 6px">Last correction</div><div class="doc v9-cor">'+v9md(x.cor)+'</div>'})}
+function v9exSet(t,x,k,b){const was=!!x.done;x.st=k;if(k==='ok'&&!was){A.tdExT(t.id+'|'+x.id,b,null);return}if(k!=='ok'&&was){x.done=false}save.tds();render('card')}
+const exHook=()=>{const _t=A.tdEx;if(!_t||_t.__v9)return;A.tdExT=_t;const f=(i,el,e)=>{if(e&&e.target&&e.target.closest&&e.target.closest('[data-a="tdDiff"]'))return;const[id,eid]=i.split('|');exSheet(id,eid)};f.__v9=1;A.tdEx=f};exHook();setTimeout(exHook,0);setTimeout(exHook,1500);
+V9.ex={sheet:exSheet,st:exSt};
+
+/* ---------- Desk: calm, and tied to a chapter ---------- */
+function deskDecor(){const f=document.getElementById('focus');if(!f)return;f.classList.add('v9calm');const ctl=document.getElementById('fctl');if(!ctl)return;let w=document.getElementById('v9desk');
+  const run=(()=>{try{return F.status==='run'||F.status==='pause'}catch(e){return false}})();if(run){if(w)w.remove();return}
+  const L=nvLast().slice(0,4),cur=(()=>{try{return F.lid}catch(e){return null}})(),sig=L.map(l=>l.id).join()+'|'+cur;if(w&&w.dataset.sig===sig&&w.isConnected)return;if(!w){w=document.createElement('div');w.id='v9desk';ctl.before(w)}w.dataset.sig=sig;
+  w.innerHTML='<div class="v9d-l">Working on</div><div class="v9d-c">'+L.map(l=>'<button data-dk="'+l.id+'" class="'+(l.id===cur?'on':'')+'" style="--c:'+C.sc(l.subj)+'"><b>'+esc(v9code(l))+'</b><small>'+esc(l.title.slice(0,28))+'</small></button>').join('')+'<button data-dk="other"><b>Other</b><small>task, TD, anything</small></button></div>'}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-dk]');if(!b)return;const k=b.dataset.dk;if(k==='other'){const t=document.querySelector('#ftask');if(t)t.click();return}pxFocusCh(k);document.querySelectorAll('[data-dk]').forEach(x=>x.classList.toggle('on',x===b));vib(8)});
+V9.desk=deskDecor;
 
 window.V9=V9;
 
@@ -13417,6 +13492,7 @@ function pwAsk(){
   $('pwh-no').onclick=()=>{closeSheet();setTimeout(()=>pwRun2(true),250)};
 }
 function pwRun(){pwAsk()}
+window.pwRun=pwRun;
 function pwRun2(no){
   pwNoH=!!no;let r;try{r=pwPlan()}finally{pwNoH=false}
 try{render();if(typeof cur!=='undefined'&&cur==='calendar')rCal()}catch(e){}
@@ -15596,8 +15672,8 @@ function chWelcome(){
     const a=document.querySelector('.chc-a');if(a){a.classList.remove('jump');void a.offsetWidth;a.classList.add('jump')}
     const w=document.querySelector('.chc-w');if(w&&chD().name)w.textContent=CH_BACK[m.k]||'Welcome back.'}catch(e){}
 }
-{const _sh=show;show=function(v){const r=_sh.apply(this,arguments);if(v==='home')setTimeout(chWelcome,80);return r}}
-document.addEventListener('visibilitychange',()=>{if(!document.hidden&&typeof cur!=='undefined'&&cur==='home')setTimeout(chWelcome,150)});
+{const _sh=show;show=function(v){const r=_sh.apply(this,arguments);if(v==='home'&&!document.getElementById('home').classList.contains('v9t'))setTimeout(chWelcome,80);return r}}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&typeof cur!=='undefined'&&cur==='home'&&!document.getElementById('home').classList.contains('v9t'))setTimeout(chWelcome,150)});
 /* settings stay quiet: icon only */
 const _chHead226=chHead;
 chHead=function(){_chHead226();const e=document.getElementById('coscr');if(!e)return;const sb=e.querySelector('.me-h [data-t="set"]');if(sb&&!sb.dataset.g){sb.dataset.g=1;sb.setAttribute('aria-label','Settings');sb.innerHTML='<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="3"/><path d="M12 3v2.5M12 18.5V21M3 12h2.5M18.5 12H21M5.6 5.6l1.8 1.8M16.6 16.6l1.8 1.8M18.4 5.6l-1.8 1.8M7.4 16.6l-1.8 1.8"/></svg>'}const cx=e.querySelector('.me-h [data-co="cx"]');if(cx&&!cx.dataset.g){cx.dataset.g=1;cx.setAttribute('aria-label','Close');cx.innerHTML='<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>'}};
@@ -20175,6 +20251,7 @@ const XE_LV={e:'Application directe',m:'Standard de TD',h:'Niveau DS / colle'};
 function xeList(lid){return jget('p_xe_'+lid,[])}
 function xeSection(md,head){const L=String(md||'').split('\n');const i=L.findIndex(l=>/^#{2,4}\s/.test(l)&&l.replace(/^#+\s*/,'').trim()===head);if(i<0)return '';let j=i+1;while(j<L.length&&!/^#{2,3}\s/.test(L[j]))j++;return L.slice(i,j).join('\n').slice(0,6000)}
 /* v378: each definition / theorem becomes a card: the statement, an example, and a small button under it that opens the proof */
+window.ddCards=(b)=>ddCards(b);
 function ddCards(box){if(!box||box.dataset.ddc)return;box.dataset.ddc=1;const lab=(el,re)=>{if(!el)return false;if(el.classList&&el.classList.contains('xs')){const l=el.querySelector('.xs-l');return !!l&&re.test(l.textContent.trim())}return el.tagName==='P'&&re.test(el.textContent.trim())};
   [...box.querySelectorAll(':scope > h3')].forEach(h=>{const t=h.textContent.trim();if(/^(À savoir|A savoir)/i.test(t))return;const c=document.createElement('div');c.className='dd-c';h.before(c);c.appendChild(h);
     let n=c.nextSibling;while(n&&!(n.nodeType===1&&/^H[1-3]$/.test(n.tagName))){const x=n.nextSibling;c.appendChild(n);n=x}
@@ -20190,12 +20267,12 @@ function ddCards(box){if(!box||box.dataset.ddc)return;box.dataset.ddc=1;const la
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('.dd-pb');if(!b)return;e.preventDefault();e.stopPropagation();const pf=b.nextElementSibling;b.classList.toggle('on');if(pf&&pf.classList.contains('dd-pf')){pf.classList.toggle('on');if(pf.classList.contains('on'))try{fitMath(pf)}catch(_){}}try{navigator.vibrate&&navigator.vibrate(6)}catch(_){}},true);
 function xeDecor(boxId,lid){
   const box=document.getElementById(boxId);if(!box)return;if(boxId==='dddoc')try{ddCards(box)}catch(e){}
-  box.querySelectorAll('h3').forEach(h=>{if(h.querySelector('.xe-b'))return;const t=h.textContent.trim();if(!t||/^(À savoir|A savoir)/i.test(t))return;
+  box.querySelectorAll('h3').forEach(h=>{if(h.querySelector('.xe-b'))return;{const cc=h.closest('.dd-c');if(cc&&cc.querySelector('.v9-ft .xe-b'))return}const t=h.textContent.trim();if(!t||/^(À savoir|A savoir)/i.test(t))return;
     const b=document.createElement('button');b.className='xe-b';b.type='button';b.textContent='✎';b.setAttribute('aria-label','Custom exercise');b.dataset.xce=lid;b.dataset.xck=boxId==='methdoc'?'K':'DD';b.dataset.xch=t;h.appendChild(b)});
   const l=xeList(lid),card=document.getElementById('xe-card-'+boxId);
   const html=l.length?'<div class="lbl" style="margin-bottom:8px">My exercises</div>'+l.map(x=>'<button class="cpl" data-xceo="'+lid+'|'+x.id+'"><span class="cpx"><b>'+esc(x.title)+'</b><small>'+esc(XE_LV[x.lv]||'')+' · '+esc(x.on)+'</small></span></button>').join(''):'';
   if(card){card.innerHTML=html;card.style.display=html?'':'none'}
-  else if(html){const c=document.createElement('div');c.className='card';c.id='xe-card-'+boxId;c.innerHTML=html;box.closest('.card').after(c)}}
+  else if(html){const c=document.createElement('div');c.className='card';c.id='xe-card-'+boxId;c.innerHTML=html;box.closest('.card').after(c)}try{window.V9&&V9.cards&&V9.cards(boxId,lid)}catch(e){}}
 function xcSheet(lid,kind,head){
   let lv='m';
   openSheet('<h2 class="sh">Custom exercise</h2><div class="sub" style="margin:-4px 0 12px">'+esc(head)+'</div><div class="field"><label>Level</label><div class="chips" id="xe-lv">'+Object.keys(XE_LV).map(k=>'<button class="chip'+(k===lv?' on':'')+'" data-v="'+k+'">'+XE_LV[k]+'</button>').join('')+'</div></div><div class="field"><label>Anything specific</label><input id="xe-w" maxlength="200" placeholder="e.g. with a circuit, numerical values, a proof…"></div><button class="btn primary" id="xe-go">Create</button>');
