@@ -321,7 +321,7 @@ const TIPS=['Drink some water 💧','One small step beats zero.','Phone away, mi
 
 /* ================= navigation ================= */
 const VIEWS=['home','learn','practice','focus','calendar'];
-const TITLES={home:'Today',learn:'Learn',practice:'Practice',calendar:'Plan',tasks:'Plan',focus:'Desk',stats:'Stats',prepa:'Prépa',journal:'Journal'};
+const TITLES={home:'Today',perso:'Plan',learn:'Learn',practice:'Practice',calendar:'Plan',tasks:'Plan',focus:'Desk',stats:'Stats',prepa:'Prépa',journal:'Journal'};
 let cur='home';
 function show(v,first){
   if(v==='stats'){window._kt=1;show('focus');setFTab('stats');return}
@@ -333,7 +333,7 @@ function show(v,first){
   [...sec.children].forEach((k,i)=>k.style.setProperty('--i',i));
   void sec.offsetWidth;sec.classList.add('enter');
   if(v!=='prepa')document.body.classList.remove('nav-sub');
-  const idx=v==='prepa'?(window.__navTab==='practice'?2:window.__navTab==='learn'?1:-1):v==='tasks'?4:VIEWS.indexOf(v);
+  const idx=v==='prepa'?(window.__navTab==='practice'?2:window.__navTab==='learn'?1:-1):(v==='tasks'||v==='journal'||v==='perso')?4:VIEWS.indexOf(v);
   document.querySelectorAll('.nb').forEach((b,i)=>b.classList.toggle('on',i===idx));
   if(idx>-1)$('nind').style.setProperty('--n',idx);
   const h=$('pt');h.classList.add('sw');setTimeout(()=>{h.textContent=TITLES[v]||'Aether';h.classList.remove('sw')},140);
@@ -343,6 +343,7 @@ function show(v,first){
   if(v==='tasks')rTasks(true);
   if(v==='calendar')rCal();
   if(v==='learn')try{V9.learn()}catch(e){console.log(e)}
+  if(['calendar','tasks','journal','perso'].includes(v)){if(v!=='perso')window.__plan=v;try{v9PlanBar(v)}catch(e){}}
   if(v==='practice')try{V9.practice()}catch(e){console.log(e)}
   if(v==='focus'){fRender(true);try{V9.desk()}catch(e){}clearTimeout(window.__rst);window.__rst=setTimeout(()=>{try{rStats()}catch(e){}},120)}
   if(v==='prepa'&&window.P)P.render();

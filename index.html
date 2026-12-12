@@ -5073,6 +5073,7 @@ window.addEventListener('error',function(e){if(e.target&&e.target!==window)retur
 </section>
 
 <section id="learn" class="view hidden"></section>
+<section id="perso" class="view hidden"></section>
 <section id="practice" class="view hidden"></section>
 <section id="calendar" class="view hidden">
   <div class="pl-seg"><button class="on" onclick="show('calendar')">Calendar</button><button onclick="show('tasks')">Tasks</button><button onclick="v9Week()">Week plan</button></div>
@@ -5796,6 +5797,30 @@ header.hx .thm,header.hx .pv-gear{width:36px;height:36px;margin-right:5px}header
 })();
 </script>
 <script>
+/* v474: one button that cycles (tap = next), links to the course inside every correction, Plan with everything personal */
+(function(){
+ const E=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'})[c]);
+ window.__cyc=window.__cyc||{};
+ window.cyc=function(key,label,opts,cur,fn){if(fn)window.__cyc[key]=fn;const i=Math.max(0,opts.findIndex(o=>o[0]===cur)),o=opts[i];
+  return '<button class="cyc" data-cyc="'+key+'" data-o="'+E(opts.map(x=>x[0]).join('\u0001'))+'" data-v="'+E(o[0])+'" style="--c:'+(o[2]||'var(--text)')+'"><small>'+E(label)+'</small><b>'+E(o[1])+'</b><span class="cyc-d">'+opts.map((x,j)=>'<i class="'+(j===i?'on':'')+'"></i>').join('')+'</span><em><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></em></button>'};
+ document.addEventListener('click',e=>{const b=e.target.closest('[data-cyc]');if(!b)return;e.preventDefault();e.stopPropagation();const O=b.dataset.o.split('\u0001'),i=O.indexOf(b.dataset.v),nx=O[(i+1)%O.length];b.classList.add('cyc-go');try{navigator.vibrate&&navigator.vibrate(6)}catch(_){}const f=window.__cyc[b.dataset.cyc];setTimeout(()=>{try{f&&f(nx)}catch(err){console.log(err)}},60)},true);
+ /* course references inside any rendered text */
+ window.v9Refs=html=>{const f=(m,k,n)=>{n=n.replace(/&amp;/g,'&').replace(/&#39;/g,"'").replace(/&quot;/g,'"').trim();return '<button class="cref k'+k+'" data-cref="'+k+'|'+E(n)+'"><i>'+(k==='M'?'Method':'Know')+'</i>'+E(n)+'</button>'};return String(html).replace(/\[\[\s*([DM])\s*:\s*([^\]<]{2,120}?)\s*\]\]/g,f).replace(/<span class="bx">\s*([DM])\s*:\s*([^<]{2,120}?)\s*<\/span>/g,f)};
+ /* DS page: one step open at a time */
+ document.addEventListener('click',e=>{const t=e.target.closest('.dss .dst');if(!t)return;if(e.target.closest('button,a,input,label')&&!e.target.classList.contains('dst'))return;const s=t.closest('.dss');s.classList.toggle('open')});
+ window.v9DsOpen=function(root){const L=[...(root||document).querySelectorAll('.dss')];if(!L.length||L.some(x=>x.dataset.v9))return;L.forEach(x=>x.dataset.v9=1);const f=L.find(x=>!x.classList.contains('ok'))||L[L.length-1];f.classList.add('open')};
+ new MutationObserver(()=>{const p=document.getElementById('pbody');if(p&&p.querySelector('.dss:not([data-v9])'))v9DsOpen(p)}).observe(document.documentElement,{childList:true,subtree:true});
+ /* Plan: Calendar, Tasks, Week plan, Journal, Traits, Quest, Stats — one button */
+ const PL=[['calendar','Calendar','#5b8cff'],['tasks','Tasks','#30d158'],['week','Week plan','#64d2ff'],['journal','Journal','#ff9f0a'],['traits','Traits','#bf5af2'],['quest','Quest','#ffd60a']];
+ const PI={week:['Plan my week','Hours per subject, then it schedules your week around your classes and colles.','Plan my week',()=>v9Week()],traits:['Traits','Who you are becoming, built from what you actually do.','Open my traits',()=>{const b=document.getElementById('trtbtn');b&&b.click()}],quest:['Quest','Your daily quest and its rewards.','Open the quest',()=>{const b=document.getElementById('qstbtn');b&&b.click()}]};
+ window.__plan='calendar';
+ window.v9PlanGo=function(k){window.__plan=k;if(PI[k]){show('perso');return}show(k)};
+ window.v9PlanBar=function(v){const sec=document.getElementById(v);if(!sec)return;let b=sec.querySelector(':scope > .pl-cyc');if(!b){b=document.createElement('div');b.className='pl-cyc';sec.prepend(b)}sec.querySelectorAll(':scope > .pl-seg').forEach(x=>x.remove());const k=v==='perso'?window.__plan:v;b.innerHTML=cyc('plan','Plan',PL,k,window.v9PlanGo);
+  if(v==='perso'){let c=sec.querySelector('.pl-card');if(!c){c=document.createElement('div');c.className='pl-card';sec.appendChild(c)}const P=PI[k]||PI.week;c.innerHTML='<b>'+P[0]+'</b><p>'+P[1]+'</p><button class="pl-go">'+P[2]+'</button>';c.querySelector('.pl-go').onclick=P[3]}};
+})();
+</script>
+
+<script>
 /* v471: one slide bar for every rating, the new shell (Today, Learn, Practice, Desk, Plan), the More page */
 (function(){
  /* ---- the bar: drag or tap, release to choose. It drives the original buttons, so every flow keeps working ---- */
@@ -5827,7 +5852,7 @@ header.hx .thm,header.hx .pv-gear{width:36px;height:36px;margin-right:5px}header
  window.addEventListener('load',()=>{try{
   window.__navTab=null;
   {const _f=window.fRender;if(typeof _f==='function'){window.fRender=function(){const r=_f.apply(this,arguments);try{if(cur==='focus')V9.desk()}catch(e){}return r}}}
-  const nav=document.getElementById('nav');
+  const nav=document.getElementById('nav');try{['calendar','tasks'].forEach(v=>document.querySelectorAll('#'+v+' > .pl-seg').forEach(x=>x.remove()))}catch(e){}
   document.addEventListener('click',e=>{const b=e.target.closest('#v9back');if(b){document.body.classList.remove('nav-sub');show(window.__navTab||'learn')}});
  }catch(e){}});
  /* ---- More: everything that is not on the four main pages ---- */
@@ -5882,8 +5907,8 @@ B.addEventListener('scroll',()=>{window.dispatchEvent(new Event('scroll'))},{pas
  setInterval(heal,2500);setTimeout(heal,800);
 })();
 </script>
-<script src="core.js?v=473"></script>
-<script src="app.js?v=473"></script>
+<script src="core.js?v=475"></script>
+<script src="app.js?v=475"></script>
 <script>
 (function(){
   var APP='aether', KEYS=['xp','lv','tasks','cal','fhist','moods','dayh','xpd','wgoal','why','wrev','hh','hols','spent','rwd','rcat','shs','commits','rtimer','rsave','bnd','alw','rlog','mil','wch','revs','plans','chatHist','p_nt','p_ninbox','p_ap','p_exos','p_tps','p_km','p_teach','p_lit','p_tb','p_tbc','p_tbl','p_tbw','p_tbwf','p_pw','p_pws','p_pwb','p_hm','p_live','p_fault','p_boards','p_isl','donelog','goals','lazy','ftimer','p_lessons','p_exams','p_colles','p_progs','p_mocks','p_tds','p_mist','p_cards','p_vocab','p_set','p_removed','p_usage','p_cp','p_cm','p_cg','p_cc','p_cop','p_wp','p_wpc','p_cmode','p_cpl','p_cw','p_cl','p_cmem','p_hyd','p_cinsp','p_fail','p_hpu','p_forge','p_ru','p_ruev','p_rud','p_tt','ckin','spots','p_nlog','p_engc','p_mel','p_pre','p_fb','p_stk','p_dsw','p_dsr','p_aud','p_cmdh','p_fso','p_inst'], K='pin_'+APP+'_';
@@ -6212,7 +6237,7 @@ document.addEventListener('input',e=>{if(e.target.matches&&e.target.matches('.vr
 let tm;try{new MutationObserver(()=>{clearTimeout(tm);tm=setTimeout(all,30)}).observe(document.body,{childList:true,subtree:true})}catch(e){}
 window.addEventListener('resize',all);})();
 </script>
-<script>window.AETHER_BUILD='aether-v473';(function(){
+<script>window.AETHER_BUILD='aether-v475';(function(){
 async function chk(){try{if(!navigator.serviceWorker||location.protocol==='file:')return;const t=await (await fetch('sw.js?'+Date.now(),{cache:'no-store'})).text(),m=/CACHE\s*=\s*'([^']+)'/.exec(t);if(!m||m[1]===window.AETHER_BUILD)return;
  let g='';try{g=sessionStorage.getItem('aeth_upd')||''}catch(e){}if(g===m[1])return;try{sessionStorage.setItem('aeth_upd',m[1])}catch(e){}
  /* v373: install the new version in the background (only changed files download) instead of wiping everything; hard reset only if that stalls */
@@ -10860,6 +10885,31 @@ html:not(#_) #v9desk{margin:14px 0 4px}html:not(#_) .v9d-l{margin:0 2px 8px;font
 html:not(#_) .v9d-c{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;margin:0 -16px;padding:0 16px}html:not(#_) .v9d-c::-webkit-scrollbar{display:none}
 html:not(#_) .v9d-c button{flex:none;display:flex;flex-direction:column;align-items:flex-start;gap:2px;max-width:170px;padding:10px 13px;border-radius:15px;border:1.5px solid color-mix(in srgb,var(--text) 10%,transparent);background:none;color:var(--text);font:inherit;text-align:left}
 html:not(#_) .v9d-c button b{font-size:13.5px;color:var(--c,var(--text))}html:not(#_) .v9d-c button small{font-size:11.5px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:144px}html:not(#_) .v9d-c button.on{border-color:var(--c,var(--text));background:color-mix(in srgb,var(--c,var(--text)) 14%,transparent)}
+</style>
+<style id="v474">
+/* one button that cycles */
+html:not(#_) .cyc{position:relative;display:grid;grid-template-columns:1fr auto;grid-template-rows:auto auto auto;column-gap:10px;align-items:center;width:100%;padding:11px 14px 10px;border:0;border-radius:18px;background:color-mix(in srgb,var(--c) 14%,var(--surf,#15171d));color:var(--text);font:inherit;text-align:left;box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--c) 25%,transparent);transition:transform .12s}
+html:not(#_) .cyc:active,html:not(#_) .cyc.cyc-go{transform:scale(.985)}
+html:not(#_) .cyc small{grid-column:1;font-size:11.5px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--muted)}html:not(#_) .cyc b{grid-column:1;font-size:17px;font-weight:700;color:var(--c)}
+html:not(#_) .cyc-d{grid-column:1;display:flex;gap:4px;margin-top:6px}html:not(#_) .cyc-d i{width:6px;height:6px;border-radius:3px;background:color-mix(in srgb,var(--text) 18%,transparent);transition:width .2s}html:not(#_) .cyc-d i.on{width:16px;background:var(--c)}
+html:not(#_) .cyc em{grid-column:2;grid-row:1/4;width:36px;height:36px;border-radius:50%;display:grid;place-items:center;background:color-mix(in srgb,var(--c) 22%,transparent);color:var(--c)}html:not(#_) .cyc em svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+html:not(#_) .nv-cy2{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:6px}html:not(#_) .nv-cy2 .cyc b{font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+html:not(#_) .v9-tb .cyc{margin-bottom:2px}
+html:not(#_) .pl-cyc{margin:0 0 14px}html:not(#_) .pl-card{display:flex;flex-direction:column;gap:8px;padding:20px;border-radius:22px;background:var(--surf,#15171d)}html:not(#_) .pl-card b{font-size:22px;letter-spacing:-.02em}html:not(#_) .pl-card p{margin:0;font-size:15px;line-height:1.45;color:var(--muted)}
+html:not(#_) .pl-go{margin-top:8px;height:48px;border:0;border-radius:15px;background:var(--text);color:var(--bg);font:650 15px/1 inherit}
+/* links to the course, inside corrections and hints */
+html:not(#_) .cref{display:inline-flex;align-items:center;gap:6px;margin:3px 4px 3px 0;padding:5px 10px 5px 6px;border:0;border-radius:10px;font:600 13.5px/1.2 inherit;text-align:left;vertical-align:middle;cursor:pointer}
+html:not(#_) body.nav-sub #pbody .hb-m,html:not(#_) body.nav-sub #pbody .hb-cy .hb-bk{display:none!important}
+html:not(#_) #pbody .hb-cy{display:flex;align-items:center;gap:8px;margin:0 0 14px}html:not(#_) #pbody .hb-cy .cyc{flex:1}html:not(#_) #pbody .hb-cy .hb-bk{flex:none;width:40px;height:40px;border-radius:50%;display:grid;place-items:center;background:color-mix(in srgb,var(--text) 8%,transparent);color:var(--text)}html:not(#_) #pbody .hb-cy .hb-bk svg{width:18px;height:18px}
+html:not(#_) .cref i{white-space:nowrap;flex:none;font-style:normal;padding:3px 6px;border-radius:6px;font-size:10.5px;font-weight:800;letter-spacing:.04em;text-transform:uppercase}
+html:not(#_) .cref.kD{background:#5b8cff1f;color:#9db8ff}html:not(#_) .cref.kD i{background:#5b8cff;color:#fff}html:not(#_) .cref.kM{background:#ff9f0a1f;color:#ffc164}html:not(#_) .cref.kM i{background:#ff9f0a;color:#1d1000}
+html:not(#_) .cr-k{display:inline-block;margin-bottom:6px;padding:4px 10px;border-radius:99px;font-size:11.5px;font-weight:800;letter-spacing:.05em;text-transform:uppercase}html:not(#_) .cr-k.kD{background:#5b8cff26;color:#9db8ff}html:not(#_) .cr-k.kM{background:#ff9f0a26;color:#ffc164}
+html:not(#_) .cr-b{padding:14px;border-radius:16px;background:color-mix(in srgb,var(--text) 5%,transparent)}
+html:not(#_) .v9-flash{animation:v9fl 1.6s ease-out}@keyframes v9fl{0%,40%{box-shadow:inset 0 0 0 2px #5b8cff}}
+html:not(#_) .v9-cor h3{margin:16px 0 6px;padding-top:12px;border-top:1px solid color-mix(in srgb,var(--text) 8%,transparent)}
+/* DS page: one step open at a time */
+html:not(#_) .dss .dst{cursor:pointer}html:not(#_) .dss:not(.open) .dsb>:not(.dst){display:none!important}html:not(#_) .dss:not(.open){opacity:.85}
+html:not(#_) .dss .dst:after{content:'';float:right;width:8px;height:8px;margin:7px 4px 0 0;border-right:2px solid var(--muted);border-bottom:2px solid var(--muted);transform:rotate(45deg);transition:transform .2s}html:not(#_) .dss.open .dst:after{transform:rotate(-135deg)}
 </style>
 <script>
 /* v462 Atlas library: every chapter of the MPSI year, each section with its own live situation */

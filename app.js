@@ -1707,7 +1707,7 @@ window.DIM=(function(){
     const head='## Homogénéité\n*L\'app a calculé la dimension des deux membres de chaque relation de ta copie à partir des unités de l\'énoncé : '+ok+' homogène'+(ok>1?'s':'')+', '+ko+' non homogène'+(ko>1?'s':'')+(na?', '+na+' non vérifiable'+(na>1?'s':''):'')+'.*\n\n';
     return t.replace(m[0],head+rows.filter(r=>/Non homogène/.test(r)).concat(rows.filter(r=>!/Non homogène/.test(r))).join('\n')+'\n')}
   return{unit,dims,check,show,ADD,post}})();
-VERIF.add=sj=>VERIF.ADD+(['phys','chim','si'].includes(sj)?DIM.ADD:'');
+VERIF.add=sj=>VERIF.ADD+(['phys','chim','si'].includes(sj)?DIM.ADD:'')+(window.V9&&V9.clink?V9.clink(sj):'');
 {const _p=VERIF.post;VERIF.post=t=>DIM.post(_p(t))}
 const SYS_FEEDBACK="You are a supportive but exacting prépa teacher. The student sends scans of their graded exam copy (and sometimes the official correction). Identify, in French, in Markdown: 1) '## Erreurs repérées' a list of the concrete mistakes visible (what was written, why it is wrong, the right idea) with the exercise number; 2) '## Causes probables' (calculation slips, method, course knowledge, time pressure, rigor); 3) '## Plan de progression' 3 to 5 specific actions. Be precise and kind; if the scan is unreadable say what you could not read instead of guessing.";
 
@@ -2748,7 +2748,7 @@ function md(src){
   flush();closeSec();if(code!==null)h+=svgOk?'<figure class="fig">'+cleanSvg(code.join('\n'))+'</figure>':'<pre><code>'+code.join('\n')+'</code></pre>';if(exOpen)h+='</div>';
   // exercises: close boxes before every new "##" heading
   h=h.replace(/<div class="ex">([\s\S]*?)(?=<h2>|<div class="ex">|$)/g,(m,x)=>'<div class="ex">'+x+'</div>');
-  return h.replace(/\u0001(\d+)\u0002/g,(m,i)=>mathHtml(M[+i]));
+  return (window.v9Refs||(x=>x))(h.replace(/\u0001(\d+)\u0002/g,(m,i)=>mathHtml(M[+i])));
 }
 /* v374: the same long text is never converted twice (a heavy lesson re-rendered on every tap was the main lag) */
 const MDC=new Map();
@@ -3349,7 +3349,7 @@ function mkDD(id){
     lab('Reading the lesson…');const t=(await C.getText('LC'+id))||(await C.getText('L'+id))||'';
     if(t.length<300)throw new C.AIError('This lesson has no text yet. Read it first.');
     lab('Listing every definition, theorem and its proof…');
-    const r=await C.ai({subj:l.subj,system:C.SYS_DEFS(SUBJ[l.subj].n,l.title)+schemaRule(l.subj),content:[{type:'text',text:'LESSON: '+l.title+(l.lc?' (completed version, with proofs)':'')+'\n\n'+t.slice(0,80000)}],max:16000,onText:txt});
+    const oldD=(await C.getText('DD'+l.id))||'';const r=await C.ai({subj:l.subj,system:C.SYS_DEFS(SUBJ[l.subj].n,l.title)+schemaRule(l.subj)+'\n\nWHAT GOES HERE: everything the student must KNOW: definitions, theorems, properties, formulas, each with its proof right under it. Each item is a level-3 heading starting with its kind (### Définition n : …, ### Théorème n : …, ### Propriété n : …, ### Formule n : …).'+(oldD.length>200?'\n\nKEEP NAMES STABLE: reuse exactly the same headings as the existing version below for every item it already has.\n\nEXISTING VERSION (headings):\n'+(oldD.match(/^#{2,3} .+$/gm)||[]).join('\n').slice(0,6000):''),content:[{type:'text',text:'LESSON: '+l.title+(l.lc?' (completed version, with proofs)':'')+'\n\n'+t.slice(0,80000)}],max:16000,onText:txt});
     if(r.text.length<400)throw new C.AIError('The sheet came out empty. Try again.');
     await C.setText('DD'+id,r.text.trim()+(r.stop==='max_tokens'?'\n\n*[Cut: write a new version.]*':''));
     l.dd=Date.now();save.lessons();toast('Definitions & proofs ready ✓');
@@ -3373,7 +3373,7 @@ function mkMeth(id){
     lab('Reading the lesson…');const t=(await C.getText('L'+id))||'';
     if(t.length<300)throw new C.AIError('This lesson has no text yet. Read it first.');
     lab('Writing the methods and their write-ups…');
-    const r=await C.ai({subj:l.subj,system:C.SYS_METHODS(SUBJ[l.subj].n,l.title)+methIllus(l).rule+schemaRule(l.subj),content:[{type:'text',text:'LESSON: '+l.title+'\n\n'+t.slice(0,80000)+methIllus(l).txt}],max:16000,onText:txt});
+    const oldK=(await C.getText('K'+l.id))||'';const r=await C.ai({subj:l.subj,system:C.SYS_METHODS(SUBJ[l.subj].n,l.title)+methIllus(l).rule+schemaRule(l.subj)+'\n\nWHAT GOES HERE: everything the student must know how to DO: methods, standard reasonings, ways to prove, ways to compute. The proofs of the course theorems stay with the definitions, not here. Each method is a level-3 heading (### Méthode n : name).'+(oldK.length>200?'\n\nKEEP THE METHODS STABLE: the methods below already exist. Keep every one with exactly the same name and the same steps (fix only a clear mistake), keep their order, and only add what is missing.\n\nEXISTING METHODS:\n'+oldK.slice(0,30000):''),content:[{type:'text',text:'LESSON: '+l.title+'\n\n'+t.slice(0,80000)+methIllus(l).txt}],max:16000,onText:txt});
     if(r.text.length<400)throw new C.AIError('The methods came out empty. Try again.');
     await C.setText('K'+id,r.text.trim()+(r.stop==='max_tokens'?'\n\n*[Cut: write a new version.]*':''));
     l.mt=Date.now();save.lessons();toast('Key methods ready ✓');
@@ -6428,7 +6428,7 @@ TICO.h_res=TICO.grades||TICO.h_res;
 ['v_drill','v_exp','v_fx','v_hy','v_mix','v_wr','v_mnb','v_tl'].forEach(k=>{TLAB[k]=TLAB[k]||k});
 const pxHubModes=h=>PXHUB[h][2].filter(m=>!(m[0].indexOf('v_')!==0&&pxOff(m[0])));
 const pxHubMode=h=>{let m='';try{m=(JSON.parse(localStorage.getItem('p_hubm')||'{}'))[h]}catch(e){}const L=pxHubModes(h);return L.some(x=>x[0]===m)?m:(L[0]||[PXHUB[h][1]])[0]};
-const pxHubHead=h=>{const L=pxHubModes(h);if(L.length<2)return '';return '<div class="hb-m"><span class="hb-bk" role="link" data-a="tab" data-i="'+pxSpace(h)+'" aria-label="Back">'+PX_SV(PX_IC.back)+'</span>'+L.map(m=>'<span class="'+(m[0]===st.tab?'on':'')+'" data-a="tab" data-i="'+m[0]+'">'+m[1]+'</span>').join('')+'</div>'};
+const pxHubHead=h=>{const L=pxHubModes(h);if(L.length<2)return '';return '<div class="hb-cy"><span class="hb-bk" role="link" data-a="tab" data-i="'+pxSpace(h)+'" aria-label="Back">'+PX_SV(PX_IC.back)+'</span>'+cyc('hub_'+h,PXHUB[h][0]||'Mode',L.map(m=>[m[0],m[1]]),st.tab,k=>{tab(k);window.scrollTo(0,0)})+'</div>'};
 const pxHubSave=t=>{const h=PXHUB_OF[t];if(!h)return;try{const o=JSON.parse(localStorage.getItem('p_hubm')||'{}');o[h]=t;localStorage.setItem('p_hubm',JSON.stringify(o))}catch(e){}};
 /* the modes that are not old tabs */
 const pxCard=(t,body)=>'<section class="px-sec"><div class="px-h2">'+t+'</div>'+body+'</section>';
@@ -6510,7 +6510,7 @@ PXV.v_mel=()=>{const s=st.mel,H=v9j('p_mel',[]);
     return h}
   const sel=(s&&s.sel)||[],n=(s&&s.n)||6,L=v9Ld();
   let h=pxCard('Mélange','<p class="px-quiet">Exercises from several chapters, shuffled, chapter hidden. First you name the method, then you solve. This is what a DS asks, and mixed practice is one of the best-proven ways to remember for weeks.</p>'+
-    (L.length?'<div class="v9-row"><span>Exercises</span>'+[4,6,8].map(k=>'<button class="v9-n'+(n===k?' on':'')+'" data-a="melN" data-i="'+k+'">'+k+'</button>').join('')+'<button class="v9-n" data-a="melAll">'+(sel.length===L.length?'None':'All')+'</button></div>'+v9pick('melSel',sel,L)+
+    (L.length?'<div class="nv-cy2" style="margin:10px 0 4px">'+cyc('meln','Exercises',[['4','4 exercises'],['6','6 exercises'],['8','8 exercises']],String(n),k=>A.melN(k))+cyc('melall','Chapters',[['some',sel.length+' of '+L.length],['all','All '+L.length],['none','Clear']],sel.length&&sel.length===L.length?'all':'some',k=>{const s=st.mel=st.mel&&!st.mel.items?st.mel:{sel:[],n:6};s.sel=k==='all'?v9Ld().map(l=>l.id):k==='none'?[]:s.sel;render()})+'</div>'+v9pick('melSel',sel,L)+
       '<p class="hb-go"><span class="px-pill'+(sel.length<2?' v9-dis':'')+'" style="--c:#ff9f43" data-a="melGo">Mix '+sel.length+' chapter'+(sel.length===1?'':'s')+'</span></p>':'<p class="px-quiet">Add lessons first: chapters read by the AI appear here.</p>'));
   if(H.length){const ac=H.reduce((a,x)=>a+x.m,0),tt=H.reduce((a,x)=>a+x.n,0);h+=pxCard('Your mixed sessions','<div class="v9-kpi"><div><b>'+Math.round(ac/Math.max(1,tt)*100)+'%</b><small>methods recognised</small></div><div><b>'+H.length+'</b><small>sessions</small></div><div><b>'+H.reduce((a,x)=>a+x.s,0)+'</b><small>solved</small></div></div>'+v9melWeak(H))}
   return h};
@@ -6595,7 +6595,8 @@ A.fbPhoto=async()=>{const s=st.fb;if(!s)return;const fs=await C.pickFiles();if(!
 
 /* ---------- Stuck? search first, then hints, then the correction ---------- */
 const SYS_STK=`Un élève de MPSI cherche un exercice (texte ou photo). Prépare une échelle d'indices progressifs, sans rien lui montrer d'autre.
-Réponds UNIQUEMENT en JSON : {"title":"titre court","hints":["indice 1 : la piste, sans calcul","indice 2 : la méthode précise et la première étape","indice 3 : le début de la rédaction, jusqu'au point clé"],"solution":"corrigé complet rédigé, étapes numérotées, LaTeX entre $...$"}`;
+Réponds UNIQUEMENT en JSON : {"title":"titre court","need":["D:nom exact d'un élément à savoir","M:nom exact d'une méthode"],"hints":["indice 1 : la piste, sans calcul","indice 2 : la méthode précise et la première étape","indice 3 : le début de la rédaction, jusqu'au point clé"],"solution":"corrigé complet rédigé, étapes numérotées, LaTeX entre $...$, avec « Il fallait : » et les éléments du cours en [[D:…]] / [[M:…]]"}
+"need" : 1 à 3 éléments du catalogue (D: à savoir, M: savoir-faire), exactement nommés. C'est le premier indice que l'élève verra.`;
 st.stk=null;let stkT=null;
 const stkLeft=s=>Math.max(0,s.mins*60-(Date.now()-s.t0)/1000);
 PXV.v_stk=()=>{const s=st.stk,H=v9j('p_stk',[]);
@@ -6604,17 +6605,17 @@ PXV.v_stk=()=>{const s=st.stk,H=v9j('p_stk',[]);
     let h='<section class="px-sec"><div class="px-h2">'+esc(s.title||'Exercise')+'</div>'+(s.txt?'<div class="doc">'+v9md(s.txt)+'</div>':'<p class="px-quiet">The exercise from your photo.</p>')+'</section>';
     if(s.end)h+='<div class="v9-verd ok"><b>'+(s.end==='solo'?'Solved on your own':'Solved with '+s.used+' hint'+(s.used>1?'s':''))+'</b></div>';
     if(!open&&!s.end)h+='<div class="v9-tm"><b id="stk-t">'+Math.floor(left/60)+':'+String(Math.floor(left%60)).padStart(2,'0')+'</b><span>Search on your own first. The hints open when the time is up: being stuck a while is part of learning it.</span></div>';
-    s.hints.forEach((x,k)=>{if(k<s.used)h+='<div class="v9-hint"><small>Hint '+(k+1)+'</small><div class="doc">'+v9md(x)+'</div></div>'});
+    s.hints.forEach((x,k)=>{if(k<s.used)h+='<div class="v9-hint"><small>'+(/^\*\*What you need/.test(s.hints[0])?(k?'Hint '+k:'Course'):'Hint '+(k+1))+'</small><div class="doc">'+v9md(x)+'</div></div>'});
     if(s.sol)h+='<section class="px-sec"><div class="px-h2">Correction</div><div class="doc">'+v9md(s.solution)+'</div></section>';
-    if(!s.end){h+='<p class="hb-go"><span class="px-pill" style="--c:#5b8cff" data-a="stkDone">I solved it</span>';if(open){if(s.used<s.hints.length)h+='<span class="px-in" data-a="stkHint">Hint '+(s.used+1)+'</span>';else if(!s.sol)h+='<span class="px-in" data-a="stkSol">Show the correction</span>'}h+='</p>';if(open&&s.used)h+='<p class="px-quiet">Read the hint, close it in your head, and try again before the next one.</p>'}
+    if(!s.end){h+='<p class="hb-go"><span class="px-pill" style="--c:#5b8cff" data-a="stkDone">I solved it</span>';if(open){if(s.used<s.hints.length)h+='<span class="px-in" data-a="stkHint">'+(/^\*\*What you need/.test(s.hints[0])?(s.used?'Hint '+s.used:'What do I need?'):'Hint '+(s.used+1))+'</span>';else if(!s.sol)h+='<span class="px-in" data-a="stkSol">Show the correction</span>'}h+='</p>';if(open&&s.used)h+='<p class="px-quiet">Read the hint, close it in your head, and try again before the next one.</p>'}
     else h+='<p class="hb-go"><span class="px-pill" style="--c:#5b8cff" data-a="stkNew">Another exercise</span>'+(s.sol?'':'<span class="px-in" data-a="stkSol">See the full correction</span>')+'</p>';
     return h}
   const m=(s&&s.mins)||12,solo=H.filter(x=>x.u===0).length;
-  return pxCard('Stuck?','<p class="px-quiet">Give the exercise. A timer runs while you search alone, then hints open one at a time: first a direction, then the method, then the start of the write-up. The full correction comes last.</p><textarea id="stk-x" rows="5" placeholder="Paste or type the exercise, or use a photo"></textarea><div class="v9-row"><span>Search alone for</span>'+[10,12,15].map(k=>'<button class="v9-n'+(m===k?' on':'')+'" data-a="stkM" data-i="'+k+'">'+k+' min</button>').join('')+'</div><p class="hb-go"><span class="px-pill" style="--c:#5b8cff" data-a="stkGo">Start</span><span class="px-in" data-a="stkPh">Photo of the exercise</span></p>')+
+  return pxCard('Stuck?','<p class="px-quiet">Give the exercise. A timer runs while you search alone. Then help opens one step at a time: first what you need from the course, then a direction, the method, the start of the write-up. The full correction comes last.</p><textarea id="stk-x" rows="5" placeholder="Paste or type the exercise, or use a photo"></textarea>'+cyc('stkm','Search alone for',[['10','10 minutes'],['12','12 minutes'],['15','15 minutes']],String(m),k=>{const t=(document.getElementById('stk-x')||{}).value||'';st.stk={mins:+k};render();const x=document.getElementById('stk-x');if(x)x.value=t})+'<p class="hb-go"><span class="px-pill" style="--c:#5b8cff" data-a="stkGo">Start</span><span class="px-in" data-a="stkPh">Photo of the exercise</span></p>')+
     (H.length?pxCard('Your searches','<div class="v9-kpi"><div><b>'+H.length+'</b><small>exercises</small></div><div><b>'+solo+'</b><small>solved alone</small></div><div><b>'+(H.length?(H.reduce((a,x)=>a+x.u,0)/H.length).toFixed(1):0)+'</b><small>hints on average</small></div></div>'):'')};
 A.stkM=k=>{st.stk={mins:+k};render()};
 async function stkStart(content,txt){if(!needKey())return;const mins=(st.stk&&st.stk.mins)||12;st.stk={busy:1,mins};render();
-  try{const r=await C.ai({system:SYS_STK,content,max:4000});const j=C.parseJson(r.text);if(!(j.hints||[]).length)throw new Error('Try again.');await C.loadKatex();st.stk={mins,t0:Date.now(),title:j.title||'',hints:j.hints.slice(0,3).map(String),solution:String(j.solution||''),used:0,txt}}catch(e){st.stk=null;toast(e.message||'Try again')}render()}
+  try{await cixBuild();const sj=(st.stk&&st.stk.sj)||V9.stkSj||null;const cat=sj?courseCat(sj):Object.keys(CIX).map(k=>courseCat(k)).join('\n').slice(0,6500);const r=await C.ai({subj:sj||undefined,system:SYS_STK+CLINK(cat),content,max:4500});const j=C.parseJson(r.text);if(!(j.hints||[]).length)throw new Error('Try again.');await C.loadKatex();const need=(j.need||[]).map(String).filter(x=>/^[DM]\s*:/.test(x)).slice(0,3);const H=j.hints.slice(0,3).map(String);if(need.length)H.unshift('**What you need from the course:** '+need.map(x=>'[['+x.replace(/^([DM])\s*:\s*/,'$1:')+']]').join(' '));V9.stkSj=null;st.stk={mins,t0:Date.now(),title:j.title||'',hints:H,solution:String(j.solution||''),used:0,txt,sj}}catch(e){st.stk=null;toast(e.message||'Try again')}render()}
 A.stkGo=()=>{const t=((document.getElementById('stk-x')||{}).value||'').trim();if(t.length<15){toast('Paste the exercise, or use a photo');return}stkStart([{type:'text',text:'EXERCICE :\n'+t}],t)};
 A.stkPh=async()=>{const fs=await C.pickFiles();if(!fs.length)return;try{const rec=await C.addFiles(fs);const src=await tdSource(rec,'EXERCICE');stkStart(src.slice(0,4).concat([{type:'text',text:'Exercice ci-dessus.'}]),'')}catch(e){toast('Could not read the photo')}};
 A.stkHint=()=>{st.stk.used++;render()};
@@ -6783,7 +6784,7 @@ function nvLearn(el){if(NV.lid&&S.lessons.some(l=>l.id===NV.lid))return nvChap(e
   const L=v9L().filter(l=>l.subj===NV.sj).sort((a,b)=>String(b.date||b.at||'').localeCompare(String(a.date||a.at||'')));const last=nvLast().filter(l=>l.subj!=='ang').slice(0,3);
   let h='<div class="nv-top"><h2>Learn</h2><small>Definitions, methods and cards, chapter by chapter</small></div>';
   if(last.length)h+='<div class="nv-lab">Recent</div><div class="nv-rec">'+last.map(l=>'<button data-nv="ch" data-i="'+l.id+'" style="--c:'+C.sc(l.subj)+'"><small>'+esc(v9code(l))+'</small><b>'+esc(l.title)+'</b></button>').join('')+'</div>';
-  h+='<div class="nv-seg">'+SJ.map(k=>'<button data-nv="sj" data-i="'+k+'" class="'+(k===NV.sj?'on':'')+'" style="--c:'+C.sc(k)+'">'+esc(SUBJ[k].n)+'</button>').join('')+'</div>';
+  if(SJ.length>1)h+=cyc('lsj','Subject',SJ.map(k=>[k,SUBJ[k].n,C.sc(k)]),NV.sj,k=>{NV.sj=k;nvLearn(document.getElementById('learn'))});
   h+=L.length?'<div class="nv-list">'+L.map(l=>{const d=nvCnt(l,'def'),m=nvCnt(l,'meth');const pg=chProg(l);return nvRow('ch',l.id,'<b class="nv-code">'+esc(v9code(l))+'</b>',esc(l.title),[d?d+' definitions':'',m?m+' methods':'',l.status==='done'?'':'not read yet'].filter(Boolean).join(' · '),C.sc(l.subj)).replace('<svg class="nv-ch"',chRing(pg)+'<svg class="nv-ch"')}).join('')+'</div>':'<p class="nv-q">No chapter here yet.</p>';
   h+='<button class="nv-add" data-nv="addL">'+nvI.plus+'<span>Add a lesson</span></button>';
   el.innerHTML='<div class="nv">'+h+'</div>'}
@@ -6796,17 +6797,23 @@ function nvChap(el,l){nvTouch(l.id);const d=nvCnt(l,'def'),m=nvCnt(l,'meth');if(
     (at?nvRow('atl',l.id,nvI.atl,'See it move','Atlas · '+esc(at.x&&at.x.t||''),'#64d2ff'):'')+nvRow('aud',l.id,nvI.ear,'Listen','a spoken version, about 6 minutes','#ff9f0a')+nvRow('more',l.id,'<svg viewBox="0 0 24 24"><circle cx="6" cy="12" r="1.3"/><circle cx="12" cy="12" r="1.3"/><circle cx="18" cy="12" r="1.3"/></svg>','Everything else','course, visual course, formulas, quizzes')+'</div>';
   el.innerHTML='<div class="nv">'+h+'</div>'}
 /* ---------- Practice ---------- */
-function nvPractice(el){const SJ=nvSubj();if(!NV.psj)NV.psj='all';const T=S.tds.filter(t=>NV.psj==='all'||t.subj===NV.psj).sort((a,b)=>String(b.date||b.at||'').localeCompare(String(a.date||a.at||''))).slice(0,12);
+function nvPractice(el){const SJ=nvSubj();NV.psj=NV.psj||'all';NV.pcat=NV.pcat||'td';const okS=s=>NV.psj==='all'||s===NV.psj;
   let h='<div class="nv-top"><h2>Practice</h2><small>Exercises, mixed sets, DS, and Atlas to see it move</small></div>';
-  h+='<div class="nv-big nv-b2">'+[['mel',nvI.mix,'Mélange','several chapters, shuffled','#ff9f43'],['atlas',nvI.atl,'Atlas','build and watch any situation','#64d2ff'],['stk',nvI.help,'Stuck?','hints one at a time','#ff6b6b'],['dsb',nvI.clock,'DS blanc','in real conditions','#5b8cff']].map(x=>'<button data-nv="'+x[0]+'" style="--c:'+x[4]+'"><i>'+x[1]+'</i><b>'+x[2]+'</b><small>'+x[3]+'</small></button>').join('')+'</div>';
-  h+='<div class="nv-lab">Your TD</div><div class="nv-seg">'+['all'].concat(SJ).map(k=>'<button data-nv="psj" data-i="'+k+'" class="'+(k===NV.psj?'on':'')+'" style="--c:'+(k==='all'?'var(--text)':C.sc(k))+'">'+(k==='all'?'All':esc(SUBJ[k].n))+'</button>').join('')+'</div>';
-  h+=T.length?'<div class="nv-list">'+T.map(t=>{const n=(t.ex||t.exs||[]).length;return nvRow('td',t.id,'<b class="nv-code">'+esc(pxCode(t.subj)||'TD')+'</b>',esc(t.title||'TD'),n?n+' exercises':'',C.sc(t.subj))}).join('')+'</div>':'<p class="nv-q">No TD yet.</p>';
-  h+='<button class="nv-add" data-nv="addTD">'+nvI.plus+'<span>Add a TD</span></button>';
+  h+='<div class="nv-big nv-b2">'+[['mel',nvI.mix,'Mélange','several chapters, shuffled','#ff9f43'],['atlas',nvI.atl,'Atlas','build and watch any situation','#64d2ff'],['stk',nvI.help,'Stuck?','the course first, then hints','#ff6b6b'],['dsb',nvI.clock,'DS blanc','in real conditions','#5b8cff']].map(x=>'<button data-nv="'+x[0]+'" style="--c:'+x[4]+'"><i>'+x[1]+'</i><b>'+x[2]+'</b><small>'+x[3]+'</small></button>').join('')+'</div>';
+  h+='<div class="nv-cy2">'+cyc('pcat','Exercises from',[['td','TD','#5b8cff'],['ds','DS and DM','#ff9f0a'],['co','Course','#30d158']],NV.pcat,k=>{NV.pcat=k;nvPractice(document.getElementById('practice'))})+(SJ.length>1?cyc('psj','Subject',[['all','All subjects']].concat(SJ.map(k=>[k,SUBJ[k].n,C.sc(k)])),NV.psj,k=>{NV.psj=k;nvPractice(document.getElementById('practice'))}):'')+'</div>';
+  let rows=[];
+  if(NV.pcat==='td'){rows=S.tds.filter(t=>okS(t.subj)).sort((a,b)=>String(b.date||'').localeCompare(String(a.date||''))).slice(0,20).map(t=>{const n=(t.exos||[]).length,d=(t.exos||[]).filter(x=>x.done).length,r=(t.exos||[]).filter(x=>x.st==='re').length;return nvRow('td',t.id,'<b class="nv-code">'+esc(pxCode(t.subj)||'TD')+'</b>',esc(t.title||'TD'),n?d+'/'+n+' solved'+(r?' · '+r+' to redo':''):'',C.sc(t.subj))});
+    h+=(rows.length?'<div class="nv-list">'+rows.join('')+'</div>':'<p class="nv-q">No TD here yet.</p>')+'<button class="nv-add" data-nv="addTD">'+nvI.plus+'<span>Add a TD</span></button>'}
+  else if(NV.pcat==='ds'){const td_=iso(),lim=iso(addD(new Date(),-150)),E0=cal.filter(e=>(e.kind==='ds'||e.kind==='dm')&&okS(e.subj));const E=E0.filter(e=>e.date>td_).sort((a,b)=>a.date.localeCompare(b.date)).slice(0,3).reverse().concat(E0.filter(e=>e.date<=td_&&e.date>=lim).sort((a,b)=>b.date.localeCompare(a.date)).slice(0,20));
+    rows=E.map(e=>{const x=S.exams[e.id]||{};return nvRow('ev',e.id,'<b class="nv-code">'+(e.kind==='dm'?'DM':'DS')+'</b>',esc(e.title||pxKind(e)),esc(e.date)+(x.grade!=null&&x.grade!==''?' · '+x.grade+'/20':'')+(e.date>iso()?' · coming':''),C.sc(e.subj))}).concat(S.mocks.filter(m=>okS(m.subj)).slice(0,8).map(m=>nvRow('mock',m.id,'<b class="nv-code">DSB</b>',esc(m.title||'DS blanc'),m.at?'written · '+esc(m.dur||''):'to write',C.sc(m.subj))));
+    h+=rows.length?'<div class="nv-list">'+rows.join('')+'</div>':'<p class="nv-q">No DS or DM yet. They come from your calendar.</p>'}
+  else{v9L().filter(l=>okS(l.subj)).forEach(l=>{let L=[];try{L=window.xeList(l.id)}catch(e){}L.forEach(x=>rows.push('<button class="nv-row" data-xceo="'+l.id+'|'+x.id+'" style="--c:'+C.sc(l.subj)+'"><i><b class="nv-code">'+esc(v9code(l))+'</b></i><span><b>'+esc(x.title)+'</b><small>'+esc(x.on||'')+'</small></span>'+nvI.chev+'</button>'))});
+    h+=rows.length?'<div class="nv-list">'+rows.join('')+'</div>':'<p class="nv-q">Your own exercises appear here. Make one from any definition or method card: Exercise, or Try one.</p>'}
   el.innerHTML='<div class="nv">'+h+'</div>'}
 function nvAct(a,i,b){const L=id=>S.lessons.find(l=>l.id===id);
   switch(a){
     case 'quick':quickReview();break;case 'desk':show('focus');break;case 'plan':try{v9Week()}catch(e){show('calendar')}break;case 'cmd':cmdOpen();break;case 'learn':show('learn');break;
-    case 'ev':nvGo('learn',()=>A.evOpen(i));break;case 'evc':try{openEv(i)}catch(e){nvGo('learn',()=>A.evOpen(i))}break;
+    case 'ev':nvGo(cur==='practice'?'practice':'learn',()=>A.evOpen(i));break;case 'evc':try{openEv(i)}catch(e){nvGo('learn',()=>A.evOpen(i))}break;
     case 'tk':{const t=tasks.find(x=>x.id===i);if(t){try{completeTask(i,b)}catch(e){t.done=true;sv()}setTimeout(()=>{try{V9.today()}catch(_){}},650)}break}
     case 'sj':NV.sj=i;nvLearn(document.getElementById('learn'));break;case 'psj':NV.psj=i;nvPractice(document.getElementById('practice'));break;
     case 'ch':NV.lid=i;if(document.getElementById('learn').classList.contains('hidden'))show('learn');else nvLearn(document.getElementById('learn'));window.scrollTo(0,0);break;
@@ -6817,7 +6824,7 @@ function nvAct(a,i,b){const L=id=>S.lessons.find(l=>l.id===id);
     case 'fb':nvGo('learn',()=>A.fbGo(i));break;case 'aud':A.audOpen(i);break;case 'more':nvGo('learn',()=>A.pxL(i));break;
     case 'atl':{const l=L(i);try{const at=ATLC.best(l.title+' '+l.title,0.5);STU.open('atlas');if(at){const k=(STU.AT.chs||[]).findIndex(c=>c.id===at.c.id);if(k>=0){STU.ATLAS.chap(k);STU.ATLAS.sec(at.si)}}}catch(e){}break}
     case 'addL':nvGo('learn',()=>A.addLesson());break;case 'addTD':nvGo('practice',()=>{tab('work');setTimeout(()=>{const x=document.querySelector('[data-a="addTD"]');x&&x.click()},50)});break;
-    case 'td':nvGo('practice',()=>A.td(i));break;case 'mel':nvGo('practice',()=>tab('v_mel'));break;case 'stk':nvGo('practice',()=>tab('v_stk'));break;
+    case 'td':nvGo('practice',()=>A.td(i));break;case 'mock':nvGo('practice',()=>A.mock(i));break;case 'mel':nvGo('practice',()=>tab('v_mel'));break;case 'stk':nvGo('practice',()=>tab('v_stk'));break;
     case 'dsb':nvGo('practice',()=>tab('h_colle'));break;case 'atlas':try{STU.open('atlas')}catch(e){}break}}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-nv]');if(!b||!b.closest('#home,#learn,#practice'))return;nvAct(b.dataset.nv,b.dataset.i,b)});
 V9.today=()=>{const h=document.getElementById('home');if(!h)return;let t=document.getElementById('v9today');if(!t){t=document.createElement('div');t.id='v9today';h.prepend(t)}h.classList.add('v9t');nvToday(t)};
@@ -6842,7 +6849,7 @@ function v9Cards(boxId,lid){const box=document.getElementById(boxId);if(!box||!l
     const pf=c.querySelector('.dd-pf');c.appendChild(ft);if(pf&&pb)ft.after(pf);if(mm[key])c.classList.add('known')});
   let tb=document.getElementById('v9tb-'+boxId);const host=box.closest('.card');
   if(!tb&&host){tb=document.createElement('div');tb.id='v9tb-'+boxId;tb.className='v9-tb';host.before(tb)}
-  if(tb){const l=S.lessons.find(x=>x.id===lid);tb.innerHTML='<div class="v9-sw"><button data-v9sw="dd" class="'+(isM?'':'on')+'">Definitions</button><button data-v9sw="meth" class="'+(isM?'on':'')+'">Methods</button></div><div class="v9-tr"><label class="v9-se"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg><input placeholder="Search in this chapter" data-v9q="'+boxId+'"></label><button class="v9-tm" data-v9tm="'+boxId+'">Test me</button></div><div class="v9-cnt" id="v9cnt-'+boxId+'"></div>';tb.dataset.lid=lid}
+  if(tb){const l=S.lessons.find(x=>x.id===lid);tb.innerHTML=cyc('dm','Showing',[['dd','Definitions · what to know','#7aa2ff'],['meth','Methods · what to do','#ffb340']],isM?'meth':'dd',k=>{try{st.stack.pop();A[k](lid)}catch(_){}})+'<div class="v9-tr"><label class="v9-se"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg><input placeholder="Search in this chapter" data-v9q="'+boxId+'"></label><button class="v9-tm" data-v9tm="'+boxId+'">Test me</button></div><div class="v9-cnt" id="v9cnt-'+boxId+'"></div>';tb.dataset.lid=lid}
   try{const T=v9j('p_mtot',{});T[lid]=Object.assign(T[lid]||{},{[isM?'k':'d']:C_.length});v9w('p_mtot',T)}catch(e){}
   v9Cnt(boxId,lid)}
 function v9Cnt(boxId,lid){const box=document.getElementById(boxId),e=document.getElementById('v9cnt-'+boxId);if(!box||!e)return;const C_=[...box.querySelectorAll('.dd-c')],k=C_.filter(c=>c.classList.contains('known')).length;e.innerHTML='<i style="--p:'+(C_.length?k/C_.length:0)+'"></i><span>'+k+' / '+C_.length+' known</span>'}
@@ -6879,10 +6886,10 @@ function exSheet(id,eid){const t=S.tds.find(x=>x.id===id),x=t&&t.exos.find(q=>q.
     '<div class="v9-exs">'+Object.keys(EXST).map(k=>'<button data-exs="'+k+'" class="'+(s===k?'on':'')+'" style="--c:'+EXST[k][1]+'">'+EXST[k][0]+'</button>').join('')+'</div>'+
     '<div class="v9-exa"><button class="btn primary" id="ex-ph">Photo of my work: correct it</button><button class="btn" id="ex-stk">I am stuck: hints</button></div><div id="ex-out"></div>');
   document.querySelectorAll('[data-exs]').forEach(b=>b.onclick=()=>{const k=b.dataset.exs;v9exSet(t,x,k,b);document.querySelectorAll('[data-exs]').forEach(y=>y.classList.toggle('on',y===b))});
-  document.getElementById('ex-stk').onclick=()=>{closeSheet();setTimeout(()=>{window.__navTab='practice';document.body.classList.add('nav-sub');show('prepa');tab('v_stk');setTimeout(()=>{const a=document.getElementById('stk-x');if(a)a.value=(x.title||'')+(x.summary?' : '+x.summary:'')+' ('+(t.title||'TD')+')'},80)},250)};
+  document.getElementById('ex-stk').onclick=()=>{V9.stkSj=t.subj;closeSheet();setTimeout(()=>{window.__navTab='practice';document.body.classList.add('nav-sub');show('prepa');tab('v_stk');setTimeout(()=>{const a=document.getElementById('stk-x');if(a)a.value=(x.title||'')+(x.summary?' : '+x.summary:'')+' ('+(t.title||'TD')+')'},80)},250)};
   document.getElementById('ex-ph').onclick=async()=>{const fs=await C.pickFiles();if(!fs.length)return;if(!needKey())return;const o=document.getElementById('ex-out');o.innerHTML=v9busy('Reading your page and correcting…');
     try{const rec=await C.addFiles(fs);const src=await tdSource(rec,'COPIE');let tx='',co='';try{tx=(await C.getText('T'+id))||''}catch(_){}try{co=(await C.getText('TCO'+id))||''}catch(_){}
-      const r=await C.ai({subj:t.subj,system:SYS_EXC+VERIF.add(t.subj),content:[{type:'text',text:'EXERCICE : '+x.title+(x.summary?' ('+x.summary+')':'')+'\n\nÉNONCÉ DU TD (extrait) :\n'+tx.slice(0,12000)+(co?'\n\nCORRIGÉ :\n'+co.slice(0,12000):'')}].concat(src.slice(0,6)),max:4000});
+      await cixBuild();const r=await C.ai({subj:t.subj,system:SYS_EXC2+VERIF.add(t.subj),content:[{type:'text',text:'EXERCICE : '+x.title+(x.summary?' ('+x.summary+')':'')+'\n\nÉNONCÉ DU TD (extrait) :\n'+tx.slice(0,12000)+(co?'\n\nCORRIGÉ :\n'+co.slice(0,12000):'')}].concat(src.slice(0,6)),max:4000});
       const md=VERIF.post(String(r.text||''));x.cor=md.slice(0,12000);save.tds();await C.loadKatex();o.innerHTML='<div class="doc v9-cor">'+v9md(md)+'</div><div class="sub" style="margin-top:8px">Then set the status above.</div>'}catch(e){o.innerHTML='<div class="hidecorr">'+esc(e.message||'Try again')+'</div>'}};
   if(x.cor)C.loadKatex().then(()=>{const o=document.getElementById('ex-out');if(o)o.innerHTML='<div class="sub" style="margin:4px 0 6px">Last correction</div><div class="doc v9-cor">'+v9md(x.cor)+'</div>'})}
 function v9exSet(t,x,k,b){const was=!!x.done;x.st=k;if(k==='ok'&&!was){A.tdExT(t.id+'|'+x.id,b,null);return}if(k!=='ok'&&was){x.done=false}save.tds();render('card')}
@@ -6896,6 +6903,46 @@ function deskDecor(){const f=document.getElementById('focus');if(!f)return;f.cla
   w.innerHTML='<div class="v9d-l">Working on</div><div class="v9d-c">'+L.map(l=>'<button data-dk="'+l.id+'" class="'+(l.id===cur?'on':'')+'" style="--c:'+C.sc(l.subj)+'"><b>'+esc(v9code(l))+'</b><small>'+esc(l.title.slice(0,28))+'</small></button>').join('')+'<button data-dk="other"><b>Other</b><small>task, TD, anything</small></button></div>'}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-dk]');if(!b)return;const k=b.dataset.dk;if(k==='other'){const t=document.querySelector('#ftask');if(t)t.click();return}pxFocusCh(k);document.querySelectorAll('[data-dk]').forEach(x=>x.classList.toggle('on',x===b));vib(8)});
 V9.desk=deskDecor;
+
+/* ================= v474: corrections and hints tied to the course ================= */
+const CIX={};let CIXT=0;
+function cixParse(txt,lid,k){const L=[];String(txt||'').split(/\n(?=#{2,3}\s)/).forEach(b=>{const m=b.match(/^#{2,3}\s+(.+)/);if(!m)return;const t=m[1].replace(/[*_`]/g,'').trim();if(!t||/^(À savoir|A savoir|Sommaire|Plan)$/i.test(t))return;L.push({lid,k,t,body:b.replace(/^#{2,3}\s+.+\n?/,'').trim().slice(0,6000)})});return L}
+async function cixBuild(force){if(!force&&Date.now()-CIXT<60000&&Object.keys(CIX).length)return CIX;const all={};for(const l of v9L()){let d='',k='';try{if(l.dd)d=(await C.getText('DD'+l.id))||''}catch(e){}try{if(l.mt)k=(await C.getText('K'+l.id))||''}catch(e){}
+  (all[l.subj]=all[l.subj]||[]).push(...cixParse(d,l.id,'D'),...cixParse(k,l.id,'M'))}Object.keys(CIX).forEach(x=>delete CIX[x]);Object.assign(CIX,all);CIXT=Date.now();return CIX}
+const cixClean=t=>v9n(String(t).replace(/^(d[ée]finition|th[ée]or[èe]me|propri[ée]t[ée]|proposition|lemme|corollaire|m[ée]thode|formule)\s*\d*\s*[:.\-–]?\s*/i,''));
+function cixFind(k,name){const n=cixClean(name);let best=null,bs=0;Object.values(CIX).forEach(L=>L.forEach(it=>{if(k&&it.k!==k)return;const t=cixClean(it.t);let s=0;if(t===n)s=3;else if(t.includes(n)||n.includes(t))s=2;else{const w=n.split(/\s+/).filter(x=>x.length>3);const hit=w.filter(x=>t.includes(x)).length;if(w.length&&hit/w.length>=.6)s=1+hit/w.length/2}if(s>bs){bs=s;best=it}}));return best}
+function courseCat(subj,lid){const L=(CIX[subj]||[]);const pri=lid?L.filter(x=>x.lid===lid):[];const rest=L.filter(x=>!pri.includes(x));const pick=pri.concat(rest).slice(0,140);if(!pick.length)return '';
+  return pick.map(x=>(x.k==='D'?'D: ':'M: ')+x.t).join('\n').slice(0,6500)}
+const CLINK=cat=>`
+
+LIEN AVEC LE COURS (obligatoire)
+- Pour chaque question ou étape, écris sur une ligne « Il fallait : » suivie des éléments du cours nécessaires, chacun sous la forme [[D:nom exact]] pour ce qu'il faut SAVOIR (définition, théorème, propriété, formule, avec sa preuve) ou [[M:nom exact]] pour ce qu'il faut SAVOIR FAIRE (méthode, raisonnement, démarche).
+- Utilise EXACTEMENT les noms du catalogue ci-dessous, sans les modifier. N'invente pas de nom absent du catalogue.
+- Suis la méthode du cours telle qu'elle est nommée : si l'élève s'en écarte ou saute une étape, dis-le.
+- Couleurs : {r|erreur} pour une faute, {o|imprécision, justification ou hypothèse manquante, rédaction} pour ce qui coûterait des points, {g|juste} pour ce qui est correct. Pointe TOUTE faute, même petite : quantificateurs, hypothèses non vérifiées, notations, unités, signes, rédaction. Justifie chaque remarque en une phrase.
+`+(cat?'\nCATALOGUE DU COURS :\n'+cat+'\n':'\n(Aucun catalogue : nomme les notions du programme de façon standard.)\n');
+V9.clink=(subj,lid)=>{try{return CLINK(courseCat(subj,lid))}catch(e){return ''}};V9.cix=cixBuild;
+/* a course item opens in a sheet, right where you are */
+async function crefOpen(k,name){await cixBuild();const it=cixFind(k,name)||cixFind(null,name);await C.loadKatex();const l=it&&S.lessons.find(x=>x.id===it.lid);
+  openSheet('<div class="cr-k k'+(it?it.k:k)+'">'+((it?it.k:k)==='M'?'Method':'To know')+(l?' · '+esc(v9code(l)):'')+'</div><h2 class="sh">'+esc(it?it.t:name)+'</h2>'+(it?'<div class="doc cr-b">'+v9md(it.body)+'</div><button class="btn" id="cr-go" style="width:100%;margin-top:14px">Open in the chapter</button>':'<div class="sub">This one is not in your course yet. Write the definitions and methods of the chapter, and it will link here.</div>'));
+  const g=document.getElementById('cr-go');if(g&&it)g.onclick=()=>{closeSheet();setTimeout(()=>{nvGo('learn',()=>{A[it.k==='M'?'meth':'dd'](it.lid);setTimeout(()=>{const box=document.getElementById(it.k==='M'?'methdoc':'dddoc');if(!box)return;const c=[...box.querySelectorAll('.dd-c')].find(x=>cixClean(x.querySelector('h3')?x.querySelector('h3').textContent:'').includes(cixClean(it.t).slice(0,30)));if(c){c.scrollIntoView({block:'start'});c.classList.add('v9-flash')}},1800)})},250)}}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-cref]');if(!b)return;e.preventDefault();e.stopPropagation();const [k,...n]=b.dataset.cref.split('|');crefOpen(k,n.join('|'))},true);
+setTimeout(()=>{try{cixBuild(1)}catch(e){}},4000);
+
+/* stricter exercise correction, per question, with the course */
+const SYS_EXC2=`Tu corriges la copie d'un élève de MPSI pour UN exercice (photo de sa feuille), comme un correcteur de DS exigeant. Compare au corrigé s'il est fourni, sinon résous toi-même.
+Réponds en Markdown, en français :
+## Verdict
+une ligne : note indicative sur 5 et l'essentiel.
+Puis pour CHAQUE question, une section :
+### Question n
+- chaque étape de l'élève, citée brièvement, puis {g|…}, {o|…} ou {r|…} avec la raison ;
+- **Il fallait :** les éléments du cours ;
+- **Correction :** la rédaction attendue, courte mais complète.
+## À retenir
+une ou deux phrases.
+Formules en LaTeX entre $...$. Détaillé sur la qualité, pas sur la longueur.`;
+V9.SYS_EXC2=SYS_EXC2;
 
 window.V9=V9;
 
@@ -9436,7 +9483,7 @@ A.mkMethAll=()=>{if(!needKey())return;
     const todo=S.lessons.filter(l=>l.status==='done'&&!l.mt);let i=0,bad=0;
     for(const l of todo){lab('Chapter '+(++i)+' of '+todo.length+': '+l.title);
       try{const t=(await C.getText('L'+l.id))||'';if(t.length<300)continue;
-        const r=await C.ai({subj:l.subj,system:C.SYS_METHODS(SUBJ[l.subj].n,l.title)+methIllus(l).rule+schemaRule(l.subj),content:[{type:'text',text:'LESSON: '+l.title+'\n\n'+t.slice(0,80000)+methIllus(l).txt}],max:16000,onText:txt});
+        const oldK=(await C.getText('K'+l.id))||'';const r=await C.ai({subj:l.subj,system:C.SYS_METHODS(SUBJ[l.subj].n,l.title)+methIllus(l).rule+schemaRule(l.subj)+'\n\nWHAT GOES HERE: everything the student must know how to DO: methods, standard reasonings, ways to prove, ways to compute. The proofs of the course theorems stay with the definitions, not here. Each method is a level-3 heading (### Méthode n : name).'+(oldK.length>200?'\n\nKEEP THE METHODS STABLE: the methods below already exist. Keep every one with exactly the same name and the same steps (fix only a clear mistake), keep their order, and only add what is missing.\n\nEXISTING METHODS:\n'+oldK.slice(0,30000):''),content:[{type:'text',text:'LESSON: '+l.title+'\n\n'+t.slice(0,80000)+methIllus(l).txt}],max:16000,onText:txt});
         if(r.text.length>=400){await C.setText('K'+l.id,r.text.trim()+(r.stop==='max_tokens'?'\n\n*[Cut: write a new version.]*':''));l.mt=Date.now();save.lessons()}}
       catch(e){bad++;if(bad>=2)throw e}}
     toast('Key methods updated ✓');
@@ -20248,7 +20295,7 @@ A.lessonXQ=id=>qzX('xl:'+id);A.tdXQ=id=>qzX('xt:'+id);
 /* ---------- custom exercise on one definition / method (✎ next to each heading of Key methods and Definitions & proofs) ---------- */
 const XE_SYS=(subj)=>"Tu es un professeur de prépa MPSI ("+subj+"). Écris UN exercice d'entraînement qui fait travailler PRÉCISÉMENT la notion ou la méthode donnée, dans l'esprit des TD, colles et DS, en français, Markdown, LaTeX entre $...$ et $$...$$. Format EXACT : '## titre court', l'énoncé, les questions numérotées '1.', '2.'… (3 à 6 questions, de difficulté croissante, la dernière plus ouverte), puis une ligne contenant seulement <!--CORRECTIONS-->, puis '## Correction' : pour chaque question, le réflexe en une ligne en italique, puis la résolution complète et rigoureuse (étapes numérotées, calculs détaillés, résultat encadré en gras). Utilise les notations du cours fourni. Pas d'introduction ni de conclusion.";
 const XE_LV={e:'Application directe',m:'Standard de TD',h:'Niveau DS / colle'};
-function xeList(lid){return jget('p_xe_'+lid,[])}
+function xeList(lid){return jget('p_xe_'+lid,[])}window.xeList=xeList;
 function xeSection(md,head){const L=String(md||'').split('\n');const i=L.findIndex(l=>/^#{2,4}\s/.test(l)&&l.replace(/^#+\s*/,'').trim()===head);if(i<0)return '';let j=i+1;while(j<L.length&&!/^#{2,3}\s/.test(L[j]))j++;return L.slice(i,j).join('\n').slice(0,6000)}
 /* v378: each definition / theorem becomes a card: the statement, an example, and a small button under it that opens the proof */
 window.ddCards=(b)=>ddCards(b);
