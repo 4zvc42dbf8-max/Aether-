@@ -343,6 +343,7 @@ function show(v,first){
   if(v==='tasks')rTasks(true);
   if(v==='calendar')rCal();
   if(v==='learn')try{V9.learn()}catch(e){console.log(e)}
+  if(v!=='perso'){try{window.v9PlanLeave&&v9PlanLeave()}catch(e){}}
   if(['calendar','tasks','journal','perso'].includes(v)){if(v!=='perso')window.__plan=v;try{v9PlanBar(v)}catch(e){}}
   if(v==='practice')try{V9.practice()}catch(e){console.log(e)}
   if(v==='focus'){fRender(true);try{V9.desk()}catch(e){}clearTimeout(window.__rst);window.__rst=setTimeout(()=>{try{rStats()}catch(e){}},120)}
@@ -2548,17 +2549,34 @@ function tsSlider(host,o){
 function fDurSheet(){
   if(F.status==='run'||F.status==='running'){toast('Pause the timer to change its length');return}
   const M=MODES[F.mode],cur=F.kind==='break'?M.brk:(F.cust||M.min);
-  openSheet(`<h2>${F.kind==='break'?'Break length':'Focus length'}</h2>
-  <div class="sub" style="margin:-4px 0 12px">Double-tap the clock any time to change it.</div>
-  <div id="fd-s" class="tsl" style="margin:6px 0 12px"></div>
-  <div class="chips" id="fd-p" style="flex-wrap:wrap">${FPRE.map(m=>`<button class="chip ${m===cur?'on':''}" data-m="${m}">${m}</button>`).join('')}</div><input id="fd-n" type="hidden" value="${cur}">
-  <div class="chips" style="margin-top:4px"><button class="chip" id="fd-fs" type="button">⛶ Full-screen clock</button><button class="chip" id="fd-d">Make it the default for ${M.name}</button></div>
-  <button class="btn primary" id="fd-ok" style="margin-top:14px">Set</button>`);
-  const T=tsSlider($('fd-s'),{val:cur,onChange:m=>{$('fd-n').value=m;[...$('fd-p').children].forEach(x=>x.classList.toggle('on',+x.dataset.m===m))}});
-  $('fd-p').onclick=e=>{const b=e.target.closest('[data-m]');if(!b)return;$('fd-n').value=b.dataset.m;T.set(+b.dataset.m);[...$('fd-p').children].forEach(x=>x.classList.toggle('on',x===b));try{vib(6)}catch(x){}};
-  $('fd-d').onclick=e=>e.currentTarget.classList.toggle('on');$('fd-fs').onclick=()=>{closeSheet&&closeSheet();window.fsClock(true)};
+  const brk=F.kind==='break',idle=F.status==='idle'||!F.status,TURN=brk?30:120,STEP=brk?1:5,MIN=brk?1:5,MAX=brk?60:240,AC=brk?'#30d158':'#5b8cff';
+  const MC=brk?'#30d158':(M.c||AC),ST2=brk?BSTOPS:STOPS,NS=48;
+  let ring='';for(let i=0;i<NS;i++){const st=360/NS;ring+='<path class="fs" style="--c:'+colAt(i*st+st/2,ST2)+'" d="'+arcP(i*st+1.6,(i+1)*st-1.6)+'"/>'}
+  openSheet(`<div class="fq"><div class="fq-dev"><div class="fq-scr"><div class="fq-d" id="fq-d">
+   <svg viewBox="0 0 300 300"><g class="fq-g" filter="url(#gblur)">${ring}</g><g class="fq-m">${ring}</g><circle class="fq-kn" r="13" cx="150" cy="22"/></svg>
+   <div class="fq-c"><span class="fq-pill" style="--c:${MC}">${brk?'BREAK':esc(M.name).toUpperCase()}</span><svg class="digits fq-dg${brk?' brk':''}" id="fq-dg"></svg><small id="fq-e"></small><em>Turn the ring</em></div></div></div></div>
+  <div class="fq-pm"><button id="fq-m" aria-label="Less"><svg viewBox="0 0 24 24"><path d="M6 12h12"/></svg></button><button id="fq-p" aria-label="More"><svg viewBox="0 0 24 24"><path d="M12 6v12M6 12h12"/></svg></button></div>
+  <div class="fd-g"><button class="fd-r" id="fd-d" type="button"><span><b>Default for ${esc(M.name)}</b></span><i class="fd-sw"></i></button>
+  <button class="fd-r" id="fd-fs" type="button"><span><b>Full-screen clock</b></span><svg class="fd-cv" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></button></div>
+  ${!brk&&idle?'<button class="fq-go" id="fd-go">Start</button><button class="fq-sv" id="fd-ok">Save for later</button>':'<button class="fq-go" id="fd-ok">Save</button>'}</div>`);
+  let v=Math.max(MIN,Math.min(MAX,Math.round(cur/STEP)*STEP||MIN));
+  const d=$('fq-d'),kn=d.querySelector('.fq-kn'),SM=[...d.querySelectorAll('.fq-m .fs')],SGl=[...d.querySelectorAll('.fq-g .fs')];let DGq=[],dk='';
+  const draw=()=>{const full=v>=TURN&&v%TURN===0,f=full?1:(v%TURN)/TURN,lap=v>TURN,n=Math.round(f*NS);
+    SM.forEach((p,i)=>{const on=lap||i<n;p.classList.toggle('on',on);p.classList.toggle('lp',lap&&i>=n)});SGl.forEach((p,i)=>p.classList.toggle('on',i<n||(lap&&false)));
+    const an=f*2*Math.PI;kn.setAttribute('cx',(150+128*Math.sin(an)).toFixed(1));kn.setAttribute('cy',(150-128*Math.cos(an)).toFixed(1));kn.style.fill=colAt(Math.min(359,f*360),ST2);
+    const nd=v>=100?5:4;if(dk!==nd){DGq=buildDigits($('fq-dg'),nd,true);dk=nd}const ds=String(v).padStart(nd-2,'0')+'00';DGq.forEach((g,i)=>setDigit(g,+ds[i]));if(nd===5&&v<100)setDigit(DGq[0],null);
+    const e=new Date(Date.now()+v*60000);$('fq-e').textContent=(brk?'BACK ':'ENDS ')+String(e.getHours()).padStart(2,'0')+':'+String(e.getMinutes()).padStart(2,'0')};
+  const set=(x,h)=>{x=Math.max(MIN,Math.min(MAX,Math.round(x/STEP)*STEP));if(x!==v){v=x;draw();if(h)try{vib(5)}catch(_){}}};
+  let dn=false,la=0,acc=0;const ang=e=>{const r=d.querySelector('svg').getBoundingClientRect();return Math.atan2(e.clientY-(r.top+r.height/2),e.clientX-(r.left+r.width/2))};
+  d.addEventListener('pointerdown',e=>{dn=true;d.classList.add('on');la=ang(e);acc=v;try{d.setPointerCapture(e.pointerId)}catch(_){}e.preventDefault()});
+  d.addEventListener('pointermove',e=>{if(!dn)return;const a=ang(e);let da=a-la;if(da>Math.PI)da-=2*Math.PI;if(da<-Math.PI)da+=2*Math.PI;la=a;acc=Math.max(MIN,Math.min(MAX,acc+da/(2*Math.PI)*TURN));set(acc,true)});
+  const up=()=>{dn=false;d.classList.remove('on')};d.addEventListener('pointerup',up);d.addEventListener('pointercancel',up);
+  $('fq-m').onclick=()=>set(v-STEP,true);$('fq-p').onclick=()=>set(v+STEP,true);draw();
+  const T={get:()=>v};
+  $('fd-d').onclick=e=>{e.currentTarget.classList.toggle('on');try{vib(6)}catch(x){}};$('fd-fs').onclick=()=>{closeSheet&&closeSheet();window.fsClock(true)};
+  if($('fd-go'))$('fd-go').onclick=()=>{$('fd-ok').click();setTimeout(()=>{try{fStart()}catch(x){}},300)};
   $('fd-ok').onclick=()=>{
-    const m=Math.min(360,Math.max(1,Math.round(+$('fd-n').value||cur)));
+    const m=Math.min(360,Math.max(1,Math.round(+T.get()||cur)));
     if(F.kind==='break'){M.brk=m}else{F.cust=m===M.min?0:m}
     if($('fd-d').classList.contains('on')){const o=fcfgLoad();o[F.mode]=Object.assign(o[F.mode]||{},F.kind==='break'?{brk:m}:{min:m});try{localStorage.setItem('fcfg',JSON.stringify(o))}catch(e){}if(F.kind!=='break'){M.min=m;F.cust=0}}
     F.rem=fDur();sv();closeSheet();fRender(true,true);try{vib(12)}catch(e){}

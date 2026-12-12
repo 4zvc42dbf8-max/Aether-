@@ -1739,7 +1739,7 @@ function mathHtml(m){
 function airyChunks(q){q=String(q||'');if(q.length<230)return [q];const S=q.split(/(?<=[.!?…])\s+(?=[A-ZÀ-ÖØ-Þ«\u0001])/),out=[];let a='';S.forEach(x=>{a=a?a+' '+x:x;if(a.length>=150){out.push(a);a=''}});if(a){if(out.length&&a.length<60)out[out.length-1]+=' '+a;else out.push(a)}return out}
 window.airyChunks=airyChunks;
 function inline(t){
-  t=t.replace(/~~([^~\n]+)~~/g,'<del class="tc-x">$1</del>').replace(/\u0005([rgbo])([^\u0006]*)\u0006/g,'<span class="tc tc-$1">$2</span>').replace(/\{([rgbo])\|([^{}\n]+)\}/g,'<span class="tc tc-$1">$2</span>');
+  t=t.replace(/~~([^~\n]+)~~/g,'<del class="tc-x">$1</del>').replace(/\u0005([\u0010-\u0013])([^\u0006]*)\u0006/g,(m,a,x)=>'<span class="tc tc-'+'rgbo'[a.charCodeAt(0)-16]+'">'+x+'</span>').replace(/\u0005([rgbo])([^\u0006]*)\u0006/g,'<span class="tc tc-$1">$2</span>').replace(/\{([rgbo])\|([^{}\n]+)\}/g,'<span class="tc tc-$1">$2</span>');
   t=t.replace(/==([^=\n]+)==/g,'<mark class="hi">$1</mark>').replace(/__([^_\n]+)__/g,'<u class="ul">$1</u>').replace(/\[\[([^\]\n]+)\]\]/g,'<span class="bx">$1</span>').replace(/^\s*(Rqes?|Rque|Rem|Csq|Rappel|Attention|Prop|Ex|Astuce|Cf|NB)\s?:\s*/,(m,g)=>'<span class="nt nt-'+({Rqe:'b',Rqes:'b',Rque:'b',Rem:'b',Csq:'g',Rappel:'o',Attention:'r',Prop:'r',Ex:'g',Astuce:'o',Cf:'b',NB:'o'}[g]||'b')+'">'+g+'</span> ');
   return t.replace(/\[K(\d{1,2})\]/g,(m,n)=>'<b class="kb k'+(n%6)+'">K'+n+'</b>').replace(/`([^`]+)`/g,'<code>$1</code>').replace(/\*\*([^*]+)\*\*/g,'<b>$1</b>').replace(/(^|[^*\w])\*([^*\n]+)\*(?!\w)/g,'$1<i>$2</i>');
 }
@@ -2700,7 +2700,7 @@ window.LAB=(function(){
 function md(src){
   let csK='';
   const M=[];
-  src=String(src||'').replace(/\{([rgbo])\|((?:[^{}\n]|\{(?:[^{}\n]|\{[^{}\n]*\})*\})+)\}/g,'\u0005$1$2\u0006');
+  src=String(src||'').replace(/\{([rgbo])\|((?:[^{}\n]|\{(?:[^{}\n]|\{[^{}\n]*\})*\})+)\}/g,(m,a,b)=>'\u0005'+String.fromCharCode(16+'rgbo'.indexOf(a))+b+'\u0006');
   src=window.greekFix(fixBare(src)).replace(/\r/g,'');try{if(window.sciFix)src=window.sciFix(src)}catch(e){}
   src=src
     .replace(/\$\$([\s\S]+?)\$\$|\\\[([\s\S]+?)\\\]/g,(m,a,b)=>{M.push({t:(a||b).trim(),d:true});return '\u0001'+(M.length-1)+'\u0002'})
@@ -3938,7 +3938,12 @@ function vRec(kind,id){
 }
 
 /* ---------- v153: DS pipeline: sujet → corrigé (all lessons) → my copy reviewed before the teacher → work plan ---------- */
-const SYS_DSREV=(subj)=>"You are an experienced, exacting but kind teacher in a French classe préparatoire (first year, "+subj+"). You receive: the DS SUJET, a CORRIGÉ (official or written from the course), the student's COURSE as reference, and photos/scans of the STUDENT'S COPY written BEFORE the teacher graded it. Correct the copy like a real examiner, in French, Markdown, LaTeX between $...$ and $$...$$. Be honest: never inflate the score, never invent what is not on the copy; if a page is unreadable say so for that part. GRADING IS STRICT, like a real prépa DS (class averages sit around 8 to 10/20 and a weak copy gets 2 to 6): (1) build a barème from the corrigé, question by question, then grade EACH question separately and add them up, the total must equal your grade; (2) a final result that differs from the corrigé's result is a wrong answer, give at most a few points for it and 0 if the method is also wrong; (3) a correct result with no justification gets nothing or very little; (4) no points for an idea that is only named, only for steps that are written and correct; (5) incomplete, blank or unreadable questions get 0; (6) a copy that stops early or skips exercises loses all of them; (7) when you hesitate between two marks, take the LOWER one; (8) the range must be honest (for example 3–6), never above 5 points wide, and the number you retain is in the lower half of it. Think like the examiner who has 60 copies to grade and no patience for charity. Use EXACTLY these sections, in this order:\n"+
+const SYS_DSREV=(subj)=>"You are an experienced, exacting teacher in a French classe préparatoire (first year, "+subj+") correcting a DS copy exactly like the real corrector, in French, Markdown, LaTeX between $...$ and $$...$$. You receive the DS SUJET, a CORRIGÉ (official or written from the course), the student's COURSE as reference, and photos/scans of the STUDENT'S COPY written BEFORE the teacher graded it. Never invent what is not on the copy; if a page is unreadable say so for that question.\n"+
+"POINTS: use the barème of the sujet if it gives one (DS are often out of 40, 50, 60 or more), otherwise build one from the corrigé with a realistic total (often 40 to 60). Grade EACH question on that barème and add them up: the raw total must equal the sum. Be strict like a real prépa DS: a final result that differs from the corrigé gets at most a few points; a result without justification gets nothing or very little; an idea only named earns nothing; blank, unreadable or skipped questions get 0; when you hesitate, take the lower mark. Then estimate the grade /20 the teacher will give AFTER harmonisation: prépa teachers rescale raw scores (a raw 15/50 often becomes around 12 to 15/20), so the /20 is NOT a linear conversion; use the calibration notes if given.\n"+
+"ANNOTATE EVERY SMALL MISTAKE, like red ink in the margin: a missing hypothesis, a quantifier, a non-justified step, a sign, a unit, a notation, a missing conclusion, a step that does not follow the method of the course. Quote the student's line, then the annotation in colour: {g|...} for correct and well justified, {o|...} for imprecise or incomplete (what is missing), {r|...} for wrong (why, and the right statement). Every justification the course requires must be checked.\n"+
+"OUTPUT: ONE section per exercise of the sujet and NOTHING ELSE (no verdict, no summary, no advice list, no plan, no extra exercises):\n"+
+"## Exercice n · short title · got/max\nThen for each question, in order:\n**Qk** · got/max\n- « quoted line of the copy » {g|...} or {o|...} or {r|...} (one bullet per checked step, as many as needed, short)\n- **Il fallait :** [[D:exact name of the definition, theorem, formula or property in the course]] [[M:exact name of the method, proof or reasoning in the course]] then the key step(s) it needed, in one or two lines, written as on a copy.\nUse the exact names of the course catalogue for [[D:...]] and [[M:...]]; skip **Il fallait :** when the question is fully right. Keep every annotation short: one line each.\n"+
+"Finish with one HTML comment holding ONLY valid JSON, nothing after it: <!--DATA {\"est\":{\"pts\":15,\"tot\":50,\"score\":12,\"low\":11,\"high\":14,\"exos\":[{\"n\":\"1\",\"t\":\"short title\",\"got\":3,\"max\":12,\"s\":\"ok|part|miss\"}]},\"plan\":[{\"t\":\"3 to 6 words\",\"min\":40,\"d\":1}]} --> where pts/tot is the raw score on the barème, score/low/high the estimated grade /20 after harmonisation, d the day offset from tomorrow (0 to 6), 4 to 8 plan items whose t is 3 to 6 plain words (a chapter or exercise name), never the words redo, refaire, mistake or erreur.";
 "## Verdict\nAn estimated grade out of 20 (give a realistic range such as 11–13 and the single number you retain), then 3 short lines: what carried the copy, what cost the most points, the one thing to change.\n"+
 "## Exercice par exercice\nFor each exercise of the sujet ('### Exercice n — title (≈ points got / max)'): **Juste** (what is correct and earns points), **Perdu** (what is missing or wrong, quoting what the student wrote and the right idea), **Rigueur** (presentation, justification, quantifiers, conclusion).\n"+
 "## Points à améliorer\nAt most 6, ranked by points to win. For each: the habit or knowledge gap, a precise fix, and where it is in the course (name the lesson or result).\n"+
@@ -4014,9 +4019,9 @@ function dsRev(kind,id){
     lab('Correcting like an examiner…');
     const content=[{type:'text',text:'=== SUJET ==='}].concat(sj.slice(0,20),[{type:'text',text:'=== CORRIGÉ ==='}],corr.slice(0,20),[{type:'text',text:'=== COURSE (reference) ==='+(c.txt||'\n(none)'),cache:true},{type:'text',text:'=== STUDENT COPY (before the teacher graded it) ==='}],cp.slice(0,24),[{type:'text',text:'Subject: '+SUBJ[meta.subj].n+'. '+meta.title+'.'+dsCal()+((r.grade!=null&&r.grade!=='')?' THE TEACHER ALREADY GAVE '+r.grade+'/20: your estimate must land within 1.5 points of it and you explain where the other points went.':'')+' '+(r.wrong?'Student notes: '+r.wrong+'. ':'')+(profileFor(meta.subj)||'')}]);
     const res=await C.ai({subj:meta.subj,system:SYS_DSREV(SUBJ[meta.subj].n)+VERIF.add(meta.subj),content,max:30000,onText:txt});
-    const p=dsParse(VERIF.post(res.text));if(p.body.length<300)throw new C.AIError('The review came out empty. Try again.');
+    const p=dsParse(VERIF.post(res.text));if(p.body.length<200)throw new C.AIError('The review came out empty. Try again.');
     await C.setText('DR'+id,p.body);r.drAt=Date.now();
-    if(p.data&&p.data.est){const e=p.data.est;r.est={score:+e.score,low:+e.low,high:+e.high,exos:(e.exos||[]).slice(0,20).map(x=>({n:String(x.n||''),t:String(x.t||'').slice(0,60),got:+x.got,max:+x.max,s:['ok','part','miss'].includes(x.s)?x.s:'part'}))}}
+    if(p.data&&p.data.est){const e=p.data.est;r.est={score:+e.score,low:+e.low,high:+e.high,pts:e.pts!=null?+e.pts:null,tot:e.tot!=null?+e.tot:null,exos:(e.exos||[]).slice(0,20).map(x=>({n:String(x.n||''),t:String(x.t||'').slice(0,60),got:+x.got,max:+x.max,s:['ok','part','miss'].includes(x.s)?x.s:'part'}))}}
     dsPlanFrom(r,p.data);save[kind]();toast('Review ready ✓');
   });
 }
@@ -4104,10 +4109,10 @@ function dsFlow(kind,id,r,meta){
     if(r.drAt){
       if(r.est&&r.grade!=null&&r.grade!==''&&!isNaN(+r.est.score)&&Math.abs(+r.est.score-+r.grade)>=2)m+='<div class="sub" style="margin:6px 0">AI estimate was '+(+r.est.score)+'/20, real grade '+(+r.grade)+'/20. The next reviews are stricter because of it.</div>';
       if(r.est&&(r.est.exos||[]).length)m+='<div class="dsx">'+r.est.exos.map(x=>'<span class="dsx-i '+(DS_ST[x.s]||'part')+'"><b>'+esc(x.n)+'</b>'+(isNaN(x.got)?'':x.got+'/'+x.max)+'</span>').join('')+'</div>';
-      m+='<div class="dsact"><button class="btn primary sm" data-pvt="DR'+id+'" data-pvn="Review · '+esc(meta.title)+'">Open the review</button><button class="btn sm" data-a="dsRev" data-i="'+k+'">Redo</button><button class="btn sm" data-a="printDsRev" data-i="'+k+'">Print</button></div><div class="sub">Includes detailed redo exercises. '+new Date(r.drAt).toLocaleDateString('en-GB',{day:'numeric',month:'short'})+'</div>';
+      m+='<div class="dsact"><button class="btn primary sm" data-pvt="DR'+id+'" data-pvn="Review · '+esc(meta.title)+'">Open the review</button><button class="btn sm" data-a="dsRev" data-i="'+k+'">Redo</button><button class="btn sm" data-a="printDsRev" data-i="'+k+'">Print</button></div><div class="sub">One part per exercise, every mistake annotated. '+new Date(r.drAt).toLocaleDateString('en-GB',{day:'numeric',month:'short'})+'</div>';
     }else m+='<button class="btn primary" data-a="dsRev" data-i="'+k+'" style="margin-top:6px"'+(!(r.copy||[]).length?' disabled':'')+'>Correct my copy</button><div class="sub" style="margin-top:6px">'+((r.copy||[]).length?'You get an estimated grade, the points to improve and detailed exercises on what you missed.'+((r.corr||[]).length||r.dcAt?'':' The corrigé is written first from your lessons.'):'Add your copy first.')+'</div>';
   }
-  h+=step(3,'My copy, reviewed',!!r.drAt,m,r.est?'≈ '+r.est.score+'/20':'');
+  h+=step(3,'My copy, reviewed',!!r.drAt,m,r.est?(r.est.pts!=null&&r.est.tot?r.est.pts+'/'+r.est.tot+' · ':'')+'≈ '+r.est.score+'/20':'');
   /* targeted training */
   let x=liveBox('DX'+id)+errBox('DX'+id);
   if(!live['DX'+id]){
@@ -6641,7 +6646,7 @@ A.dswOpen=id=>{const e=cal.find(x=>x.id===id);if(!e)return;const w=Object.assign
     '<div class="sub">One change for the next DS</div><input id="dsw-c" value="'+esc(w.change)+'" placeholder="e.g. redo the proofs on a blank sheet the day before"><button class="btn primary" id="dsw-go" style="margin-top:12px;width:100%">Save</button>');
   document.querySelectorAll('.v9-cks').forEach(g=>g.onclick=ev=>{const b=ev.target.closest('.chip');if(!b)return;const k=g.dataset.k,v=b.dataset.v;if(Array.isArray(w[k])){const i=w[k].indexOf(v);if(i>=0)w[k].splice(i,1);else w[k].push(v)}else w[k]=w[k]===v?'':v;g.querySelectorAll('.chip').forEach(x=>x.classList.toggle('on',Array.isArray(w[k])?w[k].includes(x.dataset.v):w[k]===x.dataset.v))});
   document.getElementById('dsw-go').onclick=()=>{w.change=(document.getElementById('dsw-c').value||'').trim();w.at=iso();const W=v9j('p_dsw',{});W[id]=w;v9w('p_dsw',W);
-    if(w.change){const nx=cal.filter(x=>x.kind==='ds'&&x.subj===e.subj&&x.date>iso()).sort((a,b)=>a.date.localeCompare(b.date))[0];try{tasks.push({id:uid(),text:'For the next DS: '+w.change,xp:20,due:nx?iso(addD(D(nx.date),-2)):iso(addD(new Date(),7))});sv()}catch(_){}}
+    if(w.change){const nx=cal.filter(x=>x.kind==='ds'&&x.subj===e.subj&&x.date>iso()).sort((a,b)=>a.date.localeCompare(b.date))[0];try{tasks.push({id:uid(),text:V9.tkTx(w.change),xp:20,due:'',nm:1});sv()}catch(_){}}
     closeSheet();toast(w.change?'Saved. The change is a task before the next DS':'Saved');render()}};
 
 /* ---------- A DS in real conditions ---------- */
@@ -6657,7 +6662,7 @@ function dsrTick(){const s=DSRX.s;if(!s)return;const left=s.min*60-(Date.now()-s
   if(t){t.textContent=f(left);t.classList.toggle('lo',left<900)}if(q)q.textContent=s.cur<s.qs.length?'Q'+s.qs[s.cur]+' · '+Math.floor((Date.now()-s.tq)/60000)+' min':'Back to skipped';if(left<=0&&!s.over){s.over=1;vib([40,80,40]);toast('Time is up: put your pen down')}}
 function dsrStep(a){const s=DSRX.s;if(s.cur>=s.qs.length){if(s.skip.length){const q=s.skip.shift();s.log.push({q,m:(Date.now()-s.tq)/60000,back:1});s.tq=Date.now()}if(!s.skip.length)dsrEnd();return}
   const q=s.qs[s.cur],m=(Date.now()-s.tq)/60000;s.log.push({q,m,skip:a==='skip'});if(a==='skip')s.skip.push(q);s.cur++;s.tq=Date.now();vib(8);if(s.cur>=s.qs.length&&!s.skip.length)dsrEnd();else dsrTick()}
-function dsrEnd(){const s=DSRX.s;if(!s)return;clearInterval(DSRX.tm);if(DSRX.el)DSRX.el.remove();document.body.classList.remove('dsr-on');DSRX.s=null;
+function dsrEnd(){const s=DSRX.s;if(!s)return;clearInterval(DSRX.tm);try{const m0=S.mocks.find(x=>x.id===s.id);if(m0){m0.dsrAt=Date.now();save.mocks()}}catch(e){}if(DSRX.el)DSRX.el.remove();document.body.classList.remove('dsr-on');DSRX.s=null;
   const tot=(Date.now()-s.t0)/60000,by={};s.log.forEach(x=>by[x.q]=(by[x.q]||0)+x.m);const ks=Object.keys(by),avg=ks.length?ks.reduce((a,k)=>a+by[k],0)/ks.length:0,slow=ks.filter(k=>by[k]>Math.max(8,avg*2)).sort((a,b)=>by[b]-by[a]),done=ks.length,sk=s.log.filter(x=>x.skip).length;
   const R=v9j('p_dsr',{});R[s.id]={at:iso(),tot:Math.round(tot),by,qs:s.qs.length,done};v9w('p_dsr',R);
   const tips=[];if(slow.length)tips.push('Q'+slow.slice(0,3).join(', Q')+' took more than twice your average. In a DS, after about '+Math.max(8,Math.round(avg*1.5))+' minutes without progress, skip and come back.');if(!sk&&slow.length)tips.push('You never skipped. Skipping is a skill: points later in the paper are often easier.');if(done<s.qs.length)tips.push((s.qs.length-done)+' question'+(s.qs.length-done>1?'s':'')+' not reached. Read the whole paper in the first 5 minutes and start with what you know.');if(!tips.length)tips.push('Even pace. Keep the same rhythm and leave 10 minutes to reread.');
@@ -6763,19 +6768,19 @@ const nvCnt=(l,k)=>{try{const x=k==='def'?DFX.get('Definition',l.subj,l.id):DFX.
 /* ---------- Today ---------- */
 function nvToday(el){const td=iso(),now=new Date(),hh=now.getHours();let due=0,mi=0;try{due=dueCards().length}catch(e){}try{mi=NXT.mDue().length}catch(e){}
   let up=[];try{up=pxUp(10)}catch(e){}const nx=up[0];const fb=(()=>{try{return fbDue()}catch(e){return []}})();const last=nvLast()[0];
-  const ev=(()=>{try{return evOn(td).filter(e=>e.kind!=='focus').sort((a,b)=>String(a.time||'').localeCompare(String(b.time||'')))}catch(e){return []}})();
+  const ev=(()=>{try{return evOn(td).filter(e=>e.kind!=='focus'||e.title).sort((a,b)=>String(a.time||'').localeCompare(String(b.time||'')))}catch(e){return []}})();
   const tk=(()=>{try{return tasks.filter(t=>!t.done&&(!t.due||t.due<=td)).slice(0,5)}catch(e){return []}})();
   const greet=hh<5?'Late night':hh<12?'Good morning':hh<18?'Good afternoon':'Good evening';
   let h='<div class="nv-top"><small>'+now.toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long'})+'</small><h2>'+greet+'</h2></div>';
   if(nx){const d=pxDays(nx.date);h+='<button class="nv-next" data-nv="ev" data-i="'+esc(nx.id)+'" style="--c:'+pxEC(nx)+'"><small>'+esc(pxKind(nx))+' · '+esc(d)+(nx.time?' · '+esc(nx.time):'')+'</small><b>'+esc(nx.title||pxKind(nx))+'</b><span>Prepare it</span>'+nvI.chev+'</button>'}
-  const N=[];if(due||mi)N.push(nvRow('quick','',nvI.card,'2-minute review',due+' card'+(due===1?'':'s')+(mi?' · '+mi+' mistake'+(mi===1?'':'s'):'')+' due','#30d158'));
+  const N=[];if(due||mi)N.push(nvRow('quick','',nvI.card,'2-minute review',(due+mi)+' to review','#30d158'));
   if(fb.length)N.push(nvRow('fb',fb[0].id,nvI.pen,'Feuille blanche',esc(v9code(fb[0]))+' · rewrite a proof from memory','#bf5af2'));
   if(last)N.push(nvRow('ch',last.id,nvI.def,'Continue '+esc(v9code(last)),esc(last.title),C.sc(last.subj)));
   {const W=v9L().map(l=>[l,chProg(l)]).filter(x=>x[1]!=null&&x[1]<60&&(!last||x[0].id!==last.id)).sort((a,b)=>a[1]-b[1])[0];if(W)N.push(nvRow('ch',W[0].id,nvI.meth,'Strengthen '+esc(v9code(W[0])),W[1]+'% known · '+esc(W[0].title),'#ff9f0a'))}
   if(!N.length)N.push(nvRow('learn','',nvI.def,'Open your chapters','definitions, methods, exercises'));
   h+='<div class="nv-lab">Now</div><div class="nv-list">'+N.slice(0,3).join('')+'</div>';
   h+='<button class="nv-desk" data-nv="desk"><i>'+nvI.clock+'</i><span><b>Desk</b><small>Start a focus session</small></span><em>'+nvI.play+'</em></button>';
-  h+='<div class="nv-lab">Today'+(ev.length||tk.length?'':'<button class="nv-lk" data-nv="plan">Plan</button>')+'</div><div class="nv-day">'+(ev.length?ev.slice(0,6).map(e=>'<button class="nv-ev" data-nv="evc" data-i="'+esc(e.id)+'" style="--c:'+(()=>{try{return pxEC(e)}catch(_){return '#5b8cff'}})()+'"><time>'+esc(e.time||'')+'</time><b>'+esc(e.title||'')+'</b></button>').join(''):'')+
+  h+='<div class="nv-lab">Today'+(ev.length||tk.length?'':'<button class="nv-lk" data-nv="plan">Plan</button>')+'</div><div class="nv-day">'+(ev.length?ev.slice(0,6).map(e=>'<button class="nv-ev" data-nv="'+(e.kind==='focus'?'blk':'evc')+'" data-i="'+esc(e.id)+'" style="--c:'+(()=>{try{return pxEC(e)}catch(_){return '#5b8cff'}})()+'"><time>'+esc(e.time||'')+'</time><b>'+esc(e.title||'')+'</b></button>').join(''):'')+
     (tk.length?tk.map(t=>'<div class="nv-tk"><button class="nv-cb" data-nv="tk" data-i="'+esc(t.id)+'" aria-label="Done"></button><span>'+esc(t.text||'')+'</span></div>').join(''):'')+(!ev.length&&!tk.length?'<p class="nv-q">Nothing planned. Your week plan and calendar are under Plan.</p>':'')+'</div>';
   h+='<div class="nv-foot"><button data-nv="plan">'+nvI.clock+'<span>Plan my week</span></button><button data-nv="cmd">'+'<svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg><span>Search</span></button></div>';
   el.innerHTML='<div class="nv">'+h+'</div>'}
@@ -6802,7 +6807,7 @@ function nvPractice(el){const SJ=nvSubj();NV.psj=NV.psj||'all';NV.pcat=NV.pcat||
   h+='<div class="nv-big nv-b2">'+[['mel',nvI.mix,'Mélange','several chapters, shuffled','#ff9f43'],['atlas',nvI.atl,'Atlas','build and watch any situation','#64d2ff'],['stk',nvI.help,'Stuck?','the course first, then hints','#ff6b6b'],['dsb',nvI.clock,'DS blanc','in real conditions','#5b8cff']].map(x=>'<button data-nv="'+x[0]+'" style="--c:'+x[4]+'"><i>'+x[1]+'</i><b>'+x[2]+'</b><small>'+x[3]+'</small></button>').join('')+'</div>';
   h+='<div class="nv-cy2">'+cyc('pcat','Exercises from',[['td','TD','#5b8cff'],['ds','DS and DM','#ff9f0a'],['co','Course','#30d158']],NV.pcat,k=>{NV.pcat=k;nvPractice(document.getElementById('practice'))})+(SJ.length>1?cyc('psj','Subject',[['all','All subjects']].concat(SJ.map(k=>[k,SUBJ[k].n,C.sc(k)])),NV.psj,k=>{NV.psj=k;nvPractice(document.getElementById('practice'))}):'')+'</div>';
   let rows=[];
-  if(NV.pcat==='td'){rows=S.tds.filter(t=>okS(t.subj)).sort((a,b)=>String(b.date||'').localeCompare(String(a.date||''))).slice(0,20).map(t=>{const n=(t.exos||[]).length,d=(t.exos||[]).filter(x=>x.done).length,r=(t.exos||[]).filter(x=>x.st==='re').length;return nvRow('td',t.id,'<b class="nv-code">'+esc(pxCode(t.subj)||'TD')+'</b>',esc(t.title||'TD'),n?d+'/'+n+' solved'+(r?' · '+r+' to redo':''):'',C.sc(t.subj))});
+  if(NV.pcat==='td'){rows=S.tds.filter(t=>okS(t.subj)).sort((a,b)=>String(b.date||'').localeCompare(String(a.date||''))).slice(0,20).map(t=>{const n=(t.exos||[]).length,d=(t.exos||[]).filter(x=>x.done).length,r=(t.exos||[]).filter(x=>x.st==='re').length;return nvRow('td',t.id,'<b class="nv-code">'+esc(pxCode(t.subj)||'TD')+'</b>',esc(t.title||'TD'),n?d+'/'+n:'',C.sc(t.subj))});
     h+=(rows.length?'<div class="nv-list">'+rows.join('')+'</div>':'<p class="nv-q">No TD here yet.</p>')+'<button class="nv-add" data-nv="addTD">'+nvI.plus+'<span>Add a TD</span></button>'}
   else if(NV.pcat==='ds'){const td_=iso(),lim=iso(addD(new Date(),-150)),E0=cal.filter(e=>(e.kind==='ds'||e.kind==='dm')&&okS(e.subj));const E=E0.filter(e=>e.date>td_).sort((a,b)=>a.date.localeCompare(b.date)).slice(0,3).reverse().concat(E0.filter(e=>e.date<=td_&&e.date>=lim).sort((a,b)=>b.date.localeCompare(a.date)).slice(0,20));
     rows=E.map(e=>{const x=S.exams[e.id]||{};return nvRow('ev',e.id,'<b class="nv-code">'+(e.kind==='dm'?'DM':'DS')+'</b>',esc(e.title||pxKind(e)),esc(e.date)+(x.grade!=null&&x.grade!==''?' · '+x.grade+'/20':'')+(e.date>iso()?' · coming':''),C.sc(e.subj))}).concat(S.mocks.filter(m=>okS(m.subj)).slice(0,8).map(m=>nvRow('mock',m.id,'<b class="nv-code">DSB</b>',esc(m.title||'DS blanc'),m.at?'written · '+esc(m.dur||''):'to write',C.sc(m.subj))));
@@ -6825,7 +6830,8 @@ function nvAct(a,i,b){const L=id=>S.lessons.find(l=>l.id===id);
     case 'atl':{const l=L(i);try{const at=ATLC.best(l.title+' '+l.title,0.5);STU.open('atlas');if(at){const k=(STU.AT.chs||[]).findIndex(c=>c.id===at.c.id);if(k>=0){STU.ATLAS.chap(k);STU.ATLAS.sec(at.si)}}}catch(e){}break}
     case 'addL':nvGo('learn',()=>A.addLesson());break;case 'addTD':nvGo('practice',()=>{tab('work');setTimeout(()=>{const x=document.querySelector('[data-a="addTD"]');x&&x.click()},50)});break;
     case 'td':nvGo('practice',()=>A.td(i));break;case 'mock':nvGo('practice',()=>A.mock(i));break;case 'mel':nvGo('practice',()=>tab('v_mel'));break;case 'stk':nvGo('practice',()=>tab('v_stk'));break;
-    case 'dsb':nvGo('practice',()=>tab('h_colle'));break;case 'atlas':try{STU.open('atlas')}catch(e){}break}}
+    case 'dsb':nvGo('practice',()=>{const m=S.mocks.filter(x=>x.at).sort((a,b)=>(b.at||0)-(a.at||0))[0];if(m&&!m.dsrAt&&A.dsrGo)A.dsrGo(m.id);else A.newMock()});break;
+    case 'blk':{const e=(()=>{try{return evOn(iso()).find(x=>x.id===i)}catch(_){return null}})();try{if(e&&F.status==='idle'){F.task=String(e.title||'').replace(/^[^\p{L}\p{N}]+/u,'');sv()}}catch(_){}show('focus');break}case 'atlas':try{STU.open('atlas')}catch(e){}break}}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-nv]');if(!b||!b.closest('#home,#learn,#practice'))return;nvAct(b.dataset.nv,b.dataset.i,b)});
 V9.today=()=>{const h=document.getElementById('home');if(!h)return;let t=document.getElementById('v9today');if(!t){t=document.createElement('div');t.id='v9today';h.prepend(t)}h.classList.add('v9t');nvToday(t)};
 V9.learn=()=>nvLearn(document.getElementById('learn'));V9.practice=()=>nvPractice(document.getElementById('practice'));V9.nv=NV;V9.nvAct=nvAct;
@@ -6944,6 +6950,24 @@ une ou deux phrases.
 Formules en LaTeX entre $...$. Détaillé sur la qualité, pas sur la longueur.`;
 V9.SYS_EXC2=SYS_EXC2;
 
+/* v476: the DS review, one card per exercise, each rendered on its own */
+{const _pk=peek;peek=async function(key,title){if(!/^DR/.test(String(key)))return _pk(key,title);const tx=await C.getText(key);if(!tx)return _pk(key,title);
+  const id=String(key).slice(2);let r=null;try{r=S.exams[id]||null}catch(e){}const est=r&&r.est;
+  const v=$('pview'),vb=$('pvb');try{rvReset(v)}catch(e){}$('pvt').textContent=title||'Review';$('pvn').textContent='';v.classList.add('show');v.classList.add('rvdocmode');vb.innerHTML='<div class="rvmsg"><span class="spin2"></span> Opening…</div>';
+  const parts=String(tx).replace(/<!--[\s\S]*?-->/g,'').split(/^##\s+/m).map(x=>x.trim()).filter(Boolean);
+  const ex=parts.filter(x=>/^(Exercice|Exercise|Partie|Problème|Probleme)\b/i.test(x));const L=ex.length?ex:parts.filter(x=>!/^(Verdict|Note|Points à améliorer|Plan de travail)/i.test(x));
+  const head=est?'<div class="dr-h"><div><b>'+(est.pts!=null&&est.tot?est.pts+'<small>/'+est.tot+'</small>':'≈ '+est.score+'<small>/20</small>')+'</b><span>'+(est.pts!=null&&est.tot?'raw points':'estimate')+'</span></div><div><b>'+(r.grade!=null&&r.grade!==''?r.grade:'≈ '+est.score)+'<small>/20</small></b><span>'+(r.grade!=null&&r.grade!==''?'teacher':'after harmonisation')+'</span></div></div>':'';
+  const cards=[];for(const x of L){const nl=x.indexOf('\n'),t=(nl<0?x:x.slice(0,nl)).trim(),body=nl<0?'':x.slice(nl+1);const m=t.match(/(\d+(?:[.,]\d+)?)\s*\/\s*(\d+(?:[.,]\d+)?)\s*(?:pts?)?\s*\)?\s*$/);const tt=t.replace(/\s*[·(—-]?\s*≈?\s*\d+(?:[.,]\d+)?\s*\/\s*\d+(?:[.,]\d+)?\s*(?:pts?)?\s*\)?\s*$/,'');
+    let h='';try{h=await C.mdAsync(body)}catch(e){h='<pre style="white-space:pre-wrap">'+esc(body)+'</pre>'}try{h=v9Refs(h)}catch(e){}
+    const k=m?(+m[1].replace(',','.'))/(+m[2].replace(',','.')||1):null,cl=k==null?'':k>=.8?'ok':k>=.35?'part':'miss';
+    cards.push('<section class="dr-c '+cl+'"><div class="dr-t"><b>'+esc(tt.replace(/\*\*/g,''))+'</b>'+(m?'<em>'+m[1]+'/'+m[2]+'</em>':'')+'</div><div class="doc">'+h+'</div></section>')}
+  vb.innerHTML='<div class="dr">'+head+cards.join('')+'</div>';try{window.v9Refs&&0}catch(e){}}}
+/* v476: short task names, no generated dates */
+V9.tkTx=t=>{let x=String(t||'').replace(/^\[[^\]]{1,20}\]\s*/,'').replace(/^(Maths?|Phy|Physique|Chim|Chimie|Info|Ang|Anglais|Fr|Français|SI)\s*·\s*/i,'').replace(/^For the next DS:\s*/i,'').replace(/\s*·\s*redo without hint/ig,'').replace(/\s*\(\d+\s*min\)\s*$/,'').replace(/\b(redo|re-do|mistakes?|refaire|erreurs?)\b\s*/ig,'').replace(/\s{2,}/g,' ').replace(/^[\s·:,-]+|[\s·:,-]+$/g,'').trim();const w=x.split(' ');if(w.length>7)x=w.slice(0,7).join(' ');x=x.charAt(0).toUpperCase()+x.slice(1);return x||'Task'};
+V9.tkFix=()=>{let ch=0;try{tasks.forEach(t=>{if(t.done)return;const gen=t.nm||/redo without hint|^For the next DS:|^\[[^\]]{1,20}\] .*\(\d+ min\)$/i.test(t.text||'');if(!gen)return;const nx=V9.tkTx(t.text);if(nx!==t.text){t.text=nx;ch=1}if(t.due&&!t.wp&&!t.lid){t.due='';ch=1}});
+  const seen={};for(let i=tasks.length-1;i>=0;i--){const t=tasks[i];if(t.done||!t.nm||!t.sub||t.wp)continue;const k=t.text+'|'+(t.sub||[]).map(z=>z.text).join(',');if(seen[k]){tasks.splice(i,1);ch=1}else seen[k]=1}
+  if(ch)sv()}catch(e){}};
+setTimeout(()=>V9.tkFix(),1200);
 window.V9=V9;
 
 const pxOff=t=>!!(window.FEAT&&FEAT.offTab(t));
@@ -9256,14 +9280,14 @@ A.dsSkills=async i=>{
 A.dsTrain=i=>{if(needKey()){const[k,id]=i.split('|');dsTrain(k,id)}};
 A.dsXAdd=i=>{
   const[k,id]=i.split('|'),r=S[k][id];if(!r||!(r.dxItems||[]).length)return;let n=0;
-  r.dxItems.filter(p=>!p.added&&!p.done).forEach(p=>{const d=new Date();d.setDate(d.getDate()+1+p.d);tasks.push({id:uid(),text:'['+SUBJ[r.subj].n+'] '+p.t+' ('+p.min+' min)',xp:25,due:iso(d)});p.added=true;n++});
+  r.dxItems.filter(p=>!p.added&&!p.done).forEach(p=>{const d=new Date();d.setDate(d.getDate()+1+p.d);tasks.push({id:uid(),text:V9.tkTx(p.t),xp:25,due:'',nm:1,sid:{ipt:'info',fr:'philo'}[r.subj]||r.subj});p.added=true;n++});
   sv();save[k]();toast(n?n+' task'+(n>1?'s':'')+' added to your week':'Already in your tasks');render('card');
 };
 A.printDsTrain=async i=>{const[k,id]=i.split('|'),meta=metaOf(k,id);await C.loadKatex();printHtml(a4Html((await C.getText('DX'+id))||'','Training · '+meta.title,SUBJ[meta.subj].n+' · targeted on my weak points'),{a4:1})};
 A.dsTick=i=>{const[k,id,pid]=i.split('|'),r=S[k][id],p=r&&(r.plan||[]).find(x=>x.id===pid);if(p){p.done=!p.done;save[k]();render('card')}};
 A.dsAdd=i=>{
   const[k,id]=i.split('|'),r=S[k][id];if(!r||!(r.plan||[]).length)return;let n=0;
-  (r.plan||[]).filter(p=>!p.added&&!p.done).forEach(p=>{const d=new Date();d.setDate(d.getDate()+1+p.d);tasks.push({id:uid(),text:'['+SUBJ[r.subj].n+'] '+p.t+' ('+p.min+' min)',xp:25,due:iso(d)});p.added=true;n++});
+  (r.plan||[]).filter(p=>!p.added&&!p.done).forEach(p=>{const d=new Date();d.setDate(d.getDate()+1+p.d);tasks.push({id:uid(),text:V9.tkTx(p.t),xp:25,due:'',nm:1,sid:{ipt:'info',fr:'philo'}[r.subj]||r.subj});p.added=true;n++});
   sv();save[k]();toast(n?n+' task'+(n>1?'s':'')+' added to your week':'Already in your tasks');render('card');
 };
 A.printDsCo=async i=>{const[k,id]=i.split('|'),meta=metaOf(k,id);await C.loadKatex();printHtml(a4Html((await C.getText('DC'+id))||'','Corrigé · '+meta.title,SUBJ[meta.subj].n+' · corrected by the methods of the course'),{a4:1})};
@@ -9394,7 +9418,7 @@ A.tdEx=(i,el,e)=>{
   const[id,eid]=i.split('|'),t=S.tds.find(x=>x.id===id),x=t&&t.exos.find(q=>q.id===eid);if(!x)return;
   x.done=!x.done;let msg='';
   if(x.done&&!x.got){x.got=true;const n=XPD[x.diff||3];if(window.gain){(window.__xs="Exercise solved",gain)(n,e&&e.clientX||200,e&&e.clientY||300,undefined,t.subj);if(window.sv)sv();msg='+'+(window.xpn?xpn(n):n)+' XP'}}
-  if(x.done&&!x.rv){x.rv=1;try{[3,10].forEach(dd=>{const d=new Date();d.setDate(d.getDate()+dd);tasks.push({id:uid(),text:(window.DOC?DOC.code(t):(t.title||'TD'))+' · redo without hint',xp:15,due:iso(d),nm:1,sid:{ipt:'info',fr:'philo'}[t.subj]||t.subj,sub:[{id:uid(),text:'Ex.'+(window.DOC?DOC.exN(x,t.exos.indexOf(x)):(t.exos.indexOf(x)+1)),done:0}]})});if(window.sv)sv();msg=(msg?msg+' · ':'')+'redo planned in 3 and 10 days'}catch(_e){}}
+  if(x.done&&!x.rv){x.rv=1;try{[0].forEach(dd=>{tasks.push({id:uid(),text:(window.DOC?DOC.code(t):(t.title||'TD')),xp:15,due:'',nm:1,sid:{ipt:'info',fr:'philo'}[t.subj]||t.subj,sub:[{id:uid(),text:'Ex.'+(window.DOC?DOC.exN(x,t.exos.indexOf(x)):(t.exos.indexOf(x)+1)),done:0}]})});if(window.sv)sv();msg=msg||''}catch(_e){}}
   save.tds();render('card');if(msg)toast(msg+' · '+x.title);
 };
 A.tdDiff=(i,el,e)=>{if(e)e.stopPropagation();const[id,eid]=i.split('|'),t=S.tds.find(x=>x.id===id),x=t&&t.exos.find(q=>q.id===eid);if(!x)return;if(x.got){toast('XP already earned for this exercise');return}x.diff=(x.diff||3)%5+1;save.tds();render('card')};
@@ -13538,7 +13562,7 @@ function pwAsk(){
   $('pwh-go').onclick=()=>{js(PWH,h);closeSheet();setTimeout(()=>pwRun2(false),250)};
   $('pwh-no').onclick=()=>{closeSheet();setTimeout(()=>pwRun2(true),250)};
 }
-function pwRun(){pwAsk()}
+function pwRun(){try{if(window.v9PlanGo){window.v9PlanGo('week');return}}catch(e){}wpOpen()}
 window.pwRun=pwRun;
 function pwRun2(no){
   pwNoH=!!no;let r;try{r=pwPlan()}finally{pwNoH=false}
@@ -18638,7 +18662,7 @@ document.addEventListener('click',e=>{
   else if(a==='cnt'){const el=b.closest('.hw'),o=hwLoad(),it=o.items.find(i=>i.id===(el&&el.dataset.wid));if(it){const k='c'+iso();it.o[k]=Math.max(0,(+it.o[k]||0)+(+b.dataset.d));hwSave(o);hwMount();try{vib(8)}catch(x){}}}
   else if(a==='sleep'){openSheet('<h2>How long did you sleep?</h2><div class="chips" id="hs-s">'+[5,6,6.5,7,7.5,8,8.5,9,10].map(v=>'<button class="chip" data-v="'+v+'">'+v+' h</button>').join('')+'</div>');document.getElementById('hs-s').onclick=ev=>{const c=ev.target.closest('.chip');if(!c)return;(dayh[iso()]=dayh[iso()]||{}).s=+c.dataset.v;sv();closeSheet();hwMount();try{rHrs()}catch(x){}try{vib(12)}catch(x){}}}
   else if(a==='ft'){const m=+b.dataset.m;F.kind='focus';F.cust=m;F.status='idle';F.rem=fDur();sv();show('focus');setTimeout(()=>{try{fStart()}catch(x){}},300)}
-  else if(a==='ftc'){openSheet('<h2>Focus length</h2><div id="ft-s" class="tsl" style="margin:6px 0 12px"></div><button class="btn primary" id="ft-go">Start</button>');const T=tsSlider(document.getElementById('ft-s'),{val:25});document.getElementById('ft-go').onclick=()=>{const m=T.get();closeSheet();F.kind='focus';F.cust=m;F.status='idle';F.rem=fDur();sv();show('focus');setTimeout(()=>{try{fStart()}catch(x){}},320)}}
+  else if(a==='ftc'){if(F.status!=='run'&&F.status!=='running'){F.kind='focus';show('focus');setTimeout(()=>{try{fDurSheet()}catch(x){}},300)}}
   else if(a==='quote'){const el=b.closest('.hw');if(!el)return;const o=hwLoad(),it=o.items.find(i=>i.id===el.dataset.wid);if(it){it.o.n=(it.o.n||0)+1;hwSave(o);hwMount()}}
   else if(a==='int'){const d=jl('p_hwi',{}),k=iso();d[k]=Object.assign({t:'',x:0},d[k]);d[k].x=d[k].x?0:1;js('p_hwi',d);hwMount();try{vib(10)}catch(x){}}
   else if(a==='tk'){const t=tasks.find(x=>x.id===b.dataset.id);if(t){try{completeTask(t.id,b)}catch(x){}setTimeout(hwRefresh,400)}}
