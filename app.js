@@ -6777,6 +6777,7 @@ function nvToday(el){const td=iso(),now=new Date(),hh=now.getHours();let due=0,m
   if(fb.length)N.push(nvRow('fb',fb[0].id,nvI.pen,'Feuille blanche',esc(v9code(fb[0]))+' · rewrite a proof from memory','#bf5af2'));
   if(last)N.push(nvRow('ch',last.id,nvI.def,'Continue '+esc(v9code(last)),esc(last.title),C.sc(last.subj)));
   {const W=v9L().map(l=>[l,chProg(l)]).filter(x=>x[1]!=null&&x[1]<60&&(!last||x[0].id!==last.id)).sort((a,b)=>a[1]-b[1])[0];if(W)N.push(nvRow('ch',W[0].id,nvI.meth,'Strengthen '+esc(v9code(W[0])),W[1]+'% known · '+esc(W[0].title),'#ff9f0a'))}
+  {let p=null;try{p=window.v9TeachPick&&v9TeachPick()}catch(e){}if(p){V9.tpick=p;N.splice(Math.min(1,N.length),0,nvRow('teach','',nvI.pen,'Explain it to Léo',esc(String(p.x.t).replace(/\$[^$]*\$/g,'…').slice(0,60)),'#ff9f0a'))}}
   if(!N.length)N.push(nvRow('learn','',nvI.def,'Open your chapters','definitions, methods, exercises'));
   h+='<div class="nv-lab">Now</div><div class="nv-list">'+N.slice(0,3).join('')+'</div>';
   h+='<button class="nv-desk" data-nv="desk"><i>'+nvI.clock+'</i><span><b>Desk</b><small>Start a focus session</small></span><em>'+nvI.play+'</em></button>';
@@ -6817,7 +6818,7 @@ function nvPractice(el){const SJ=nvSubj();NV.psj=NV.psj||'all';NV.pcat=NV.pcat||
   el.innerHTML='<div class="nv">'+h+'</div>'}
 function nvAct(a,i,b){const L=id=>S.lessons.find(l=>l.id===id);
   switch(a){
-    case 'quick':quickReview();break;case 'desk':show('focus');break;case 'plan':try{v9Week()}catch(e){show('calendar')}break;case 'cmd':cmdOpen();break;case 'learn':show('learn');break;
+    case 'quick':quickReview();break;case 'teach':{const p=V9.tpick;if(p&&window.v9Teach)nvGo('learn',()=>v9Teach(p.x,p.sj));break}case 'desk':show('focus');break;case 'plan':try{v9Week()}catch(e){show('calendar')}break;case 'cmd':cmdOpen();break;case 'learn':show('learn');break;
     case 'ev':nvGo(cur==='practice'?'practice':'learn',()=>A.evOpen(i));break;case 'evc':try{openEv(i)}catch(e){nvGo('learn',()=>A.evOpen(i))}break;
     case 'tk':{const t=tasks.find(x=>x.id===i);if(t){try{completeTask(i,b)}catch(e){t.done=true;sv()}setTimeout(()=>{try{V9.today()}catch(_){}},650)}break}
     case 'sj':NV.sj=i;nvLearn(document.getElementById('learn'));break;case 'psj':NV.psj=i;nvPractice(document.getElementById('practice'));break;
@@ -6833,7 +6834,7 @@ function nvAct(a,i,b){const L=id=>S.lessons.find(l=>l.id===id);
     case 'dsb':nvGo('practice',()=>{const m=S.mocks.filter(x=>x.at).sort((a,b)=>(b.at||0)-(a.at||0))[0];if(m&&!m.dsrAt&&A.dsrGo)A.dsrGo(m.id);else A.newMock()});break;
     case 'blk':{const e=(()=>{try{return evOn(iso()).find(x=>x.id===i)}catch(_){return null}})();try{if(e&&F.status==='idle'){F.task=String(e.title||'').replace(/^[^\p{L}\p{N}]+/u,'');sv()}}catch(_){}show('focus');break}case 'atlas':try{STU.open('atlas')}catch(e){}break}}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-nv]');if(!b||!b.closest('#home,#learn,#practice'))return;nvAct(b.dataset.nv,b.dataset.i,b)});
-V9.today=()=>{const h=document.getElementById('home');if(!h)return;let t=document.getElementById('v9today');if(!t){t=document.createElement('div');t.id='v9today';h.prepend(t)}h.classList.add('v9t');nvToday(t)};
+V9.today=()=>{const h=document.getElementById('home');if(!h)return;window.v9Ready&&v9Ready();let t=document.getElementById('v9today');if(!t){t=document.createElement('div');t.id='v9today';h.prepend(t)}h.classList.add('v9t');nvToday(t)};
 V9.learn=()=>nvLearn(document.getElementById('learn'));V9.practice=()=>nvPractice(document.getElementById('practice'));V9.nv=NV;V9.nvAct=nvAct;
 
 /* ================= v473: definitions & methods as cards, exercises with a status, a calm desk, chapter progress ================= */
@@ -6851,17 +6852,23 @@ function v9Cards(boxId,lid){const box=document.getElementById(boxId);if(!box||!l
     if(isM){const ps=[...st.children];const ix=ps.findIndex(el=>/^(Exemple|Rédaction|Mini-exemple|Example)/i.test((el.textContent||'').trim()));if(ix>0){const pf=document.createElement('div');pf.className='dd-pf v9-exf';ps.slice(ix).forEach(el=>pf.appendChild(el));st.after(pf);const b=document.createElement('button');b.type='button';b.className='dd-pb';b.innerHTML='Example';pf.before(b)}}
     const ft=document.createElement('div');ft.className='v9-ft';const pb=c.querySelector('.dd-pb');if(pb){pb.classList.add('v9-b');if(!isM)pb.innerHTML='Proof';ft.appendChild(pb)}
     const xe=h.querySelector('.xe-b');if(xe){xe.classList.add('v9-b');xe.textContent=isM?'Try one':'Exercise';ft.appendChild(xe)}
+    const tl=document.createElement('button');tl.type='button';tl.className='v9-b v9-tl';tl.textContent='Teach Léo';ft.appendChild(tl);
     const kn=document.createElement('button');kn.type='button';kn.className='v9-b v9-kn'+(mm[key]?' on':'');kn.dataset.mk=lid+'|'+key;kn.innerHTML='<svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span>'+(mm[key]?'Known':'I know it')+'</span>';ft.appendChild(kn);
     const pf=c.querySelector('.dd-pf');c.appendChild(ft);if(pf&&pb)ft.after(pf);if(mm[key])c.classList.add('known')});
   let tb=document.getElementById('v9tb-'+boxId);const host=box.closest('.card');
   if(!tb&&host){tb=document.createElement('div');tb.id='v9tb-'+boxId;tb.className='v9-tb';host.before(tb)}
-  if(tb){const l=S.lessons.find(x=>x.id===lid);tb.innerHTML=cyc('dm','Showing',[['dd','Definitions · what to know','#7aa2ff'],['meth','Methods · what to do','#ffb340']],isM?'meth':'dd',k=>{try{st.stack.pop();A[k](lid)}catch(_){}})+'<div class="v9-tr"><label class="v9-se"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg><input placeholder="Search in this chapter" data-v9q="'+boxId+'"></label><button class="v9-tm" data-v9tm="'+boxId+'">Test me</button></div><div class="v9-cnt" id="v9cnt-'+boxId+'"></div>';tb.dataset.lid=lid}
+  if(tb){const l=S.lessons.find(x=>x.id===lid);tb.innerHTML=cyc('dm','Showing',[['dd','Definitions · what to know','#7aa2ff'],['meth','Methods · what to do','#ffb340']],isM?'meth':'dd',k=>{try{st.stack.pop();A[k](lid)}catch(_){}})+'<div class="v9-tr"><label class="v9-se"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg><input placeholder="Search in this chapter" data-v9q="'+boxId+'"></label><button class="v9-tm'+(v9Rf()?' on':'')+'" data-v9tm="'+boxId+'">'+(v9Rf()?'Show all':'Recall first')+'</button></div><div class="v9-cnt" id="v9cnt-'+boxId+'"></div>';tb.dataset.lid=lid}
+  if(v9Rf())box.classList.add('v9-test');
   try{const T=v9j('p_mtot',{});T[lid]=Object.assign(T[lid]||{},{[isM?'k':'d']:C_.length});v9w('p_mtot',T)}catch(e){}
   v9Cnt(boxId,lid)}
+const v9Rf=()=>{try{return localStorage.getItem('p_recall')!=='0'}catch(e){return true}};
+const v9Tex=el=>{const c=el.cloneNode(true);c.querySelectorAll('.katex').forEach(k=>{const a=k.querySelector('annotation');k.replaceWith(a?(k.closest('.katex-display')?'$$'+a.textContent+'$$':'$'+a.textContent+'$'):k.textContent)});c.querySelectorAll('button,.v9k,.v9-ft').forEach(x=>x.remove());return c.textContent.replace(/\s+/g,' ').trim()};
+document.addEventListener('click',e=>{const b=e.target.closest('.v9-tl');if(!b)return;e.stopPropagation();const c=b.closest('.dd-c');if(!c)return;const h=c.querySelector('h3'),st=c.querySelector('.v9-st');const t=h?v9Tex(h):'',body=st?v9Tex(st):'';let sj='maths';try{const tb=c.closest('.card');const lid=(document.querySelector('.v9-tb')||{}).dataset.lid;const l=S.lessons.find(x=>x.id===lid);if(l)sj=l.subj}catch(_){}
+  if(window.v9Teach)nvGo('learn',()=>v9Teach({k:(c.querySelector('.v9k')||{}).textContent||'Notion',t:(t+(body&&body.length<220?' : '+body:'')).slice(0,400),b:body.slice(0,3000)},sj))},true);
 function v9Cnt(boxId,lid){const box=document.getElementById(boxId),e=document.getElementById('v9cnt-'+boxId);if(!box||!e)return;const C_=[...box.querySelectorAll('.dd-c')],k=C_.filter(c=>c.classList.contains('known')).length;e.innerHTML='<i style="--p:'+(C_.length?k/C_.length:0)+'"></i><span>'+k+' / '+C_.length+' known</span>'}
 document.addEventListener('click',e=>{const k=e.target.closest('[data-mk]');if(k){e.stopPropagation();const [lid,key]=k.dataset.mk.split('|');const M=mGet();M[lid]=M[lid]||{};const on=!M[lid][key];if(on)M[lid][key]=1;else delete M[lid][key];v9w(V9MK,M);k.classList.toggle('on',on);k.querySelector('span').textContent=on?'Known':'I know it';const c=k.closest('.dd-c');if(c)c.classList.toggle('known',on);vib(on?12:6);const b=k.closest('[id$="doc"]');if(b)v9Cnt(b.id,lid);return}
   const sw=e.target.closest('[data-v9sw]');if(sw){const lid=sw.closest('.v9-tb').dataset.lid;try{st.stack.pop();A[sw.dataset.v9sw](lid)}catch(_){}return}
-  const tm=e.target.closest('[data-v9tm]');if(tm){const b=document.getElementById(tm.dataset.v9tm);if(!b)return;const on=!b.classList.contains('v9-test');b.classList.toggle('v9-test',on);tm.classList.toggle('on',on);tm.textContent=on?'Show all':'Test me';b.querySelectorAll('.dd-c').forEach(c=>c.classList.remove('rv'));return}
+  const tm=e.target.closest('[data-v9tm]');if(tm){const b=document.getElementById(tm.dataset.v9tm);if(!b)return;const on=!b.classList.contains('v9-test');try{localStorage.setItem('p_recall',on?'1':'0')}catch(_){}b.classList.toggle('v9-test',on);tm.classList.toggle('on',on);tm.textContent=on?'Show all':'Recall first';b.querySelectorAll('.dd-c').forEach(c=>c.classList.remove('rv'));return}
   const card=e.target.closest('.v9-test .dd-c');if(card&&!e.target.closest('button,a')){card.classList.add('rv')}},true);
 document.addEventListener('input',e=>{const q=e.target.closest('[data-v9q]');if(!q)return;const b=document.getElementById(q.dataset.v9q);if(!b)return;const T=v9n(q.value).trim().split(/\s+/).filter(Boolean);b.querySelectorAll('.dd-c').forEach(c=>{c.style.display=!T.length||T.every(t=>(c.dataset.txt||'').includes(t))?'':'none'})});
 V9.cards=v9Cards;
@@ -6932,7 +6939,7 @@ V9.clink=(subj,lid)=>{try{return CLINK(courseCat(subj,lid))}catch(e){return ''}}
 async function crefOpen(k,name){await cixBuild();const it=cixFind(k,name)||cixFind(null,name);await C.loadKatex();const l=it&&S.lessons.find(x=>x.id===it.lid);
   openSheet('<div class="cr-k k'+(it?it.k:k)+'">'+((it?it.k:k)==='M'?'Method':'To know')+(l?' · '+esc(v9code(l)):'')+'</div><h2 class="sh">'+esc(it?it.t:name)+'</h2>'+(it?'<div class="doc cr-b">'+v9md(it.body)+'</div><button class="btn" id="cr-go" style="width:100%;margin-top:14px">Open in the chapter</button>':'<div class="sub">This one is not in your course yet. Write the definitions and methods of the chapter, and it will link here.</div>'));
   const g=document.getElementById('cr-go');if(g&&it)g.onclick=()=>{closeSheet();setTimeout(()=>{nvGo('learn',()=>{A[it.k==='M'?'meth':'dd'](it.lid);setTimeout(()=>{const box=document.getElementById(it.k==='M'?'methdoc':'dddoc');if(!box)return;const c=[...box.querySelectorAll('.dd-c')].find(x=>cixClean(x.querySelector('h3')?x.querySelector('h3').textContent:'').includes(cixClean(it.t).slice(0,30)));if(c){c.scrollIntoView({block:'start'});c.classList.add('v9-flash')}},1800)})},250)}}
-document.addEventListener('click',e=>{const b=e.target.closest('[data-cref]');if(!b)return;e.preventDefault();e.stopPropagation();const [k,...n]=b.dataset.cref.split('|');crefOpen(k,n.join('|'))},true);
+document.addEventListener('click',e=>{const b=e.target.closest('[data-cref]');if(!b)return;e.preventDefault();e.stopPropagation();if(!b.classList.contains('rv')&&b.closest('.dr,.cr-need,.doc,.stk,.sheet,#sheet,#pvb')){b.classList.add('rv');try{vib(6)}catch(_){}return}const [k,...n]=b.dataset.cref.split('|');crefOpen(k,n.join('|'))},true);
 setTimeout(()=>{try{cixBuild(1)}catch(e){}},4000);
 
 /* stricter exercise correction, per question, with the course */
@@ -6972,7 +6979,7 @@ V9.tkFix=()=>{let ch=0;try{tasks.forEach(t=>{if(t.done)return;const gen=t.nm||/r
   const seen={};for(let i=tasks.length-1;i>=0;i--){const t=tasks[i];if(t.done||!t.nm||!t.sub||t.wp)continue;const k=t.text+'|'+(t.sub||[]).map(z=>z.text).join(',');if(seen[k]){tasks.splice(i,1);ch=1}else seen[k]=1}
   if(ch)sv()}catch(e){}};
 setTimeout(()=>V9.tkFix(),1200);
-window.V9=V9;
+window.V9=V9;setTimeout(()=>{try{document.documentElement.classList.remove('v9wait');window.v9Ready&&v9Ready();if(localStorage.getItem('p_classic')!=='1'&&typeof cur!=='undefined'&&cur==='home')V9.today()}catch(e){}},0);
 
 const pxOff=t=>!!(window.FEAT&&FEAT.offTab(t));
 const pxCode=k=>(window.DOC&&DOC.SC&&DOC.SC[k])||((SUBJ[k]||{}).n||k);
@@ -8190,6 +8197,9 @@ Réponds UNIQUEMENT en JSON : {"score":<sur 20>,"summary":"2 phrases","good":["c
 Au plus 6 trous, uniquement réels. LaTeX $...$ autorisé dans holes.`;
 let T={sj:null,v:'home',seed:0};
 function tkList(sj){let L=[];try{['Definition','Method'].forEach(k=>{const r=DFX.get(k,sj,null);(r&&r.L||[]).forEach(x=>{if(/^(Définition|Théorème|Proposition|Propriété|Lemme|Corollaire|Méthode)/i.test(x.k||'')||k==='Definition')L.push({k:x.k||k,t:String(x.t||'').replace(/\s+/g,' ').trim(),b:String(x.b||''),lt:x.lt||''})})})}catch(e){}return L.filter(x=>x.t)}
+/* v478: teach anything to Léo, from anywhere */
+window.v9Teach=(x,sj)=>{try{STU.open('teach')}catch(e){}setTimeout(()=>{try{if(sj&&SUBJ[sj])T.sj=sj;T.pool=[x];TEACH.start(0)}catch(e){}},80)};
+window.v9TeachPick=()=>{const ks=OSJ.filter(k=>SUBJ[k]&&!['ang','fr'].includes(k)&&S.lessons.some(l=>l.subj===k));for(let i=0;i<ks.length;i++){const sj=ks[(new Date().getDate()+i)%ks.length];const L=tkList(sj);if(L.length){const d=new Date(),x=L[(d.getDate()*7+d.getMonth())%L.length];return{x,sj}}}return null};
 const TEACH={
   open(){T={sj:T.sj||OSJ.find(k=>SUBJ[k]&&S.lessons.some(l=>l.subj===k))||'maths',v:'home',seed:Math.floor(Math.random()*1e6)};this.home()},
   home(){T.v='home';const L=tkList(T.sj),H=R(TK,[]),n=L.length,pick=[];if(n){const used=new Set();for(let i=0;i<Math.min(6,n);i++){let k=(T.seed+i*7919)%n;while(used.has(k))k=(k+1)%n;used.add(k);pick.push(k)}}T.pool=L;
@@ -18064,11 +18074,13 @@ A.exCheck=id=>{
     save.exos();toast(/^\s*✅/.test(r.text)?'Your attempt is correct ✓':'Check ready ✓');
   });
 };
-A.exMkSol=id=>{
+A.exMkSol=(id,go)=>{
   const x=exById(id);if(!x||!needKey())return;
+  if(!go&&!(x.mine||[]).length&&!x.plan){openSheet('<h2 class="sh">Before the corrigé</h2><div class="sub" style="margin-bottom:10px">Write how you would start: the idea, the theorem, the first line. Reading a correction feels like understanding; producing it is what sticks.</div><textarea id="ps-t" rows="4" style="width:100%" placeholder="I would start by…"></textarea><button class="btn primary" id="ps-go" style="margin-top:12px">Show the corrigé</button>');
+    const t=document.getElementById('ps-t');setTimeout(()=>t.focus(),200);document.getElementById('ps-go').onclick=()=>{const v=t.value.trim();if(v.length<12){toast('Write your idea first, even a wrong one');return}x.plan=v;save.exos();closeSheet();setTimeout(()=>A.exMkSol(id,1),250)};return}
   run(exKey(x,'s'),'Writing the solution…',async(lab,txt)=>{
     const ctx=await exContext(x,lab);lab('Writing the corrigé…');
-    const r=await C.ai({subj:x.subj,system:SYS_SOLVE(SUBJ[x.subj].n),content:ctx.concat([{type:'text',text:'Write the complete corrigé. Subject: '+SUBJ[x.subj].n+'.'}]),max:7000,onText:txt});
+    const r=await C.ai({subj:x.subj,system:SYS_SOLVE(SUBJ[x.subj].n),content:ctx.concat([{type:'text',text:'Write the complete corrigé. Subject: '+SUBJ[x.subj].n+'.'+(x.plan?'\nThe student first wrote how he would start: « '+x.plan+' ». Begin with ONE line saying if this start works and why, then the corrigé.':'')}]),max:7000,onText:txt});
     if(r.text.length<150)throw new C.AIError('The solution came out empty. Try again.');
     await C.setText(exKey(x,'s'),r.text.trim());x.sol=Date.now();save.exos();toast('Solution ready ✓');
   });

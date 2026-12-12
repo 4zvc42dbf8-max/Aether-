@@ -850,7 +850,7 @@ function sndRender(){
     const c=e.target.closest&&e.target.closest('#sndcard [data-sm]');if(c)sndTimer(+c.dataset.sm)});
   sndRender();
 })();
-function rHome(){if(localStorage.getItem('p_classic')!=='1'&&window.V9&&V9.today){try{V9.today();return}catch(e){console.log(e)}}document.getElementById('home').classList.remove('v9t');
+function rHome(){if(localStorage.getItem('p_classic')!=='1'&&window.V9&&V9.today){try{V9.today();return}catch(e){console.log(e)}}if(localStorage.getItem('p_classic')==='1')window.v9Ready&&v9Ready();document.getElementById('home').classList.remove('v9t');
   vtSeed();
   const now=new Date(),hr=now.getHours();
   const g=hr<5?'Still up?':hr<12?'Good morning':hr<18?'Good afternoon':'Good evening';
