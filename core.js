@@ -333,8 +333,8 @@ function show(v,first){
   [...sec.children].forEach((k,i)=>k.style.setProperty('--i',i));
   void sec.offsetWidth;sec.classList.add('enter');
   if(v!=='prepa')document.body.classList.remove('nav-sub');
-  if(['home','learn','practice','focus','prepa'].includes(v))window.__navPlan=0;
-  const idx=v==='prepa'?(window.__navTab==='practice'?2:window.__navTab==='learn'?1:-1):(v==='tasks'||v==='journal'||v==='perso'||(v==='stats'&&window.__navPlan))?4:VIEWS.indexOf(v);
+  if(['home','learn','practice','focus','prepa'].includes(v)&&!window.__navPlanP)window.__navPlan=0;window.__navPlanP=0;if(v!=='prepa'||!window.__navPlan){const q=document.querySelector('#prepa > .pl-cyc');if(q)q.remove()}
+  const idx=(v==='prepa'&&!window.__navPlan)?(window.__navTab==='practice'?2:window.__navTab==='learn'?1:-1):(v==='tasks'||v==='journal'||v==='perso'||(v==='stats'&&window.__navPlan)||(v==='prepa'&&window.__navPlan))?4:VIEWS.indexOf(v);
   document.querySelectorAll('.nb').forEach((b,i)=>b.classList.toggle('on',i===idx));
   if(idx>-1)$('nind').style.setProperty('--n',idx);
   const h=$('pt');h.classList.add('sw');setTimeout(()=>{h.textContent=TITLES[v]||'Aether';h.classList.remove('sw')},140);

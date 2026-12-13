@@ -6969,14 +6969,16 @@ V9.SYS_EXC2=SYS_EXC2;
     const k=m?(+m[1].replace(',','.'))/(+m[2].replace(',','.')||1):null,cl=k==null?'':k>=.8?'ok':k>=.35?'part':'miss';
     cards.push('<section class="dr-c '+cl+'"><div class="dr-t"><b>'+esc(tt.replace(/\*\*/g,''))+'</b>'+(m?'<em>'+m[1]+'/'+m[2]+'</em>':'')+'</div><div class="doc">'+h+'</div></section>')}
   vb.innerHTML='<div class="dr">'+head+cards.join('')+'</div>';try{window.v9Refs&&0}catch(e){}}}
+/* v480: flashcards inside Plan */
+V9.cardsOpen=voc=>{st.ctab=voc?'vocab':'course';st.rev=null;tab('cards');window.scrollTo(0,0)};
 /* v477: what the top bar shows */
 V9.pill=()=>{let up=[];try{up=pxUp(4)}catch(e){}const nx=up[0];let due=0;try{due=dueCards().length+NXT.mDue().length}catch(e){}
   return {nx:nx?{id:nx.id,k:pxKind(nx),t:nx.title||pxKind(nx),d:pxDays(nx.date),time:nx.time||'',c:pxEC(nx)}:null,due}};
 V9.pillGo=(w,id)=>{if(w==='ev'){nvGo('practice',()=>{try{A.evOpen(id)}catch(e){}})}else if(w==='due'){try{nvAct('quick','')}catch(e){try{document.querySelector('[data-nv="quick"]').click()}catch(_){}}}};
 /* v476: short task names, no generated dates */
 V9.tkTx=t=>{let x=String(t||'').replace(/^\[[^\]]{1,20}\]\s*/,'').replace(/^(Maths?|Phy|Physique|Chim|Chimie|Info|Ang|Anglais|Fr|Français|SI)\s*·\s*/i,'').replace(/^For the next DS:\s*/i,'').replace(/\s*·\s*redo without hint/ig,'').replace(/\s*\(\d+\s*min\)\s*$/,'').replace(/\b(redo|re-do|mistakes?|refaire|erreurs?)\b\s*/ig,'').replace(/\s{2,}/g,' ').replace(/^[\s·:,-]+|[\s·:,-]+$/g,'').trim();const w=x.split(' ');if(w.length>7)x=w.slice(0,7).join(' ');x=x.charAt(0).toUpperCase()+x.slice(1);return x||'Task'};
-V9.tkFix=()=>{let ch=0;try{tasks.forEach(t=>{if(t.done)return;const gen=t.nm||/redo without hint|^For the next DS:|^\[[^\]]{1,20}\] .*\(\d+ min\)$/i.test(t.text||'');if(!gen)return;const nx=V9.tkTx(t.text);if(nx!==t.text){t.text=nx;ch=1}if(t.due&&!t.wp&&!t.lid){t.due='';ch=1}});
-  const seen={};for(let i=tasks.length-1;i>=0;i--){const t=tasks[i];if(t.done||!t.nm||!t.sub||t.wp)continue;const k=t.text+'|'+(t.sub||[]).map(z=>z.text).join(',');if(seen[k]){tasks.splice(i,1);ch=1}else seen[k]=1}
+V9.tkFix=()=>{let ch=0;try{tasks.forEach(t=>{if(t.evk&&!t.due){const m=String(t.evk).match(/(\d{4})(\d{2})(\d{2})$/);if(m){t.due=m[1]+'-'+m[2]+'-'+m[3];ch=1}}if(t.done)return;const gen=/redo without hint|^For the next DS:|^\[[^\]]{1,20}\] .*\(\d+ min\)$/i.test(t.text||'');if(!gen)return;const nx=V9.tkTx(t.text);if(nx!==t.text){t.text=nx;ch=1}if(t.due&&!t.wp&&!t.lid){t.due='';ch=1}});
+  const seen={};for(let i=tasks.length-1;i>=0;i--){const t=tasks[i];if(t.done||!t.nm||!t.sub||!t.sub.length||t.wp||t.evk||!t.sub.every(z=>/^Ex\.?\s*\d/.test(z.text||'')))continue;const k=t.text+'|'+(t.sub||[]).map(z=>z.text).join(',');if(seen[k]){tasks.splice(i,1);ch=1}else seen[k]=1}
   if(ch)sv()}catch(e){}};
 setTimeout(()=>V9.tkFix(),1200);
 window.V9=V9;setTimeout(()=>{try{document.documentElement.classList.remove('v9wait');window.v9Ready&&v9Ready();if(localStorage.getItem('p_classic')!=='1'&&typeof cur!=='undefined'&&cur==='home')V9.today()}catch(e){}},0);
