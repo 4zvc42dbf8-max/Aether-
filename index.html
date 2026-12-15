@@ -6391,7 +6391,7 @@ document.addEventListener('input',e=>{if(e.target.matches&&e.target.matches('.vr
 let tm;try{new MutationObserver(()=>{clearTimeout(tm);tm=setTimeout(all,30)}).observe(document.body,{childList:true,subtree:true})}catch(e){}
 window.addEventListener('resize',all);})();
 </script>
-<script>window.AETHER_BUILD='aether-v490';(function(){
+<script>window.AETHER_BUILD='aether-v491';(function(){
 async function chk(){try{if(!navigator.serviceWorker||location.protocol==='file:')return;const t=await (await fetch('sw.js?'+Date.now(),{cache:'no-store'})).text(),m=/CACHE\s*=\s*'([^']+)'/.exec(t);if(!m||m[1]===window.AETHER_BUILD)return;
  let g='';try{g=sessionStorage.getItem('aeth_upd')||''}catch(e){}if(g===m[1])return;try{sessionStorage.setItem('aeth_upd',m[1])}catch(e){}
  /* v373: install the new version in the background (only changed files download) instead of wiping everything; hard reset only if that stalls */
@@ -8290,10 +8290,12 @@ window.FD=(function(){const K='p_desk',KF='p_free',CH=3,RATE=5;
   function camOff(){try{cam&&cam.getTracks().forEach(t=>t.stop())}catch(e){}cam=null}
   /* ---- screens ---- */
   function upd(){if(!ov||ov.dataset.st!==state)return paint();
+    if(MINI){pill()}
     if(state==='run'){const b=ov.querySelector('.dz-tm b');if(b)b.textContent=hms(rem());const e=ov.querySelector('.dz-low .dz-cb em');if(e)e.textContent=earned()+':00';return}
     if(state==='lock'){const p=ov.querySelector('.dz-lr .p'),C=2*Math.PI*54,fr=Math.min(1,(Date.now()-(S.lk||Date.now()))/2400);if(p)p.setAttribute('stroke-dashoffset',(C*(1-fr)).toFixed(1));return}
     if(state==='lift'){const p=ov.querySelector('.dz-kr .p'),C=2*Math.PI*86,fr=Math.min(1,holdT?(Date.now()-holdT)/1500:0);if(p)p.setAttribute('stroke-dashoffset',(C*(1-fr)).toFixed(1));const z=ov.querySelector('.dz-pz');if(z)z.textContent='Paused · '+hms(rem())+' left';const l=ov.querySelector('[data-dk="end"]');if(l)l.textContent=ET();return}}
-  function paint(){if(!ov)return;ov.className='dz '+state;ov.dataset.st=state;const X='<button class="dz-x" data-dk="x" aria-label="Close">'+SV('<path d="M6 6l12 12M18 6L6 18"/>',2.4)+'</button>';
+  let MINI=false;function pill(){let p=document.getElementById('dzp');if(!MINI||state!=='run'||!ov){if(p)p.remove();document.body.classList.remove('dz-min');return}if(!p){p=document.createElement('button');p.id='dzp';p.setAttribute('aria-label','Back to Desk mode');p.onclick=e=>{e.stopPropagation();MINI=false;pill();paint()};document.body.appendChild(p)}document.body.classList.add('dz-min');p.innerHTML='<i>'+LOCK+'</i><b>'+hms(rem())+'</b><span>Desk</span>'}
+  function paint(){if(!ov)return;if(state!=='run')MINI=false;pill();ov.className='dz '+state;ov.dataset.st=state;const X='<button class="dz-x" data-dk="x" aria-label="Close">'+SV('<path d="M6 6l12 12M18 6L6 18"/>',2.4)+'</button>';
     if(state==='card'){const fb=R(KF,{bal:0}).bal||0,wk=week();
       ov.innerHTML='<div class="dz-scr dz-pick">'+X+'<div class="dz-flt">'+CARD(0,'FOCUS PASS',lenTxt(lenM))+'</div><i class="dz-brain">'+BRAIN+'</i><h1>Deep Work</h1>'+
         '<div class="dz-len"><button data-dk="len" data-i="-1" aria-label="Shorter">−</button><b>'+lenTxt(lenM)+'</b><button data-dk="len" data-i="1" aria-label="Longer">+</button></div>'+
@@ -8304,7 +8306,7 @@ window.FD=(function(){const K='p_desk',KF='p_free',CH=3,RATE=5;
     else if(state==='enter'){ov.innerHTML='<div class="dz-scr dz-blue dz-in">'+X+'<svg class="dz-box" viewBox="0 0 100 200" preserveAspectRatio="none"><path d="M3 3H97V197H3Z M18 34H82V166H18Z M3 3L18 34M97 3L82 34M97 197L82 166M3 197L18 166"/>'+[1,2,3,4,5,6,7,8].map(i=>'<path d="M'+(18+i*64/9).toFixed(1)+' 34V166"/>').join('')+[1,2,3,4,5,6,7,8,9,10].map(i=>'<path d="M18 '+(34+i*12)+'H82"/>').join('')+'</svg><i class="dz-big">'+LOCK+'</i><p class="dz-fd">Flat on the desk, screen up</p></div>'}
     else if(state==='lock'){const fr=Math.min(1,(Date.now()-(S.lk||Date.now()))/2400),C=2*Math.PI*54;ov.innerHTML='<div class="dz-scr dz-blue">'+X+'<div class="dz-lr"><svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="54" class="t"/><circle cx="60" cy="60" r="54" class="p" stroke-dasharray="'+C.toFixed(1)+'" stroke-dashoffset="'+(C*(1-fr)).toFixed(1)+'" transform="rotate(-90 60 60)"/></svg><i>'+LOCK+'</i></div><div class="dz-lt"><b>Locked in</b><span>Keep your phone still.</span></div></div>'}
     else if(state==='run'){const e=earned();ov.innerHTML='<div class="dz-scr dz-run">'+X+'<div class="dz-not"><i>'+SV('<rect x="3" y="6" width="18" height="13" rx="2.5"/><path d="M3 10h18"/>',1.8)+'</i><div><b>Your free time is waiting…</b><span>'+RATE+' min of focus earn 1 min of phone time</span></div></div>'+
-        '<div class="dz-tm"><b>'+hms(rem())+'</b><span>Earning free time…</span></div><div class="dz-low">'+CARD(1,'FREE TIME',e+':00')+'</div>'+(S.used?'<div class="dz-chn">'+(CH-S.used)+' chance'+(CH-S.used===1?'':'s')+' left</div>':'')+'</div>'}
+        '<div class="dz-tm"><b>'+hms(rem())+'</b><span>Earning free time…</span><button class="dz-use" data-dk="mini">Use Aether</button></div><div class="dz-low">'+CARD(1,'FREE TIME',e+':00')+'</div>'+(S.used?'<div class="dz-chn">'+(CH-S.used)+' chance'+(CH-S.used===1?'':'s')+' left</div>':'')+'</div>'}
     else if(state==='lift'){const fr=Math.min(1,holdT?(Date.now()-holdT)/1500:0),C=2*Math.PI*86,left=CH-S.used;ov.innerHTML='<div class="dz-scr dz-no">'+'<div class="dz-nt"><b>No phone allowed</b><span>You\'re not done. Get back to work.</span></div>'+
         '<div class="dz-kr"><svg viewBox="0 0 200 200"><circle cx="100" cy="100" r="86" class="t"/><circle cx="100" cy="100" r="86" class="p" stroke-dasharray="'+C.toFixed(1)+'" stroke-dashoffset="'+(C*(1-fr)).toFixed(1)+'" transform="rotate(-90 100 100)"/></svg><div><i class="dz-vib">'+SV('<rect x="8" y="3" width="8" height="18" rx="2"/><path d="M4.5 8v8M19.5 8v8M2 10v4M22 10v4"/>',1.8)+'</i><span>Keep me still</span></div></div>'+
         '<div class="dz-chn n">'+(left>0?left+' chance'+(left===1?'':'s')+' left':'Last warning: lift it again and the session breaks')+'</div><p class="dz-pz">Paused · '+hms(rem())+' left</p><button class="dz-ln" data-dk="end">'+ET()+'</button></div>'}
@@ -8363,15 +8365,16 @@ window.FD=(function(){const K='p_desk',KF='p_free',CH=3,RATE=5;
     const up=e=>{const was=P.has(e.pointerId),p=P.get(e.pointerId);P.delete(e.pointerId);if(was&&!P.size&&mv<6&&p)place(p.x,p.y);snap();if(AN){Z.s=AN.s;try{W('p_dzone',{s:AN.s})}catch(_){}}};st.addEventListener('pointerup',up);st.addEventListener('pointercancel',up);
     st.addEventListener('wheel',e=>{e.preventDefault();if(!AN)return;if(e.shiftKey)AN.r+=e.deltaY*.003;else AN.s=Math.max(.5,Math.min(2.4,AN.s*Math.exp(-e.deltaY*.0015)))},{passive:false})}
   /* ---- life cycle ---- */
-  function start(){if(on){paint();return}on=true;state='card';try{lenM=F.cust||MODES[F.mode].min}catch(e){lenM=50}if(!LENS.includes(lenM))lenM=LENS.reduce((a,b)=>Math.abs(b-lenM)<Math.abs(a-lenM)?b:a,50);
+  function start(){if(on){MINI=false;paint();return}on=true;state='card';try{lenM=F.cust||MODES[F.mode].min}catch(e){lenM=50}if(!LENS.includes(lenM))lenM=LENS.reduce((a,b)=>Math.abs(b-lenM)<Math.abs(a-lenM)?b:a,50);
     Z=Object.assign({s:1},R('p_dzone',{}));ov=document.createElement('div');ov.id='dz';document.body.appendChild(ov);ov.addEventListener('click',onClick);paint();
     tk=setInterval(()=>{if(!on||!S)return;try{if(state==='run'&&F.status==='done')return finish(true)}catch(e){}if(state==='run'||state==='lift'||state==='lock')upd()},250)}
   async function zone(){const pp=perm();newS();gf=null;g0=null;ori=false;fdn=false;Rs=null;AN=null;zs=0;ZW='';EV=0;addEventListener('devicemotion',onMove);addEventListener('deviceorientation',onOri);state='zone';paint();bindZone();paintZone();camOn();wake();const ok=await pp;if(!ok){ZW='Motion access is off. Turn on Motion & Orientation for Aether in Settings, or start without sensors.';if(state==='zone'){paint();bindZone();paintZone();camOn()}return}setTimeout(()=>{if(on&&state==='zone'&&!EV){ZW='No motion data from this phone. You can still start without sensors.';paint();bindZone();paintZone();camOn()}},2500)}
-  function stop(){on=false;clearInterval(tk);off();camOff();try{lock&&lock.release()}catch(e){}lock=null;if(ov)ov.remove();ov=null;S=null;state='card'}
+  function stop(){on=false;MINI=false;{const p=document.getElementById('dzp');if(p)p.remove();document.body.classList.remove('dz-min')}clearInterval(tk);off();camOff();try{lock&&lock.release()}catch(e){}lock=null;if(ov)ov.remove();ov=null;S=null;state='card'}
   function onClick(e){const t=e.target.closest('[data-dk]');if(!t)return;e.preventDefault();e.stopPropagation();const a=t.dataset.dk;
     if(a==='x'){if(state==='run'||state==='lock'){if(!S.sure||Date.now()-S.sure>3000){S.sure=Date.now();toast('Tap × again to end the session');return}pauseF();return finish(false)}stop();return}
     if(a==='len'){const i=Math.max(0,Math.min(LENS.length-1,LENS.indexOf(lenM)+(+t.dataset.i)));lenM=LENS[i];try{if(F.status==='idle'||F.status==='done'){F.cust=lenM;sv();fRender(true)}}catch(_){}paint();return}
     if(a==='zone'){zone();return}
+    if(a==='mini'){MINI=true;pill();return}
     if(a==='enter'){enter();return}
     if(a==='manual'){if(!S)newS();S.manual=1;run();return}
     if(a==='end'){if(!S)return;if(S.sure&&Date.now()-S.sure<3000){S.sure=0;finish(false);return}S.sure=Date.now();paint()}}
@@ -10182,6 +10185,12 @@ html:not(#_) .und-atl b{font-size:16px;color:#64d2ff}html:not(#_) .und-atl span{
 #dz .dz-pick .dz-go{margin-top:30px}
 /* placing the zone */
 
+body.dz-min #dz{display:none!important}
+html body.dz-min #v9now{visibility:hidden!important}
+#dzp{position:fixed;z-index:8995;top:calc(env(safe-area-inset-top,0px) + 6px);left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:8px;height:36px;padding:0 14px 0 10px;border:0;border-radius:999px;background:linear-gradient(#2b7bff,#1957f0);color:#fff;font:600 15px/1 -apple-system,system-ui;font-variant-numeric:tabular-nums;box-shadow:0 8px 24px rgba(25,87,240,.45);animation:dzin .25s ease}
+#dzp i{width:16px;height:16px;display:grid}#dzp i svg{width:16px;height:16px}
+#dzp span{font-size:12px;font-weight:600;opacity:.8}
+#dz .dz-use{display:block;margin:22px auto 0;height:44px;padding:0 22px;border:0;border-radius:999px;background:#fff;color:#0b0b0e;font:600 15px/1 -apple-system,system-ui}
 #dz .dz-place{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:10px;padding:40px 28px}
 #dz .dz-ph{position:relative;width:200px;height:190px;perspective:600px;margin-bottom:8px}
 #dz .dz-tbl{position:absolute;left:10px;right:10px;bottom:22px;height:44px;border-radius:50%;background:radial-gradient(closest-side,rgba(59,125,255,.35),transparent);filter:blur(2px)}
