@@ -6771,20 +6771,25 @@ function nvToday(el){const td=iso(),now=new Date(),hh=now.getHours();let due=0,m
   const ev=(()=>{try{return evOn(td).filter(e=>e.kind!=='focus'||e.title).sort((a,b)=>String(a.time||'').localeCompare(String(b.time||'')))}catch(e){return []}})();
   const tk=(()=>{try{return tasks.filter(t=>!t.done&&(!t.due||t.due<=td)).slice(0,5)}catch(e){return []}})();
   const greet=hh<5?'Late night':hh<12?'Good morning':hh<18?'Good afternoon':'Good evening';
-  let h='<div class="nv-top"><small>'+now.toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long'})+'</small><h2>'+greet+'</h2></div>';
+  let h='<div class="nv-ga"><div class="nv-top"><small>'+now.toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long'})+'</small><h2>'+greet+'</h2></div>';
   if(nx){const d=pxDays(nx.date);h+='<button class="nv-next" data-nv="ev" data-i="'+esc(nx.id)+'" style="--c:'+pxEC(nx)+'"><small>'+esc(pxKind(nx))+' · '+esc(d)+(nx.time?' · '+esc(nx.time):'')+'</small><b>'+esc(nx.title||pxKind(nx))+'</b><span>Prepare it</span>'+nvI.chev+'</button>'}
+  h+='</div>';let en=null;try{const x=localStorage.getItem('p_en_'+td);en=x==null?null:+x}catch(e){}
+  h+='<div class="nv-en" id="nv-en"><div class="nv-enh"><b>How is your energy?</b><small>'+(en==null?'Slide it: Now adapts to it':en<40?'Light work first':en<70?'A normal day':'Hard work first')+'</small></div><div class="nv-enw" id="nv-enw"></div></div>';
   const N=[];if(due||mi)N.push(nvRow('quick','',nvI.card,'2-minute review',(due+mi)+' to review','#30d158'));
   if(fb.length)N.push(nvRow('fb',fb[0].id,nvI.pen,'Feuille blanche',esc(v9code(fb[0]))+' · rewrite a proof from memory','#bf5af2'));
   if(last)N.push(nvRow('ch',last.id,nvI.def,'Continue '+esc(v9code(last)),esc(last.title),C.sc(last.subj)));
   {const W=v9L().map(l=>[l,chProg(l)]).filter(x=>x[1]!=null&&x[1]<60&&(!last||x[0].id!==last.id)).sort((a,b)=>a[1]-b[1])[0];if(W)N.push(nvRow('ch',W[0].id,nvI.meth,'Strengthen '+esc(v9code(W[0])),W[1]+'% known · '+esc(W[0].title),'#ff9f0a'))}
   {let p=null;try{p=window.v9TeachPick&&v9TeachPick()}catch(e){}if(p){V9.tpick=p;N.splice(Math.min(1,N.length),0,nvRow('teach','',nvI.pen,'Explain it to Léo',esc(String(p.x.t).replace(/\$[^$]*\$/g,'…').slice(0,60)),'#ff9f0a'))}}
   if(!N.length)N.push(nvRow('learn','',nvI.def,'Open your chapters','definitions, methods, exercises'));
-  h+='<div class="nv-lab">Now</div><div class="nv-list">'+N.slice(0,3).join('')+'</div>';
-  h+='<button class="nv-desk" data-nv="desk"><i>'+nvI.clock+'</i><span><b>Desk</b><small>Start a focus session</small></span><em>'+nvI.play+'</em></button>';
-  h+='<div class="nv-lab">Today'+(ev.length||tk.length?'':'<button class="nv-lk" data-nv="plan">Plan</button>')+'</div><div class="nv-day">'+(ev.length?ev.slice(0,6).map(e=>'<button class="nv-ev" data-nv="'+(e.kind==='focus'?'blk':'evc')+'" data-i="'+esc(e.id)+'" style="--c:'+(()=>{try{return pxEC(e)}catch(_){return '#5b8cff'}})()+'"><time>'+esc(e.time||'')+'</time><b>'+esc(e.title||'')+'</b></button>').join(''):'')+
-    (tk.length?tk.map(t=>'<div class="nv-tk"><button class="nv-cb" data-nv="tk" data-i="'+esc(t.id)+'" aria-label="Done"></button><span>'+esc(t.text||'')+'</span></div>').join(''):'')+(!ev.length&&!tk.length?'<p class="nv-q">Nothing planned. Your week plan and calendar are under Plan.</p>':'')+'</div>';
+  const wt=x=>/data-nv="(quick|teach)"/.test(x)?1:/Strengthen/.test(x)?3:2;if(en!=null&&en<40)N.sort((a,b)=>wt(a)-wt(b));else if(en!=null&&en>=70)N.sort((a,b)=>wt(b)-wt(a));
+  h+='<div class="nv-gn"><div class="nv-lab">Now'+(en!=null?'<span class="nv-at">at '+en+'%</span>':'')+'</div><div class="nv-list">'+N.slice(0,3).join('')+'</div>';
+  h+='<button class="nv-desk" data-nv="desk"><i>'+nvI.clock+'</i><span><b>Desk</b><small>'+(en!=null&&en<40?'A short, easy session':en!=null&&en>=70?'A long, deep session':'Start a focus session')+'</small></span><em>'+nvI.play+'</em></button></div>';
+  h+='<div class="nv-gd"><div class="nv-lab">Today'+(ev.length||tk.length?'':'<button class="nv-lk" data-nv="plan">Plan</button>')+'</div><div class="nv-day">'+(ev.length?ev.slice(0,6).map(e=>'<button class="nv-ev" data-nv="'+(e.kind==='focus'?'blk':'evc')+'" data-i="'+esc(e.id)+'" style="--c:'+(()=>{try{return pxEC(e)}catch(_){return '#5b8cff'}})()+'"><time>'+esc(e.time||'')+'</time><b>'+esc(e.title||'')+'</b></button>').join(''):'')+
+    (tk.length?tk.map(t=>'<div class="nv-tk"><button class="nv-cb" data-nv="tk" data-i="'+esc(t.id)+'" aria-label="Done"></button><span>'+esc(t.text||'')+'</span></div>').join(''):'')+(!ev.length&&!tk.length?'<p class="nv-q">Nothing planned. Your week plan and calendar are under Plan.</p>':'')+'</div></div>';
   h+='<div class="nv-foot"><button data-nv="plan">'+nvI.clock+'<span>Plan my week</span></button><button data-nv="cmd">'+'<svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg><span>Search</span></button></div>';
-  el.innerHTML='<div class="nv">'+h+'</div>'}
+  el.innerHTML='<div class="nv nv-today">'+h+'</div>';
+  try{const w=el.querySelector('#nv-enw');if(w&&window.rulerWheel)rulerWheel(w,{min:0,max:100,step:5,major:4,val:en==null?50:en,px:16,unit:'%',fmt:v=>String(v),lab:v=>v+'',
+    onEnd:v=>{try{if(localStorage.getItem('p_en_'+td)===String(v))return;localStorage.setItem('p_en_'+td,String(v))}catch(_){}clearTimeout(V9.__en);V9.__en=setTimeout(()=>{const y=window.scrollY;nvToday(el);window.scrollTo(0,y)},350)}})}catch(e){}}
 /* ---------- Learn ---------- */
 function nvLearn(el){if(NV.lid&&S.lessons.some(l=>l.id===NV.lid))return nvChap(el,S.lessons.find(l=>l.id===NV.lid));const SJ=nvSubj();if(!NV.sj||!SJ.includes(NV.sj))NV.sj=SJ[0]||'maths';
   const L=v9L().filter(l=>l.subj===NV.sj).sort((a,b)=>String(b.date||b.at||'').localeCompare(String(a.date||a.at||'')));const last=nvLast().filter(l=>l.subj!=='ang').slice(0,3);
