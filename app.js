@@ -6746,7 +6746,7 @@ A.v9mk=()=>{const L=v9Ld();if(!L.length){toast('Add a lesson first: Subjects, th
   return '<div class="v9-qb"><button data-a="quick" class="v9-q1"><b>2-minute review</b><small>'+(d||m?d+' card'+(d===1?'':'s')+(m?' · '+m+' mistake'+(m===1?'':'s'):'')+' due':'nothing due')+'</small></button><button data-a="v9cmd" class="v9-q2" aria-label="Search">'+PX_SV('<circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/>')+'<span>Go to…</span></button></div>'+h}}
 /* ================= v471: four places — Today, Learn, Practice, Desk — plus Plan ================= */
 const NV={sj:null,lid:null};
-const nvGo=(tab,fn)=>{window.__navTab=tab;document.body.classList.add('nav-sub');show('prepa');setTimeout(()=>{try{fn()}catch(e){console.log(e)}window.scrollTo(0,0)},0)};
+const nvGo=(tab,fn)=>{window.__navTab=tab;window.__navPlan=0;document.body.classList.add('nav-sub');show('prepa',true);setTimeout(()=>{try{fn()}catch(e){console.log(e)}window.scrollTo(0,0)},0)};
 const nvI={chev:'<svg class="nv-ch" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg>',
   def:'<svg viewBox="0 0 24 24"><path d="M5 4.5h10.5L19 8v11.5H5z"/><path d="M8.5 10h7M8.5 13.5h7M8.5 17h4"/></svg>',
   meth:'<svg viewBox="0 0 24 24"><path d="M4 19l5-5M9 14l2-6 6-2-2 6z"/><circle cx="17.5" cy="6.5" r="1.4"/></svg>',
@@ -6840,6 +6840,15 @@ function nvAct(a,i,b){const L=id=>S.lessons.find(l=>l.id===id);
     case 'blk':{const e=(()=>{try{return evOn(iso()).find(x=>x.id===i)}catch(_){return null}})();try{if(e&&F.status==='idle'){F.task=String(e.title||'').replace(/^[^\p{L}\p{N}]+/u,'');sv()}}catch(_){}show('focus');break}case 'atlas':try{STU.open('atlas')}catch(e){}break}}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-nv]');if(!b||!b.closest('#home,#learn,#practice'))return;nvAct(b.dataset.nv,b.dataset.i,b)});
 V9.today=()=>{const h=document.getElementById('home');if(!h)return;window.v9Ready&&v9Ready();let t=document.getElementById('v9today');if(!t){t=document.createElement('div');t.id='v9today';h.prepend(t)}h.classList.add('v9t');nvToday(t)};
+/* v483: every tool lives in Learn or Practice now, no separate Prépa space */
+const V9T={learn:[['cards','Flashcards','Your cards and English vocabulary','#30d158'],['qcd','Questions de cours','What the colleur asks you to recite','#bf8bff'],['v_fx','Formulas','Every formula of your chapters','#64d2ff'],['v_hy','Hypotheses','The conditions of each theorem','#ffd60a'],['mths','Methods by chapter','How to do each kind of question','#ff9f0a'],['v_mnb','Methods notebook','The methods you wrote yourself','#ff9f0a'],['mists','To fix','What went wrong, to do again','#ff6961'],['lit','Reading','The programme works','#bf8bff'],['und','Understand','A notion explained simply','#5ac8fa'],['vcs','Visual courses','Chapters with figures','#64d2ff'],['atl','Atlas','Graphs, simulations, 3D','#30d158']],
+ practice:[['sim','Colle simulator','A colle with an examiner','#ff9f0a'],['cfr','French colle','Texts, carnet de culture, decks','#bf8bff'],['eng','English colle','An article, 20 minutes, out loud','#ff375f'],['oral','Oral','Think out loud on a subject','#ffd60a'],['v_exp','Explain out loud','Say a proof, get it checked','#30d158'],['tests','Tests','Vocabulary tests and mock tests','#64d2ff'],['phub','Drills','Short targeted series','#ff9f0a'],['calc','Mental calculation','Speed and reliability','#5ac8fa'],['py','Python','Exercises with tests, DS style','#30d158'],['circ','Circuits','Electric circuits','#ffd60a'],['tp','TP notebook','Your lab work','#64d2ff'],['v_wr','Writing check','How your copy reads','#bf8bff'],['v_mix','Mixed review','Several chapters at once','#ff6961']]};
+const v9Tools=k=>'<div class="fr-sec2 v9-tools"><div class="fr-h">Tools</div><div class="fr-g">'+V9T[k].map(t=>'<button class="fr-r" data-nv="tool" data-i="'+t[0]+'" data-a2="'+k+'"><i style="--c:'+t[3]+'"></i><span><b>'+t[1]+'</b><small>'+t[2]+'</small></span><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></button>').join('')+'</div></div>';
+{const _l=nvLearn;nvLearn=function(el){_l(el);try{if(!NV.lid&&el&&!el.querySelector('.v9-tools'))(el.querySelector('.nv')||el).insertAdjacentHTML('beforeend',v9Tools('learn'))}catch(e){}};
+ const _p=nvPractice;nvPractice=function(el){_p(el);try{if(el&&!el.querySelector('.v9-tools'))(el.querySelector('.nv')||el).insertAdjacentHTML('beforeend',v9Tools('practice'))}catch(e){}}}
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-nv="tool"]');if(!b)return;e.preventDefault();e.stopPropagation();const k=b.dataset.i,area=b.dataset.a2||'learn';
+  if(k==='eng'){nvGo(area,()=>{try{STU.open('eng')}catch(_){}});return}if(k==='atl'){try{nvAct('atl','')}catch(_){try{STU.open('atlas')}catch(__){}}return}
+  nvGo(area,()=>{if(k==='cfr')st.cfs='home';tab(k)})},true);
 V9.learn=()=>nvLearn(document.getElementById('learn'));V9.practice=()=>nvPractice(document.getElementById('practice'));V9.nv=NV;V9.nvAct=nvAct;
 
 /* ================= v473: definitions & methods as cards, exercises with a status, a calm desk, chapter progress ================= */
@@ -6974,6 +6983,128 @@ V9.SYS_EXC2=SYS_EXC2;
     const k=m?(+m[1].replace(',','.'))/(+m[2].replace(',','.')||1):null,cl=k==null?'':k>=.8?'ok':k>=.35?'part':'miss';
     cards.push('<section class="dr-c '+cl+'"><div class="dr-t"><b>'+esc(tt.replace(/\*\*/g,''))+'</b>'+(m?'<em>'+m[1]+'/'+m[2]+'</em>':'')+'</div><div class="doc">'+h+'</div></section>')}
   vb.innerHTML='<div class="dr">'+head+cards.join('')+'</div>';try{window.v9Refs&&0}catch(e){}}}
+V9.tab=k=>tab(k);V9.st=()=>st;
+/* v483: Colle de français — rebuilt: one page, the jury's advice turned into tools */
+{
+const FRD={
+ arg:{n:'Vocabulaire de l\'argumentation',s:'Décrire un texte vite et juste',c:'#bf8bff',L:[
+  ['Domaine','Le champ de la question : moral, politique, social, philosophique, esthétique, scientifique.'],
+  ['Énonciation','Présence ou absence de l\'énonciateur (je, modalisateurs) et du destinataire (vous, impératif, questions) : texte impliqué ou distancié.'],
+  ['Registre didactique','Le texte veut instruire : il explique, définit, illustre.'],
+  ['Registre polémique','Le texte attaque une thèse ou un adversaire : ton vif, questions rhétoriques, exclamations.'],
+  ['Registre ironique','Dire le contraire de ce qu\'on pense (antiphrase) pour faire voir et dénoncer.'],
+  ['Registre pathétique','Chercher à émouvoir, à susciter la pitié ou la compassion.'],
+  ['Éloge / blâme','Louer ou condamner une personne, une valeur, une action.'],
+  ['Plaidoyer','Défense argumentée d\'une cause ou d\'une personne.'],
+  ['Réquisitoire','Accusation argumentée contre une personne, une institution, une idée.'],
+  ['Types de texte','Argumentatif, narratif, descriptif, informatif (exposé objectif) : un paragraphe peut changer de type.'],
+  ['Thème','Ce dont parle le texte.'],
+  ['Thèse','La position que l\'auteur défend sur ce thème.'],
+  ['Thèse adverse','La position que l\'auteur combat, parfois implicite.'],
+  ['Constat','Un fait posé comme point de départ du raisonnement.'],
+  ['Définition','Fixer le sens d\'un terme, souvent pour cadrer le débat.'],
+  ['Explicitation','Rendre clair ce qui était implicite ou condensé.'],
+  ['Explication','Dire comment ou pourquoi un phénomène se produit.'],
+  ['Justification','Donner les raisons qui fondent la thèse.'],
+  ['Appel à la logique','Convaincre par le raisonnement (causes, conséquences, déduction).'],
+  ['Appel aux valeurs','Convaincre au nom d\'un idéal : justice, liberté, dignité, bien commun.'],
+  ['Appel aux faits','Convaincre par des exemples, des chiffres, des témoignages vérifiables.'],
+  ['Induction','Partir de cas particuliers pour en tirer une règle générale.'],
+  ['Déduction','Partir d\'un principe général pour en tirer une conséquence particulière.'],
+  ['Parallèle','Mettre deux réalités côte à côte pour les comparer.'],
+  ['Analogie','Raisonner par ressemblance entre deux domaines différents.'],
+  ['Réfutation','Montrer qu\'une thèse est fausse ou mal fondée.'],
+  ['Concession','Accorder un point à l\'adversaire pour mieux le dépasser (certes…, mais…).'],
+  ['Antithèse','Opposer deux idées ou deux termes pour faire ressortir leur contraste.'],
+  ['Dilemme','Alternative dont les deux branches mènent à la même conclusion, souvent défavorable.'],
+  ['Raisonnement par l\'absurde','Supposer vraie la thèse adverse et montrer qu\'elle mène à une absurdité.'],
+  ['Argument ad hominem','Attaquer la personne plutôt que ses idées.'],
+  ['Argument d\'autorité','S\'appuyer sur le prestige d\'une source reconnue plutôt que sur une preuve.']]},
+ rep:{n:'Repères littéraires et historiques',s:'Ne plus confondre les mouvements et les époques',c:'#64d2ff',L:[
+  ['Humanisme (XVIe s.)','Retour aux textes antiques, confiance en l\'homme et en l\'éducation. Érasme, Rabelais, Montaigne.'],
+  ['Baroque (fin XVIe – début XVIIe s.)','Mouvement, illusion, inconstance, goût de la métamorphose.'],
+  ['Classicisme (vers 1660–1685)','Ordre, raison, bienséance, règle des trois unités, imitation des Anciens, plaire et instruire. Molière, Racine, La Fontaine.'],
+  ['Lumières (XVIIIe s.)','La raison critique contre les préjugés, l\'intolérance et l\'absolutisme. Montesquieu, Voltaire, Diderot, Rousseau ; l\'Encyclopédie.'],
+  ['Romantisme (1re moitié du XIXe s.)','Sensibilité, le moi, la nature, l\'histoire, la liberté de l\'art. Chateaubriand, Lamartine, Hugo, Musset ; bataille d\'Hernani (1830).'],
+  ['Réalisme (milieu du XIXe s.)','Représenter la société contemporaine sans l\'idéaliser. Balzac, Stendhal, Flaubert.'],
+  ['Naturalisme (fin du XIXe s.)','Un réalisme qui se veut scientifique : hérédité et milieu. Zola (Les Rougon-Macquart), Maupassant.'],
+  ['Symbolisme (fin du XIXe s.)','Suggérer plutôt que décrire, correspondances entre les sens. Baudelaire (précurseur), Verlaine, Rimbaud, Mallarmé.'],
+  ['Surréalisme (1920–1940)','Libérer l\'inconscient, le rêve, l\'écriture automatique. Breton, Éluard, Aragon.'],
+  ['Existentialisme (années 1940–1950)','L\'existence précède l\'essence : liberté, responsabilité, engagement. Sartre, Beauvoir ; Camus et l\'absurde.'],
+  ['Théâtre de l\'absurde (années 1950)','Le langage et la condition humaine vidés de sens. Ionesco, Beckett.'],
+  ['Révolution française (1789–1799)','Fin de la monarchie absolue, Déclaration des droits de l\'homme, République en 1792, Terreur.'],
+  ['Premier Empire (1804–1814/1815)','Napoléon Ier, Code civil, guerres européennes, Cent-Jours, Waterloo.'],
+  ['Restauration (1814/1815–1830)','Retour des Bourbons : Louis XVIII, Charles X. Fin avec les Trois Glorieuses.'],
+  ['Monarchie de Juillet (1830–1848)','Louis-Philippe, règne de la bourgeoisie, essor industriel. Fin avec la révolution de 1848.'],
+  ['Second Empire (1852–1870)','Napoléon III, transformation de Paris par Haussmann, croissance. Fin avec la défaite de 1870.'],
+  ['IIIe République (1870–1940)','Lois scolaires de Jules Ferry, affaire Dreyfus, séparation des Églises et de l\'État (1905), Première Guerre mondiale.'],
+  ['Colonisation','Conquête de l\'Algérie à partir de 1830, empire colonial à son apogée fin XIXe – années 1930, décolonisations dans les années 1950–1960.']]},
+ myt:{n:'Mythes et récits fondateurs',s:'Les connaître avec précision, pas de manière vague',c:'#ff9f0a',L:[
+  ['Prométhée','Titan qui vole le feu aux dieux pour le donner aux hommes ; Zeus le fait enchaîner, un aigle lui dévore le foie. Enjeux : progrès technique, révolte, démesure.'],
+  ['Médée','Magicienne qui aide Jason à conquérir la Toison d\'or ; abandonnée, elle se venge en tuant ses propres enfants. Enjeux : passion, vengeance, l\'étrangère.'],
+  ['Œdipe','Sans le savoir, il tue son père Laïos et épouse sa mère Jocaste, accomplissant l\'oracle ; il se crève les yeux. Enjeux : destin, savoir, culpabilité (Sophocle).'],
+  ['Orphée','Poète-musicien qui descend aux Enfers chercher Eurydice et la perd en se retournant. Enjeux : pouvoir de l\'art, amour et mort.'],
+  ['Méduse','Gorgone dont le regard pétrifie ; Persée la décapite grâce à un bouclier qui sert de miroir. Enjeux : le regard, le monstrueux, la représentation.'],
+  ['Icare','Fuit le Labyrinthe avec son père Dédale grâce à des ailes de cire, vole trop près du soleil et tombe. Enjeux : démesure (hybris), technique.'],
+  ['Phèdre','Épouse de Thésée, éprise de son beau-fils Hippolyte ; elle l\'accuse à tort, cause sa mort et se tue. Enjeux : passion coupable, fatalité (Euripide, Racine en 1677).'],
+  ['Sisyphe','Condamné à pousser éternellement un rocher qui retombe. Camus : « il faut imaginer Sisyphe heureux ». Enjeux : absurde, révolte.'],
+  ['Narcisse','Amoureux de son propre reflet, il dépérit au bord de l\'eau. Enjeux : amour de soi, image.'],
+  ['L\'Iliade (Homère)','La guerre de Troie : la colère d\'Achille, la mort de Patrocle puis d\'Hector. Épopée guerrière.'],
+  ['L\'Odyssée (Homère)','Le retour d\'Ulysse à Ithaque pendant dix ans : le Cyclope, Circé, les sirènes, Pénélope. Épopée du voyage et de la ruse.'],
+  ['La Genèse','La création du monde en sept jours, puis Adam et Ève.'],
+  ['Le jardin d\'Éden','Le fruit défendu de l\'arbre de la connaissance, le serpent, la chute et l\'expulsion. Enjeux : savoir, transgression.'],
+  ['La tour de Babel','Les hommes veulent bâtir une tour jusqu\'au ciel ; Dieu confond leurs langues et les disperse. Enjeux : orgueil, diversité des langues.'],
+  ['Abel et Caïn','Caïn tue son frère Abel par jalousie : le premier meurtre. Enjeux : violence, fraternité, culpabilité.'],
+  ['La Cène','Le dernier repas de Jésus avec les apôtres : annonce de la trahison de Judas. Souvent peinte (Léonard de Vinci).']]}};
+const CK=[['oeuvre','Œuvre étudiée','#bf8bff'],['lecture','Lecture perso','#30d158'],['spectacle','Spectacle','#ff375f'],['expo','Exposition','#ffd60a'],['art','Cinéma, musique, arts','#64d2ff'],['ecoute','Émission, podcast','#ff9f0a']];
+const RES=[['France Culture','Le souffle de la pensée · L\'instant poésie · Quand les dieux rôdaient sur la terre (Pierre Judet de La Combe)'],['Arte','Les idées larges · Quand l\'histoire fait dates · Les Grands mythes'],['À lire','1000 mots pour réussir (Belin) · L\'Univers, les dieux, les hommes (Jean-Pierre Vernant)'],['Aussi','Dossiers de la BnF, la presse, les expositions virtuelles']];
+const E=x=>esc(String(x==null?'':x));
+const cj=()=>{try{return JSON.parse(localStorage.getItem('p_carnet')||'[]')}catch(e){return[]}},cs=L=>{try{localStorage.setItem('p_carnet',JSON.stringify(L))}catch(e){}};
+const bx=()=>{try{return JSON.parse(localStorage.getItem('p_frdk')||'{}')}catch(e){return{}}},bs=o=>{try{localStorage.setItem('p_frdk',JSON.stringify(o))}catch(e){}};
+const known=k=>{const B=bx()[k]||{};return FRD[k].L.filter(c=>(B[c[0]]||0)>=2).length};
+const CH='<svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg>';
+const row=(a,v,t,s,c,r)=>'<button class="fr-r" data-frx="'+a+'" data-v="'+E(v)+'"><i style="--c:'+c+'"></i><span><b>'+t+'</b><small>'+s+'</small></span>'+(r?'<em>'+r+'</em>':'')+CH+'</button>';
+function home(){const L=CFR.L,last=L[0],TH=CFR.THEMES||[],th=st.frth&&TH.includes(st.frth)?st.frth:TH[0],car=cj();
+  let h='<div class="fr"><div class="fr-hero"><small>Colle de français</small><b>Un texte, 30 minutes, puis 20 avec l\'examinateur</b><div class="fr-act"><button class="fr-pri" data-cf="photo">Photo of a text</button><button class="fr-sec" data-cf="paste">Paste a text</button></div>'+(last?'<button class="fr-last" data-cf="open" data-id="'+last.id+'"><span>Continue</span><b>'+E(last.title)+'</b>'+(last.ev?'<em>'+E(last.ev.note)+'/20</em>':'')+'</button>':'')+'</div>';
+  if(TH.length)h+='<div class="fr-sec2"><div class="fr-h">Train on a new text</div><div class="fr-tr">'+cyc('frth','Theme',TH.map(t=>[t,t]),th,k=>{st.frth=k;render('card')})+'<button class="fr-go" data-cf="gen" data-v="'+E(th)+'">Get a text</button></div></div>';
+  h+='<div class="fr-sec2"><div class="fr-h">Know it by heart</div><div class="fr-g">'+Object.keys(FRD).map(k=>{const d=FRD[k],n=known(k);return row('deck',k,d.n,d.s,d.c,n+'/'+d.L.length)}).join('')+'</div></div>';
+  h+='<div class="fr-sec2"><div class="fr-h">Carnet de culture</div><div class="fr-g">'+row('carnet','',(car.length?car.length+' entr'+(car.length>1?'ies':'y'):'Start your carnet'),'Œuvres, lectures, spectacles, expositions, films, podcasts','#30d158','')+(car.length>2?row('cquiz','','Quiz me on my carnet','The enjeux, the characters, a quotation','#ffd60a',''):'')+'</div></div>';
+  h+='<div class="fr-sec2"><div class="fr-h">Prepare</div><div class="fr-g">'+[['method','The method','Step by step, with timings','#ff9f0a'],['fl','Quick analysis','10 minutes on a text','#64d2ff'],['ent','Entretien','The questions after your talk','#30d158'],['works','Works and quotes','The programme works','#bf8bff'],['fav','Favourite quotes','The ones you keep','#ffd60a'],['corr','Corrigés','Model commentaries','#ff6b8a'],['teacher','My teacher','Her corrections to follow','#5ac8fa'],['tools','Toolbox','Figures, connectors, plans','#8e8e93'],['prog','Progress','Your marks and what to work on','#30d158']].map(x=>'<button class="fr-r" data-cfx="seg" data-v="'+x[0]+'"><i style="--c:'+x[3]+'"></i><span><b>'+x[1]+'</b><small>'+x[2]+'</small></span>'+CH+'</button>').join('')+'</div></div>';
+  if(L.length)h+='<div class="fr-sec2"><div class="fr-h">My texts</div><div class="fr-g">'+L.slice(0,20).map(x=>'<button class="fr-r" data-cf="open" data-id="'+x.id+'"><i style="--c:#8e8e93"></i><span><b>'+E(x.title)+'</b><small>'+(x.author?E(x.author)+' · ':'')+(x.ev?E(x.ev.note)+'/20':x.prep?'prepared':'to prepare')+'</small></span>'+CH+'</button>').join('')+'</div></div>';
+  h+='<div class="fr-sec2"><div class="fr-h">Listen and watch</div><div class="fr-g fr-res">'+RES.map(r=>'<div class="fr-rs"><b>'+r[0]+'</b><span>'+r[1]+'</span></div>').join('')+'</div><p class="fr-note">Le jury met en garde contre le bachotage et les fiches toutes faites : ces cartes servent à décrire vite un texte et à situer une référence, pas à réciter.</p></div></div>';
+  return h}
+function back(t){return '<div class="fr-bk"><button data-cfx="seg" data-v="home" aria-label="Back"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg>French</button><b>'+t+'</b></div>'}
+function carnet(){const L=cj(),q=(st.frq||'').toLowerCase(),f=st.frk||'all';const F=L.filter(x=>(f==='all'||x.k===f)&&(!q||JSON.stringify(x).toLowerCase().includes(q)));
+  let h=back('Carnet de culture')+'<div class="fr">'+'<div class="fr-tr">'+cyc('frk','Type',[['all','All types']].concat(CK.map(k=>[k[0],k[1]])),f,k=>{st.frk=k;render('card')})+'<button class="fr-go" data-frx="cadd">Add</button></div><input class="fr-in" id="fr-q" placeholder="Search your carnet" value="'+E(st.frq||'')+'">';
+  if(!L.length)h+='<div class="fr-empty"><b>Your carnet de culture</b><p>Every work studied in class, every book you read, every play, exhibition, film or podcast: the enjeux, the characters, a passage, a quotation, what you thought. The jury recommends starting it now.</p></div>';
+  h+='<div class="fr-g">'+F.map(x=>{const k=CK.find(c=>c[0]===x.k)||CK[0];return '<button class="fr-r" data-frx="cview" data-v="'+x.id+'"><i style="--c:'+k[2]+'"></i><span><b>'+E(x.t)+'</b><small>'+k[1]+(x.a?' · '+E(x.a):'')+(x.th?' · '+E(x.th).slice(0,60):'')+'</small></span>'+CH+'</button>'}).join('')+'</div></div>';return h}
+const FLD=[['t','Title','Phèdre, Le Radeau de la Méduse, Oppenheimer…'],['a','Author or artist',''],['d','When','Seen or read on…'],['th','Enjeux and themes',''],['pe','Characters',''],['ci','Passages and quotations',''],['im','What you thought','']];
+function cedit(id){const L=cj(),x=id?L.find(y=>y.id===id):{k:st.frk&&st.frk!=='all'?st.frk:'oeuvre'};let k=x.k;
+  const draw=()=>{openSheet('<h2 class="sh">'+(id?'Edit':'New entry')+'</h2><div class="fr-tr" style="margin-bottom:6px">'+cyc('frce','Type',CK.map(c=>[c[0],c[1]]),k,v=>{k=v;keep();draw()})+'</div>'+FLD.map(f=>(f[0]==='pe'&&!['oeuvre','lecture','spectacle'].includes(k))?'':'<label class="fr-lb">'+f[1]+'</label>'+(['th','ci','im','pe'].includes(f[0])?'<textarea class="fr-in" id="fc-'+f[0]+'" rows="3" placeholder="'+E(f[2])+'">'+E(x[f[0]]||'')+'</textarea>':'<input class="fr-in" id="fc-'+f[0]+'" placeholder="'+E(f[2])+'" value="'+E(x[f[0]]||'')+'">')).join('')+'<button class="btn primary" id="fc-ok" style="margin-top:12px">Save</button>'+(id?'<button class="btn" id="fc-del" style="margin-top:8px;color:#ff453a">Delete</button>':''));
+   $('fc-ok').onclick=()=>{keep();if(!String(x.t||'').trim()){toast('Give it a title');return}x.k=k;if(!id){x.id='c'+Date.now().toString(36);x.at=Date.now();L.unshift(x)}cs(L);closeSheet();render('card')};
+   if(id)$('fc-del').onclick=()=>{if(!confirm('Delete this entry?'))return;cs(L.filter(y=>y.id!==id));closeSheet();render('card')}};
+  const keep=()=>FLD.forEach(f=>{const e=$('fc-'+f[0]);if(e)x[f[0]]=e.value.trim()});draw()}
+function cview(id){const x=cj().find(y=>y.id===id);if(!x)return;const k=CK.find(c=>c[0]===x.k)||CK[0];
+  openSheet('<div class="fr-vk" style="--c:'+k[2]+'">'+k[1]+'</div><h2 class="sh">'+E(x.t)+'</h2>'+(x.a||x.d?'<div class="sub">'+E([x.a,x.d].filter(Boolean).join(' · '))+'</div>':'')+FLD.slice(3).filter(f=>x[f[0]]).map(f=>'<div class="fr-vl">'+f[1]+'</div><div class="fr-vt">'+E(x[f[0]]).replace(/\n/g,'<br>')+'</div>').join('')+'<button class="btn" id="fv-ed" style="margin-top:14px">Edit</button>');$('fv-ed').onclick=()=>cedit(id)}
+/* decks: recall first, then check */
+let DK=null;
+function deck(k,quiz){const d=quiz?null:FRD[k];let cards;
+  if(quiz){const L=cj().filter(x=>x.th||x.pe||x.ci);cards=L.sort(()=>Math.random()-.5).slice(0,8).map(x=>{const f=x.th?['th','its enjeux']:x.pe?['pe','its characters']:['ci','a quotation'];return [x.t+' — '+f[1]+'?',x[f[0]]]});if(!cards.length){toast('Add enjeux or quotations to your entries first');return}}
+  else{const B=bx()[k]||{};cards=d.L.slice().sort((a,b)=>((B[a[0]]||0)-(B[b[0]]||0))||Math.random()-.5).slice(0,10)}
+  DK={k,quiz,cards,i:0,ok:0};dkDraw()}
+function dkDraw(){const D2=DK,c=D2.cards[D2.i],col=D2.quiz?'#ffd60a':FRD[D2.k].c;
+  if(!c){openSheet('<div class="fr-dk" style="--c:'+col+'"><div class="fr-dn">Done</div><div class="fr-dt">'+D2.ok+' / '+D2.cards.length+'</div><p class="sub" style="text-align:center">'+(D2.ok===D2.cards.length?'All of them. Come back in a few days.':'The ones you missed come back first next time.')+'</p><button class="btn primary" id="dk-again" style="margin-top:14px">Another round</button></div>');$('dk-again').onclick=()=>deck(D2.k,D2.quiz);render('card');return}
+  openSheet('<div class="fr-dk" style="--c:'+col+'"><div class="fr-dp"><i style="width:'+(D2.i/D2.cards.length*100)+'%"></i></div><div class="fr-dn">'+(D2.quiz?'Carnet':FRD[D2.k].n)+' · '+(D2.i+1)+'/'+D2.cards.length+'</div><div class="fr-dt">'+E(c[0])+'</div><button class="fr-dr" id="dk-rv"><span>Say it out loud, then tap</span><p>'+E(c[1]).replace(/\n/g,'<br>')+'</p></button><div class="fr-db"><button class="fr-no" id="dk-no">Not yet</button><button class="fr-ok" id="dk-ok">I had it</button></div></div>');
+  const rv=$('dk-rv');rv.onclick=()=>rv.classList.add('on');
+  const mark=g=>{if(!rv.classList.contains('on')){rv.classList.add('on');return}if(!D2.quiz){const B=bx();B[D2.k]=B[D2.k]||{};B[D2.k][c[0]]=g?Math.min(5,(B[D2.k][c[0]]||0)+1):0;bs(B)}if(g)D2.ok++;D2.i++;try{navigator.vibrate&&navigator.vibrate(6)}catch(_){}dkDraw()};
+  $('dk-ok').onclick=()=>mark(true);$('dk-no').onclick=()=>mark(false)}
+const _cfv=CFX.view;CFX.view=function(){const s=st.cfs||'home';if(s==='fr_carnet')return carnet();if(s==='home'||s==='train')return home();return _cfv()};
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-frx]');if(!b)return;e.preventDefault();e.stopPropagation();const a=b.dataset.frx,v=b.dataset.v;
+  if(a==='deck')deck(v);else if(a==='cquiz')deck(null,true);else if(a==='carnet'){st.cfs='fr_carnet';render('card');try{window.scrollTo(0,0)}catch(_){}}else if(a==='cadd')cedit(null);else if(a==='cview')cview(v)},true);
+document.addEventListener('input',e=>{if(e.target&&e.target.id==='fr-q'){st.frq=e.target.value;clearTimeout(window.__frq);window.__frq=setTimeout(()=>{const p=e.target.selectionStart;render('card');const q=$('fr-q');if(q){q.focus();try{q.setSelectionRange(p,p)}catch(_){}}},350)}});
+V9.fr={FRD,cj,deck,home,carnet};
+}
+
 /* v480: flashcards inside Plan */
 V9.cardsOpen=voc=>{st.ctab=voc?'vocab':'course';st.rev=null;tab('cards');window.scrollTo(0,0)};
 /* v477: what the top bar shows */
@@ -12740,7 +12871,7 @@ function vOral(){
   const cur=S.orl.find(x=>x.id===ORS.cur);
   let h0='<div class="card"><div class="cardhead"><div class="lbl">Think out loud</div><span class="sub">2 to 5 min, no prep</span></div><div class="sub" style="margin:0 0 10px">A random question that makes you think. Pick topics (or none for a surprise), draw, then answer out loud straight away.</div>'+
    '<div class="chips" style="margin:0 0 8px"><button class="chip '+(ORS.lang==='en'?'on':'')+'" data-a="orLang" data-i="en">English</button><button class="chip '+(ORS.lang==='fr'?'on':'')+'" data-a="orLang" data-i="fr">Français</button></div>'+
-   '<div class="chips" style="gap:6px;margin:0 0 12px">'+OR_TOPICS.map(t=>'<button class="chip '+(ORS.topics.includes(t)?'on':'')+'" data-a="orTopic" data-i="'+esc(t)+'">'+esc(t)+'</button>').join('')+'</div>'+
+   '<div style="margin:0 0 12px">'+cyc('ortp','Topic',[['','Any topic']].concat(OR_TOPICS.map(t=>[t,t])),ORS.topics.length===1?ORS.topics[0]:'',k=>{ORS.topics=k?[k]:[];render()})+'</div>'+
    '<button class="btn primary" data-a="orDraw">'+(live.ORQ?'Drawing…':'🎲 Draw a question')+'</button></div>';
   let h='';
   if(cur){
@@ -20699,7 +20830,7 @@ function xpPaint(first){
   const prevE=xpd[shiftD(sel,-1)]||0,delta=D.e-prevE;
   const wkSum=days.reduce((a,x)=>a+x.e,0),pwk=[7,8,9,10,11,12,13].reduce((a,i)=>a+(xpd[shiftD(base,-i)]||0),0);
   const dl=d=>new Date(d+'T12:00:00').toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'short'});
-  let h='<div class="xp-top"><svg viewBox="0 0 130 130" width="136" height="136"><circle cx="65" cy="65" r="'+R+'" fill="none" stroke="var(--line2)" stroke-width="10"/><circle class="xp-arc" cx="65" cy="65" r="'+R+'" fill="none" stroke="'+(ok?'#34c759':'#4d8dff')+'" stroke-width="10" stroke-linecap="round" opacity="'+(pct>0?1:0)+'" stroke-dasharray="'+(first?0:C*pct/100)+' '+C+'" data-to="'+(C*pct/100)+'" transform="rotate(-90 65 65)"/></svg>'+
+  let h='<div class="xp-top"><svg viewBox="0 0 130 130" width="136" height="136"><circle cx="65" cy="65" r="'+R+'" fill="none" stroke="var(--line2)" stroke-width="10"/><circle class="xp-arc" cx="65" cy="65" r="'+R+'" fill="none" stroke="'+(ok?'#34c759':'#f4f4f6')+'" stroke-width="10" stroke-linecap="round" opacity="'+(pct>0?1:0)+'" stroke-dasharray="'+(first?0:C*pct/100)+' '+C+'" data-to="'+(C*pct/100)+'" transform="rotate(-90 65 65)"/></svg>'+
     '<div class="xp-c"><b data-cnt="'+D.e+'">'+fmtN(first?0:D.e)+'</b><span>/ '+fmtN(D.g)+' XP</span></div></div>'+
     '<div class="xp-day">'+(isT?'Today':dl(sel))+'</div>';
   h+='<div class="xp-row"><div><small>vs day before</small><b class="'+(delta>=0?'up':'dn')+'">'+(delta>=0?'+':'−')+fmtN(Math.abs(delta))+'</b></div><div><small>Streak</small><b>'+n.st+' d</b></div><div><small>Multiplier</small><b>×'+n.m.toFixed(2)+'</b></div></div>';

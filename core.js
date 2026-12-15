@@ -337,7 +337,7 @@ function show(v,first){
   const idx=(v==='prepa'&&!window.__navPlan)?(window.__navTab==='practice'?2:window.__navTab==='learn'?1:-1):(v==='tasks'||v==='journal'||v==='perso'||(v==='stats'&&window.__navPlan)||(v==='prepa'&&window.__navPlan))?4:VIEWS.indexOf(v);
   document.querySelectorAll('.nb').forEach((b,i)=>b.classList.toggle('on',i===idx));
   if(idx>-1)$('nind').style.setProperty('--n',idx);
-  const h=$('pt');h.classList.add('sw');setTimeout(()=>{h.textContent=TITLES[v]||'Aether';h.classList.remove('sw')},140);
+  const h=$('pt');h.classList.add('sw');setTimeout(()=>{h.textContent=v==='prepa'?(window.__navPlan?'Plan':window.__navTab==='practice'?'Practice':'Learn'):(TITLES[v]||'Aether');h.classList.remove('sw')},140);
   $('fab').classList.toggle('show',v==='calendar'||v==='tasks');
   {const _sc=document.getElementById('scr');if(_sc){window.__scrY=0;requestAnimationFrame(()=>{_sc.scrollTop=0})}else window.scrollTo(0,0)}
   if(v==='home')rHome();
@@ -2329,7 +2329,7 @@ function fCtl(){
   else if(F.status==='pause')c.innerHTML=`<div class="row2"><button class="btn primary" data-f="resume" style="margin-top:0">Resume</button><button class="btn danger" data-f="stop" style="margin-top:0">Stop</button></div>`;
   else c.innerHTML=F.kind==='focus'?`<div class="row2"><button class="btn primary pulse" data-f="break" style="margin-top:0">Break · ${M.brk} min</button><button class="btn" data-f="reset" style="margin-top:0">Done</button></div>`:`<button class="btn primary" data-f="reset" style="margin-top:0">Back to focus</button>`;
   if(OPL().on&&F.opl&&F.status!=='run'&&F.status!=='pause')c.innerHTML+=`<button class="btn" data-f="opalstop" style="margin-top:8px">End Opal session</button>`;
-  if(F.kind==='focus'&&F.status!=='done')c.innerHTML+=`<p class="fd-l"><span data-fd>Desk mode</span> · give your phone a place on your desk. It locks in there; lift it and the session pauses</p>`;
+  if(F.kind==='focus'&&F.status!=='done')c.innerHTML+=`<p class="fd-l"><span data-fd>Desk mode</span></p>`;
 }
 
 /* ===== add focus time that was not recorded ===== */
