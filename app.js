@@ -4259,9 +4259,9 @@ function vEng(){
 
 /* ================= RENDER ================= */
 let rtok=0;
-function anim(kind){
+function anim(kind){anim._n=anim._n||0;
   const b=body();b.classList.remove('a-push','a-pop','a-tab');
-  if(kind==='push'||kind==='pop'||kind==='tab'){[...b.children].forEach((k,i)=>k.style.setProperty('--i',Math.min(i,8)));void b.offsetWidth;b.classList.add('a-'+kind);clearTimeout(anim._t);anim._t=setTimeout(()=>b.classList.remove('a-'+kind),800)}
+  if(kind==='push'||kind==='pop'||kind==='tab'){[...b.children].forEach((k,i)=>k.style.setProperty('--i',Math.min(i,8)));b.classList.add('a-'+kind);clearTimeout(anim._t);anim._t=setTimeout(()=>b.classList.remove('a-'+kind),800)}
 }
 function fillBars(){
   const go=()=>{
@@ -4276,7 +4276,7 @@ function render(kind){
   if(st.tab==='td'||st.tab==='exos'){st.wk=st.tab;st.tab='work'}
   if(st.tab==='corr'){st.wk='bank';st.tab='work'}
   const b=body();if(!b)return;
-  const top=st.stack[st.stack.length-1],y=window.scrollY;
+  const top=st.stack[st.stack.length-1],y=(typeof window.__scrY==='number'?window.__scrY:window.scrollY);
   const _rk=top?top.v+'|'+top.id:'t:'+st.tab+'|'+(st.ctab||'')+'|'+(st.wk||'')+'|'+(st.seg||''),_same=_rk===st._rk;st._rk=_rk;
   $('ptabs').style.display=top?'none':'';
   $('ptabs').innerHTML=tabsHTML(top);
@@ -6769,7 +6769,7 @@ const nvCnt=(l,k)=>{try{const x=k==='def'?DFX.get('Definition',l.subj,l.id):DFX.
 function nvToday(el){const td=iso(),now=new Date(),hh=now.getHours();let due=0,mi=0;try{due=dueCards().length}catch(e){}try{mi=NXT.mDue().length}catch(e){}
   let up=[];try{up=pxUp(10)}catch(e){}const nx=up[0];const fb=(()=>{try{return fbDue()}catch(e){return []}})();const last=nvLast()[0];
   const ev=(()=>{try{return evOn(td).filter(e=>e.kind!=='focus'||e.title).sort((a,b)=>String(a.time||'').localeCompare(String(b.time||'')))}catch(e){return []}})();
-  const tk=(()=>{try{return tasks.filter(t=>!t.done&&(!t.due||t.due<=td)).slice(0,5)}catch(e){return []}})();
+  const tk=[];let rn={items:[],done:[]};try{rn=rnLoad()}catch(e){}
   const greet=hh<5?'Late night':hh<12?'Good morning':hh<18?'Good afternoon':'Good evening';
   let h='<div class="nv-ga"><div class="nv-top"><small>'+now.toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long'})+'</small><h2>'+greet+'</h2></div>';
   if(nx){const d=pxDays(nx.date);h+='<button class="nv-next" data-nv="ev" data-i="'+esc(nx.id)+'" style="--c:'+pxEC(nx)+'"><small>'+esc(pxKind(nx))+' · '+esc(d)+(nx.time?' · '+esc(nx.time):'')+'</small><b>'+esc(nx.title||pxKind(nx))+'</b><span>Prepare it</span>'+nvI.chev+'</button>'}
@@ -6784,8 +6784,8 @@ function nvToday(el){const td=iso(),now=new Date(),hh=now.getHours();let due=0,m
   const wt=x=>/data-nv="(quick|teach)"/.test(x)?1:/Strengthen/.test(x)?3:2;if(en!=null&&en<40)N.sort((a,b)=>wt(a)-wt(b));else if(en!=null&&en>=70)N.sort((a,b)=>wt(b)-wt(a));
   h+='<div class="nv-gn"><div class="nv-lab">Now'+(en!=null?'<span class="nv-at">at '+en+'%</span>':'')+'</div><div class="nv-list">'+N.slice(0,3).join('')+'</div>';
   h+='<button class="nv-desk" data-nv="desk"><i>'+nvI.clock+'</i><span><b>Desk</b><small>'+(en!=null&&en<40?'A short, easy session':en!=null&&en>=70?'A long, deep session':'Start a focus session')+'</small></span><em>'+nvI.play+'</em></button></div>';
-  h+='<div class="nv-gd"><div class="nv-lab">Today'+(ev.length||tk.length?'':'<button class="nv-lk" data-nv="plan">Plan</button>')+'</div><div class="nv-day">'+(ev.length?ev.slice(0,6).map(e=>'<button class="nv-ev" data-nv="'+(e.kind==='focus'?'blk':'evc')+'" data-i="'+esc(e.id)+'" style="--c:'+(()=>{try{return pxEC(e)}catch(_){return '#5b8cff'}})()+'"><time>'+esc(e.time||'')+'</time><b>'+esc(e.title||'')+'</b></button>').join(''):'')+
-    (tk.length?tk.map(t=>'<div class="nv-tk"><button class="nv-cb" data-nv="tk" data-i="'+esc(t.id)+'" aria-label="Done"></button><span>'+esc(t.text||'')+'</span></div>').join(''):'')+(!ev.length&&!tk.length?'<p class="nv-q">Nothing planned. Your week plan and calendar are under Plan.</p>':'')+'</div></div>';
+  h+='<div class="nv-gd"><div class="nv-lab">Today'+(ev.length||rn.items.length?'':'<button class="nv-lk" data-nv="plan">Plan</button>')+'</div><div class="nv-day">'+(ev.length?ev.slice(0,6).map(e=>'<button class="nv-ev" data-nv="'+(e.kind==='focus'?'blk':'evc')+'" data-i="'+esc(e.id)+'" style="--c:'+(()=>{try{return pxEC(e)}catch(_){return '#5b8cff'}})()+'"><time>'+esc(e.time||'')+'</time><b>'+esc(e.title||'')+'</b></button>').join(''):'')+
+    (rn.items.length?'<div class="nv-rnh"><span>Routine</span><b>'+rn.items.filter(x=>rn.done.includes(x.id)).length+'/'+rn.items.length+'</b>'+(rn.items.some(x=>!rn.done.includes(x.id)&&+x.m)?'<button data-nv="rngo">Start</button>':'')+'</div>'+rn.items.map(t=>{const d=rn.done.includes(t.id);return '<div class="nv-tk'+(d?' dn':'')+'"><button class="nv-cb" data-nv="rn" data-i="'+esc(t.id)+'" aria-label="Done"></button><span>'+esc(t.t||'')+(+t.m?'<small>'+t.m+' min</small>':'')+'</span></div>'}).join(''):'<button class="nv-rnadd" data-nv="rned">Build your routine</button>')+(!ev.length&&!rn.items.length?'<p class="nv-q">Nothing planned. Your week plan and calendar are under Plan.</p>':'')+'</div></div>';
   h+='<div class="nv-foot"><button data-nv="plan">'+nvI.clock+'<span>Plan my week</span></button><button data-nv="cmd">'+'<svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg><span>Search</span></button></div>';
   el.innerHTML='<div class="nv nv-today">'+h+'</div>';
   try{const w=el.querySelector('#nv-enw');if(w&&window.rulerWheel)rulerWheel(w,{min:0,max:100,step:5,major:4,val:en==null?50:en,px:16,unit:'%',fmt:v=>String(v),lab:v=>v+'',
@@ -6825,6 +6825,9 @@ function nvAct(a,i,b){const L=id=>S.lessons.find(l=>l.id===id);
   switch(a){
     case 'quick':quickReview();break;case 'teach':{const p=V9.tpick;if(p&&window.v9Teach)nvGo('learn',()=>v9Teach(p.x,p.sj));break}case 'desk':show('focus');break;case 'plan':try{v9Week()}catch(e){show('calendar')}break;case 'cmd':cmdOpen();break;case 'learn':show('learn');break;
     case 'ev':nvGo(cur==='practice'?'practice':'learn',()=>A.evOpen(i));break;case 'evc':try{openEv(i)}catch(e){nvGo('learn',()=>A.evOpen(i))}break;
+    case 'rn':{try{rnTick(i)}catch(e){}try{V9.today()}catch(_){}break}
+    case 'rngo':{try{document.querySelector('#rncard .rn-go').click()}catch(e){try{rnSheet()}catch(_){}}break}
+    case 'rned':{try{rnSheet()}catch(e){}break}
     case 'tk':{const t=tasks.find(x=>x.id===i);if(t){try{completeTask(i,b)}catch(e){t.done=true;sv()}setTimeout(()=>{try{V9.today()}catch(_){}},650)}break}
     case 'sj':NV.sj=i;nvLearn(document.getElementById('learn'));break;case 'psj':NV.psj=i;nvPractice(document.getElementById('practice'));break;
     case 'ch':NV.lid=i;if(document.getElementById('learn').classList.contains('hidden'))show('learn');else nvLearn(document.getElementById('learn'));window.scrollTo(0,0);break;
@@ -6833,7 +6836,7 @@ function nvAct(a,i,b){const L=id=>S.lessons.find(l=>l.id===id);
     case 'ex':{const l=L(i);const T=S.tds.filter(t=>t.subj===l.subj);if(T.length)nvGo('learn',()=>{tab('work')});else nvGo('learn',()=>A.lessonXQ(i));break}
     case 'cards':{let n=0;try{n=S.cards.filter(c=>c.lid===i).length}catch(e){}nvGo('learn',()=>{if(n){tab('cards');try{const q=dueCards().filter(c=>c.lid===i);if(q.length){st.rev={q:q.map(c=>c.id),done:0,flip:false,ok:0};render()}}catch(_){}}else A.makeCards(i)});break}
     case 'fb':nvGo('learn',()=>A.fbGo(i));break;case 'aud':A.audOpen(i);break;case 'more':nvGo('learn',()=>A.pxL(i));break;
-    case 'atl':{const l=L(i);try{const at=ATLC.best(l.title+' '+l.title,0.5);STU.open('atlas');if(at){const k=(STU.AT.chs||[]).findIndex(c=>c.id===at.c.id);if(k>=0){STU.ATLAS.chap(k);STU.ATLAS.sec(at.si)}}}catch(e){}break}
+    case 'atl':{const l=L(i);if(!l){try{STU.open('atlas')}catch(_){}break}try{const at=ATLC.best(l.title+' '+l.title,0.5);STU.open('atlas');if(at){const k=(STU.AT.chs||[]).findIndex(c=>c.id===at.c.id);if(k>=0){STU.ATLAS.chap(k);STU.ATLAS.sec(at.si)}}}catch(e){}break}
     case 'addL':nvGo('learn',()=>A.addLesson());break;case 'addTD':nvGo('practice',()=>{tab('work');setTimeout(()=>{const x=document.querySelector('[data-a="addTD"]');x&&x.click()},50)});break;
     case 'td':nvGo('practice',()=>A.td(i));break;case 'mock':nvGo('practice',()=>A.mock(i));break;case 'mel':nvGo('practice',()=>tab('v_mel'));break;case 'stk':nvGo('practice',()=>tab('v_stk'));break;
     case 'dsb':nvGo('practice',()=>{const m=S.mocks.filter(x=>x.at).sort((a,b)=>(b.at||0)-(a.at||0))[0];if(m&&!m.dsrAt&&A.dsrGo)A.dsrGo(m.id);else A.newMock()});break;
@@ -6847,7 +6850,7 @@ const v9Tools=k=>'<div class="fr-sec2 v9-tools"><div class="fr-h">Tools</div><di
 {const _l=nvLearn;nvLearn=function(el){_l(el);try{if(!NV.lid&&el&&!el.querySelector('.v9-tools'))(el.querySelector('.nv')||el).insertAdjacentHTML('beforeend',v9Tools('learn'))}catch(e){}};
  const _p=nvPractice;nvPractice=function(el){_p(el);try{if(el&&!el.querySelector('.v9-tools'))(el.querySelector('.nv')||el).insertAdjacentHTML('beforeend',v9Tools('practice'))}catch(e){}}}
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-nv="tool"]');if(!b)return;e.preventDefault();e.stopPropagation();const k=b.dataset.i,area=b.dataset.a2||'learn';
-  if(k==='eng'){nvGo(area,()=>{try{STU.open('eng')}catch(_){}});return}if(k==='atl'){try{nvAct('atl','')}catch(_){try{STU.open('atlas')}catch(__){}}return}
+  if(k==='eng'){nvGo(area,()=>{try{STU.open('eng')}catch(_){}});return}if(k==='atl'){try{STU.open('atlas')}catch(_){}return}
   nvGo(area,()=>{if(k==='cfr')st.cfs='home';tab(k)})},true);
 V9.learn=()=>nvLearn(document.getElementById('learn'));V9.practice=()=>nvPractice(document.getElementById('practice'));V9.nv=NV;V9.nvAct=nvAct;
 

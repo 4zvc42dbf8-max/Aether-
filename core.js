@@ -331,7 +331,7 @@ function show(v,first){
   document.querySelectorAll('section.view').forEach(s=>s.classList.add('hidden'));
   const sec=$(v);sec.classList.remove('hidden','enter');
   [...sec.children].forEach((k,i)=>k.style.setProperty('--i',i));
-  void sec.offsetWidth;sec.classList.add('enter');
+  sec.classList.add('enter');try{if(!matchMedia('(prefers-reduced-motion: reduce)').matches)[...sec.children].slice(0,7).forEach((k,i)=>{if(k.animate)k.animate([{opacity:0,transform:'translateY(10px)'},{opacity:1,transform:'none'}],{duration:240,delay:Math.min(i,5)*26,easing:'cubic-bezier(.2,.8,.2,1)',fill:'backwards'})})}catch(e){}
   if(v!=='prepa')document.body.classList.remove('nav-sub');
   if(['home','learn','practice','focus','prepa'].includes(v)&&!window.__navPlanP)window.__navPlan=0;window.__navPlanP=0;if(v!=='prepa'||!window.__navPlan){const q=document.querySelector('#prepa > .pl-cyc');if(q)q.remove()}
   const idx=(v==='prepa'&&!window.__navPlan)?(window.__navTab==='practice'?2:window.__navTab==='learn'?1:-1):(v==='tasks'||v==='journal'||v==='perso'||(v==='stats'&&window.__navPlan)||(v==='prepa'&&window.__navPlan))?4:VIEWS.indexOf(v);
