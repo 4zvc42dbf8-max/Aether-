@@ -6391,7 +6391,7 @@ document.addEventListener('input',e=>{if(e.target.matches&&e.target.matches('.vr
 let tm;try{new MutationObserver(()=>{clearTimeout(tm);tm=setTimeout(all,30)}).observe(document.body,{childList:true,subtree:true})}catch(e){}
 window.addEventListener('resize',all);})();
 </script>
-<script>window.AETHER_BUILD='aether-v489';(function(){
+<script>window.AETHER_BUILD='aether-v490';(function(){
 async function chk(){try{if(!navigator.serviceWorker||location.protocol==='file:')return;const t=await (await fetch('sw.js?'+Date.now(),{cache:'no-store'})).text(),m=/CACHE\s*=\s*'([^']+)'/.exec(t);if(!m||m[1]===window.AETHER_BUILD)return;
  let g='';try{g=sessionStorage.getItem('aeth_upd')||''}catch(e){}if(g===m[1])return;try{sessionStorage.setItem('aeth_upd',m[1])}catch(e){}
  /* v373: install the new version in the background (only changed files download) instead of wiping everything; hard reset only if that stalls */
@@ -8299,8 +8299,9 @@ window.FD=(function(){const K='p_desk',KF='p_free',CH=3,RATE=5;
         '<div class="dz-len"><button data-dk="len" data-i="-1" aria-label="Shorter">−</button><b>'+lenTxt(lenM)+'</b><button data-dk="len" data-i="1" aria-label="Longer">+</button></div>'+
         '<p class="dz-note">Every '+RATE+' minutes of focus earn 1 minute of free phone time.</p>'+(fb||wk?'<div class="dz-bank">'+(wk?'<span><b>'+hm(wk)+'</b> deep work this week</span>':'')+(fb?'<span><b>'+fb+' min</b> free time banked</span>':'')+'</div>':'')+
         '<button class="dz-go" data-dk="zone">Place my focus zone</button></div>'}
-    else if(state==='zone'){ov.innerHTML='<div class="dz-scr dz-place">'+X+'<div class="dz-ph"><div class="dz-phone"><i></i></div><div class="dz-tbl"></div></div><h1>Face down on your desk</h1><p class="dz-note">Turn your phone over and leave it. The timer starts on its own after 2 seconds.</p>'+(ZW?'<p class="dz-warn">'+ZW+'</p>':'')+'<button class="dz-ln" data-dk="manual">Start without sensors</button></div>'}
-    else if(state==='enter'){ov.innerHTML='<div class="dz-scr dz-blue dz-in">'+X+'<svg class="dz-box" viewBox="0 0 100 200" preserveAspectRatio="none"><path d="M3 3H97V197H3Z M18 34H82V166H18Z M3 3L18 34M97 3L82 34M97 197L82 166M3 197L18 166"/>'+[1,2,3,4,5,6,7,8].map(i=>'<path d="M'+(18+i*64/9).toFixed(1)+' 34V166"/>').join('')+[1,2,3,4,5,6,7,8,9,10].map(i=>'<path d="M18 '+(34+i*12)+'H82"/>').join('')+'</svg><i class="dz-big">'+LOCK+'</i><p class="dz-fd">Face down, inside the zone</p></div>'}
+    else if(state==='zone'){ov.innerHTML='<div class="dz-scr dz-stage"><video playsinline muted autoplay></video><div class="dz-desk"></div><div class="dz-arw"></div>'+X+
+        '<div class="dz-off">Point the camera at your desk</div><div class="dz-hint"><b>Focus zone placed</b><span>Drag to reposition. Pinch to resize. Rotate to align. Then lay your phone flat on the desk, screen up. It locks in after 2 seconds.</span>'+(ZW?'<p class="dz-warn">'+ZW+'</p>':'')+'<button data-dk="manual" class="dz-sk">Start without sensors</button></div></div>'}
+    else if(state==='enter'){ov.innerHTML='<div class="dz-scr dz-blue dz-in">'+X+'<svg class="dz-box" viewBox="0 0 100 200" preserveAspectRatio="none"><path d="M3 3H97V197H3Z M18 34H82V166H18Z M3 3L18 34M97 3L82 34M97 197L82 166M3 197L18 166"/>'+[1,2,3,4,5,6,7,8].map(i=>'<path d="M'+(18+i*64/9).toFixed(1)+' 34V166"/>').join('')+[1,2,3,4,5,6,7,8,9,10].map(i=>'<path d="M18 '+(34+i*12)+'H82"/>').join('')+'</svg><i class="dz-big">'+LOCK+'</i><p class="dz-fd">Flat on the desk, screen up</p></div>'}
     else if(state==='lock'){const fr=Math.min(1,(Date.now()-(S.lk||Date.now()))/2400),C=2*Math.PI*54;ov.innerHTML='<div class="dz-scr dz-blue">'+X+'<div class="dz-lr"><svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="54" class="t"/><circle cx="60" cy="60" r="54" class="p" stroke-dasharray="'+C.toFixed(1)+'" stroke-dashoffset="'+(C*(1-fr)).toFixed(1)+'" transform="rotate(-90 60 60)"/></svg><i>'+LOCK+'</i></div><div class="dz-lt"><b>Locked in</b><span>Keep your phone still.</span></div></div>'}
     else if(state==='run'){const e=earned();ov.innerHTML='<div class="dz-scr dz-run">'+X+'<div class="dz-not"><i>'+SV('<rect x="3" y="6" width="18" height="13" rx="2.5"/><path d="M3 10h18"/>',1.8)+'</i><div><b>Your free time is waiting…</b><span>'+RATE+' min of focus earn 1 min of phone time</span></div></div>'+
         '<div class="dz-tm"><b>'+hms(rem())+'</b><span>Earning free time…</span></div><div class="dz-low">'+CARD(1,'FREE TIME',e+':00')+'</div>'+(S.used?'<div class="dz-chn">'+(CH-S.used)+' chance'+(CH-S.used===1?'':'s')+' left</div>':'')+'</div>'}
@@ -8328,15 +8329,15 @@ window.FD=(function(){const K='p_desk',KF='p_free',CH=3,RATE=5;
     if(!broken&&S.earn){const b=R(KF,{bal:0});b.bal=(b.bal||0)+S.earn;W(KF,b)}const H=R(K,[]);H.unshift({ts:Date.now(),f:S.st.f,lg:S.st.lg,pk:S.used,e:S.earn,br:!!broken});W(K,H.slice(0,200));
     if(broken){try{fStop()}catch(e){}}if(fin&&!S.used){try{window.__xs='Deep work';gain(15,innerWidth/2,innerHeight/2)}catch(e){}}state='done';off();paint()}
   /* ---- sensors: face down = inside the zone ---- */
-  const gDown=()=>!!gf&&zs!==0&&Math.abs(gf[2])>7&&Math.sign(gf[2])===-zs;
+  const gDown=()=>!!gf&&zs!==0&&Math.abs(gf[2])>8.3&&Math.sign(gf[2])===zs;
   const isDown=()=>{if(ori)return fdn||gDown();if(gf&&zs)return gDown();return true};
-  function onOri(e){if(!on||e.beta==null)return;EV++;ori=true;beta=Math.abs(e.beta);fdn=beta>135&&Math.abs(e.gamma||0)<45;
-    if(state==='zone'){if(fdn||gDown())enter()}
+  function onOri(e){if(!on||e.beta==null)return;EV++;ori=true;beta=Math.abs(e.beta);fdn=beta<22&&Math.abs(e.gamma||0)<22;
+    if(state==='zone'){smoothR(rotM(e.alpha||0,e.beta,e.gamma||0));if(fdn)enter()}
     if(state==='run'){if(!isDown()){offT=offT||Date.now();if(Date.now()-offT>450){offT=0;lift()}}else offT=0}
     if(state==='lock'&&!isDown()){state='enter';paint()}}
   function onMove(e){if(!on)return;const a=e.accelerationIncludingGravity;if(!a||a.x==null)return;EV++;const now=Date.now(),v=[a.x,a.y,a.z];gf=gf?gf.map((x,i)=>x*.8+v[i]*.2):v.slice();
     const l=e.acceleration&&e.acceleration.x!=null?Math.hypot(e.acceleration.x,e.acceleration.y,e.acceleration.z):Math.abs(N(v)-9.81),calm=l<.35;
-    if(state==='zone'){if(!zs&&Math.abs(gf[2])>3&&(!ori||beta<100))zs=Math.sign(gf[2]);if((zs&&gDown())||(ori&&fdn))enter();return}
+    if(state==='zone'){if(!zs&&Math.abs(gf[2])>3)zs=Math.sign(gf[2]);if(!ori&&zs&&gDown())enter();return}
     if(state==='enter'){if(calm&&isDown()){calm0=calm0||now;if(now-calm0>500){calm0=0;lockStart()}}else calm0=0;return}
     if(state==='lock'){if(!calm||!isDown()){S.lk=now}else if(now-S.lk>=2400)run();return}
     if(state==='lift'){if(calm&&isDown()){holdT=holdT||now;if(now-holdT>1500)resume()}else holdT=0;return}
@@ -8349,7 +8350,7 @@ window.FD=(function(){const K='p_desk',KF='p_free',CH=3,RATE=5;
   /* both permission prompts start inside the tap, or iOS refuses the second one */
   function perm(){const ps=[];try{if(typeof DeviceMotionEvent!=='undefined'&&typeof DeviceMotionEvent.requestPermission==='function')ps.push(DeviceMotionEvent.requestPermission().catch(()=>'denied'))}catch(e){}
     try{if(typeof DeviceOrientationEvent!=='undefined'&&typeof DeviceOrientationEvent.requestPermission==='function')ps.push(DeviceOrientationEvent.requestPermission().catch(()=>'denied'))}catch(e){}
-    return Promise.all(ps).then(r=>{if(r.length&&r.every(x=>x!=='granted')){toast('Allow Motion & Orientation for Aether in Settings');return false}return true})}
+    return Promise.all(ps).then(r=>{if(r.length&&r.every(x=>x!=='granted'))return false;return true})}
   /* ---- zone gestures: tap to place, drag to move it on the desk, pinch to resize, twist to rotate ---- */
   function bindZone(){const st=ov.querySelector('.dz-stage');if(!st)return;const P=new Map();let b=null,mv=0;
     const snap=()=>{const L=[...P.values()];b={A:AN?Object.assign({},AN):null,L:L.map(p=>({...p}))}};
@@ -8365,7 +8366,7 @@ window.FD=(function(){const K='p_desk',KF='p_free',CH=3,RATE=5;
   function start(){if(on){paint();return}on=true;state='card';try{lenM=F.cust||MODES[F.mode].min}catch(e){lenM=50}if(!LENS.includes(lenM))lenM=LENS.reduce((a,b)=>Math.abs(b-lenM)<Math.abs(a-lenM)?b:a,50);
     Z=Object.assign({s:1},R('p_dzone',{}));ov=document.createElement('div');ov.id='dz';document.body.appendChild(ov);ov.addEventListener('click',onClick);paint();
     tk=setInterval(()=>{if(!on||!S)return;try{if(state==='run'&&F.status==='done')return finish(true)}catch(e){}if(state==='run'||state==='lift'||state==='lock')upd()},250)}
-  async function zone(){const pp=perm();newS();gf=null;g0=null;ori=false;fdn=false;Rs=null;AN=null;zs=0;ZW='';EV=0;addEventListener('devicemotion',onMove);addEventListener('deviceorientation',onOri);state='zone';paint();wake();const ok=await pp;if(!ok){ZW='Motion access is off. Turn on Motion & Orientation for Aether in Settings, or start without sensors.';if(state==='zone')paint();return}setTimeout(()=>{if(on&&state==='zone'&&!EV){ZW='No motion data from this phone. You can still start without sensors.';paint()}},2500)}
+  async function zone(){const pp=perm();newS();gf=null;g0=null;ori=false;fdn=false;Rs=null;AN=null;zs=0;ZW='';EV=0;addEventListener('devicemotion',onMove);addEventListener('deviceorientation',onOri);state='zone';paint();bindZone();paintZone();camOn();wake();const ok=await pp;if(!ok){ZW='Motion access is off. Turn on Motion & Orientation for Aether in Settings, or start without sensors.';if(state==='zone'){paint();bindZone();paintZone();camOn()}return}setTimeout(()=>{if(on&&state==='zone'&&!EV){ZW='No motion data from this phone. You can still start without sensors.';paint();bindZone();paintZone();camOn()}},2500)}
   function stop(){on=false;clearInterval(tk);off();camOff();try{lock&&lock.release()}catch(e){}lock=null;if(ov)ov.remove();ov=null;S=null;state='card'}
   function onClick(e){const t=e.target.closest('[data-dk]');if(!t)return;e.preventDefault();e.stopPropagation();const a=t.dataset.dk;
     if(a==='x'){if(state==='run'||state==='lock'){if(!S.sure||Date.now()-S.sure>3000){S.sure=Date.now();toast('Tap × again to end the session');return}pauseF();return finish(false)}stop();return}
@@ -10189,7 +10190,7 @@ html:not(#_) .und-atl b{font-size:16px;color:#64d2ff}html:not(#_) .und-atl span{
 #dz .dz-phone:after{content:'';position:absolute;left:50%;top:9px;width:22px;height:6px;margin-left:-11px;border-radius:4px;background:#000}
 @keyframes dzturn{0%,18%{transform:rotateX(0) translateY(0)}48%{transform:rotateX(180deg) translateY(-20px)}70%,100%{transform:rotateX(180deg) translateY(30px) scaleY(.35);opacity:.9}}
 #dz .dz-place h1{font-size:28px;margin:4px 0 0}
-#dz .dz-warn{color:#ffd60a;font-size:14px;max-width:320px;margin:4px auto 0}
+#dz .dz-warn{color:#ffd60a;font-size:14px;max-width:320px;margin:8px auto 0}
 #dz .dz-stage{padding:0;touch-action:none;background:#0b0c10}
 #dz .dz-stage video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .4s}
 #dz .dz-stage.live video{opacity:1}
