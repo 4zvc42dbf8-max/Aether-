@@ -1,6 +1,6 @@
 {
-  "name": "Vault",
-  "short_name": "Vault",
+  "name": "Aether",
+  "short_name": "Aether",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
@@ -25,6 +25,29 @@
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "maskable"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "2-minute review",
+      "short_name": "Review",
+      "url": "./?a=quick",
+      "icons": [
+        {
+          "src": "icon-192.png",
+          "sizes": "192x192"
+        }
+      ]
+    },
+    {
+      "name": "Search",
+      "url": "./?a=search",
+      "icons": [
+        {
+          "src": "icon-192.png",
+          "sizes": "192x192"
+        }
+      ]
     }
   ]
 }
