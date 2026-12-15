@@ -6391,7 +6391,7 @@ document.addEventListener('input',e=>{if(e.target.matches&&e.target.matches('.vr
 let tm;try{new MutationObserver(()=>{clearTimeout(tm);tm=setTimeout(all,30)}).observe(document.body,{childList:true,subtree:true})}catch(e){}
 window.addEventListener('resize',all);})();
 </script>
-<script>window.AETHER_BUILD='aether-v488';(function(){
+<script>window.AETHER_BUILD='aether-v489';(function(){
 async function chk(){try{if(!navigator.serviceWorker||location.protocol==='file:')return;const t=await (await fetch('sw.js?'+Date.now(),{cache:'no-store'})).text(),m=/CACHE\s*=\s*'([^']+)'/.exec(t);if(!m||m[1]===window.AETHER_BUILD)return;
  let g='';try{g=sessionStorage.getItem('aeth_upd')||''}catch(e){}if(g===m[1])return;try{sessionStorage.setItem('aeth_upd',m[1])}catch(e){}
  /* v373: install the new version in the background (only changed files download) instead of wiping everything; hard reset only if that stalls */
@@ -8258,7 +8258,7 @@ window.FD=(function(){const K='p_desk',KF='p_free',CH=3,RATE=5;
   const CARD=(big,txt,sub)=>'<div class="dz-card'+(big?' big':'')+'"><div class="dz-cs"></div><div class="dz-ct"><b>AETHER</b><span>'+txt+'</span></div><i class="dz-chip"></i><div class="dz-cb"><em>'+sub+'</em><span>DEEP WORK</span></div></div>';
   /* ---- the 3D zone, projected onto the desk ---- */
   /* ---- AR: the zone sits on the desk, about 42 cm under the phone. The gyroscope keeps it fixed in place while you move the phone around it ---- */
-  const D2R=Math.PI/180,H0=.42;let Rs=null,AN=null,raf=0,zs=0;
+  const D2R=Math.PI/180,H0=.42;let Rs=null,AN=null,raf=0,zs=0,ZW='',EV=0;
   function rotM(a,b,g){a*=D2R;b*=D2R;g*=D2R;const cA=Math.cos(a),sA=Math.sin(a),cB=Math.cos(b),sB=Math.sin(b),cG=Math.cos(g),sG=Math.sin(g);
     return[[cA*cG-sA*sB*sG,-sA*cB,cA*sG+sA*sB*cG],[sA*cG+cA*sB*sG,cA*cB,sA*sG-cA*sB*cG],[-cB*sG,sB,cB*cG]]}
   const Rcur=()=>Rs||rotM(0,50,0);
@@ -8299,8 +8299,7 @@ window.FD=(function(){const K='p_desk',KF='p_free',CH=3,RATE=5;
         '<div class="dz-len"><button data-dk="len" data-i="-1" aria-label="Shorter">−</button><b>'+lenTxt(lenM)+'</b><button data-dk="len" data-i="1" aria-label="Longer">+</button></div>'+
         '<p class="dz-note">Every '+RATE+' minutes of focus earn 1 minute of free phone time.</p>'+(fb||wk?'<div class="dz-bank">'+(wk?'<span><b>'+hm(wk)+'</b> deep work this week</span>':'')+(fb?'<span><b>'+fb+' min</b> free time banked</span>':'')+'</div>':'')+
         '<button class="dz-go" data-dk="zone">Place my focus zone</button></div>'}
-    else if(state==='zone'){ov.innerHTML='<div class="dz-scr dz-stage"><video playsinline muted autoplay></video><div class="dz-desk"></div><div class="dz-arw"></div>'+X+
-        '<div class="dz-off">Point the camera at your desk</div><div class="dz-hint"><b>Focus zone placed</b><span>Drag to reposition. Pinch to resize. Rotate to align. Place your phone face-down inside to begin.</span><button data-dk="enter" class="dz-sk">Start without the camera</button></div></div>'}
+    else if(state==='zone'){ov.innerHTML='<div class="dz-scr dz-place">'+X+'<div class="dz-ph"><div class="dz-phone"><i></i></div><div class="dz-tbl"></div></div><h1>Face down on your desk</h1><p class="dz-note">Turn your phone over and leave it. The timer starts on its own after 2 seconds.</p>'+(ZW?'<p class="dz-warn">'+ZW+'</p>':'')+'<button class="dz-ln" data-dk="manual">Start without sensors</button></div>'}
     else if(state==='enter'){ov.innerHTML='<div class="dz-scr dz-blue dz-in">'+X+'<svg class="dz-box" viewBox="0 0 100 200" preserveAspectRatio="none"><path d="M3 3H97V197H3Z M18 34H82V166H18Z M3 3L18 34M97 3L82 34M97 197L82 166M3 197L18 166"/>'+[1,2,3,4,5,6,7,8].map(i=>'<path d="M'+(18+i*64/9).toFixed(1)+' 34V166"/>').join('')+[1,2,3,4,5,6,7,8,9,10].map(i=>'<path d="M18 '+(34+i*12)+'H82"/>').join('')+'</svg><i class="dz-big">'+LOCK+'</i><p class="dz-fd">Face down, inside the zone</p></div>'}
     else if(state==='lock'){const fr=Math.min(1,(Date.now()-(S.lk||Date.now()))/2400),C=2*Math.PI*54;ov.innerHTML='<div class="dz-scr dz-blue">'+X+'<div class="dz-lr"><svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="54" class="t"/><circle cx="60" cy="60" r="54" class="p" stroke-dasharray="'+C.toFixed(1)+'" stroke-dashoffset="'+(C*(1-fr)).toFixed(1)+'" transform="rotate(-90 60 60)"/></svg><i>'+LOCK+'</i></div><div class="dz-lt"><b>Locked in</b><span>Keep your phone still.</span></div></div>'}
     else if(state==='run'){const e=earned();ov.innerHTML='<div class="dz-scr dz-run">'+X+'<div class="dz-not"><i>'+SV('<rect x="3" y="6" width="18" height="13" rx="2.5"/><path d="M3 10h18"/>',1.8)+'</i><div><b>Your free time is waiting…</b><span>'+RATE+' min of focus earn 1 min of phone time</span></div></div>'+
@@ -8323,21 +8322,21 @@ window.FD=(function(){const K='p_desk',KF='p_free',CH=3,RATE=5;
   function run(){try{if(F.status==='idle'||F.status==='done'||F.kind!=='focus'){F.kind='focus';if(lenM)F.cust=lenM;fStart()}else if(F.status==='pause'){F.end=Date.now()+F.rem*1000;F.status='run';F.pAt=0;sv();fRender(true)}}catch(e){}
     S.runAt=Date.now();g0=gf&&gf.slice();state='run';seg('f');buzz([20,40,70]);try{SFX.play('ok')}catch(e){}wake();paint()}
   function pauseF(){try{if(F.status==='run'){F.rem=fRemain();F.status='pause';F.pAt=Date.now();sv();fRender(true)}}catch(e){}if(S&&S.runAt){S.acc+=Date.now()-S.runAt;S.runAt=0}}
-  function lift(){if(state!=='run')return;if(S.used>=CH)return finish(false,true);S.used++;pauseF();state='lift';holdT=0;seg('u');buzz([200,100,200]);paint()}
+  function lift(){if(state!=='run')return;if(S&&S.manual&&document.visibilityState!=='hidden')return;if(S.used>=CH)return finish(false,true);S.used++;pauseF();state='lift';holdT=0;seg('u');buzz([200,100,200]);paint()}
   function resume(){if(state!=='lift')return;holdT=0;run()}
   function finish(fin,broken){if(!S||state==='done')return;pauseF();S.fin=!!fin;S.broken=!!broken;S.st=stats();seg('x');S.earn=broken?0:earned();
     if(!broken&&S.earn){const b=R(KF,{bal:0});b.bal=(b.bal||0)+S.earn;W(KF,b)}const H=R(K,[]);H.unshift({ts:Date.now(),f:S.st.f,lg:S.st.lg,pk:S.used,e:S.earn,br:!!broken});W(K,H.slice(0,200));
     if(broken){try{fStop()}catch(e){}}if(fin&&!S.used){try{window.__xs='Deep work';gain(15,innerWidth/2,innerHeight/2)}catch(e){}}state='done';off();paint()}
   /* ---- sensors: face down = inside the zone ---- */
-  const gDown=()=>!!gf&&zs!==0&&Math.abs(gf[2])>8&&Math.sign(gf[2])===-zs;
+  const gDown=()=>!!gf&&zs!==0&&Math.abs(gf[2])>7&&Math.sign(gf[2])===-zs;
   const isDown=()=>{if(ori)return fdn||gDown();if(gf&&zs)return gDown();return true};
-  function onOri(e){if(!on||e.beta==null)return;ori=true;beta=Math.abs(e.beta);fdn=beta>140&&Math.abs(e.gamma||0)<40;
-    if(state==='zone'){smoothR(rotM(e.alpha||0,e.beta,e.gamma||0));if(beta>115)enter()}
+  function onOri(e){if(!on||e.beta==null)return;EV++;ori=true;beta=Math.abs(e.beta);fdn=beta>135&&Math.abs(e.gamma||0)<45;
+    if(state==='zone'){if(fdn||gDown())enter()}
     if(state==='run'){if(!isDown()){offT=offT||Date.now();if(Date.now()-offT>450){offT=0;lift()}}else offT=0}
     if(state==='lock'&&!isDown()){state='enter';paint()}}
-  function onMove(e){if(!on)return;const a=e.accelerationIncludingGravity;if(!a||a.x==null)return;const now=Date.now(),v=[a.x,a.y,a.z];gf=gf?gf.map((x,i)=>x*.8+v[i]*.2):v.slice();
+  function onMove(e){if(!on)return;const a=e.accelerationIncludingGravity;if(!a||a.x==null)return;EV++;const now=Date.now(),v=[a.x,a.y,a.z];gf=gf?gf.map((x,i)=>x*.8+v[i]*.2):v.slice();
     const l=e.acceleration&&e.acceleration.x!=null?Math.hypot(e.acceleration.x,e.acceleration.y,e.acceleration.z):Math.abs(N(v)-9.81),calm=l<.35;
-    if(state==='zone'){if(!zs&&Math.abs(gf[2])>4)zs=Math.sign(gf[2]);if(zs&&Math.sign(gf[2])===-zs&&Math.abs(gf[2])>5)enter();return}
+    if(state==='zone'){if(!zs&&Math.abs(gf[2])>3&&(!ori||beta<100))zs=Math.sign(gf[2]);if((zs&&gDown())||(ori&&fdn))enter();return}
     if(state==='enter'){if(calm&&isDown()){calm0=calm0||now;if(now-calm0>500){calm0=0;lockStart()}}else calm0=0;return}
     if(state==='lock'){if(!calm||!isDown()){S.lk=now}else if(now-S.lk>=2400)run();return}
     if(state==='lift'){if(calm&&isDown()){holdT=holdT||now;if(now-holdT>1500)resume()}else holdT=0;return}
@@ -8366,13 +8365,14 @@ window.FD=(function(){const K='p_desk',KF='p_free',CH=3,RATE=5;
   function start(){if(on){paint();return}on=true;state='card';try{lenM=F.cust||MODES[F.mode].min}catch(e){lenM=50}if(!LENS.includes(lenM))lenM=LENS.reduce((a,b)=>Math.abs(b-lenM)<Math.abs(a-lenM)?b:a,50);
     Z=Object.assign({s:1},R('p_dzone',{}));ov=document.createElement('div');ov.id='dz';document.body.appendChild(ov);ov.addEventListener('click',onClick);paint();
     tk=setInterval(()=>{if(!on||!S)return;try{if(state==='run'&&F.status==='done')return finish(true)}catch(e){}if(state==='run'||state==='lift'||state==='lock')upd()},250)}
-  async function zone(){const pp=perm();newS();gf=null;g0=null;ori=false;fdn=false;Rs=null;AN=null;zs=0;addEventListener('devicemotion',onMove);addEventListener('deviceorientation',onOri);state='zone';paint();bindZone();paintZone();camOn();wake();if(!await pp){off();state='card';camOff();paint()}}
+  async function zone(){const pp=perm();newS();gf=null;g0=null;ori=false;fdn=false;Rs=null;AN=null;zs=0;ZW='';EV=0;addEventListener('devicemotion',onMove);addEventListener('deviceorientation',onOri);state='zone';paint();wake();const ok=await pp;if(!ok){ZW='Motion access is off. Turn on Motion & Orientation for Aether in Settings, or start without sensors.';if(state==='zone')paint();return}setTimeout(()=>{if(on&&state==='zone'&&!EV){ZW='No motion data from this phone. You can still start without sensors.';paint()}},2500)}
   function stop(){on=false;clearInterval(tk);off();camOff();try{lock&&lock.release()}catch(e){}lock=null;if(ov)ov.remove();ov=null;S=null;state='card'}
   function onClick(e){const t=e.target.closest('[data-dk]');if(!t)return;e.preventDefault();e.stopPropagation();const a=t.dataset.dk;
     if(a==='x'){if(state==='run'||state==='lock'){if(!S.sure||Date.now()-S.sure>3000){S.sure=Date.now();toast('Tap × again to end the session');return}pauseF();return finish(false)}stop();return}
     if(a==='len'){const i=Math.max(0,Math.min(LENS.length-1,LENS.indexOf(lenM)+(+t.dataset.i)));lenM=LENS[i];try{if(F.status==='idle'||F.status==='done'){F.cust=lenM;sv();fRender(true)}}catch(_){}paint();return}
     if(a==='zone'){zone();return}
     if(a==='enter'){enter();return}
+    if(a==='manual'){if(!S)newS();S.manual=1;run();return}
     if(a==='end'){if(!S)return;if(S.sure&&Date.now()-S.sure<3000){S.sure=0;finish(false);return}S.sure=Date.now();paint()}}
   document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('[data-fd]');if(!t)return;e.preventDefault();e.stopPropagation();start()},true);
   document.addEventListener('visibilitychange',()=>{if(!on||!S)return;if(document.visibilityState==='hidden'){if(state==='run')lift()}else{wake();paint()}});
@@ -10180,6 +10180,16 @@ html:not(#_) .und-atl b{font-size:16px;color:#64d2ff}html:not(#_) .und-atl span{
 #dz .dz-bank{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin-top:18px}#dz .dz-bank span{padding:7px 12px;border-radius:14px;background:#ffffff10;color:#ffffffa0;font-size:13px}#dz .dz-bank b{color:#fff}
 #dz .dz-pick .dz-go{margin-top:30px}
 /* placing the zone */
+
+#dz .dz-place{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:10px;padding:40px 28px}
+#dz .dz-ph{position:relative;width:200px;height:190px;perspective:600px;margin-bottom:8px}
+#dz .dz-tbl{position:absolute;left:10px;right:10px;bottom:22px;height:44px;border-radius:50%;background:radial-gradient(closest-side,rgba(59,125,255,.35),transparent);filter:blur(2px)}
+#dz .dz-phone{position:absolute;left:50%;top:18px;width:74px;height:148px;margin-left:-37px;border-radius:18px;background:#f4f4f6;box-shadow:0 20px 40px rgba(0,0,0,.5);transform-style:preserve-3d;animation:dzturn 3.2s cubic-bezier(.6,0,.3,1) infinite}
+#dz .dz-phone i{position:absolute;inset:5px;border-radius:14px;background:linear-gradient(160deg,#2b7bff,#1957f0)}
+#dz .dz-phone:after{content:'';position:absolute;left:50%;top:9px;width:22px;height:6px;margin-left:-11px;border-radius:4px;background:#000}
+@keyframes dzturn{0%,18%{transform:rotateX(0) translateY(0)}48%{transform:rotateX(180deg) translateY(-20px)}70%,100%{transform:rotateX(180deg) translateY(30px) scaleY(.35);opacity:.9}}
+#dz .dz-place h1{font-size:28px;margin:4px 0 0}
+#dz .dz-warn{color:#ffd60a;font-size:14px;max-width:320px;margin:4px auto 0}
 #dz .dz-stage{padding:0;touch-action:none;background:#0b0c10}
 #dz .dz-stage video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .4s}
 #dz .dz-stage.live video{opacity:1}
@@ -11216,7 +11226,8 @@ html:not(#_) .fr-dn{padding:0 40px}
 html:not(#_) .v9-tools{margin-top:22px}
 html:not(#_) .btn.primary{background:#f4f4f6!important;color:#0b0b0e!important;border:0!important;box-shadow:none!important}
 /* v484: Plan rebuilt */
-html:not(#_) #tasks>:not(.pl-cyc):not(#tk9),html:not(#_) #journal>:not(.pl-cyc):not(#jn9){display:none!important}
+html:not(#_) #tk9{display:none!important}
+html:not(#_) #journal>:not(.pl-cyc):not(#jn9){display:none!important}
 html:not(#_) .pl-seg,html:not(#_) #calendar #cseg.seg2,html:not(#_) body #cseg{display:none!important}
 html:not(#_) #cseg9{margin:6px 0 16px;position:relative;z-index:2}html:not(#_) #calendar .dstrip{margin-top:0!important}
 html:not(#_) #tk9,html:not(#_) #jn9{display:flex;flex-direction:column;gap:10px;margin-top:12px;padding-bottom:30px}
@@ -12272,7 +12283,7 @@ html:not(#_) .am-st span{font-size:11px}
   const late=t.due&&t.due<T&&!done,meta=[t.due?(t.due===T?'Today':t.due===addD(T,1)?'Tomorrow':late?'Late · '+fd(t.due):fd(t.due)):'',t.rep?'Repeats':'',sub(t)].filter(Boolean).join(' · ');
   return '<div class="q9-r'+(done?' dn':'')+(late?' late':'')+'" data-id="'+t.id+'"><button class="q9-c" data-act="done" data-id="'+t.id+'" aria-label="Done">'+CK+'</button><div class="q9-b" data-act="edit" data-id="'+t.id+'"><b>'+E(t.text||t.title||'Task')+'</b>'+(meta?'<small><i style="background:'+c+'"></i>'+E(meta)+'</small>':'')+'</div></div>'}
  function group(n,L){return L.length?'<div class="q9-h">'+n+'<span>'+L.length+'</span></div><div class="q9-g">'+L.map(row).join('')+'</div>':''}
- window.v9Tasks=function(){const sec=document.getElementById('tasks');if(!sec)return;let w=document.getElementById('tk9');if(!w){w=document.createElement('div');w.id='tk9';sec.appendChild(w)}
+ window.v9Tasks=function(){/* v489: the original task list is back */const o=document.getElementById('tk9');if(o)o.remove();return;const sec=document.getElementById('tasks');if(!sec)return;let w=document.getElementById('tk9');if(!w){w=document.createElement('div');w.id='tk9';sec.appendChild(w)}
   const T=td(),open=tasks.filter(t=>!t.rem||true),od=open.filter(t=>t.due&&t.due<T&&!t.rep),tod=open.filter(t=>t.due===T||(t.rep&&!t.due)),
    tom=open.filter(t=>t.due===addD(T,1)),wk=open.filter(t=>t.due>addD(T,1)&&t.due<=addD(T,7)),lat=open.filter(t=>t.due>addD(T,7)),nod=open.filter(t=>!t.due&&!t.rep);
   let h='<div class="q9-top">'+cyc('tk9m','Show',[['today','Today'],['up','Upcoming'],['all','Everything']],M,k=>{M=k;try{localStorage.setItem('p_tk9',k)}catch(_){}v9Tasks()})+'</div>';
