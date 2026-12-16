@@ -22595,6 +22595,172 @@ window.PEV={progs:()=>S.progs,lessons:sj=>S.lessons.filter(l=>l.subj===sj).sort(
   tds:sj=>S.tds.map((t,i)=>[t,i]).filter(x=>x[0].subj===sj).sort((a,b)=>String(b[0].date||'').localeCompare(String(a[0].date||''))||b[1]-a[1]).map(x=>x[0]),
   mist:sj=>mistOpen(sj).length,mist1:sj=>{const m=mistOpen(sj)[0];return m?String(m.title||m.t||m.q||m.text||''):''},lastDs:sj=>{try{const td=iso(),x=examList().filter(e=>e.subj===sj&&e.date<td&&e.kind!=='colle').sort((a,b)=>b.date.localeCompare(a.date))[0];if(!x)return '';const t=String(x.title||'').trim();return /\bDS\b/i.test(t)?t:'DS - '+(((window.DOC&&DOC.SC&&DOC.SC[sj])||(SUBJ[sj]||{}).n||'')+(t?' · '+t:''))}catch(e){return ''}},lcode:l=>pxLc(l),code:t=>{try{return DOC.code(t)}catch(e){return t.title||'TD'}},sheet:id=>C.getText('S'+id),
   addProg:(sj,d)=>A.addProg(sj,d),openProg:id=>{try{if(cur!=='prepa')show('prepa');st.tab='colles';st.stack=[];go('prog',id)}catch(e){}}};
+/* ===== v494: Notes bridge. Apple Notes ⇄ Aether: the title decides where a note goes; blank lessons complete themselves ===== */
+const NB=(()=>{
+  const KS='p_nb',ld0=()=>{try{return JSON.parse(localStorage.getItem(KS)||'{}')}catch(e){return{}}},sv0=o=>{try{localStorage.setItem(KS,JSON.stringify(o))}catch(e){}};
+  const norm=t=>String(t||'').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^a-z0-9]+/g,' ').trim();
+  const SHORT='Aether Notes';
+  /* what the title says: exercises (TD 5, DM 3, Colle 8, TD 5 Ex 3) or a lesson */
+  function kindOf(title){const n=norm(title),m=n.match(/^(td|dm|tp|ds|colle|feuille|fiche|exos?|exercices?)\s*(?:n\s*)?(\d+)?/);if(!m)return null;let k=m[1];if(/^(ex|feuille|fiche)/.test(k))k='td';const e=n.match(/\bex(?:o|ercice)?s?\s*(\d+)\b/);return{k,n:m[2]?+m[2]:0,ex:e&&e.index>0?+e[1]:0}}
+  const nOf=t=>{if(+t.num)return +t.num;let c='';try{c=DOC.code(t)}catch(e){}const m=norm(c+' '+(t.title||'')).match(/\b(?:td|dm|tp|ds|colle|feuille)\s*(\d+)/);return m?+m[1]:0};
+  const kOf=t=>{let c='';try{c=DOC.code(t)}catch(e){}const m=norm((t.title||'')+' '+c).match(/\b(td|dm|tp|ds|colle)\b/);return m?m[1]:'td'};
+  const sjOf=l=>(SUBJ[l.subj]||{}).n||'';
+  function lessonScore(l,title){const a=norm(title),b=norm(l.title);let c='';try{c=norm(pxLc(l))}catch(e){}if(!a)return 0;if(a===b||a===c)return 100;if(b&&(b.includes(a)||a.includes(b)))return 60+Math.min(b.length,a.length)/Math.max(b.length,a.length)*30;const A=new Set(a.split(' ').filter(x=>x.length>3)),B=(b+' '+c).split(' ').filter(x=>x.length>3);const hit=B.filter(x=>A.has(x)).length;return hit?hit/Math.max(A.size,1)*50:0}
+  /* every place the note can go, best first */
+  function dests(title,sj){const k=kindOf(title),out=[];
+    if(k){S.tds.filter(t=>(!k.n||nOf(t)===k.n)&&kOf(t)===k.k).sort((a,b)=>(b.subj===sj)-(a.subj===sj)||String(b.date||'').localeCompare(String(a.date||''))).slice(0,6).forEach(t=>out.push({t:'t',id:t.id,lab:(()=>{try{return DOC.code(t)}catch(e){return t.title||'TD'}})()}));out.push({t:'nt',lab:'New sheet · '+title});
+      S.lessons.map(l=>[l,lessonScore(l,title)]).filter(x=>x[1]>=40).sort((a,b)=>b[1]-a[1]).slice(0,2).forEach(x=>out.push({t:'l',id:x[0].id,lab:'Lesson · '+x[0].title}))}
+    else{S.lessons.filter(l=>!l.note).map(l=>[l,lessonScore(l,title)+(l.subj===sj?5:0)]).filter(x=>x[1]>=30).sort((a,b)=>b[1]-a[1]).slice(0,6).forEach(x=>out.push({t:'l',id:x[0].id,lab:'Lesson · '+x[0].title+' · '+sjOf(x[0])}));out.push({t:'nl',lab:'New lesson · '+title});
+      S.tds.slice().sort((a,b)=>String(b.date||'').localeCompare(String(a.date||''))).slice(0,3).forEach(t=>out.push({t:'t',id:t.id,lab:(()=>{try{return DOC.code(t)}catch(e){return t.title||'TD'}})()}))}
+    return out}
+  /* payload from the shortcut: AETHERNOTE1 / name / one base64 file per line */
+  function b64File(b,name){b=b.replace(/[^A-Za-z0-9+/=]/g,'');if(b.length<40)return null;const bin=atob(b),u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);const pdf=b.startsWith('JVBER'),png=b.startsWith('iVBOR'),ty=pdf?'application/pdf':png?'image/png':'image/jpeg';return new File([u],name+(pdf?'.pdf':png?'.png':'.jpg'),{type:ty})}
+  function parse(txt){txt=String(txt||'').replace(/^\s+/,'');if(!/^AETHERNOTE1/.test(txt))return null;const L=txt.split(/\r?\n/),name=(L[1]||'Note').trim().replace(/\.(pdf|png|jpe?g|heic)$/i,'')||'Note';const files=[];L.slice(2).forEach(x=>{try{const f=b64File(x,name);if(f)files.push(f)}catch(e){}});return files.length?{name,files}:null}
+  /* pages as JPEG files (for the preview, the exercise split and per-exercise work) */
+  async function pages(files,max){const out=[];for(const f of files){if(out.length>=(max||40))break;
+      if(/pdf/i.test(f.type)||/\.pdf$/i.test(f.name||'')){try{const doc=await PC.openPdf(f);for(let i=1;i<=doc.numPages&&out.length<(max||40);i++){const pg=await doc.getPage(i),v0=pg.getViewport({scale:1}),vp=pg.getViewport({scale:1200/v0.width}),cv=document.createElement('canvas');cv.width=vp.width;cv.height=vp.height;const cx=cv.getContext('2d');cx.fillStyle='#fff';cx.fillRect(0,0,cv.width,cv.height);await pg.render({canvasContext:cx,viewport:vp}).promise;const bl=await new Promise(r=>cv.toBlob(r,'image/jpeg',.82));cv.width=0;out.push(new File([bl],'Page '+(out.length+1)+'.jpg',{type:'image/jpeg'}))}}catch(e){}}
+      else if(/image/i.test(f.type))out.push(f)}
+    return out}
+  const exNum=(e,i)=>{try{return +DOC.exN(e,i)||i+1}catch(_){return i+1}};
+  function exOf(t,n){const i=(t.exos||[]).findIndex((e,j)=>exNum(e,j)===n);if(i>=0)return t.exos[i];const e={id:uid(),title:'Exercice '+n,diff:3,summary:'',done:false,got:false,num:n};t.exos=(t.exos||[]).concat(e);return e}
+  /* which exercise is on which page, from the "Ex 3" written by hand */
+  async function split(pg,t){const C2=NB._C||C;const r=await C2.ai({subj:t.subj,system:'You read the pages of a French prépa student\'s handwritten exercise notes. He writes "Ex 3", "Exo 3", "Exercice 3" or "3)" at the top of each exercise. For every page, list the exercise numbers whose work appears on it (an exercise continued from the previous page counts). Reply with JSON only: {"pages":[[1],[1,2],[3]]}, one array per page in order. If a page has no number, repeat the exercise of the previous page.',content:await Promise.all(pg.slice(0,20).map(async f=>({type:'image',source:{type:'base64',media_type:'image/jpeg',data:await new Promise(r=>{const fr=new FileReader();fr.onload=()=>r(String(fr.result).split(',')[1]);fr.readAsDataURL(f)})}}))).then(a=>a.concat([{type:'text',text:'Which exercises are on each page? JSON only.'}])),max:600});
+    const j=C2.parseJson(r.text);return Array.isArray(j.pages)?j.pages.map(a=>(Array.isArray(a)?a:[a]).map(x=>+x).filter(x=>x>0&&x<60)):[]}
+  /* replace what an earlier copy of the same note left on an exercise */
+  function dropWork(key,ids){try{const o=JSON.parse(localStorage.getItem('p_exb')||'{}');if(o.w&&o.w[key]){o.w[key]=o.w[key].filter(r=>!ids.includes(r.id));localStorage.setItem('p_exb',JSON.stringify(o))}}catch(e){}ids.forEach(id=>{try{C.delFile(id)}catch(e){}})}
+  async function attach(note,d,sj,exPick){const st0=ld0();st0.sj=sj;st0.on=1;st0.n=(st0.n||0)+1;sv0(st0);const C2=NB._C||C;
+    if(d.t==='l'||d.t==='nl'){let l=d.t==='l'?S.lessons.find(x=>x.id===d.id):null;
+      if(!l){l={id:uid(),subj:sj,title:note.name,files:[],status:'new',date:iso()};S.lessons.push(l)}
+      const old=l.nbf||[];l.files=(l.files||[]).filter(f=>!old.includes(f.id));old.forEach(id=>{try{C.delFile(id)}catch(e){}});
+      const rec=await C.addFiles(note.files);l.files=l.files.concat(rec);l.nbf=rec.map(r=>r.id);l.nbName=note.name;l.nbAt=Date.now();l.status='new';save.lessons();
+      try{if(typeof show==='function'&&cur!=='prepa')show('prepa')}catch(e){}st.tab='lessons';st.stack=[];go('lesson',l.id);
+      if(C2.hasKey()){toast(old.length?'Updated · reading your note':'Attached · reading your note');transcribe(l.id,'ai')}else toast(old.length?'Note updated':'Note attached');
+      return{l:l.id}}
+    let t=d.t==='t'?S.tds.find(x=>x.id===d.id):null;
+    if(!t){t={id:uid(),subj:sj,title:note.name,date:iso(),files:[],mine:[],exos:[],skills:[],min:0};S.tds.push(t)}
+    const pg=await pages(note.files);
+    /* the whole note goes on the sheet, replacing the previous copy of the same note */
+    t.nbm=t.nbm||{};const prev=t.nbm[note.name]||{m:[],w:{}};t.mine=(t.mine||[]).filter(f=>!prev.m.includes(f.id));prev.m.forEach(id=>{try{C.delFile(id)}catch(e){}});Object.keys(prev.w||{}).forEach(k=>dropWork(k,prev.w[k]));
+    const recM=await C.addFiles(note.files),now={m:recM.map(r=>r.id),w:{}};t.mine=t.mine.concat(recM);
+    /* and each page on its exercise */
+    const k=kindOf(note.name);let map=null;const one=exPick>0?exPick:(k&&k.ex)||0;
+    if(one)map=pg.map(()=>[one]);else if(exPick!==-1&&pg.length&&C2.hasKey()){try{toast('Finding the exercises…');map=await split(pg,t)}catch(e){map=null}}
+    let nEx=0;if(map&&window.EXB){const by={};map.forEach((a,i)=>a.forEach(n=>{(by[n]=by[n]||[]).push(pg[i])}));
+      for(const n of Object.keys(by).map(Number).sort((a,b)=>a-b)){const e=exOf(t,n),key='td:'+t.id+':'+e.id,rec=await C.addFiles(by[n]);EXB.addWork(key,rec);now.w[key]=rec.map(r=>r.id);nEx++}}
+    t.nbm[note.name]=now;save.tds();
+    try{if(typeof show==='function'&&cur!=='prepa')show('prepa')}catch(e){}st.tab='td';st.stack=[];go('td',t.id);
+    toast(nEx?'Attached to '+nEx+' exercise'+(nEx>1?'s':''):'Attached to the sheet');return{t:t.id,n:nEx}}
+  /* the sheet: one preview, where it goes (one cycler), Attach */
+  let cur0=null;
+  async function sheet(note){const st0=ld0();let sj=st0.sj&&SUBJ[st0.sj]?st0.sj:Object.keys(SUBJ)[0];let D=dests(note.name,sj),di=0,ex=0;const isEx=()=>D[di].t==='t'||D[di].t==='nt';
+    let th='';try{const p=await pages(note.files,1);if(p[0])th=URL.createObjectURL(p[0])}catch(e){}
+    const SJ=Object.keys(SUBJ);
+    const draw=()=>{const d=D[di],nw=d.t==='nl'||d.t==='nt';let exl='';if(isEx()){const t=d.t==='t'?S.tds.find(x=>x.id===d.id):null,n=t?(t.exos||[]).length:0;exl=ex===0?'Each page to its exercise':ex===-1?'Whole sheet':'Ex '+ex}
+      openSheet('<h2 class="nb-h">From Notes</h2><div class="nb-card">'+(th?'<img class="nb-th" src="'+th+'" alt="">':'<div class="nb-th"></div>')+'<div class="nb-m"><b>'+esc(note.name)+'</b><small>'+note.files.length+' file'+(note.files.length>1?'s':'')+'</small></div></div>'+
+        '<button class="nb-cyc" data-nb="d"><small>Goes to</small><b>'+esc(d.lab)+'</b><i>'+(D.length>1?(di+1)+'/'+D.length:'')+'</i></button>'+
+        (nw?'<button class="nb-cyc" data-nb="s"><small>Subject</small><b>'+esc(SUBJ[sj].n)+'</b><i></i></button>':'')+
+        (isEx()?'<button class="nb-cyc" data-nb="e"><small>Exercises</small><b>'+exl+'</b><i></i></button>':'')+
+        '<button class="btn primary nb-go" data-nb="go">Attach</button>');
+      const sb=$('sbody');sb.onclick=async e=>{const b=e.target.closest('[data-nb]');if(!b)return;const a=b.dataset.nb;
+        if(a==='d'){di=(di+1)%D.length;ex=0;draw()}else if(a==='s'){sj=SJ[(SJ.indexOf(sj)+1)%SJ.length];draw()}
+        else if(a==='e'){ex=ex===0?-1:ex===-1?1:ex>=30?0:ex+1;draw()}
+        else if(a==='go'){b.disabled=true;b.textContent='Attaching…';try{closeSheet();await attach(note,D[di],sj,ex)}catch(err){toast('Could not attach this note')}}}};
+    draw();cur0={note,get:()=>({d:D[di],sj,ex})}}
+  /* read: clipboard (from the shortcut) or a file */
+  async function fromClip(){let txt='';try{txt=await navigator.clipboard.readText()}catch(e){}const n=parse(txt);if(n){try{navigator.clipboard.writeText('')}catch(e){}hidePill();sheet(n);return true}return false}
+  async function pick(){const fs=await C.pickFiles({multiple:true,accept:'application/pdf,image/*'});if(!fs.length)return;hidePill();const name=String(fs[0].name||'Note').replace(/\.\w{2,4}$/,'').replace(/_+/g,' ').trim();sheet({name,files:fs})}
+  async function start(){if(await fromClip())return;openSheet('<h2 class="nb-h">From Notes</h2><div class="nb-empty">Nothing from Notes yet. In Notes, share the note to <b>Send to Aether</b>, then come back.</div><button class="btn primary" data-nbx="pick">Choose a file</button><button class="nb-link" data-nbx="guide">Set up the shortcuts</button>');$('sbody').onclick=e=>{const b=e.target.closest('[data-nbx]');if(!b)return;if(b.dataset.nbx==='pick'){closeSheet();pick()}else guide()}}
+  /* the pill when Aether comes back from Notes */
+  let hidAt=0,pt=0;function hidePill(){const p=document.getElementById('nbp');if(p)p.classList.remove('on');clearTimeout(pt)}
+  function pill(){if(!ld0().on)return;let p=document.getElementById('nbp');if(!p){p=document.createElement('button');p.id='nbp';p.innerHTML='<svg viewBox="0 0 24 24"><path d="M7 3h7l5 5v13H7z"/><path d="M14 3v5h5M10 13h6M10 17h4"/></svg><span>Attach from Notes</span>';p.onclick=()=>{hidePill();start()};document.body.appendChild(p)}requestAnimationFrame(()=>p.classList.add('on'));clearTimeout(pt);pt=setTimeout(hidePill,12000)}
+  document.addEventListener('visibilitychange',()=>{if(document.hidden)hidAt=Date.now();else if(hidAt&&Date.now()-hidAt>3000)pill()});
+  document.addEventListener('paste',e=>{try{const t=e.clipboardData&&e.clipboardData.getData('text/plain');const n=parse(t);if(n){e.preventDefault();e.stopPropagation();hidePill();sheet(n)}}catch(_){}},true);
+  /* open the note of a lesson in Notes (the shortcut finds it, or creates it) */
+  function openNote(title){const u='shortcuts://run-shortcut?name='+encodeURIComponent(SHORT)+'&input=text&text='+encodeURIComponent(title);try{location.href=u}catch(e){}}
+  A.nbOpen=id=>{const l=S.lessons.find(x=>x.id===id);if(!l)return;const o=ld0();if(!o.g2){o.g2=1;sv0(o);guide(2);return}openNote(l.nbName||l.title)};
+  function guide(only){const o=ld0();o.on=1;if(only===2)o.g2=1;sv0(o);
+    const s1='<div class="nb-g"><b>Send to Aether</b><ol><li>Shortcuts, <em>+</em>, name it <em>Send to Aether</em>. In <em>ⓘ</em>, turn on <em>Show in Share Sheet</em>.</li><li>Add <em>Get Name</em> of <em>Shortcut Input</em>.</li><li>Add <em>Base64 Encode</em> <em>Shortcut Input</em>, line breaks <em>None</em>.</li><li>Add <em>Text</em>: <code>AETHERNOTE1</code>, new line, <em>Name</em>, new line, <em>Base64 Encoded</em>.</li><li>Add <em>Copy to Clipboard</em>.</li></ol><small>In Notes: ••• › Print › share › Send to Aether. Then open Aether.</small></div>';
+    const s2='<div class="nb-g"><b>'+SHORT+'</b><ol><li>Shortcuts, <em>+</em>, name it <em>'+SHORT+'</em>.</li><li>Add <em>Find Notes</em> where <em>Name</em> is <em>Shortcut Input</em>, limit 1.</li><li>Add <em>If</em> <em>Notes</em> <em>has any value</em>: <em>Open Note</em> <em>Notes</em>.</li><li>Otherwise: <em>Create Note</em> with <em>Shortcut Input</em> in your subject folder, then <em>Open Note</em>.</li></ol><small>The Notes button on a lesson opens its note.</small></div>';
+    openSheet('<h2 class="nb-h">Notes and Aether</h2><div class="nb-rule">The note title decides where it goes: <b>Espaces vectoriels</b> goes to that lesson, <b>TD 5</b> to its sheet. Write <b>Ex 3</b> at the top of each exercise.</div>'+(only===2?s2:s1+s2)+'<button class="btn primary" data-nbx="ok">Done</button>');$('sbody').onclick=e=>{const b=e.target.closest('[data-nbx]');if(b){closeSheet();if(only===2){}}}}
+  /* ===== blank lessons complete themselves: the whole lesson first, then only the new statements ===== */
+  const STM=/^\s*(?:#+\s*|\*\*|\d+[.)]\s*)?(?:th[ée]or[èe]me|proposition|propri[ée]t[ée]|lemme|corollaire|formule)\b/gim,PRF=/^\s*(?:#+\s*|\*\*|_)?(?:d[ée]monstration|preuve|d[ée]m\.|proof)\b/gim;
+  function blank(t){const s=(String(t).match(STM)||[]).length,p=(String(t).match(PRF)||[]).length;return s>=1&&p<Math.max(1,s*.5)}
+  const DO=/^(maths|phys|chim|si|physique|math)$/;
+  let busy={};
+  async function auto(id){const C2=NB._C||C;const l=S.lessons.find(x=>x.id===id);if(!l||busy[id]||!DO.test(l.subj)||!C2.hasKey())return 0;if(l.nbOff)return 0;
+    const t=(await C.getText('L'+id))||'';if(t.length<300)return 0;busy[id]=1;
+    try{const was=(await C.getText('LCS'+id))||'';
+      if(!l.lc||!was){if(!blank(t))return 0;const ok=await mkLC(id);if(ok!==false){await C.setText('LCS'+id,t);l.lcAuto=1;save.lessons()}return ok===false?0:1}
+      const add=lineDiff(was,t).add,nt=add.join('\n');if(nt.length<120||!blank(nt))return 0;
+      return await run('LC'+id,'Completing the new part…',async(lab,txt)=>{lab('Writing proofs for the new statements…');
+        const others=S.lessons.filter(x=>x.id!==id&&x.subj===l.subj&&x.status==='done').map(x=>x.title).slice(0,25).join(' · ');const done=(await C.getText('LC'+id))||'';
+        const r=await C2.ai({subj:l.subj,system:C.SYS_COMPLETE(SUBJ[l.subj].n,l.title,lrules().map(x=>x.t),others)+'\n\nIMPORTANT: the student already has the completed lesson up to here (its end is given as context). Complete ONLY the NEW statements below, in the same style, continuing the numbering. Output only the new completed section, nothing already done.',content:[{type:'text',text:'END OF THE COMPLETED LESSON (context, do not repeat):\n'+done.slice(-3000)+'\n\nNEW PART OF THE BLANK LESSON: '+l.title+'\n\n'+nt.slice(0,40000)}],max:20000,onText:txt});
+        if(r.text.trim().length<150)throw new C.AIError('The new part came out empty. Try again.');
+        const out=done.trim()+'\n\n'+r.text.trim();await C.setText('LC'+id,out);await C.setText('LCB'+id,out);await C.setText('LCS'+id,t);l.lc=Date.now();save.lessons();toast('New part completed');})?2:0}
+    finally{delete busy[id]}}
+  return{parse,dests,kindOf,attach,sheet,start,pick,pill,guide,openNote,auto,blank,_C:null,st:ld0}
+})();
+window.NB=NB;
+{const _tr=transcribe;transcribe=async function(id,mode){const r=await _tr.apply(this,arguments);try{await NB.auto(id)}catch(e){}return r}}
+{const _vl=vLesson;vLesson=function(id){let h=_vl(id);try{const l=S.lessons.find(x=>x.id===id);if(l&&!l.note){h=h.replace('<button class="pmini" data-a="delLesson"','<button class="pmini" data-a="lsEdit" data-i="'+id+'" aria-label="Edit">✎</button><button class="pmini nb-ob" data-a="nbOpen" data-i="'+id+'" aria-label="Open in Notes"><svg viewBox="0 0 24 24"><path d="M7 3h7l5 5v13H7z"/><path d="M14 3v5h5M10 13h6M10 17h4"/></svg></button><button class="pmini" data-a="delLesson"');
+  if(RD.wide()){const i=h.indexOf('<div class="lhero"');if(i>0)h=h.slice(0,i)+'<div class="nb-split"><div class="nb-l">'+h.slice(i)+'</div>'+RD.lessonPane(l,1)+'</div>'}
+  else if(l.lc||live['LC'+id]){const i=h.indexOf('<div class="card lcard2">');if(i>0)h=h.slice(0,i)+RD.lessonPane(l,0)+h.slice(i)}}}catch(e){}return h}}
+
+/* ===== v494: the reader. iPad: the lesson and its proofs side by side, the TD and your work side by side. iPhone: the proofs right under the lesson ===== */
+const RD=(()=>{
+  const wide=()=>document.documentElement.classList.contains('wide');
+  const EXP='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="16" height="16"><path d="M14 4h6v6M10 20H4v-6M20 4l-7 7M4 20l7-7"/></svg>';
+  function lessonPane(l,w){const id=l.id,hasLC=!!l.lc,lLC=!!live['LC'+id],lL=!!live['L'+id],done=l.status==='done';
+    const mode=st.nbm==='src'?'src':'lc';
+    let b='';
+    if(mode==='lc'){if(lLC)b=liveBox('LC'+id);else if(hasLC)b='<div class="doc rd-doc" id="nbrd" data-m="lc"><div class="shimmer" style="height:180px;border-radius:14px"></div></div>';
+      else if(lL)b='<div class="rd-e"><div class="shimmer" style="height:90px;border-radius:14px;margin-bottom:12px"></div>Reading your note. The proofs come right after.</div>';
+      else if(done)b='<div class="rd-e">No proofs yet.</div><button class="btn primary" data-a="mkLC" data-i="'+id+'">Complete with proofs</button>';
+      else b='<div class="rd-e">Read the lesson first. The proofs follow.</div>'}
+    else{if(lL)b=liveBox('L'+id);else if(done)b='<div class="doc rd-doc" id="nbrd" data-m="src"><div class="shimmer" style="height:180px;border-radius:14px"></div></div>';else b='<div class="rd-e">Not read yet.</div>'}
+    return '<aside class="rd '+(w?'rd-w':'rd-n')+'"><div class="rd-h"><button class="rd-cyc" data-a="nbMode" data-i="'+id+'"><b>'+(mode==='lc'?'With proofs':'My notes')+'</b><i></i></button>'+(mode==='lc'&&hasLC&&!lLC?'<button class="pmini" data-a="lc" data-i="'+id+'" aria-label="Full screen">'+EXP+'</button>':'')+'</div>'+b+(!w&&mode==='lc'&&hasLC&&!lLC?'<button class="rd-more" data-a="lc" data-i="'+id+'">Read all</button>':'')+'</aside>'}
+  A.nbMode=()=>{st.nbm=st.nbm==='src'?'lc':'src';render()};
+  A.tdMode=()=>{st.tdm=st.tdm==='files'?'mine':'files';render()};
+  function tdPane(t){const m=st.tdm==='files'?'files':'mine',F=(t[m]||[]);
+    return '<aside class="rd rd-w"><div class="rd-h"><button class="rd-cyc" data-a="tdMode" data-i="'+t.id+'"><b>'+(m==='mine'?'My work':'TD sheet')+'</b><i></i></button><span class="rd-n2">'+F.length+' file'+(F.length===1?'':'s')+'</span></div><div class="rd-pg" id="nbtd" data-m="'+m+'">'+(F.length?'<div class="shimmer" style="height:320px;border-radius:14px"></div>':'<div class="rd-e">'+(m==='mine'?'Send your note from Notes, or add your work.':'Add the TD sheet.')+'</div>')+'</div></aside>'}
+  const IMGC=new Map();
+  async function fileImgs(f){if(IMGC.has(f.id))return IMGC.get(f.id);let out=[];try{const r=await C.dbGet('blobs',f.id);if(r&&r.buf){const bl=new Blob([r.buf],{type:r.type||''});
+      if(/pdf/i.test(r.type||'')){const doc=await C.openPdf(bl);for(let i=1;i<=Math.min(doc.numPages,16);i++){const pg=await doc.getPage(i),v0=pg.getViewport({scale:1}),vp=pg.getViewport({scale:1000/v0.width}),cv=document.createElement('canvas');cv.width=vp.width;cv.height=vp.height;const cx=cv.getContext('2d');cx.fillStyle='#fff';cx.fillRect(0,0,cv.width,cv.height);await pg.render({canvasContext:cx,viewport:vp}).promise;const b2=await new Promise(r2=>cv.toBlob(r2,'image/jpeg',.85));cv.width=0;out.push(URL.createObjectURL(b2))}}
+      else if(/image/i.test(r.type||''))out=[URL.createObjectURL(bl)]}}catch(e){}
+    IMGC.set(f.id,out);return out}
+  async function fill(top){try{
+    const e=$('nbrd');if(e&&top&&top.v==='lesson'){const tx=(await C.getText((e.dataset.m==='src'?'L':'LC')+top.id))||'*Nothing yet.*';const html=await C.mdAsync(tx);if($('nbrd')===e){e.innerHTML=html;try{texRender(e)}catch(_){}}}
+    const g=$('nbtd');if(g&&top&&top.v==='td'){const t=S.tds.find(x=>x.id===top.id);const F=t?(t[g.dataset.m]||[]):[];if(!F.length)return;let h='';for(const f of F.slice(0,8)){const u=await fileImgs(f);h+=u.map((x,i)=>'<img src="'+x+'" alt="" loading="lazy">').join('')}if($('nbtd')===g)g.innerHTML=h||'<div class="rd-e">Could not show this file.</div>'}
+  }catch(e){}}
+  return{lessonPane,tdPane,fill,wide}
+})();
+{const _po=post;post=async function(top){const r=await _po.apply(this,arguments);try{await RD.fill(top)}catch(e){}return r}}
+{const _vt=vTDpage;vTDpage=function(id){let h=_vt(id);try{const t=S.tds.find(x=>x.id===id);if(t&&RD.wide()){const i=h.indexOf('<div class="card">');if(i>0)h=h.slice(0,i)+'<div class="nb-split nb-split-td"><div class="nb-l">'+h.slice(i)+'</div>'+RD.tdPane(t)+'</div>'}}catch(e){}return h}}
+
+/* ===== v494: back always goes where you came from. A page opened from outside (Today, search, Notes, a card, the sidebar) starts a fresh trail; the same page never sits twice in the trail ===== */
+{let nc={t:0,inp:false};
+  const mark=e=>{const pb=document.getElementById('pbody');nc={t:Date.now(),inp:!!(pb&&e.target&&pb.contains(e.target))}};
+  document.addEventListener('click',mark,true);document.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' ')mark(e)},true);
+  const _go=go;go=function(v,id){try{const pv=document.getElementById('prepa'),vis=pv&&!pv.classList.contains('hidden');
+      const inPage=nc.inp&&Date.now()-nc.t<2500&&vis;if(!inPage)st.stack=[];
+      const i=st.stack.findIndex(x=>x.v===v&&String(x.id)===String(id));if(i>=0)st.stack=st.stack.slice(0,i);}catch(e){}
+    return _go(v,id)};
+  window.__nav=()=>st.stack.map(x=>x.v+':'+x.id)}
+/* ===== v494: a lesson's chapter number, title and subject can be changed any time (✎ at the top of the lesson) ===== */
+A.lsEdit=id=>{const l=S.lessons.find(x=>x.id===id);if(!l)return;const SJ=Object.keys(SUBJ);let sj=l.subj,n=+l.num||pxNum(l)||1;
+  const code=()=>{try{return DOC.lcode(Object.assign({},l,{subj:sj,num:n}))}catch(e){return 'Chapter '+n}};
+  openSheet('<h2 class="sh">Edit the lesson</h2><div class="le-code" id="le-c">'+esc(code())+'</div><input id="le-t" class="inp" value="'+esc(l.title)+'" placeholder="Title"><button class="nb-cyc" id="le-s" style="margin-top:10px"><small>Subject</small><b>'+esc(SUBJ[sj].n)+'</b><i></i></button><div class="le-num"><span>Chapter</span><button data-ln="-1" aria-label="Previous">−</button><b id="le-n">'+n+'</b><button data-ln="1" aria-label="Next">+</button></div><button class="btn primary" id="le-go">Save</button>');
+  const up=()=>{$('le-n').textContent=n;$('le-c').textContent=code();$('le-s').querySelector('b').textContent=SUBJ[sj].n};
+  $('le-s').onclick=()=>{sj=SJ[(SJ.indexOf(sj)+1)%SJ.length];up()};
+  $('sbody').querySelectorAll('[data-ln]').forEach(b=>b.onclick=()=>{n=Math.max(1,Math.min(40,n+(+b.dataset.ln)));up();try{navigator.vibrate&&navigator.vibrate(6)}catch(e){}});
+  $('le-go').onclick=()=>{const t=$('le-t').value.trim();if(t)l.title=t;l.subj=sj;l.num=n;save.lessons();closeSheet();render();toast('Saved · '+code())}};
+/* ===== v494: what Spaces can show ===== */
+window.SPX={lessons:()=>S.lessons.filter(l=>!l.note).map(l=>({id:l.id,t:l.title,code:pxLc(l),subj:l.subj,sj:(SUBJ[l.subj]||{}).n||'',c:C.sc(l.subj),lc:!!l.lc,done:l.status==='done'})).sort((a,b)=>a.sj.localeCompare(b.sj)||a.code.localeCompare(b.code)),
+  tds:()=>S.tds.map(t=>({id:t.id,code:(()=>{try{return DOC.code(t)}catch(e){return t.title||'TD'}})(),subj:t.subj,sj:(SUBJ[t.subj]||{}).n||'',c:C.sc(t.subj),ex:(t.exos||[]).map((e,i)=>({id:e.id,n:(()=>{try{return DOC.exN(e,i)}catch(_){return i+1}})(),t:e.summary&&e.summary.length<70?e.summary:e.title,done:!!e.done}))})).sort((a,b)=>String(b.code).localeCompare(String(a.code))),
+  text:async(id,lc)=>(await C.getText((lc?'LC':'L')+id))||'',md:t=>C.mdAsync(t),tex:el=>{try{texRender(el)}catch(e){}},
+  openLesson:id=>{try{if(cur!=='prepa')show('prepa')}catch(e){}st.tab='lessons';st.stack=[];go('lesson',id)},
+  openTD:id=>{try{if(cur!=='prepa')show('prepa')}catch(e){}st.tab='td';st.stack=[];go('td',id)},
+  tdEx:(id,eid)=>{try{A.tdEx(id+'|'+eid,null,null)}catch(e){}}};
 window.P={pasteKeys,settings,xmWeek,xmTick,xmGo,rbCands,rbIdeas,_t:{st,A,go,render},mkSheet,subjOf,boost:boostFor,mkFormu:A.mkFormu,plan:()=>planCard(),planGo,planSkip,planUp,trainName:id=>{const p=S.progs.find(x=>x.id===id);return p?'Colle '+SUBJ[p.subj].n+' - Training '+((p.tr||0)+1):''},xmPlan,mistN:()=>mistOpen().length,recs:()=>allRecs(),progs:()=>S.progs,addTime:(ref,m)=>{try{const o=ref.k==='td'?S.tds.find(x=>x.id===ref.id):S.progs.find(x=>x.id===ref.id);if(o){o.min=(o.min||0)+m;if(ref.k!=='td')o.tr=(o.tr||0)+1;(ref.k==='td'?save.tds:save.progs)()}}catch(e){}},lidOf:(t,ref)=>{try{if(ref&&ref.k==='td'){const d=S.tds.find(x=>x.id===ref.id);if(d&&d.lid)return d.lid}t=String(t||'');if(!t)return '';const L=S.lessons.map(l=>[l,pxLc(l)]).filter(x=>x[1]&&x[1].length>5).sort((a,b)=>b[1].length-a[1].length);const m=L.find(x=>t.indexOf(x[1])>=0);return m?m[0].id:''}catch(e){return ''}},chFocus:id=>pxFocusCh(id),
   focusItems:k=>k==='ch'?S.lessons.map(l=>({id:l.id,title:pxLc(l),sub:l.title,folder:SUBJ[l.subj].n,subj:l.subj})).sort((a,b)=>a.folder.localeCompare(b.folder)||a.title.localeCompare(b.title)):(k==='td'?S.tds.map(t=>({id:t.id,title:t.title||SUBJ[t.subj].n+' TD',sub:SUBJ[t.subj].n+' · '+fdl(t.date),folder:t.folder||'',subj:t.subj})):S.progs.map(p=>({id:p.id,title:p.title||SUBJ[p.subj].n+' programme',sub:SUBJ[p.subj].n+' · '+fdl(p.date),folder:p.folder||'',subj:p.subj}))).sort((a,b)=>a.folder.localeCompare(b.folder)||a.title.localeCompare(b.title)),render,rHomeCard,removed:C.removed,dump:C.dump,load:C.load,loadMissing:C.loadMissing,boot,calHint,openEvent,_st:st,_A:A};
 })();
