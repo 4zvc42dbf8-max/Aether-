@@ -1113,7 +1113,7 @@ function tfRow(){
 function tmodeBar(){
   let b=$('tmode');
   if(!b){b=document.createElement('div');b.id='tmode';b.className='tpills';
-    b.innerHTML='<button data-m="goal">🎯 Goals</button><button data-m="sub">📚 Subjects</button><button data-m="rem" aria-label="Reminders" title="Reminders">🔔 Reminders</button>';
+    b.innerHTML='<button data-m="goal">🎯 Goals</button><button data-m="sub">📚 Subjects</button><button data-m="rem" aria-label="Reminders" title="Reminders">🔔 Reminders</button><button data-m="rep" aria-label="Routines" title="Routines">↻ Routines</button>';
     const l=$('tlbl'),w=document.createElement('div');w.className='tlrow';l.before(b);l.parentNode.insertBefore(w,l);w.appendChild(l);
     const sb=document.createElement('button');sb.id='tsortb';sb.className='tsortr';w.appendChild(sb);
     b.onclick=e=>{const c=e.target.closest('[data-m]');if(!c)return;tmode=c.dataset.m;try{localStorage.setItem('tmode',tmode)}catch(x){}tgoal=null;tsubj=null;vib(8);rTasks(true)};
@@ -1127,6 +1127,9 @@ function tmodeBar(){
 document.addEventListener('click',e=>{const a=e.target.closest&&e.target.closest('[data-act="sopen"],[data-act="sback"]');if(!a)return;if(a.dataset.act==='sopen')tsubj=a.dataset.id;else tsubj=null;rTasks(true)});
 function rTasks(anim){
   tmodeBar();if(tmode==='sub')return rSubjects(anim);
+  {const fr=$('tfrow');if(fr)fr.style.display=tmode==='rep'?'none':''}
+  if(tmode==='rep'){const l=tfF(tasks.filter(t=>t.rep)).sort((a,b)=>(isDone(a)?1:0)-(isDone(b)?1:0)||String(a.text).localeCompare(String(b.text)));$('tlbl').textContent='Routines';$('thint').textContent=hpaused()?'Paused during the holidays':'Repeating tasks · they only show here';
+    $('tlst').innerHTML=l.map((t,i)=>taskHTML(t,i,false,anim)).join('')||`<div class="orbempty">${orb(70)}<p>No routine yet.<br>Add a task and set <b style="color:var(--lime)">Repeat</b>.</p></div>`;return rLevel(anim)}
   if(tmode==='rem'){const l=tfF(sortedTasks()).filter(t=>t.rem);$('tlbl').textContent='Reminders';$('thint').textContent='Tap to open · tap + to add a reminder';
     $('tlst').innerHTML=l.map((t,i)=>taskHTML(t,i,false,anim)).join('')||`<div class="orbempty">${orb(70)}<p>No reminders.<br>Tap <b style="color:var(--lime)">+</b> to add one.</p></div>`;return rLevel(anim)}
   if(tgoal&&tgoal!=='_'&&!goals.find(g=>g.id===tgoal))tgoal=null;
@@ -1367,7 +1370,7 @@ let commits=ld('commits',[]),rtimer=ld('rtimer',null),rsave=ld('rsave',''),bnd=l
 let hhome=ld('hhome',null),homeNow=null;
 const curHol=(d=iso())=>hols.find(h=>h.s<=d&&d<=h.e)||null;
 const hpaused=()=>!!(hh.pause&&curHol());
-const visTasks=()=>hpaused()?tasks.filter(t=>!t.rep):tasks;
+const visTasks=()=>tasks.filter(t=>!t.rep);
 const schoolDay=(d=iso())=>{const w=new Date(d+'T12:00:00').getDay();return w>=1&&w<=5&&!curHol(d)};
 const nowMin=()=>{const n=new Date();return n.getHours()*60+n.getMinutes()};
 function hhState(){
