@@ -6073,8 +6073,8 @@ B.addEventListener('scroll',()=>{window.dispatchEvent(new Event('scroll'))},{pas
  setInterval(heal,2500);setTimeout(heal,800);
 })();
 </script>
-<script src="core.js?v=496"></script>
-<script src="app.js?v=496"></script>
+<script src="core.js?v=498"></script>
+<script src="app.js?v=498"></script>
 <script>
 (function(){
   var APP='aether', KEYS=['xp','lv','tasks','cal','fhist','moods','dayh','xpd','wgoal','why','wrev','hh','hols','spent','rwd','rcat','shs','commits','rtimer','rsave','bnd','alw','rlog','mil','wch','revs','plans','chatHist','p_nt','p_ninbox','p_ap','p_exos','p_tps','p_km','p_teach','p_lit','p_tb','p_tbc','p_tbl','p_tbw','p_tbwf','p_pw','p_pws','p_pwb','p_hm','p_live','p_fault','p_boards','p_isl','donelog','goals','lazy','ftimer','p_lessons','p_exams','p_colles','p_progs','p_mocks','p_tds','p_mist','p_cards','p_vocab','p_set','p_removed','p_usage','p_cp','p_cm','p_cg','p_cc','p_cop','p_wp','p_wpc','p_cmode','p_cpl','p_cw','p_cl','p_cmem','p_hyd','p_cinsp','p_fail','p_hpu','p_forge','p_ru','p_ruev','p_rud','p_tt','ckin','spots','p_nlog','p_engc','p_mel','p_pre','p_fb','p_stk','p_dsw','p_dsr','p_aud','p_cmdh','p_fso','p_inst'], K='pin_'+APP+'_';
@@ -6403,7 +6403,7 @@ document.addEventListener('input',e=>{if(e.target.matches&&e.target.matches('.vr
 let tm;try{new MutationObserver(()=>{clearTimeout(tm);tm=setTimeout(all,30)}).observe(document.body,{childList:true,subtree:true})}catch(e){}
 window.addEventListener('resize',all);})();
 </script>
-<script>window.AETHER_BUILD='aether-v496';(function(){
+<script>window.AETHER_BUILD='aether-v498';(function(){
 async function chk(){try{if(!navigator.serviceWorker||location.protocol==='file:')return;const t=await (await fetch('sw.js?'+Date.now(),{cache:'no-store'})).text(),m=/CACHE\s*=\s*'([^']+)'/.exec(t);if(!m||m[1]===window.AETHER_BUILD)return;
  let g='';try{g=sessionStorage.getItem('aeth_upd')||''}catch(e){}if(g===m[1])return;try{sessionStorage.setItem('aeth_upd',m[1])}catch(e){}
  /* v373: install the new version in the background (only changed files download) instead of wiping everything; hard reset only if that stalls */
@@ -12721,10 +12721,10 @@ html:not(#_) .nv-pad .pd-e{color:var(--muted);font-size:14px}
   if(m&&e.key.toLowerCase()==='z'&&NB){e.preventDefault();const b=ov.querySelector('[data-k="'+(e.shiftKey?'redo':'undo')+'"]');b&&b.click()}},true);
  /* entry points: Learn, the sidebar, and Find anything */
  window.INK={open,importFiles};
- function entry(){const L=document.querySelector('#learn .nv');if(L&&!L.querySelector('.ink-entry')){const b=document.createElement('button');b.className='ink-entry';b.innerHTML='<i>'+sv('pen')+'</i><span><b>Notebook</b><small>Write with Apple Pencil, import PDFs and photos</small></span><em>'+idx().length+'</em>';b.onclick=()=>open();const top=L.querySelector('.nv-top');if(top)top.after(b);else L.prepend(b)}else if(L){const em=L.querySelector('.ink-entry em');if(em)em.textContent=idx().length}
+ function entry(){const L=(()=>{const n=document.querySelector('#learn .nv');return n&&!n.querySelector('.nv-ct')?n:null})();if(L&&!L.querySelector('.ink-entry:not(.nb-entry):not(.sp-entry)')){const b=document.createElement('button');b.className='ink-entry';b.innerHTML='<i>'+sv('pen')+'</i><span><b>Notebook</b><small>Write with Apple Pencil, import PDFs and photos</small></span><em>'+idx().length+'</em>';b.onclick=()=>open();const top=L.querySelector('.nv-top');if(top)top.after(b);else L.prepend(b)}else if(L){const em=L.querySelector('.ink-entry em');if(em)em.textContent=idx().length}
   const sd=document.querySelector('#v9side .sd-f');if(sd&&!sd.querySelector('[data-ink]')){const b=document.createElement('button');b.dataset.ink='1';b.dataset.l='Notebook';b.innerHTML=sv('pen')+'<span>Notebook</span>';b.onclick=()=>open();sd.prepend(b);
    const y=document.createElement('button');y.dataset.l='Sync';y.innerHTML='<svg viewBox="0 0 24 24"><path d="M20 11a8 8 0 0 0-14.5-4.6L4 8M4 4v4h4M4 13a8 8 0 0 0 14.5 4.6L20 16M20 20v-4h-4"/></svg><span>Sync</span>';y.onclick=()=>{try{SYNC.sheet()}catch(_){}};sd.insertBefore(y,b.nextSibling)}}
- const st=()=>{entry();const l=document.getElementById('learn');if(l)new MutationObserver(()=>{if(!document.querySelector('#learn .ink-entry'))entry()}).observe(l,{childList:true,subtree:true});new MutationObserver(entry).observe(document.body,{childList:true})};
+ const st=()=>{(window.__ENT=window.__ENT||[]).push(entry);entry();const l=document.getElementById('learn');if(l)new MutationObserver(()=>{if(!document.querySelector('#learn .ink-entry'))entry()}).observe(l,{childList:true,subtree:true});new MutationObserver(entry).observe(document.body,{childList:true})};
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',()=>setTimeout(st,700));else setTimeout(st,700);
 })();
 </script>
@@ -12837,10 +12837,10 @@ html:not(#_):not(#_1) body .nb-entry i svg{stroke:#ffd60a}
 <script>
 (function(){
   const IC='<svg viewBox="0 0 24 24"><path d="M7 3h7l5 5v13H7z"/><path d="M14 3v5h5M10 13h6M10 17h4"/></svg>';
-  function entry(){if(!window.NB)return;const L=document.querySelector('#learn .nv');
+  function entry(){if(!window.NB)return;const L=(()=>{const n=document.querySelector('#learn .nv');return n&&!n.querySelector('.nv-ct')?n:null})();
     if(L&&!L.querySelector('.nb-entry')){const b=document.createElement('button');b.className='ink-entry nb-entry';b.innerHTML='<i>'+IC+'</i><span><b>From Notes</b><small>Attach a note to its lesson or exercise</small></span>';b.onclick=()=>NB.start();const ink=L.querySelector('.ink-entry:not(.nb-entry)');if(ink)ink.after(b);else{const top=L.querySelector('.nv-top');if(top)top.after(b);else L.prepend(b)}}
     const sd=document.querySelector('#v9side .sd-f');if(sd&&!sd.querySelector('[data-nbs]')){const b=document.createElement('button');b.dataset.nbs='1';b.dataset.l='From Notes';b.innerHTML=IC+'<span>From Notes</span>';b.onclick=()=>NB.start();const ink=sd.querySelector('[data-ink]');if(ink)ink.after(b);else sd.prepend(b)}}
-  setInterval(entry,1500);setTimeout(entry,600);
+  (window.__ENT=window.__ENT||[]).push(entry),setInterval(entry,1500);setTimeout(entry,600);
 })();
 </script>
 <style id="v496-spaces">#spc{position:fixed;inset:0;z-index:9200;background:#050507;color:#f5f5f7;display:flex;flex-direction:column;font-family:-apple-system,system-ui,sans-serif;opacity:0;transform:scale(.99);transition:opacity .22s,transform .22s;-webkit-user-select:none;user-select:none}
@@ -13192,10 +13192,10 @@ html:not(.wide) #spc .sp-pal{position:absolute;left:0;right:0;bottom:0;height:72
  document.addEventListener('touchend',e=>{if(!sw||!ov)return;const t=e.changedTouches[0],dx=t.clientX-sw.x,dy=t.clientY-sw.y,ok=Date.now()-sw.t<600&&Math.abs(dx)>90&&Math.abs(dy)<45&&D.list.length>1&&sw.x>24&&sw.x<innerWidth-24;sw=null;if(ok)go(D.cur+(dx<0?1:-1))},{passive:true});
  document.addEventListener('keydown',e=>{if(!ov)return;if(e.key==='Escape'){if(ov.querySelector('.sp-mod'))mclose();else if(PAL||ED){PAL=false;ED=false;draw()}else close()}else if((e.metaKey||e.ctrlKey)&&(e.key===']'||e.key==='[')){e.preventDefault();go(D.cur+(e.key===']'?1:-1))}},true);
  window.SPC={open,close,add:addBlock,data:()=>D,go,T};
- function entry(){const L=document.querySelector('#learn .nv');const ic='<svg viewBox="0 0 24 24">'+P.grid+'</svg>';
+ function entry(){const L=(()=>{const n=document.querySelector('#learn .nv');return n&&!n.querySelector('.nv-ct')?n:null})();const ic='<svg viewBox="0 0 24 24">'+P.grid+'</svg>';
    if(L&&!L.querySelector('.sp-entry')){const b=document.createElement('button');b.className='ink-entry sp-entry';b.innerHTML='<i>'+ic+'</i><span><b>Spaces</b><small>Build your own desks of blocks</small></span>';b.onclick=open;const top=L.querySelector('.nv-top');if(top)top.after(b);else L.prepend(b)}
    const sd=document.querySelector('#v9side .sd-f');if(sd&&!sd.querySelector('[data-spc]')){const b=document.createElement('button');b.dataset.spc='1';b.dataset.l='Spaces';b.innerHTML=ic+'<span>Spaces</span>';b.onclick=open;sd.prepend(b)}}
- setInterval(entry,1500);setTimeout(entry,700);
+ (window.__ENT=window.__ENT||[]).push(entry),setInterval(entry,1500);setTimeout(entry,700);
  document.addEventListener('keydown',e=>{if((e.metaKey||e.ctrlKey)&&e.key==='0'&&!ov){e.preventDefault();open()}},true);
 })();
 </script>
@@ -13237,6 +13237,11 @@ html:not(.wide) #spc .sp-pal{position:absolute;left:0;right:0;bottom:0;height:72
  setInterval(pill,1500);setTimeout(pill,500);
  window.XPG={open,close,data};
 })();
+</script>
+<script>
+/* v497: entry cards only on the Learn home, placed at once (no late jump under the finger) */
+(function(){let busy=false;const run=()=>{if(busy)return;busy=true;try{const n=document.querySelector('#learn .nv');if(n&&n.querySelector('.nv-ct'))n.querySelectorAll('.ink-entry').forEach(x=>x.remove());(window.__ENT||[]).forEach(f=>{try{f()}catch(e){}})}finally{busy=false}};
+  const go=()=>{const l=document.getElementById('learn');if(!l){setTimeout(go,300);return}new MutationObserver(run).observe(l,{childList:true});run()};go()})();
 </script>
 </body>
 </html>
