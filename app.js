@@ -6775,11 +6775,10 @@ function nvToday(el){const td=iso(),now=new Date(),hh=now.getHours();let due=0,m
   if(nx){const d=pxDays(nx.date);h+='<button class="nv-next" data-nv="ev" data-i="'+esc(nx.id)+'" style="--c:'+pxEC(nx)+'"><small>'+esc(pxKind(nx))+' · '+esc(d)+(nx.time?' · '+esc(nx.time):'')+'</small><b>'+esc(nx.title||pxKind(nx))+'</b><span>Prepare it</span>'+nvI.chev+'</button>'}
   h+='</div>';let en=null;try{const x=localStorage.getItem('p_en_'+td);en=x==null?null:+x}catch(e){}
   h+='<div class="nv-en" id="nv-en"><div class="nv-enh"><b>How is your energy?</b><small>'+(en==null?'Slide it: Now adapts to it':en<40?'Light work first':en<70?'A normal day':'Hard work first')+'</small></div><div class="nv-enw" id="nv-enw"></div></div>';
-  const N=[];if(due||mi)N.push(nvRow('quick','',nvI.card,'2-minute review',(due+mi)+' to review','#30d158'));
-  if(fb.length)N.push(nvRow('fb',fb[0].id,nvI.pen,'Feuille blanche',esc(v9code(fb[0]))+' · rewrite a proof from memory','#bf5af2'));
+  const N=[];
   if(last)N.push(nvRow('ch',last.id,nvI.def,'Continue '+esc(v9code(last)),esc(last.title),C.sc(last.subj)));
   {const W=v9L().map(l=>[l,chProg(l)]).filter(x=>x[1]!=null&&x[1]<60&&(!last||x[0].id!==last.id)).sort((a,b)=>a[1]-b[1])[0];if(W)N.push(nvRow('ch',W[0].id,nvI.meth,'Strengthen '+esc(v9code(W[0])),W[1]+'% known · '+esc(W[0].title),'#ff9f0a'))}
-  {let p=null;try{p=window.v9TeachPick&&v9TeachPick()}catch(e){}if(p){V9.tpick=p;N.splice(Math.min(1,N.length),0,nvRow('teach','',nvI.pen,'Explain it to Léo',esc(String(p.x.t).replace(/\$[^$]*\$/g,'…').slice(0,60)),'#ff9f0a'))}}
+  {let p=null;try{p=window.v9TeachPick&&v9TeachPick()}catch(e){}if(p)V9.tpick=p;window.__trainFb=fb[0]?fb[0].id:'';N.push(nvRow('trainm','',nvI.pen,'Train','Feuille blanche, explain it to Léo, Atlas','#bf5af2'))}
   if(!N.length)N.push(nvRow('learn','',nvI.def,'Open your chapters','definitions, methods, exercises'));
   const wt=x=>/data-nv="(quick|teach)"/.test(x)?1:/Strengthen/.test(x)?3:2;if(en!=null&&en<40)N.sort((a,b)=>wt(a)-wt(b));else if(en!=null&&en>=70)N.sort((a,b)=>wt(b)-wt(a));
   h+='<div class="nv-gn"><div class="nv-lab">Now'+(en!=null?'<span class="nv-at">at '+en+'%</span>':'')+'</div><div class="nv-list">'+N.slice(0,3).join('')+'</div>';
@@ -10607,13 +10606,13 @@ async function vocabFromPhotos(files,lab,txt){
 }
 A.addVocab=()=>{
   let files=[];const pre=st.vpre||{};st.vpre=null;
-  openSheet('<h2 class="sh">Vocabulary list</h2><div class="sub" style="margin-bottom:12px">Photos of a book page, or a file (PDF, .txt, .csv) with general vocabulary such as linking words and useful expressions. If the file has no translations, the AI adds them. You can add several files.</div><div class="field"><label>Name (optional)</label><input id="v-t" placeholder="e.g. Unit 3 — Politics" value="'+esc(pre.name||'')+'"></div><div class="field"><label>Next theme (optional)</label><input id="v-th" maxlength="80" placeholder="e.g. Political life, elections" value="'+esc(pre.theme||'')+'"></div><div class="two2"><div class="field"><label>Unit / chapter</label><input id="v-u" maxlength="20" placeholder="e.g. 60+61" value="'+esc(pre.unit||'')+'"></div><div class="field"><label>Page(s)</label><input id="v-p" maxlength="20" placeholder="e.g. 112-115" value="'+esc(pre.page||'')+'"></div></div><div id="v-f"></div><div class="two2"><button class="btn" id="v-cam">Add files</button></div><button class="btn primary" id="v-go">Make my cards</button>');
+  openSheet('<h2 class="sh">Vocabulary list</h2><div class="sub" style="margin-bottom:12px">Photos of a book page, or a file (PDF, .txt, .csv) with general vocabulary such as linking words and useful expressions. If the file has no translations, the AI adds them. You can add several files.</div><div class="field"><label>Name (optional)</label><input id="v-t" placeholder="e.g. Unit 3 — Politics" value="'+esc(pre.name||'')+'"></div><div class="two2"><div class="field"><label>Unit / chapter</label><input id="v-u" maxlength="20" placeholder="e.g. 60+61" value="'+esc(pre.unit||'')+'"></div><div class="field"><label>Page(s)</label><input id="v-p" maxlength="20" placeholder="e.g. 112-115" value="'+esc(pre.page||'')+'"></div></div><div id="v-f"></div><div class="two2"><button class="btn" id="v-cam">Add files</button></div><button class="btn primary" id="v-go">Make my cards</button>');
   const draw=()=>{$('v-f').innerHTML=files.map(f=>'<div class="filerow"><span class="n">'+esc(f.name)+'<small>'+C.kb(f.size)+'</small></span></div>').join('')};
   $('v-cam').onclick=async()=>{const fs=await C.pickFiles({accept:VACC});if(fs.length){files=files.concat(fs);draw()}};
   $('v-go').onclick=()=>{
     if(!files.length){toast('Add at least one file');return}
     if(!needKey())return;
-    const name=$('v-t').value.trim(),theme=$('v-th').value.trim(),unit=$('v-u').value.trim(),page=$('v-p').value.trim(),fl=files;closeSheet();st.tab='cards';st.ctab='vocab';st.stack=[];render('tab');
+    const name=$('v-t').value.trim(),theme=pre.theme||'',unit=$('v-u').value.trim(),page=$('v-p').value.trim(),fl=files;closeSheet();st.tab='cards';st.ctab='vocab';st.stack=[];render('tab');
     run('VOC','Preparing the photos…',async(lab,txt)=>{
       const r=await vocabFromFiles(fl,lab,txt);
       const l={id:uid(),title:name||theme||r.title||'Vocabulary '+fdl(iso()),theme,unit,page,la:r.la,lb:r.lb,date:iso(),fresh:true,items:r.pairs.map(p=>({id:uid(),a:p.a,b:p.b,k:0,n:0}))};
@@ -10654,9 +10653,9 @@ function vtNext(){
   return cal.filter(e=>e.kind==='vt'&&e.date>=td&&e.date<=end&&!(S.exams[e.id]&&(S.exams[e.id].vl||S.exams[e.id].grade!=null))).sort((a,b)=>a.date.localeCompare(b.date))[0]||null}
 function vtHero(){
   const e=vtNext();if(!e)return'';
-  const td=iso(),n=Math.round((D(e.date)-D(td))/864e5),when=n<=0?'Today':n===1?'Tomorrow':'in '+n+' days',th=vgTheme(e.date);
-  return '<div class="nxc" style="--c:'+C.sc('ang')+'"><div class="nxk">NEXT VOCAB TEST · '+when+'</div><div class="nxt">'+(th?esc(th.t):'Vocabulary Test')+'</div><div class="nxs">'+fd(e.date)+(e.time?' · '+e.time:'')+(th?' · ch. '+esc(th.ch):'')+'</div><div class="nxb"><button class="btn primary" data-a="vtadd" data-i="'+e.id+'">Add my list</button><button class="btn" data-a="vtai" data-i="'+e.id+'">AI list</button></div><button class="btn vts-hb" data-a="vtsGo">Mock test · 10 words · 3 min</button></div>'}
-A.vtadd=id=>{const e=cal.find(c=>c.id===id),th=e&&vgTheme(e.date);st.vpre={name:th?th.t:'',vt:id};A.addVocab()};
+  const td=iso(),n=Math.round((D(e.date)-D(td))/864e5),when=n<=0?'today':n===1?'tomorrow':'in '+n+' days',th=vgTheme(e.date);
+  return '<div class="vtm" style="--c:'+C.sc('ang')+'"><button class="vtm-m" data-a="vtadd" data-i="'+e.id+'"><span class="vtm-k">Vocab test · '+when+'</span><b>'+(th?esc(th.t):'Vocabulary test')+'</b><small>'+(th?'Vocabulary Guide ch. '+esc(th.ch)+' · ':'')+fd(e.date)+(e.time?' '+e.time:'')+'</small></button><button class="vtm-q" data-a="qzl" data-i="'+e.id+'">Quizlet</button><button class="vtm-p" data-a="vtadd" data-i="'+e.id+'" aria-label="Add the list">+</button></div>'}
+A.vtadd=id=>{const e=cal.find(c=>c.id===id),th=e&&vgTheme(e.date);st.vpre={name:th?th.t:'',theme:th?th.t:'',unit:th?th.ch:'',vt:id};A.addVocab()};
 A.vtai=async id=>{
   const e=cal.find(c=>c.id===id),th=e&&vgTheme(e.date);if(!needKey())return;
   const name=th?th.t:'Vocabulary';
@@ -22768,6 +22767,47 @@ window.SPX={lessons:()=>S.lessons.filter(l=>!l.note).map(l=>({id:l.id,t:l.title,
   let hid=0;const fresh=()=>{try{if(typeof cur==='undefined'||cur!=='prepa'||!st.stack.length)return;const sc=document.getElementById('scr')||document.scrollingElement,y=sc?sc.scrollTop:0;DOCKEEP.clear();render();setTimeout(()=>{try{if(sc)sc.scrollTop=y}catch(e){}fix()},700)}catch(e){}};
   document.addEventListener('visibilitychange',()=>{if(document.hidden){hid=Date.now();return}if(hid&&Date.now()-hid>2000)setTimeout(fresh,120);else{setTimeout(fix,300)}setTimeout(fix,1600)});window.addEventListener('pageshow',()=>setTimeout(fix,400));window.addEventListener('focus',()=>setTimeout(fix,400));
   const _po2=post;post=async function(top){const r=await _po2.apply(this,arguments);setTimeout(fix,60);return r}}
+/* ===== v500: Quizlet into Aether. Quizlet does not let apps read a set from its link, so Aether takes its export text (or a file) ===== */
+function qzParse(t){const rows=String(t||'').replace(/\r/g,'').split(/\n|;;/).map(x=>x.trim()).filter(Boolean),out=[];
+  rows.forEach(r=>{if(/^https?:\/\//i.test(r))return;let p=r.split('\t');if(p.length<2)p=r.split(/\s+[-–—=:]\s+/);if(p.length<2)p=r.split(/\s*,\s*/);if(p.length<2)return;const a=p[0].trim(),b=p.slice(1).join(', ').trim();if(a&&b&&!out.some(x=>x.a===a&&x.b===b))out.push({a,b})});return out}
+A.qzl=(id,pre)=>{const e=id&&cal.find(c=>c.id===id),th=e&&vgTheme(e.date);let link='';
+  openSheet('<h2 class="sh">From Quizlet</h2><ol class="qz-st"><li>In Quizlet, open the set, then <b>•••</b> › <b>Export</b> › <b>Copy text</b>.</li><li>Come back and tap <b>Paste</b>.</li></ol><div class="field"><label>Name</label><input id="qz-n" value="'+esc(th?th.t:'')+'" placeholder="e.g. Work: in the workplace"></div><textarea id="qz-t" class="qz-t" placeholder="term&#9;definition, one per line. A Quizlet link works too, to keep it with the list."></textarea><div class="qz-c" id="qz-c"></div><div class="two2"><button class="btn" id="qz-p">Paste</button><button class="btn" id="qz-f">File</button></div><button class="btn primary" id="qz-go" disabled>Make my cards</button>');
+  const ta=$('qz-t'),upd=()=>{const v=ta.value,m=v.match(/https?:\/\/(?:www\.)?quizlet\.com\/\S+/i);link=m?m[0]:link;const P=qzParse(v);$('qz-c').innerHTML=P.length?'<b>'+P.length+' words</b> · '+esc(P[0].a)+' → '+esc(P[0].b):(m?'Link kept. Quizlet does not let other apps read a set from its link: use Export › Copy text, then Paste.':'');$('qz-go').disabled=!P.length};
+  ta.oninput=upd;if(typeof pre==='string'&&pre){ta.value=pre;upd()}
+  ta.addEventListener('drop',ev=>{setTimeout(upd,50)});
+  $('qz-p').onclick=async()=>{try{const t=await navigator.clipboard.readText();if(t){ta.value=(ta.value?ta.value+'\n':'')+t;upd()}else toast('The clipboard is empty')}catch(_){toast('Long-press in the box and choose Paste')}};
+  $('qz-f').onclick=async()=>{const fs=await C.pickFiles({accept:'.txt,.csv,.tsv,text/plain'});if(!fs.length)return;ta.value=(ta.value?ta.value+'\n':'')+await fs[0].text();upd()};
+  $('qz-go').onclick=()=>{const P=qzParse(ta.value);if(!P.length)return;const fr=P.filter(p=>/[éèàçêùôîâ]|\b(le|la|les|un|une|des)\b/i.test(p.b)).length>=P.filter(p=>/[éèàçêùôîâ]|\b(le|la|les|un|une|des)\b/i.test(p.a)).length;
+    const l={id:uid(),title:$('qz-n').value.trim()||(th?th.t:'Quizlet '+fdl(iso())),theme:th?th.t:'',unit:th?th.ch:'',la:fr?'English':'French',lb:fr?'French':'English',date:iso(),fresh:false,src:link||'quizlet',items:P.map(p=>({id:uid(),a:p.a,b:p.b,k:0,n:0}))};
+    S.vocab.push(l);save.vocab();if(e){const r=S.exams[e.id]||recOf('exams',e.id,metaOf('exams',e.id));r.vl=l.id;save.exams()}closeSheet();toast(P.length+' words from Quizlet'+(e?', linked to the test':''));st.tab='cards';st.ctab='vocab';st.stack=[{v:'vlist',id:l.id}];render()};
+  setTimeout(async()=>{try{if(navigator.clipboard&&navigator.clipboard.readText&&document.hasFocus()){}}catch(_){}},0)};
+{const _vh=vocabHome;vocabHome=function(){let h=_vh.apply(this,arguments);const m=vtHero();return m+'<button class="qz-b" data-a="qzl" data-i=""><b>From Quizlet</b><span>Paste a set, it becomes your cards</span></button>'+h}}
+/* ===== v501: tiny blocks for the Today page: only what is due and missing ===== */
+window.__homeMini=()=>{const out=[];try{const td=iso(),end=shiftD(td,7);
+  const v=vtNext();if(v){const th=vgTheme(v.date),n=Math.round((D(v.date)-D(td))/864e5);out.push({a:'vtadd',i:v.id,c:C.sc('ang'),k:'Vocab · '+(n<=0?'today':n===1?'tomorrow':'in '+n+' d'),t:th?th.t:'Vocab test',s:th?'ch. '+th.ch+' · add the list':'add the list'})}
+  const co=cal.filter(e=>e.kind==='colle'&&e.date>=td&&e.date<=end&&!pxProgFor(e)).sort((a,b)=>(a.date+(a.time||'')).localeCompare(b.date+(b.time||'')));
+  const seen=new Set();co.forEach(e=>{if(seen.has(e.subj))return;seen.add(e.subj);if(out.length<3){const n=Math.round((D(e.date)-D(td))/864e5);out.push({a:'hmProg',i:e.subj+'|'+e.date,c:C.sc(e.subj),k:'Programme · '+((SUBJ[e.subj]||{}).n||'Colle'),t:'Colle '+(n<=0?'today':n===1?'tomorrow':fd(e.date)),s:'add the programme'})}});
+}catch(e){}
+  out.push({a:'hmNotes',i:'',c:'#ffd60a',k:'Notes',t:'From Notes',s:'attach a note'});
+  return '<div class="hmini" style="--n:'+out.length+'">'+out.map(x=>'<button class="hm" style="--c:'+x.c+'" data-a="'+x.a+'" data-i="'+esc(x.i)+'"><small>'+esc(x.k)+'</small><b>'+esc(x.t)+'</b><span>'+esc(x.s)+'</span></button>').join('')+'</div>'};
+A.hmProg=v=>{const [sj,d]=String(v).split('|');A.addProg(sj,d)};
+A.hmNotes=()=>{try{NB.start()}catch(e){}};
+/* drop or paste anything: a PDF or photo goes to From Notes, a word list goes to Quizlet import */
+{const busy=()=>{const k=document.getElementById('ink');return (k&&getComputedStyle(k).display!=='none')||document.getElementById('spc')||document.querySelector('#sheet.show')};
+  document.addEventListener('dragover',e=>{if(busy())return;if(e.dataTransfer&&[...e.dataTransfer.types].some(t=>t==='Files'||t==='text/plain')){e.preventDefault();document.body.classList.add('drop-on')}});
+  document.addEventListener('dragleave',e=>{if(!e.relatedTarget)document.body.classList.remove('drop-on')});
+  document.addEventListener('drop',async e=>{document.body.classList.remove('drop-on');if(busy()||!e.dataTransfer)return;const fs=[...(e.dataTransfer.files||[])].filter(f=>/pdf|image/i.test(f.type)||/\.(pdf|png|jpe?g|heic)$/i.test(f.name));
+    if(fs.length){e.preventDefault();try{NB.sheet({name:String(fs[0].name).replace(/\.\w{2,4}$/,'').replace(/_+/g,' ').trim()||'Note',files:fs})}catch(_){}return}
+    const tf=[...(e.dataTransfer.files||[])].find(f=>/text|csv/i.test(f.type)||/\.(txt|csv|tsv)$/i.test(f.name));const t=tf?await tf.text():e.dataTransfer.getData('text/plain');
+    if(t&&qzParse(t).length>=2){e.preventDefault();A.qzl('',t)}})}
+/* v501: Feuille blanche, Léo and Atlas live together in one Train menu on Today */
+{const _nva=nvAct;nvAct=function(k,i,b){if(k!=='trainm')return _nva.apply(this,arguments);
+  const fb=window.__trainFb||'',p=V9.tpick;
+  openSheet('<h2 class="sh">Train</h2><div class="trm">'+
+    '<button data-tr="fb" style="--c:#bf5af2"><i>'+nvI.pen+'</i><span><b>Feuille blanche</b><small>'+(fb?esc(v9code(S.lessons.find(l=>l.id===fb)||{}))+' · rewrite a proof from memory':'Rewrite a proof from memory')+'</small></span></button>'+
+    '<button data-tr="teach" style="--c:#ff9f0a"><i>'+nvI.pen+'</i><span><b>Explain it to Léo</b><small>'+(p?esc(String(p.x.t).replace(/\$[^$]*\$/g,'…').slice(0,50)):'Explain until he gets it')+'</small></span></button>'+
+    '<button data-tr="atlas" style="--c:#64d2ff"><i>'+nvI.def+'</i><span><b>Atlas</b><small>Build and watch any situation</small></span></button></div>');
+  $('sbody').onclick=e=>{const x=e.target.closest('[data-tr]');if(!x)return;closeSheet();const t=x.dataset.tr;setTimeout(()=>{try{_nva(t,t==='fb'?fb:'',b)}catch(_){}},200)}}}
 window.P={pasteKeys,settings,xmWeek,xmTick,xmGo,rbCands,rbIdeas,_t:{st,A,go,render},mkSheet,subjOf,boost:boostFor,mkFormu:A.mkFormu,plan:()=>planCard(),planGo,planSkip,planUp,trainName:id=>{const p=S.progs.find(x=>x.id===id);return p?'Colle '+SUBJ[p.subj].n+' - Training '+((p.tr||0)+1):''},xmPlan,mistN:()=>mistOpen().length,recs:()=>allRecs(),progs:()=>S.progs,addTime:(ref,m)=>{try{const o=ref.k==='td'?S.tds.find(x=>x.id===ref.id):S.progs.find(x=>x.id===ref.id);if(o){o.min=(o.min||0)+m;if(ref.k!=='td')o.tr=(o.tr||0)+1;(ref.k==='td'?save.tds:save.progs)()}}catch(e){}},lidOf:(t,ref)=>{try{if(ref&&ref.k==='td'){const d=S.tds.find(x=>x.id===ref.id);if(d&&d.lid)return d.lid}t=String(t||'');if(!t)return '';const L=S.lessons.map(l=>[l,pxLc(l)]).filter(x=>x[1]&&x[1].length>5).sort((a,b)=>b[1].length-a[1].length);const m=L.find(x=>t.indexOf(x[1])>=0);return m?m[0].id:''}catch(e){return ''}},chFocus:id=>pxFocusCh(id),
   focusItems:k=>k==='ch'?S.lessons.map(l=>({id:l.id,title:pxLc(l),sub:l.title,folder:SUBJ[l.subj].n,subj:l.subj})).sort((a,b)=>a.folder.localeCompare(b.folder)||a.title.localeCompare(b.title)):(k==='td'?S.tds.map(t=>({id:t.id,title:t.title||SUBJ[t.subj].n+' TD',sub:SUBJ[t.subj].n+' · '+fdl(t.date),folder:t.folder||'',subj:t.subj})):S.progs.map(p=>({id:p.id,title:p.title||SUBJ[p.subj].n+' programme',sub:SUBJ[p.subj].n+' · '+fdl(p.date),folder:p.folder||'',subj:p.subj}))).sort((a,b)=>a.folder.localeCompare(b.folder)||a.title.localeCompare(b.title)),render,rHomeCard,removed:C.removed,dump:C.dump,load:C.load,loadMissing:C.loadMissing,boot,calHint,openEvent,_st:st,_A:A};
 })();
