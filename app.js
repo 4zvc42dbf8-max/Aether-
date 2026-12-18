@@ -22814,46 +22814,63 @@ A.vgnAdd=mon=>{const w=VGW.find(x=>x[0]===mon);if(!w)return;const fri=shiftD(mon
 
 /* ===== v508: Christmas holiday plan (19 Dec - 3 Jan) ===== */
 const HOL={a:'2026-12-19',b:'2027-01-03',light:{'2026-12-24':1,'2026-12-31':1},off:{'2026-12-25':1,'2027-01-01':1}};
-function holBuild(){const td=iso(),start=td>HOL.a?td:HOL.a,days=[];for(let d=start;d<=HOL.b;d=shiftD(d,1))days.push(d);
-  const post=cal.filter(e=>(e.kind==='ds'||e.kind==='colle')&&e.date>HOL.b&&e.date<=shiftD(HOL.b,14));
-  const pri={};post.forEach(e=>{const pr=S.progs.filter(p=>p.subj===e.subj).sort((a,b)=>b.date.localeCompare(a.date))[0];(pr&&pr.chapters||[]).forEach(c=>{pri[e.subj+'|'+(c.title||c)]=1})});
-  const pool=sj=>{const L=S.lessons.filter(l=>l.subj===sj&&l.title).sort((a,b)=>(pri[sj+'|'+b.title]||0)-(pri[sj+'|'+a.title]||0)||String(b.date||'').localeCompare(String(a.date||'')));return L.map(l=>l.title)};
-  const P={maths:pool('maths'),phys:pool('phys').concat(pool('chim')),si:pool('si'),ipt:pool('ipt')};
-  const cyc={},nx=k=>{const L=P[k];if(!L||!L.length)return null;cyc[k]=(cyc[k]||0);return L[cyc[k]++%L.length]};
-  const weak=Object.values(S.exams).concat(Object.values(S.colles)).filter(r=>r.date&&r.date>=shiftD(td,-75)&&r.cat!=='vocab'&&((r.grade!=null&&r.grade!==''&&+r.grade<11)||(r.wrong&&r.wrong.length>3))).sort((a,b)=>(+a.grade||0)-(+b.grade||0));
-  const eng=VGW.filter(x=>x[0]>=shiftD(HOL.a,-5)&&x[0]<=HOL.b);
-  const out=[];let wi=0,i=0;
-  days.forEach(d=>{const T=[];if(HOL.off[d]){out.push({d,T});return}
-    if(HOL.light[d]){const w=eng[0];T.push({s:'ang',t:'English · 15 min of vocab'+(w?' ('+w[2]+')':'')});out.push({d,T});return}
-    const m=nx('maths');T.push({s:'maths',t:'Maths · '+(m?m+' — feuille blanche + 3 exercises':'feuille blanche on your last chapter + 3 exercises')});
-    const k=i%3===2&&P.si.length?'si':'phys',ph=nx(k);T.push({s:k,t:(k==='si'?'SI · ':'Physique · ')+(ph?ph+' — formulas + 2 exercises':'formulas of your last chapter + 2 exercises')});
-    if(i%2===0&&weak[wi%Math.max(1,weak.length)]&&weak.length){const r=weak[wi++%weak.length];T.push({s:r.subj||'maths',t:'Redo · '+(r.title||'DS')+(r.wrong?' — '+r.wrong.slice(0,50):'')})}
-    else{const dd=D(d);dd.setDate(dd.getDate()-(dd.getDay()+6)%7);const w=VGW.find(z=>z[0]===iso(dd))||eng[eng.length-1];T.push({s:'ang',t:'English · '+(w?w[2]+' (ch. '+w[1]+')':'vocab list')+' — 20 min'})}
-    i++;out.push({d,T})});
-  return out}
-A.holPlan=()=>{const B=holBuild(),has=tasks.some(t=>t.hol),DN=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'],MO=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
-  const mins=t=>/^Maths/.test(t.t)?45:/^Redo/.test(t.t)?40:/^(Physique|SI)/.test(t.t)?35:/15 min/.test(t.t)?15:20;
-  const SN={maths:'Maths',phys:'Physique',chim:'Chimie',si:'SI',ang:'English',ipt:'Info',fr:'Français'};
-  const split=t=>{const m=t.t.match(/^([^·]+)·\s*(.*)$/);let h=m?m[1].trim():'',b=m?m[2]:t.t;const k=b.split(' — ');return{h,a:k[0],b:k[1]||''}};
-  let tot=0,n=0;const per={};B.forEach(x=>x.T.forEach(t=>{const m=mins(t);tot+=m;n++;per[t.s]=(per[t.s]||0)+m}));
-  const off=B.filter(x=>!x.T.length).length,mx=Math.max(1,...Object.values(per));
-  const dayTag=d=>d.slice(5)==='12-25'?'Christmas':d.slice(5)==='01-01'?'New Year':d.slice(5)==='12-24'?'Christmas Eve':d.slice(5)==='12-31'?'New Year\u2019s Eve':'';
-  const strip='<div class="hp-strip">'+B.map(x=>{const d=D(x.d);return '<button class="hp-pill'+(x.T.length?'':' off')+(x.T.length===1?' lt':'')+'" data-hd="'+x.d+'"><small>'+DN[d.getDay()].slice(0,1)+'</small><b>'+d.getDate()+'</b><span>'+x.T.map(t=>'<i style="background:'+C.sc(t.s)+'"></i>').join('')+'</span></button>'}).join('')+'</div>';
-  const bars='<div class="hp-bars">'+Object.entries(per).sort((a,b)=>b[1]-a[1]).map(([k,v])=>'<div class="hp-bar"><span>'+(SN[k]||k)+'</span><i><u style="width:'+Math.round(100*v/mx)+'%;background:'+C.sc(k)+'"></u></i><b>'+(v>=60?Math.floor(v/60)+'h'+(v%60?String(v%60).padStart(2,'0'):''):v+' min')+'</b></div>').join('')+'</div>';
-  let wk='',body='';B.forEach((x,ix)=>{const d=D(x.d),w=(()=>{const m=new Date(d);m.setDate(m.getDate()-(m.getDay()+6)%7);return iso(m)})();
-    if(w!==wk){wk=w;body+='<div class="hp-wk">Week of '+D(w).getDate()+' '+MO[D(w).getMonth()]+'</div>'}
-    const tg=dayTag(x.d),m=x.T.reduce((a,t)=>a+mins(t),0);
-    body+='<div class="hp-day'+(x.T.length?'':' off')+'" id="hd-'+x.d+'"><div class="hp-dh"><div class="hp-dn"><b>'+d.getDate()+'</b><small>'+DN[d.getDay()]+'</small></div><div class="hp-dt">'+(tg?'<span class="hp-tag">'+tg+'</span>':'')+'<em>'+(x.T.length?x.T.length+' task'+(x.T.length>1?'s':'')+' · '+m+' min':'Rest day')+'</em></div></div>'+
-      (x.T.length?x.T.map(t=>{const q=split(t);return '<div class="hp-t" style="--c:'+C.sc(t.s)+'"><i></i><div><small>'+esc(q.h)+'</small><b>'+esc(q.a)+'</b>'+(q.b?'<span>'+esc(q.b)+'</span>':'')+'</div><em>'+mins(t)+'\u2032</em></div>'}).join(''):'<div class="hp-rest">Nothing planned. Enjoy it.</div>')+'</div>'});
-  openSheet('<div class="hp"><div class="hp-hero"><small>Christmas holidays</small><h2>Holiday plan</h2><p>'+fd(B[0]?B[0].d:HOL.a)+' \u2013 '+fd(HOL.b)+'</p><div class="hp-st"><div><b>'+Math.round(tot/60)+'h</b><span>of work</span></div><div><b>'+n+'</b><span>tasks</span></div><div><b>'+(B.length-off)+'</b><span>work days</span></div><div><b>'+off+'</b><span>days off</span></div></div></div>'+strip+bars+'<div class="hp-list">'+body+'</div><div class="hp-cta">'+(has?'<button class="btn" id="hol-x">Remove plan</button>':'<button class="btn" id="hol-c">Not now</button>')+'<button class="btn primary" id="hol-go">'+(has?'Make it again':'Add to Plan')+'</button></div></div>');
-  document.querySelector('#sheet')&&document.querySelector('#sheet').classList.add('hp-sheet');
-  document.querySelectorAll('.hp-pill').forEach(b=>b.onclick=()=>{const t=document.getElementById('hd-'+b.dataset.hd),l=document.querySelector('.hp-list');document.querySelectorAll('.hp-pill.on').forEach(z=>z.classList.remove('on'));b.classList.add('on');if(t)t.scrollIntoView({behavior:'smooth',block:'start'})});
-  const clear=()=>{for(let i=tasks.length-1;i>=0;i--)if(tasks[i].hol&&!tasks[i].done)tasks.splice(i,1)};
-  const cls=()=>{try{document.querySelector('#sheet').classList.remove('hp-sheet')}catch(_){}closeSheet()};
-  $('hol-go').onclick=()=>{clear();let k=0;B.forEach(x=>x.T.forEach(t=>{tasks.push({id:uid(),text:t.t,xp:20,due:x.d,hol:1});k++}));try{sv()}catch(_){}localStorage.setItem('holDone','1');cls();toast(k+' tasks added to Plan');rvRefresh()};
-  if($('hol-x'))$('hol-x').onclick=()=>{clear();try{sv()}catch(_){}cls();toast('Plan removed');rvRefresh()};
-  if($('hol-c'))$('hol-c').onclick=()=>{localStorage.setItem('holDone','later');cls();rvRefresh()}};
-window.__holTile=()=>{const td=iso();if(td<shiftD(HOL.a,-2)||td>HOL.b||localStorage.getItem('holDone'))return null;return {a:'holPlan',i:'',c:'#ff375f',k:'Holidays',t:'Holiday plan',s:'2 weeks, from your chapters'}};
+/* v511: the holiday plan is a week plan: a "Holidays" template loaded into the week planner */
+const HOL_TPL={1:[['maths','prev','09:30',90],['maths','ex','11:15',45],['phys','prev','14:30',75],['ang','prev','16:15',30]],
+  2:[['phys','ex','09:30',90],['maths','prev','11:15',45],['si','prev','14:30',60],['ang','prev','16:00',30]],
+  3:[['maths','ex','09:30',90],['maths','dsr','14:30',60]],
+  4:[['maths','prev','09:30',90],['phys','ex','11:15',45],['chim','prev','14:30',60],['ang','prev','16:00',30]],
+  5:[['phys','prev','09:30',90],['maths','ex','11:15',45],['phys','dsr','14:30',60]],
+  6:[['maths','ex','10:00',60],['ang','prev','11:15',30]],0:[]};
+function holTpl(){const K='p_wptpl',T=jl(K,[]);let t=T.find(x=>x.hol);if(!t){const d={};Object.keys(HOL_TPL).forEach(w=>{d[w]=HOL_TPL[w].map(([s,k,t,m])=>({s,k,t,m}))});t={n:'Holidays',d,at:Date.now(),hol:1};T.push(t);js(K,T)}return t}
+function holDays(){const td=iso(),a=td>HOL.a?td:HOL.a,L=[];for(let d=a;d<=HOL.b;d=shiftD(d,1))L.push(d);return L}
+function holSeed(d){const md=d.slice(5);if(md==='12-25'||md==='01-01')return [];if(md==='12-24'||md==='12-31')return [{s:'ang',k:'prev',t:'10:30',m:30}];return (HOL_TPL[D(d).getDay()]||[]).map(([s,k,t,m])=>({s,k,t,m}))}
+function holLoad(){let P={};try{P=JSON.parse(localStorage.getItem('holP2'))||{}}catch(_){}let ch=0;holDays().forEach(d=>{if(!P[d]){P[d]=holSeed(d);ch=1}});if(ch)holSave(P);return P}
+function holSave(P){try{localStorage.setItem('holP2',JSON.stringify(P))}catch(_){}}
+const hm2=m=>pad(Math.floor(m/60)%24)+':'+pad(m%60);
+/* fill the week planner from the holiday plan for holiday dates of the shown week */
+function holFill(){try{const P=JSON.parse(localStorage.getItem('holP2')||'null');if(!P||!wpS)return 0;let n=0;WP_D.forEach(d=>{const dt=wpDate(d);if(dt&&P[dt]&&dt>=HOL.a&&dt<=HOL.b){wpS.p[d]=JSON.parse(JSON.stringify(P[dt]));wpS.p[d].forEach(x=>{try{wpNorm(x)}catch(_){}});n++}});return n}catch(_){return 0}}
+(function(){const o=wpOpen;wpOpen=function(){o.apply(this,arguments);try{if(wpS&&wpS.fresh&&holFill()){wpS.fresh=false;wpDraw()}}catch(_){}}})();
+A.holPlan=()=>{let P=holLoad();const B=()=>holDays().map(d=>({d,T:(P[d]||[]).slice().sort((a,b)=>(hm(a.t)||0)-(hm(b.t)||0))}));
+  const DN=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'],MO=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'],KL={};WP_KS.forEach(([k,l])=>KL[k]=WP_K[k]||l);
+  const SN=k=>(SUBJ[k]||{}).n||({ang:'English'}[k])||'Review',col=k=>k?C.sc(k):'#8e8e93',H=m=>m>=60?Math.floor(m/60)+'h'+(m%60?pad(m%60):''):m+' min';
+  const dayTag=d=>({'12-25':'Christmas','01-01':'New Year','12-24':'Christmas Eve','12-31':'New Year\u2019s Eve'})[d.slice(5)]||'';
+  const SUBS=['maths','phys','chim','si','ang','ipt','fr',''];let sel=null;
+  const save=()=>holSave(P);
+  const draw=()=>{const L=B();let tot=0,n=0;const per={};L.forEach(x=>x.T.forEach(t=>{tot+=+t.m||0;n++;per[t.s]=(per[t.s]||0)+(+t.m||0)}));
+    const off=L.filter(x=>!x.T.length).length,mx=Math.max(1,...Object.values(per),1);
+    const strip='<div class="hp-strip">'+L.map(x=>{const d=D(x.d);return '<button class="hp-pill'+(x.T.length?'':' off')+'" data-hd="'+x.d+'"><small>'+DN[d.getDay()].slice(0,1)+'</small><b>'+d.getDate()+'</b><span>'+x.T.slice(0,4).map(t=>'<i style="background:'+col(t.s)+'"></i>').join('')+'</span></button>'}).join('')+'</div>';
+    const bars='<div class="hp-bars">'+(Object.keys(per).length?Object.entries(per).sort((a,b)=>b[1]-a[1]).map(([k,v])=>'<div class="hp-bar"><span>'+SN(k)+'</span><i><u style="width:'+Math.round(100*v/mx)+'%;background:'+col(k)+'"></u></i><b>'+H(v)+'</b></div>').join(''):'<div class="hp-bar"><span>Nothing planned</span></div>')+'</div>';
+    let wk='',body='';L.forEach(x=>{const d=D(x.d),mo=new Date(d);mo.setDate(mo.getDate()-(mo.getDay()+6)%7);const w=iso(mo);
+      if(w!==wk){wk=w;body+='<div class="hp-wk">Week of '+mo.getDate()+' '+MO[mo.getMonth()]+'</div>'}
+      const tg=dayTag(x.d),m=x.T.reduce((a,t)=>a+(+t.m||0),0);
+      body+='<div class="hp-day'+(x.T.length?'':' off')+'" id="hd-'+x.d+'"><div class="hp-dh"><div class="hp-dn"><b>'+d.getDate()+'</b><small>'+DN[d.getDay()]+'</small></div><div class="hp-dt">'+(tg?'<span class="hp-tag">'+tg+'</span>':'')+'<em>'+(x.T.length?x.T.length+' session'+(x.T.length>1?'s':'')+' \u00b7 '+H(m):'Day off')+'</em></div><button class="hp-moon'+(x.T.length?'':' on')+'" data-h="off" data-v="'+x.d+'" aria-label="Day off">'+SV_MOON2+'</button></div>'+
+        x.T.map(t=>{const ix=P[x.d].indexOf(t),id=x.d+'|'+ix,on=sel===id,a=hm(t.t)||0;return '<div class="hp-t hp-s'+(on?' sel':'')+'" style="--c:'+col(t.s)+'" data-h="sel" data-v="'+id+'"><div class="hp-tm"><b>'+t.t+'</b><small>'+hm2(a+(+t.m||0))+'</small></div><i></i><div><small>'+esc(SN(t.s))+'</small><b>'+esc(KL[t.k]||t.k)+'</b></div><em>'+H(+t.m||0)+'</em></div>'+
+          (on?'<div class="hp-ed"><div class="hp-er"><button data-h="sj" style="--c:'+col(t.s)+'"><i></i>'+esc(SN(t.s))+'</button><button data-h="kd">'+esc(KL[t.k]||t.k)+'</button></div><div class="hp-er"><button data-h="tm" data-v="-15">\u2212</button><b>'+t.t+'</b><button data-h="tm" data-v="15">+</button><button data-h="dur">'+H(+t.m||0)+'</button></div><div class="hp-er"><button data-h="mv" data-v="-1">\u2039 Day before</button><button data-h="mv" data-v="1">Day after \u203a</button><button class="del" data-h="del">'+SV_DEL2+'</button></div></div>':'')}).join('')+
+        '<button class="hp-plus" data-h="add" data-v="'+x.d+'">+ Add a session</button></div>'});
+    const h='<div class="hp-hero"><small>Christmas holidays</small><h2>Holiday plan</h2><p>'+fd(L[0]?L[0].d:HOL.a)+' \u2013 '+fd(HOL.b)+'</p><div class="hp-st"><div><b>'+Math.round(tot/60)+'h</b><span>of work</span></div><div><b>'+n+'</b><span>sessions</span></div><div><b>'+(L.length-off)+'</b><span>work days</span></div><div><b>'+off+'</b><span>days off</span></div></div></div>'+strip+bars+'<div class="hp-list">'+body+'</div><button class="hp-reset" data-h="reset">Back to the default plan</button><div class="hp-cta"><button class="btn" id="hol-c">Close</button><button class="btn primary" id="hol-go">Put in my week plan</button></div>';
+    const box=document.querySelector('#sbody .hp');if(box){box.innerHTML=h;bind();return}
+    openSheet('<div class="hp">'+h+'</div>');bind()};
+  const bind=()=>{const box=document.querySelector('#sbody .hp');if(!box)return;
+    box.onclick=e=>{const b=e.target.closest('[data-h],[data-hd]');if(!b)return;
+      if(b.dataset.hd){const t=document.getElementById('hd-'+b.dataset.hd);box.querySelectorAll('.hp-pill.on').forEach(z=>z.classList.remove('on'));b.classList.add('on');if(t)t.scrollIntoView({behavior:'smooth',block:'start'});return}
+      const h=b.dataset.h,v=b.dataset.v;try{navigator.vibrate&&navigator.vibrate(6)}catch(_){}
+      if(h==='sel'){sel=sel===v?null:v;draw();return}
+      if(h==='off'){P[v]=(P[v]||[]).length?[]:holSeed(v).length?holSeed(v):[{s:'maths',k:'ex',t:'09:30',m:60}];sel=null;save();draw();return}
+      if(h==='add'){const L=P[v]||(P[v]=[]),end=L.reduce((a,x)=>Math.max(a,(hm(x.t)||0)+(+x.m||0)),9*60+15);P[v].push({s:'maths',k:'ex',t:hm2(Math.min(end+15,21*60)),m:60});sel=v+'|'+(P[v].length-1);save();draw();return}
+      if(h==='reset'){P={};holDays().forEach(d=>P[d]=holSeed(d));sel=null;save();draw();return}
+      if(!sel)return;const[dd,ix]=sel.split('|'),t=P[dd]&&P[dd][+ix];if(!t)return;
+      if(h==='sj')t.s=SUBS[(SUBS.indexOf(t.s)+1)%SUBS.length];
+      else if(h==='kd'){const K=WP_KS.map(x=>x[0]);t.k=K[(K.indexOf(t.k)+1)%K.length]}
+      else if(h==='tm')t.t=hm2(Math.max(6*60,Math.min(23*60,(hm(t.t)||0)+ +v)));
+      else if(h==='dur'){const D2=[15,30,45,60,75,90,120];t.m=D2[(D2.indexOf(+t.m)+1)%D2.length]}
+      else if(h==='del'){P[dd].splice(+ix,1);sel=null}
+      else if(h==='mv'){const L=holDays(),j=L.indexOf(dd)+ +v;if(j<0||j>=L.length)return;P[dd].splice(+ix,1);(P[L[j]]=P[L[j]]||[]).push(t);sel=L[j]+'|'+(P[L[j]].length-1);save();draw();const el=document.getElementById('hd-'+L[j]);el&&el.scrollIntoView({block:'center',behavior:'smooth'});return}
+      save();draw()};
+    $('hol-c').onclick=()=>{closeSheet();rvRefresh()};
+    $('hol-go').onclick=()=>{save();closeSheet();try{localStorage.setItem('holWk',wpWk())}catch(_){}setTimeout(()=>{wpOpen();holFill();wpDraw();wpConfirm();toast('This week is planned \u00b7 the next ones fill in when they start');rvRefresh()},250)}};
+  draw()};
+const SV_MOON2='<svg viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></svg>',SV_DEL2='<svg viewBox="0 0 24 24"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg>';
+window.__holTile=()=>{const td=iso();if(td<shiftD(HOL.a,-2)||td>HOL.b)return null;const W=jl(CO.W,null),done=W&&W.wk===wpWk()&&localStorage.getItem('holWk')===wpWk();return {a:'holPlan',i:'',c:'#ff375f',k:'Holidays',t:'Holiday plan',s:done?'see and edit your 2 weeks':'2 weeks, ready to edit'}};
 /* ===== v501: tiny blocks for the Today page: only what is due and missing ===== */
 window.__homeMini=()=>{const out=[];try{const td=iso(),end=shiftD(td,7);
   try{rvDue().slice(0,2).forEach(x=>out.push({a:'hmRev',i:x.k+'|'+x.e.id,c:C.sc(x.e.subj||'maths'),k:'Review · '+(x.e.date===td?'today':fd(x.e.date)),t:x.e.title||(x.e.kind==='colle'?'Colle':x.e.kind==='vt'?'Vocab test':'DS'),s:'grade + how it went'}))}catch(_){}
