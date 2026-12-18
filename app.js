@@ -6704,7 +6704,7 @@ function qrDraw(){const s=QR.s;if(!s)return;const c=S.cards.find(x=>x.id===s.q[s
   else h+='<div class="qr-card'+(s.flip?' fl':'')+'" style="--c:'+C.sc(c.subj)+'"><small>'+esc(SUBJ[c.subj]?SUBJ[c.subj].n:'')+'</small><div class="doc">'+v9md(c.q)+'</div>'+(s.flip?'<hr><div class="doc">'+v9md(c.a)+'</div>':'<em>Tap to see the answer</em>')+'</div>'+(s.flip?'<div class="qr-rate">'+[['a','Again'],['h','Hard'],['g','Good'],['e','Easy']].map(x=>'<button data-r="'+x[0]+'" class="'+x[0]+'">'+x[1]+'<small>'+fsLbl(c,x[0])+'</small></button>').join('')+'</div>':'<button class="btn primary qr-sh" data-r="flip">Show</button>');
   QR.el.innerHTML=h+'</div>'}
 function qrEnd(){clearInterval(QR.tm);if(QR.el)QR.el.remove();QR.el=null;QR.s=null;try{render()}catch(e){}}
-A.quick=()=>quickReview();window.quickReview=quickReview;V9.quick={open:quickReview,end:qrEnd,get s(){return QR.s}};
+A.quick=()=>{};window.quickReview=quickReview;V9.quick={open:quickReview,end:qrEnd,get s(){return QR.s}};
 
 /* ---------- register the new modes in their hubs ---------- */
 [['h_prac','v_mel','Mélange',1],['h_prac','v_stk','Stuck?',2],['h_rev','v_pre','Pre-test',9],['h_rev','v_fb','Feuille blanche',1],['h_res','v_dsw','Check-ins',2]].forEach(([h,k,t,at])=>{const M=PXHUB[h][2];if(!M.some(m=>m[0]===k))M.splice(Math.min(at,M.length),0,[k,t]);PXHUB_OF[k]=h;TLAB[k]=t});
@@ -6713,7 +6713,6 @@ const v9n=s=>String(s||'').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'')
 function cmdItems(){const I=[],P_=k=>()=>{show('prepa');setTimeout(()=>{try{A.tab(k)}catch(e){}},0)};
   const add=(t,s,k,fn,g,c)=>I.push({t,s,g:g||'Go',c,k:v9n(t+' '+(s||'')+' '+(k||'')),fn});
   let due=0;try{due=dueCards().length}catch(e){}
-  add('2-minute review','Do',due+' cards due · quick revision flashcards cartes',()=>quickReview(),'Do','#30d158');
   add('Review my cards','Do','flashcards cartes revision',()=>{show('prepa');setTimeout(()=>{try{A.tab('cards');A.review()}catch(e){}},0)},'Do','#30d158');
   add('Mélange','Do','mixed exercises interleaving melange exercices',P_('v_mel'),'Do','#ff9f43');
   add('Feuille blanche','Do','proof from memory demonstration preuve',P_('v_fb'),'Do','#bf5af2');
@@ -6744,7 +6743,7 @@ V9.cmd={open:cmdOpen,close:cmdClose,items:cmdItems};
 A.v9cmd=()=>cmdOpen();
 A.v9mk=()=>{const L=v9Ld();if(!L.length){toast('Add a lesson first: Subjects, then Scan');return}openSheet('<h2 class="sh">Cards from a lesson</h2>'+v9list(L,'v9mkL'));document.querySelectorAll('#sheet [data-a="v9mkL"]').forEach(x=>x.onclick=()=>{closeSheet();A.makeCards(x.dataset.i)})};
 {const _pp=pxPage;pxPage=function(sp){const h=_pp(sp);if(sp!=='x_now'||st.pxEd)return h;let d=0,m=0;try{d=dueCards().length}catch(e){}try{m=NXT.mDue().length}catch(e){}
-  return '<div class="v9-qb"><button data-a="quick" class="v9-q1"><b>2-minute review</b><small>'+(d||m?d+' card'+(d===1?'':'s')+(m?' · '+m+' mistake'+(m===1?'':'s'):'')+' due':'nothing due')+'</small></button><button data-a="v9cmd" class="v9-q2" aria-label="Search">'+PX_SV('<circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/>')+'<span>Go to…</span></button></div>'+h}}
+  return '<div class="v9-qb"><button data-a="v9cmd" class="v9-q2" aria-label="Search">'+PX_SV('<circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/>')+'<span>Go to…</span></button></div>'+h}}
 /* ================= v471: four places — Today, Learn, Practice, Desk — plus Plan ================= */
 const NV={sj:null,lid:null};
 const nvGo=(tab,fn)=>{window.__navTab=tab;window.__navPlan=0;document.body.classList.add('nav-sub');show('prepa',true);setTimeout(()=>{try{fn()}catch(e){console.log(e)}window.scrollTo(0,0)},0)};
@@ -6823,7 +6822,7 @@ function nvPractice(el){const SJ=nvSubj();NV.psj=NV.psj||'all';NV.pcat=NV.pcat||
   el.innerHTML='<div class="nv">'+h+'</div>'}
 function nvAct(a,i,b){const L=id=>S.lessons.find(l=>l.id===id);
   switch(a){
-    case 'quick':quickReview();break;case 'teach':{const p=V9.tpick;if(p&&window.v9Teach)nvGo('learn',()=>v9Teach(p.x,p.sj));break}case 'desk':show('focus');break;case 'plan':try{v9Week()}catch(e){show('calendar')}break;case 'cmd':cmdOpen();break;case 'learn':show('learn');break;
+    case 'quick':break;case 'teach':{const p=V9.tpick;if(p&&window.v9Teach)nvGo('learn',()=>v9Teach(p.x,p.sj));break}case 'desk':show('focus');break;case 'plan':try{v9Week()}catch(e){show('calendar')}break;case 'cmd':cmdOpen();break;case 'learn':show('learn');break;
     case 'ev':nvGo(cur==='practice'?'practice':'learn',()=>A.evOpen(i));break;case 'evc':try{openEv(i)}catch(e){nvGo('learn',()=>A.evOpen(i))}break;
     case 'rn':{try{rnTick(i)}catch(e){}try{V9.today()}catch(_){}break}
     case 'rngo':{try{document.querySelector('#rncard .rn-go').click()}catch(e){try{rnSheet()}catch(_){}}break}
@@ -22810,12 +22809,24 @@ A.qzl=(id,pre)=>{const e=id&&cal.find(c=>c.id===id),th=e&&vgTheme(e.date);let li
  setTimeout(run,1200)})();
 /* ===== v501: tiny blocks for the Today page: only what is due and missing ===== */
 window.__homeMini=()=>{const out=[];try{const td=iso(),end=shiftD(td,7);
+  try{rvDue().slice(0,2).forEach(x=>out.push({a:'hmRev',i:x.k+'|'+x.e.id,c:C.sc(x.e.subj||'maths'),k:'Review · '+(x.e.date===td?'today':fd(x.e.date)),t:x.e.title||(x.e.kind==='colle'?'Colle':x.e.kind==='vt'?'Vocab test':'DS'),s:'grade + how it went'}))}catch(_){}
   const v=vtNext();if(v){const th=vgTheme(v.date),n=Math.round((D(v.date)-D(td))/864e5);out.push({a:'vtadd',i:v.id,c:C.sc('ang'),k:'Vocab · '+(n<=0?'today':n===1?'tomorrow':'in '+n+' d'),t:th?th.t:'Vocab test',s:th?'ch. '+th.ch+' · add the list':'add the list'})}
   const co=cal.filter(e=>e.kind==='colle'&&e.date>=td&&e.date<=end&&!pxProgFor(e)).sort((a,b)=>(a.date+(a.time||'')).localeCompare(b.date+(b.time||'')));
   const seen=new Set();co.forEach(e=>{if(seen.has(e.subj))return;seen.add(e.subj);if(out.length<3){const n=Math.round((D(e.date)-D(td))/864e5);out.push({a:'hmProg',i:e.subj+'|'+e.date,c:C.sc(e.subj),k:'Programme · '+((SUBJ[e.subj]||{}).n||'Colle'),t:'Colle '+(n<=0?'today':n===1?'tomorrow':fd(e.date)),s:'add the programme'})}});
 }catch(e){}
   out.push({a:'hmNotes',i:'',c:'#ffd60a',k:'Notes',t:'From Notes',s:'attach a note'});
   return '<div class="hmini" style="--n:'+out.length+'">'+out.map(x=>'<button class="hm" style="--c:'+x.c+'" data-a="'+x.a+'" data-i="'+esc(x.i)+'"><small>'+esc(x.k)+'</small><b>'+esc(x.t)+'</b><span>'+esc(x.s)+'</span></button>').join('')+'</div>'};
+/* v507: review after an exam / colle / test */
+const RV_K={ds:'exams',vt:'exams',colle:'colles'};
+function rvEnded(e){const td=iso();if(e.date<td)return true;if(e.date>td)return false;const t=e.endTime||e.time;if(!t)return new Date().getHours()>=18;const[h,m]=t.split(':').map(Number),n=new Date();const end=h*60+(m||0)+(e.endTime?0:60);return n.getHours()*60+n.getMinutes()>=end}
+function rvDue(){const td=iso(),st7=shiftD(td,-7);return cal.filter(e=>RV_K[e.kind]&&e.date>=st7&&e.date<=td&&rvEnded(e)).map(e=>({e,k:RV_K[e.kind],r:S[RV_K[e.kind]][e.id]})).filter(x=>!(x.r&&(x.r.rv||(x.r.grade!=null&&x.r.grade!=='')||x.r.rvLater===td))).sort((a,b)=>b.e.date.localeCompare(a.e.date))}
+const RV_F=['Great','Good','OK','Hard','Bad'];
+A.hmRev=v=>{const[k,id]=String(v).split('|'),m=metaOf(k,id);if(!m)return;const r=recOf(k,id,m);let f=r.feel||'';
+  openSheet('<h2 class="sh">'+esc(m.title||'Review')+'</h2><div class="rv-sub">'+fd(m.date)+' · '+esc((SUBJ[m.subj]||{}).n||'')+'</div><div class="rv-g"><input id="rv-g" inputmode="decimal" placeholder="–" value="'+(r.grade!=null?esc(String(r.grade)):'')+'"><span>/20</span></div><div class="field"><label>How it went</label><button class="btn rv-f" id="rv-f" type="button"></button></div><div class="field"><label>What went wrong</label><textarea id="rv-w" rows="3" placeholder="e.g. ran out of time on ex 3, forgot the hypothesis">'+esc(r.wrong||'')+'</textarea></div><div class="two"><button class="btn" id="rv-l">Later</button><button class="btn primary" id="rv-s">Save</button></div>');
+  const fb=()=>{$('rv-f').innerHTML='<b>'+(f||'Tap to choose')+'</b><span>'+RV_F.map(x=>'<i class="'+(x===f?'on':'')+'"></i>').join('')+'</span>'};fb();$('rv-f').onclick=()=>{f=RV_F[(RV_F.indexOf(f)+1)%RV_F.length];fb();try{navigator.vibrate&&navigator.vibrate(6)}catch(_){}};setTimeout(()=>{try{$('rv-g').focus()}catch(_){}},300);
+  $('rv-l').onclick=()=>{r.rvLater=iso();save[k]();closeSheet();rvRefresh()};
+  $('rv-s').onclick=()=>{const g=$('rv-g').value.trim().replace(',','.');if(g&&(isNaN(+g)||+g<0||+g>20)){toast('Grade out of 20');return}r.grade=g===''?null:+g;r.feel=f;r.wrong=$('rv-w').value.trim();r.rv=1;delete r.rvLater;save[k]();closeSheet();toast('Saved'+(g?' · '+(+g)+'/20':''));rvRefresh()}};
+function rvRefresh(){try{render()}catch(_){}try{const h=document.querySelector('#v9today .hmini');if(h&&window.__homeMini){const w=document.createElement('div');w.innerHTML=window.__homeMini();h.replaceWith(w.firstElementChild)}}catch(_){}}
 A.hmProg=v=>{const [sj,d]=String(v).split('|');A.addProg(sj,d)};
 A.hmNotes=()=>{try{NB.start()}catch(e){}};
 /* drop or paste anything: a PDF or photo goes to From Notes, a word list goes to Quizlet import */
