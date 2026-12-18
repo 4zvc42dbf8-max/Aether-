@@ -371,7 +371,7 @@ function streak(){
   while(act(d)&&n<3650){n++;d.setDate(d.getDate()-1)}
   return n;
 }
-function backupNudge(){
+function backupNudge(){return;
   try{
     const lb=+localStorage.getItem('lastBackup')||0,nd=+localStorage.getItem('backupNudge')||0,now=Date.now();
     if(!lb){localStorage.setItem('lastBackup',String(now));return}
