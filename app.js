@@ -22828,49 +22828,84 @@ function holLoad(){let P={};try{P=JSON.parse(localStorage.getItem('holP2'))||{}}
 function holSave(P){try{localStorage.setItem('holP2',JSON.stringify(P))}catch(_){}}
 const hm2=m=>pad(Math.floor(m/60)%24)+':'+pad(m%60);
 /* fill the week planner from the holiday plan for holiday dates of the shown week */
-function holFill(){try{const P=JSON.parse(localStorage.getItem('holP2')||'null');if(!P||!wpS)return 0;let n=0;WP_D.forEach(d=>{const dt=wpDate(d);if(dt&&P[dt]&&dt>=HOL.a&&dt<=HOL.b){wpS.p[d]=JSON.parse(JSON.stringify(P[dt]));wpS.p[d].forEach(x=>{try{wpNorm(x)}catch(_){}});n++}});return n}catch(_){return 0}}
+const KL2={};try{WP_KS.forEach(([k,l])=>KL2[k]=WP_K[k]||l)}catch(_){}
+function holFill(){try{const P=JSON.parse(localStorage.getItem('holP2')||'null');if(!P||!wpS)return 0;let n=0;WP_D.forEach(d=>{const dt=wpDate(d);if(dt&&P[dt]&&dt>=HOL.a&&dt<=HOL.b){const L=JSON.parse(JSON.stringify(P[dt]));let cur=9*60+30;L.slice().sort((a,b)=>(a.t?hm(a.t):1e4)-(b.t?hm(b.t):1e4)).forEach(x=>{if(!x.t){x.t=hm2(cur)}cur=Math.max(cur,(hm(x.t)||0)+(+x.m||0)+15);if(x.nt){x.nm=(KL2[x.k]||x.k)+' \u00b7 '+x.nt}delete x.nt});wpS.p[d]=L;wpS.p[d].forEach(x=>{try{wpNorm(x)}catch(_){}});n++}});return n}catch(_){return 0}}
 (function(){const o=wpOpen;wpOpen=function(){o.apply(this,arguments);try{if(wpS&&wpS.fresh&&holFill()){wpS.fresh=false;wpDraw()}}catch(_){}}})();
-A.holPlan=()=>{let P=holLoad();const B=()=>holDays().map(d=>({d,T:(P[d]||[]).slice().sort((a,b)=>(hm(a.t)||0)-(hm(b.t)||0))}));
-  const DN=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'],MO=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'],KL={};WP_KS.forEach(([k,l])=>KL[k]=WP_K[k]||l);
+/* ===== v513: holiday plan 2 · overview + day pages, goals (real tasks), notes, flexible sessions ===== */
+const HJ=(k,v)=>{if(v===undefined){try{return JSON.parse(localStorage.getItem(k))}catch(_){return null}}try{localStorage.setItem(k,JSON.stringify(v))}catch(_){}};
+function holAll(){const L=[];for(let d=HOL.a;d<=HOL.b;d=shiftD(d,1))L.push(d);return L}
+const holGoalsOf=d=>tasks.filter(t=>t.hol===2&&t.due===d);
+function holSuggest(d){const used=new Set(tasks.filter(t=>t.hol===2).map(t=>t.text));const pick=(sj,f)=>{const L=S.lessons.filter(l=>l.subj===sj&&l.title).map(l=>l.title);for(const x of L){const t=f(x);if(!used.has(t))return t}return null};
+  const out=[];const P=holLoad()[d]||[];const sj=new Set(P.map(x=>x.s));
+  if(sj.has('maths')||!P.length){out.push(pick('maths',x=>'Maths · feuille blanche '+x)||'Maths · 3 exercises from the last TD')}
+  if(sj.has('phys')||sj.has('chim')){out.push(pick('phys',x=>'Physique · formulas + 2 exercises '+x)||'Physique · 2 exercises from the last TD')}
+  if(sj.has('si'))out.push(pick('si',x=>'SI · '+x+' summary')||'SI · last chapter summary');
+  if(sj.has('ang')){const dd=D(d);dd.setDate(dd.getDate()-(dd.getDay()+6)%7);const w=VGW.find(z=>z[0]===iso(dd));out.push('English · learn '+(w?w[2]:'the vocab list'))}
+  return out}
+let HV={v:'ov',d:null,sel:null};
+A.holPlan=(v,d)=>{if(v==='day'&&d){HV.v='day';HV.d=d}else if(typeof v!=='string'||v!=='keep'){HV.v='ov';HV.sel=null}
+  let P=holLoad();const N=HJ('holN')||{},G=HJ('holG')||[];
+  const DN=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'],DL=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'],MO=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'],KL={};WP_KS.forEach(([k,l])=>KL[k]=WP_K[k]||l);
   const SN=k=>(SUBJ[k]||{}).n||({ang:'English'}[k])||'Review',col=k=>k?C.sc(k):'#8e8e93',H=m=>m>=60?Math.floor(m/60)+'h'+(m%60?pad(m%60):''):m+' min';
-  const dayTag=d=>({'12-25':'Christmas','01-01':'New Year','12-24':'Christmas Eve','12-31':'New Year\u2019s Eve'})[d.slice(5)]||'';
-  const SUBS=['maths','phys','chim','si','ang','ipt','fr',''];let sel=null;
-  const save=()=>holSave(P);
-  const draw=()=>{const L=B();let tot=0,n=0;const per={};L.forEach(x=>x.T.forEach(t=>{tot+=+t.m||0;n++;per[t.s]=(per[t.s]||0)+(+t.m||0)}));
-    const off=L.filter(x=>!x.T.length).length,mx=Math.max(1,...Object.values(per),1);
-    const strip='<div class="hp-strip">'+L.map(x=>{const d=D(x.d);return '<button class="hp-pill'+(x.T.length?'':' off')+'" data-hd="'+x.d+'"><small>'+DN[d.getDay()].slice(0,1)+'</small><b>'+d.getDate()+'</b><span>'+x.T.slice(0,4).map(t=>'<i style="background:'+col(t.s)+'"></i>').join('')+'</span></button>'}).join('')+'</div>';
-    const bars='<div class="hp-bars">'+(Object.keys(per).length?Object.entries(per).sort((a,b)=>b[1]-a[1]).map(([k,v])=>'<div class="hp-bar"><span>'+SN(k)+'</span><i><u style="width:'+Math.round(100*v/mx)+'%;background:'+col(k)+'"></u></i><b>'+H(v)+'</b></div>').join(''):'<div class="hp-bar"><span>Nothing planned</span></div>')+'</div>';
-    let wk='',body='';L.forEach(x=>{const d=D(x.d),mo=new Date(d);mo.setDate(mo.getDate()-(mo.getDay()+6)%7);const w=iso(mo);
-      if(w!==wk){wk=w;body+='<div class="hp-wk">Week of '+mo.getDate()+' '+MO[mo.getMonth()]+'</div>'}
-      const tg=dayTag(x.d),m=x.T.reduce((a,t)=>a+(+t.m||0),0);
-      body+='<div class="hp-day'+(x.T.length?'':' off')+'" id="hd-'+x.d+'"><div class="hp-dh"><div class="hp-dn"><b>'+d.getDate()+'</b><small>'+DN[d.getDay()]+'</small></div><div class="hp-dt">'+(tg?'<span class="hp-tag">'+tg+'</span>':'')+'<em>'+(x.T.length?x.T.length+' session'+(x.T.length>1?'s':'')+' \u00b7 '+H(m):'Day off')+'</em></div><button class="hp-moon'+(x.T.length?'':' on')+'" data-h="off" data-v="'+x.d+'" aria-label="Day off">'+SV_MOON2+'</button></div>'+
-        x.T.map(t=>{const ix=P[x.d].indexOf(t),id=x.d+'|'+ix,on=sel===id,a=hm(t.t)||0;return '<div class="hp-t hp-s'+(on?' sel':'')+'" style="--c:'+col(t.s)+'" data-h="sel" data-v="'+id+'"><div class="hp-tm"><b>'+t.t+'</b><small>'+hm2(a+(+t.m||0))+'</small></div><i></i><div><small>'+esc(SN(t.s))+'</small><b>'+esc(KL[t.k]||t.k)+'</b></div><em>'+H(+t.m||0)+'</em></div>'+
-          (on?'<div class="hp-ed"><div class="hp-er"><button data-h="sj" style="--c:'+col(t.s)+'"><i></i>'+esc(SN(t.s))+'</button><button data-h="kd">'+esc(KL[t.k]||t.k)+'</button></div><div class="hp-er"><button data-h="tm" data-v="-15">\u2212</button><b>'+t.t+'</b><button data-h="tm" data-v="15">+</button><button data-h="dur">'+H(+t.m||0)+'</button></div><div class="hp-er"><button data-h="mv" data-v="-1">\u2039 Day before</button><button data-h="mv" data-v="1">Day after \u203a</button><button class="del" data-h="del">'+SV_DEL2+'</button></div></div>':'')}).join('')+
-        '<button class="hp-plus" data-h="add" data-v="'+x.d+'">+ Add a session</button></div>'});
-    const h='<div class="hp-hero"><small>Christmas holidays</small><h2>Holiday plan</h2><p>'+fd(L[0]?L[0].d:HOL.a)+' \u2013 '+fd(HOL.b)+'</p><div class="hp-st"><div><b>'+Math.round(tot/60)+'h</b><span>of work</span></div><div><b>'+n+'</b><span>sessions</span></div><div><b>'+(L.length-off)+'</b><span>work days</span></div><div><b>'+off+'</b><span>days off</span></div></div></div>'+strip+bars+'<div class="hp-list">'+body+'</div><button class="hp-reset" data-h="reset">Back to the default plan</button><div class="hp-cta"><button class="btn" id="hol-c">Close</button><button class="btn primary" id="hol-go">Put in my week plan</button></div>';
-    const box=document.querySelector('#sbody .hp');if(box){box.innerHTML=h;bind();return}
+  const tag=d=>({'12-25':'Christmas','01-01':'New Year','12-24':'Christmas Eve','12-31':'New Year\u2019s Eve'})[d.slice(5)]||'';
+  const SUBS=['maths','phys','chim','si','ang','ipt','fr',''],DUR=[15,30,45,60,75,90,120,150,180],td=iso();
+  const mins=d=>(P[d]||[]).reduce((a,x)=>a+(+x.m||0),0),srt=L=>L.slice().sort((a,b)=>(a.t?hm(a.t):1e4)-(b.t?hm(b.t):1e4));
+  const svP=()=>holSave(P),svN=()=>HJ('holN',N),svG=()=>HJ('holG',G);
+  const ck='<svg viewBox="0 0 24 24"><path d="M5.5 12.5l4.2 4.2 8.8-9.4"/></svg>';
+  const goalRow=(t,kind)=>'<div class="zhg-r'+(t.done||t.d?' dn':'')+'" data-gid="'+t.id+'" data-gk="'+kind+'"><button class="zhg-c" data-h="gck">'+ck+'</button><span class="zhg-t" contenteditable="true" spellcheck="false">'+esc(String(t.text||t.t).replace(/^Holiday · /,''))+'</span><button class="zhg-x" data-h="gdel" aria-label="Delete">\u00d7</button></div>';
+  const addRow=(kind,ph)=>'<form class="zhg-f" data-gk="'+kind+'"><input placeholder="'+ph+'" enterkeyhint="done" autocomplete="off"><button aria-label="Add">+</button></form>';
+  const ov=()=>{const A=holAll(),allG=tasks.filter(t=>t.hol===2),gd=allG.filter(t=>t.done).length,tot=A.reduce((a,d)=>a+mins(d),0),off=A.filter(d=>!(P[d]||[]).length&&!holGoalsOf(d).length).length;
+    const bd=G.filter(g=>g.d).length;
+    let h='<div class="hp-hero"><small>Christmas holidays</small><h2>Holiday plan</h2><p>'+fd(HOL.a)+' \u2013 '+fd(HOL.b)+'</p><div class="hp-st"><div><b>'+gd+'/'+allG.length+'</b><span>daily goals</span></div><div><b>'+bd+'/'+G.length+'</b><span>big goals</span></div><div><b>'+Math.round(tot/60)+'h</b><span>planned</span></div><div><b>'+off+'</b><span>days off</span></div></div>'+
+      '<div class="hp-pg"><i style="width:'+(allG.length?Math.round(100*gd/allG.length):0)+'%"></i></div></div>';
+    h+='<div class="zhc"><div class="zhc-h"><b>Big goals</b><small>for the whole holidays</small></div>'+G.map(g=>goalRow(g,'big')).join('')+addRow('big','e.g. Know every maths theorem by heart')+'</div>';
+    const first=D(HOL.a);first.setDate(first.getDate()-(first.getDay()+6)%7);let cal='<div class="zhc"><div class="zhc-h"><b>Days</b><small>tap a day to plan it</small></div><div class="zhk-g">'+['M','T','W','T','F','S','S'].map(x=>'<span class="zhk-w">'+x+'</span>').join('');
+    for(let d=iso(first);d<=HOL.b||D(d).getDay()!==1;d=shiftD(d,1)){if(d>HOL.b&&D(d).getDay()===1)break;const inR=d>=HOL.a&&d<=HOL.b,m=mins(d),g=holGoalsOf(d),gdn=g.filter(t=>t.done).length,isOff=inR&&!(P[d]||[]).length&&!g.length,pct=Math.min(100,Math.round(m/300*100));
+      cal+=inR?'<button class="zhk-d'+(isOff?' off':'')+(d===td?' now':'')+(d<td?' past':'')+(tag(d)?' tg':'')+'" data-h="day" data-v="'+d+'"><b>'+D(d).getDate()+'</b><i><u style="height:'+pct+'%"></u></i><small>'+(isOff?'off':g.length?gdn+'/'+g.length:m?H(m):'\u2013')+'</small>'+(N[d]?'<em></em>':'')+'</button>':'<span class="zhk-d out"><b>'+D(d).getDate()+'</b></span>'}
+    h+=cal+'</div><div class="zhk-l"><span><i class="a"></i>load</span><span>goals done</span><span><em></em>note</span></div></div>';
+    const per={};A.forEach(d=>(P[d]||[]).forEach(x=>per[x.s]=(per[x.s]||0)+(+x.m||0)));const mx=Math.max(1,...Object.values(per),1);
+    if(Object.keys(per).length)h+='<div class="hp-bars">'+Object.entries(per).sort((a,b)=>b[1]-a[1]).map(([k,v])=>'<div class="hp-bar"><span>'+SN(k)+'</span><i><u style="width:'+Math.round(100*v/mx)+'%;background:'+col(k)+'"></u></i><b>'+H(v)+'</b></div>').join('')+'</div>';
+    h+='<button class="hp-reset" data-h="reset">Reset sessions to the default week</button><div class="hp-cta"><button class="btn" data-h="close">Close</button><button class="btn primary" data-h="sync">Sync to week plan</button></div>';return h};
+  const day=()=>{const d=HV.d,A=holAll(),ix=A.indexOf(d),dd=D(d),L=srt(P[d]||[]),g=holGoalsOf(d),m=mins(d),tg=tag(d),isOff=!L.length&&!g.length;
+    let h='<div class="zhd-top"><button class="zhd-bk" data-h="ov">\u2039 Overview</button><div class="zhd-nv"><button data-h="day" data-v="'+(A[ix-1]||'')+'" '+(ix>0?'':'disabled')+'>\u2039</button><button data-h="day" data-v="'+(A[ix+1]||'')+'" '+(ix<A.length-1?'':'disabled')+'>\u203a</button></div></div>';
+    h+='<div class="zhd-hd"><div><small>'+DL[dd.getDay()]+(tg?' \u00b7 '+tg:'')+(d===td?' \u00b7 Today':'')+'</small><h2>'+dd.getDate()+' '+MO[dd.getMonth()]+'</h2><p>'+(L.length?L.length+' session'+(L.length>1?'s':'')+' \u00b7 '+H(m):'No session')+' \u00b7 '+g.filter(t=>t.done).length+'/'+g.length+' goals</p></div><button class="zhd-off'+(isOff?' on':'')+'" data-h="offday">'+(isOff?'Day off':'Make it a day off')+'</button></div>';
+    h+='<div class="zhc"><div class="zhc-h"><b>Goals</b><small>by tonight</small>'+(holSuggest(d).length?'<button class="zhc-a" data-h="sug">Suggest</button>':'')+'</div>'+g.map(t=>goalRow(t,'day')).join('')+addRow('day','Add a goal for this day')+'</div>';
+    h+='<div class="zhc"><div class="zhc-h"><b>Sessions</b><small>timed or anytime</small></div>'+(L.length?'':'<div class="zhc-e">No session planned</div>')+L.map(x=>{const k=P[d].indexOf(x),on=HV.sel===k,a=x.t?hm(x.t):null;
+      return '<div class="zhs'+(on?' sel':'')+'" style="--c:'+col(x.s)+'"><button class="zhs-r" data-h="sel" data-v="'+k+'"><span class="zhs-tm">'+(x.t?'<b>'+x.t+'</b><small>'+hm2(a+(+x.m||0))+'</small>':'<b class="any">Any</b><small>time</small>')+'</span><i></i><span class="zhs-b"><small>'+esc(SN(x.s))+'</small><b>'+esc(KL[x.k]||x.k)+'</b>'+(x.nt?'<span>'+esc(x.nt)+'</span>':'')+'</span><em>'+H(+x.m||0)+'</em></button>'+
+        (on?'<div class="zhs-ed"><div class="zhs-er"><button data-h="sj"><i style="background:'+col(x.s)+'"></i>'+esc(SN(x.s))+'</button><button data-h="kd">'+esc(KL[x.k]||x.k)+'</button></div><div class="zhs-er"><label class="zhs-ti"><span>Start</span><input type="time" data-h2="time" value="'+(x.t||'')+'"></label><button data-h="any" class="'+(x.t?'':'on')+'">Anytime</button><button data-h="dur">'+H(+x.m||0)+'</button></div><input class="zhs-nt" data-h2="note" placeholder="Note, e.g. ex 4 to 7, Bertrand p. 112" value="'+esc(x.nt||'')+'"><div class="zhs-er"><label class="zhs-mv"><span>Move to</span><select data-h2="move">'+A.map(z=>'<option value="'+z+'"'+(z===d?' selected':'')+'>'+DN[D(z).getDay()]+' '+D(z).getDate()+'</option>').join('')+'</select></label><button data-h="dup">Duplicate</button><button class="del" data-h="del">'+SV_DEL2+'</button></div></div>':'')+'</div>'}).join('')+
+      '<button class="hp-plus" data-h="add">+ Add a session</button></div>';
+    h+='<div class="zhc"><div class="zhc-h"><b>Note</b><small>anything for this day</small></div><textarea class="zhd-nt" data-h2="dnote" rows="3" placeholder="e.g. Grandma at 4 pm, finish before">'+esc(N[d]||'')+'</textarea></div>';
+    h+='<div class="hp-cta"><button class="btn" data-h="ov">Overview</button><button class="btn primary" data-h="day" data-v="'+(A[ix+1]||d)+'" '+(ix<A.length-1?'':'disabled')+'>Next day \u203a</button></div>';return h};
+  const draw=()=>{const h=HV.v==='day'?day():ov(),box=document.querySelector('#sbody .hp');if(box){const y=document.querySelector('#sbody')?document.querySelector('#sbody').scrollTop:0;box.innerHTML=h;bind();return}
     openSheet('<div class="hp">'+h+'</div>');bind()};
+  const toDay=d=>{HV.v='day';HV.d=d;HV.sel=null;draw();const sb=document.querySelector('#sbody');sb&&(sb.scrollTop=0);const bx=document.querySelector('#sheet .sbox');bx&&(bx.scrollTop=0)};
   const bind=()=>{const box=document.querySelector('#sbody .hp');if(!box)return;
-    box.onclick=e=>{const b=e.target.closest('[data-h],[data-hd]');if(!b)return;
-      if(b.dataset.hd){const t=document.getElementById('hd-'+b.dataset.hd);box.querySelectorAll('.hp-pill.on').forEach(z=>z.classList.remove('on'));b.classList.add('on');if(t)t.scrollIntoView({behavior:'smooth',block:'start'});return}
-      const h=b.dataset.h,v=b.dataset.v;try{navigator.vibrate&&navigator.vibrate(6)}catch(_){}
-      if(h==='sel'){sel=sel===v?null:v;draw();return}
-      if(h==='off'){P[v]=(P[v]||[]).length?[]:holSeed(v).length?holSeed(v):[{s:'maths',k:'ex',t:'09:30',m:60}];sel=null;save();draw();return}
-      if(h==='add'){const L=P[v]||(P[v]=[]),end=L.reduce((a,x)=>Math.max(a,(hm(x.t)||0)+(+x.m||0)),9*60+15);P[v].push({s:'maths',k:'ex',t:hm2(Math.min(end+15,21*60)),m:60});sel=v+'|'+(P[v].length-1);save();draw();return}
-      if(h==='reset'){P={};holDays().forEach(d=>P[d]=holSeed(d));sel=null;save();draw();return}
-      if(!sel)return;const[dd,ix]=sel.split('|'),t=P[dd]&&P[dd][+ix];if(!t)return;
-      if(h==='sj')t.s=SUBS[(SUBS.indexOf(t.s)+1)%SUBS.length];
-      else if(h==='kd'){const K=WP_KS.map(x=>x[0]);t.k=K[(K.indexOf(t.k)+1)%K.length]}
-      else if(h==='tm')t.t=hm2(Math.max(6*60,Math.min(23*60,(hm(t.t)||0)+ +v)));
-      else if(h==='dur'){const D2=[15,30,45,60,75,90,120];t.m=D2[(D2.indexOf(+t.m)+1)%D2.length]}
-      else if(h==='del'){P[dd].splice(+ix,1);sel=null}
-      else if(h==='mv'){const L=holDays(),j=L.indexOf(dd)+ +v;if(j<0||j>=L.length)return;P[dd].splice(+ix,1);(P[L[j]]=P[L[j]]||[]).push(t);sel=L[j]+'|'+(P[L[j]].length-1);save();draw();const el=document.getElementById('hd-'+L[j]);el&&el.scrollIntoView({block:'center',behavior:'smooth'});return}
-      save();draw()};
-    $('hol-c').onclick=()=>{closeSheet();rvRefresh()};
-    $('hol-go').onclick=()=>{save();closeSheet();try{localStorage.setItem('holWk',wpWk())}catch(_){}setTimeout(()=>{wpOpen();holFill();wpDraw();wpConfirm();toast('This week is planned \u00b7 the next ones fill in when they start');rvRefresh()},250)}};
+    box.onclick=e=>{const b=e.target.closest('[data-h]');if(!b||b.tagName==='FORM')return;const h=b.dataset.h,v=b.dataset.v;try{navigator.vibrate&&navigator.vibrate(6)}catch(_){}
+      if(h==='day'){if(v)toDay(v);return}if(h==='ov'){HV.v='ov';draw();return}if(h==='close'){closeSheet();rvRefresh();return}
+      if(h==='sync'){svP();closeSheet();setTimeout(()=>{wpOpen();holFill();wpDraw();wpConfirm();toast('Synced \u00b7 next weeks fill in when they start');rvRefresh()},250);return}
+      if(h==='reset'){P={};holDays().forEach(d=>P[d]=holSeed(d));svP();draw();toast('Sessions reset');return}
+      if(h==='gck'||h==='gdel'){const r=b.closest('.zhg-r'),id=r.dataset.gid,big=r.dataset.gk==='big';
+        if(big){const gi=G.findIndex(g=>g.id===id);if(gi<0)return;if(h==='gdel')G.splice(gi,1);else G[gi].d=G[gi].d?0:1;svG();draw();return}
+        const t=tasks.find(z=>z.id===id);if(!t)return;if(h==='gdel'){tasks.splice(tasks.indexOf(t),1);try{sv()}catch(_){}}else if(!t.done){try{completeTask(t.id)}catch(_){t.done=true;try{sv()}catch(__){}}}else{t.done=false;try{sv()}catch(_){}}setTimeout(draw,60);return}
+      const d=HV.d;
+      if(h==='sug'){const ex=new Set(holGoalsOf(d).map(t=>t.text));holSuggest(d).forEach(x=>{if(!ex.has(x))tasks.push({id:uid(),text:x,xp:20,due:d,hol:2})});try{sv()}catch(_){}draw();return}
+      if(h==='offday'){const off=!(P[d]||[]).length&&!holGoalsOf(d).length;if(off){P[d]=holSeed(d).length?holSeed(d):[{s:'maths',k:'ex',t:'09:30',m:60}]}else{P[d]=[];for(let i=tasks.length-1;i>=0;i--)if(tasks[i].hol===2&&tasks[i].due===d&&!tasks[i].done)tasks.splice(i,1);try{sv()}catch(_){}}svP();draw();return}
+      if(h==='add'){const L=P[d]||(P[d]=[]);L.push({s:'maths',k:'ex',t:'',m:60});HV.sel=L.length-1;svP();draw();return}
+      if(h==='sel'){HV.sel=HV.sel===+v?null:+v;draw();return}
+      const x=P[d]&&P[d][HV.sel];if(!x)return;
+      if(h==='sj')x.s=SUBS[(SUBS.indexOf(x.s)+1)%SUBS.length];else if(h==='kd'){const K=WP_KS.map(z=>z[0]);x.k=K[(K.indexOf(x.k)+1)%K.length]}
+      else if(h==='any'){x.t=x.t?'':'09:30'}else if(h==='dur')x.m=DUR[(DUR.indexOf(+x.m)+1)%DUR.length];
+      else if(h==='dup'){P[d].push(JSON.parse(JSON.stringify(x)));HV.sel=P[d].length-1}else if(h==='del'){P[d].splice(HV.sel,1);HV.sel=null}
+      svP();draw()};
+    box.onchange=e=>{const el=e.target,k=el.dataset.h2;if(!k)return;const d=HV.d,x=P[d]&&P[d][HV.sel];
+      if(k==='time'&&x){x.t=el.value||'';svP();draw()}else if(k==='move'&&x&&el.value!==d){P[d].splice(HV.sel,1);(P[el.value]=P[el.value]||[]).push(x);HV.sel=null;svP();toast('Moved to '+DN[D(el.value).getDay()]+' '+D(el.value).getDate());draw()}};
+    box.oninput=e=>{const el=e.target,k=el.dataset.h2;if(k==='note'){const x=P[HV.d]&&P[HV.d][HV.sel];if(x){x.nt=el.value;svP()}}else if(k==='dnote'){N[HV.d]=el.value;svN()}};
+    box.querySelectorAll('.zhg-f').forEach(f=>f.onsubmit=e=>{e.preventDefault();const i=f.querySelector('input'),v=i.value.trim();if(!v)return;if(f.dataset.gk==='big'){G.push({id:uid(),t:v,d:0});svG()}else{tasks.push({id:uid(),text:v,xp:20,due:HV.d,hol:2});try{sv()}catch(_){}}draw();const ni=document.querySelector('#sbody .zhg-f[data-gk="'+f.dataset.gk+'"] input');ni&&ni.focus()});
+    box.querySelectorAll('.zhg-t').forEach(el=>{el.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();el.blur()}};el.onblur=()=>{const r=el.closest('.zhg-r'),id=r.dataset.gid,v=el.innerText.trim();if(r.dataset.gk==='big'){const g=G.find(z=>z.id===id);if(g&&v){g.t=v;svG()}}else{const t=tasks.find(z=>z.id===id);if(t&&v){t.text=v;try{sv()}catch(_){}}}}})};
   draw()};
 const SV_MOON2='<svg viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></svg>',SV_DEL2='<svg viewBox="0 0 24 24"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg>';
-window.__holTile=()=>{const td=iso();if(td<shiftD(HOL.a,-2)||td>HOL.b)return null;const W=jl(CO.W,null),done=W&&W.wk===wpWk()&&localStorage.getItem('holWk')===wpWk();return {a:'holPlan',i:'',c:'#ff375f',k:'Holidays',t:'Holiday plan',s:done?'see and edit your 2 weeks':'2 weeks, ready to edit'}};
+window.__holTile=()=>{const td=iso();if(td<shiftD(HOL.a,-2)||td>HOL.b)return null;const g=holGoalsOf(td),dn=g.filter(t=>t.done).length;return {a:'holDay',i:td,c:'#ff375f',k:'Holidays',t:td<HOL.a?'Holiday plan':g.length?dn+'/'+g.length+' goals today':'Plan today',s:td<HOL.a?'goals, sessions, notes':'goals, sessions, notes'}};
+A.holDay=d=>{if(d&&d>=HOL.a)A.holPlan('day',d);else A.holPlan()};
 /* ===== v501: tiny blocks for the Today page: only what is due and missing ===== */
 window.__homeMini=()=>{const out=[];try{const td=iso(),end=shiftD(td,7);
   try{rvDue().slice(0,2).forEach(x=>out.push({a:'hmRev',i:x.k+'|'+x.e.id,c:C.sc(x.e.subj||'maths'),k:'Review · '+(x.e.date===td?'today':fd(x.e.date)),t:x.e.title||(x.e.kind==='colle'?'Colle':x.e.kind==='vt'?'Vocab test':'DS'),s:'grade + how it went'}))}catch(_){}
