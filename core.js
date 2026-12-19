@@ -602,7 +602,7 @@ function logDay(k){
   const names=[...new Set([...Object.keys(cl),...Object.keys(al),...Object.keys(at[k]||{})])].slice(0,10);
   const lab=k===td?'Today':new Date(k+'T12:00:00').toLocaleDateString('en',{weekday:'long',day:'numeric',month:'long'});
   openSheet('<h2>Log screen time</h2><div class="ld-nav"><button class="btn sm" id="ld-p" aria-label="Previous day">‹</button><div class="ld-mid"><b>'+lab+'</b><input type="date" id="ld-d" value="'+k+'" max="'+td+'"></div><button class="btn sm" id="ld-n" aria-label="Next day"'+(k>=td?' disabled':'')+'>›</button></div>'+
-   '<div class="sub" style="margin:2px 0 12px">Neither Opal nor Apple Screen Time can be read by an app, so type the minutes for the day (iPhone Settings › Screen Time, or the Opal app). VLite is read automatically. Leave a field empty to clear it.</div>'+
+   '<div class="sub" style="margin:2px 0 12px">Apple Screen Time cannot be read by an app, so type the minutes for the day (iPhone Settings › Screen Time). VLite is read automatically. Leave a field empty to clear it.</div>'+
    '<div class="two"><div class="field"><label>Opal, min</label><input id="ld-o" type="number" inputmode="numeric" value="'+(o[k]||'')+'" placeholder="min"></div><div class="field"><label>Apple total, min</label><input id="ld-a" type="number" inputmode="numeric" value="'+(a[k]!=null?a[k]:'')+'" placeholder="min"></div></div>'+
    (names.length?'<div class="lbl" style="margin:6px 0 8px">Per app (optional)</div><div class="ld-apps">'+names.map((n,i)=>'<label class="ld-ap"><span>'+esc(n)+'</span><input type="number" inputmode="numeric" data-n="'+esc(n)+'" value="'+((at[k]||{})[n]||'')+'" placeholder="min"></label>').join('')+'</div>':'')+
    '<button class="btn primary" id="ld-s" style="margin-top:12px">Save</button>');
@@ -2451,8 +2451,8 @@ function fPauseCheck(){
 }
 
 /* ---------- Opal link: Aether asks the Shortcuts app to run your Opal start/stop shortcuts ---------- */
-const OPL=()=>Object.assign({on:false,start:'Opal Start',stop:'Opal Stop',relax:'Opal Relax',rmin:60,fs:'start',rx:true},(()=>{try{return JSON.parse(localStorage.getItem('opl'))||{}}catch(e){return{}}})());
-const oplGo=(n,min)=>{const back=encodeURIComponent(location.origin+location.pathname);const u='shortcuts://x-callback-url/run-shortcut?name='+encodeURIComponent(n)+(min?'&input=text&text='+min:'')+'&x-success='+back+'&x-cancel='+back+'&x-error='+back;try{(window.__oplHook||(x=>{location.href=x}))(u)}catch(e){}};
+const OPL=()=>Object.assign({on:false,start:'Opal Start',stop:'Opal Stop',relax:'Opal Relax',rmin:60,fs:'start',rx:true},(()=>{try{return JSON.parse(localStorage.getItem('opl'))||{}}catch(e){return{}}})(),{on:false,rx:false});/* v514: Opal removed */
+const oplGo=(n,min)=>{return;const back=encodeURIComponent(location.origin+location.pathname);const u='shortcuts://x-callback-url/run-shortcut?name='+encodeURIComponent(n)+(min?'&input=text&text='+min:'')+'&x-success='+back+'&x-cancel='+back+'&x-error='+back;try{(window.__oplHook||(x=>{location.href=x}))(u)}catch(e){}};
 function oplStart(){const o=OPL();if(!o.on)return;F.opl=1;sv();const m=Math.max(1,Math.ceil((F.dur||1500)/60));setTimeout(()=>oplGo(o.fs==='relax'?o.relax:o.start,m),220)}
 function oplStop(){const o=OPL();if(!o.on||!F.opl)return;F.opl=0;sv();setTimeout(()=>oplGo(o.stop),220)}
 function oplSheet(){

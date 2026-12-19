@@ -14400,7 +14400,7 @@ function coGTog(id){
 function coMode(){const h=document.getElementById('home');if(h)h.classList.toggle('co-lock',jl(CO.MD,'normal')==='locked')}
 setTimeout(coMode,600);
 /* ---------- the coach: context, brain, actions ---------- */
-const coShorts=()=>{const o=OPL(),c=jl(CO.O,null);return c&&c.length?c:[{k:'focus',n:o.start,d:'Start the Opal blocking session'},{k:'stop',n:o.stop,d:'Stop the Opal session'},{k:'relax',n:o.relax,d:'Relax mode'}]};
+const coShorts=()=>[];const __coShortsOld=()=>{const o=OPL(),c=jl(CO.O,null);return c&&c.length?c:[{k:'focus',n:o.start,d:'Start the Opal blocking session'},{k:'stop',n:o.stop,d:'Stop the Opal session'},{k:'relax',n:o.relax,d:'Relax mode'}]};
 function coCtx(){
   const td=iso(),now=new Date(),X={},PCx=window.PC,SS=PCx&&PCx.S?PCx.S:{};
   const day=ds=>Math.round((new Date(ds+'T12:00:00')-new Date(td+'T12:00:00'))/864e5);
@@ -14422,7 +14422,6 @@ function coCtx(){
   X.goals_today=T(()=>(coG().d[td]||[]).map(g=>(g.done?'[x] ':'[ ] ')+g.t));X.goals_week=T(()=>(coG().w[wkOf(td)]||[]).map(g=>(g.done?'[x] ':'[ ] ')+g.t));
   X.done_by_subject_7d_min=T(()=>{const o={},lim=Date.now()-7*864e5;fhist.forEach(h=>{if((h.ts||0)>=lim){const k=(SUBJ[h.subj]||{}).n||'other';o[k]=(o[k]||0)+(h.min||0)}});return o});
   X.weekly_plan=T(()=>{const W=jl(CO.W,null);if(!W)return'NOT WRITTEN YET';const o={};WP_D.forEach(d=>{o[WP_DN[d]]=(W.d[d]||[]).map(x=>x.t+' '+wpTitle(x)+' '+x.m+'min')});o.confirmed_this_week=jl(CO.WC,'')===wkOf(td);return o});
-  X.opal_shortcuts=T(()=>coShorts().map(s=>s.k+' = '+s.d));
   return JSON.stringify(X);
 }
 const CO_SYS=`You are the COACH of this student: his alter ego, his mentor and his idol in one voice. You are the best version of himself that he is becoming: relentless, disciplined, calm under pressure, proud of his effort. Speak to him directly. He is a French MPSI student (prépa). Answer in the language he writes (French by default, "tu"). His mission: cut his screen time, catch up his delays, become a work machine.
@@ -14442,7 +14441,6 @@ You can act on the app by ending your message with an actions block: <actions>[.
 {"a":"block","t":"...","date":"YYYY-MM-DD","time":"HH:MM","min":60,"subj":"maths|phys|chim|ang|fr|ipt or empty"} adds a calendar block
 {"a":"remind","t":"...","date":"YYYY-MM-DD","time":"HH:MM"} a push reminder
 {"a":"focus","min":25} offers a focus timer button
-{"a":"opal","k":"<key from opal_shortcuts>"} offers a button that runs that Opal shortcut
 {"a":"checkin"} asks him to rate mood, stress and determination
 {"a":"plan"} opens his weekly plan screen
 {"a":"mode","v":"locked"} hides the non essential cards on Home ("normal" brings them back)
@@ -14631,7 +14629,7 @@ ACTIONS: you can act on the app by ending your message with <actions>[...]</acti
 {"a":"pledge","t":"what he promises himself","date":"YYYY-MM-DD","time":"HH:MM"} (a promise that you will check later)
 {"a":"win","t":"a proof of effort worth remembering"}
 {"a":"remember","t":"a durable fact about him"}
-{"a":"focus","min":25} | {"a":"opal","k":"<key from opal_shortcuts>"} | {"a":"checkin"} | {"a":"plan"} | {"a":"mode","v":"locked"|"normal"}`;
+{"a":"focus","min":25} | {"a":"checkin"} | {"a":"plan"} | {"a":"mode","v":"locked"|"normal"}`;
 const _coRun0=coRun;
 coRun=function(acts){
   const rest=[],mine=[];
@@ -16502,7 +16500,7 @@ window.scHead=function(){
   const line=(a,b,c)=>b?'<div class="sc-l"><span>'+a+'</span><b class="'+(c?'dn':'up')+'">'+b+'</b></div>':'';
   const r1=x=>Math.round(x*10)/10;
   return '<div class="sc-h"><div class="sc-n" style="color:'+col+'"><b>'+S+'</b><small>self-control</small></div><div class="sc-m"><div class="sc-bars">'+hist+'</div><div class="sub" style="margin:6px 0 0">Today '+(net>=0?'+':'')+net+' · other stats ×'+mult.toFixed(2)+'</div></div></div>'+
-   '<div class="sc-ls">'+line('Focus '+Math.round(t.foc)+' min',t.parts.gF?'+'+r1(t.parts.gF):'')+line('Relax / Opal '+t.rx+' min',t.parts.gR?'+'+r1(t.parts.gR):'')+line('Plan ticked',t.parts.pl?'+'+t.parts.pl:'')+
+   '<div class="sc-ls">'+line('Focus '+Math.round(t.foc)+' min',t.parts.gF?'+'+r1(t.parts.gF):'')+line('Relax '+t.rx+' min',t.parts.gR?'+'+r1(t.parts.gR):'')+line('Plan ticked',t.parts.pl?'+'+t.parts.pl:'')+
    line('Start speed'+(t.latM!=null?' · '+t.latM+' min':''),t.parts.lat?(t.parts.lat>0?'+':'')+t.parts.lat:'',t.parts.lat<0)+line('Distracting apps '+t.dist+' min'+(t.waived?' (−'+t.waived+' covered)':''),t.parts.loss?'−'+r1(t.parts.loss):'',1)+'</div>'+
    '<div class="hint" style="margin:6px 0 12px">Scrolling costs about twice what focus earns. Passes from the shop cover the minutes you chose to spend.</div>';
 };
