@@ -22840,66 +22840,127 @@ function holSuggest(d){const used=new Set(tasks.filter(t=>t.hol===2).map(t=>t.te
   if(sj.has('si'))out.push(pick('si',x=>'SI · '+x+' summary')||'SI · last chapter summary');
   if(sj.has('ang')){const dd=D(d);dd.setDate(dd.getDate()-(dd.getDay()+6)%7);const w=VGW.find(z=>z[0]===iso(dd));out.push('English · learn '+(w?w[2]:'the vocab list'))}
   return out}
-let HV={v:'ov',d:null,sel:null};
-A.holPlan=(v,d)=>{if(v==='day'&&d){HV.v='day';HV.d=d}else if(typeof v!=='string'||v!=='keep'){HV.v='ov';HV.sel=null}
-  let P=holLoad();const N=HJ('holN')||{},G=HJ('holG')||[];
+
+/* ===== v515: holiday goals -> items (Must / Want, Easy / Medium / Hard), list view, plan-it-for-me ===== */
+const HSJ=[['maths',/math/i],['phys',/physi/i],['chim',/chimi|chem/i],['si',/\bs\.?i\b|sciences? ind|s2i/i],['fr',/fran[cç]ais|french/i],['ang',/anglais|english/i],['ipt',/\binfo|python/i]];
+function holSubj(t){return HSJ.filter(([k,re])=>re.test(t)).map(x=>x[0])}
+function holItems(v){if(v)return HJ('holI',v);return HJ('holI')||[]}
+function holGen(txt){const t=String(txt||'').trim();if(!t)return{type:'',items:[]};let sj=holSubj(t);const out=[],les=k=>S.lessons.filter(l=>l.subj===k&&l.title).map(l=>l.title).filter((x,i,a)=>a.indexOf(x)===i);const SN=k=>(SUBJ[k]||{}).n||{ang:'Anglais',fr:'Français'}[k]||k;
+  if(/\bexo|exercice|exercise/i.test(t)){if(!sj.length)sj=['maths','phys','chim'];sj.forEach(k=>{const L=les(k);if(L.length)L.forEach(c=>out.push({t:SN(k)+' · 1 exo · '+c,s:k,lvl:2}));else out.push({t:SN(k)+' · 1 exo par chapitre',s:k,lvl:2})});return{type:'One exercise per chapter',items:out}}
+  if(/\b(colle|ds)s?\b/i.test(t)&&(sj.includes('fr')||sj.includes('ang'))){sj.filter(k=>k==='fr'||k==='ang').forEach(k=>{const R=Object.values(S.colles).concat(Object.values(S.exams)).filter(r=>r.subj===k&&r.title).sort((a,b)=>String(b.date).localeCompare(String(a.date))).slice(0,4);
+      if(R.length)R.forEach(r=>out.push({t:SN(k)+' · revoir '+r.title,s:k,lvl:1}));else{out.push({t:SN(k)+' · revoir la dernière colle',s:k,lvl:1});out.push({t:SN(k)+' · revoir le dernier DS',s:k,lvl:2})}});return{type:'Review past colles and DS',items:out}}
+  if(/revoir|r[ée]vis|apprendre|learn|cours|d[ée]finition|m[ée]thode/i.test(t)){if(!sj.length)sj=['maths','phys','chim','si'];sj.forEach(k=>{const L=les(k);if(L.length)L.forEach(c=>out.push({t:SN(k)+' · revoir '+c+' (définitions, méthodes)',s:k,lvl:1}));else out.push({t:SN(k)+' · revoir tous les cours',s:k,lvl:2})});return{type:'Learn every lesson',items:out}}
+  if(/\bds\b|devoir surveill|concours|exam/i.test(t)){const k=sj[0]||'maths';['Choisir le sujet et le corrigé','Faire le DS en conditions réelles (4 h)','Corriger avec le corrigé','Refaire les questions ratées'].forEach((x,i)=>out.push({t:'DS maison · '+x,s:k,lvl:i===1?3:i===3?2:1}));out.forEach((x,i)=>x.q=i+1);return{type:'Home DS in 4 steps',items:out}}
+  if(/\bdl\b|devoir libre|\bdm\b|devoir maison/i.test(t)){const k=sj[0]||'maths';['Lire tout le sujet','Faire la partie 1','Faire la partie 2','Rédiger au propre'].forEach((x,i)=>out.push({t:'DL · '+x,s:k,lvl:i===0?1:i===3?2:3}));out.forEach((x,i)=>x.q=i+1);return{type:'Homework in 4 steps',items:out}}
+  return{type:'Single goal',items:[{t:t,s:sj[0]||'',lvl:2}]}}
+const HLV=['','Easy','Medium','Hard'],HLC=['','#30d158','#ff9f0a','#ff453a'];
+let HV={v:'home',d:null,g:null,it:null,tid:null,sel:null,nw:null,f:'',l:0,from:null};
+A.holPlan=(v,d)=>{if(v==='day'&&d){HV.v='day';HV.d=d;HV.from='home'}else if(v!=='keep'){HV.v='home'}
+  let P=holLoad(),I=holItems();const N=HJ('holN')||{},G=HJ('holG')||[];
   const DN=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'],DL=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'],MO=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'],KL={};WP_KS.forEach(([k,l])=>KL[k]=WP_K[k]||l);
-  const SN=k=>(SUBJ[k]||{}).n||({ang:'English'}[k])||'Review',col=k=>k?C.sc(k):'#8e8e93',H=m=>m>=60?Math.floor(m/60)+'h'+(m%60?pad(m%60):''):m+' min';
+  const SN=k=>(SUBJ[k]||{}).n||({ang:'Anglais',fr:'Français'}[k])||'',col=k=>k?C.sc(k):'#8e8e93',H=m=>m>=60?Math.floor(m/60)+'h'+(m%60?pad(m%60):''):m+' min',td=iso();
+  const SUBS=['maths','phys','chim','si','ang','fr','ipt',''],DUR=[15,30,45,60,75,90,120,150,180];
+  const svP=()=>holSave(P),svN=()=>HJ('holN',N),svG=()=>HJ('holG',G),svI=()=>holItems(I);
   const tag=d=>({'12-25':'Christmas','01-01':'New Year','12-24':'Christmas Eve','12-31':'New Year\u2019s Eve'})[d.slice(5)]||'';
-  const SUBS=['maths','phys','chim','si','ang','ipt','fr',''],DUR=[15,30,45,60,75,90,120,150,180],td=iso();
-  const mins=d=>(P[d]||[]).reduce((a,x)=>a+(+x.m||0),0),srt=L=>L.slice().sort((a,b)=>(a.t?hm(a.t):1e4)-(b.t?hm(b.t):1e4));
-  const svP=()=>holSave(P),svN=()=>HJ('holN',N),svG=()=>HJ('holG',G);
+  const tk=it=>tasks.find(t=>t.hi===it.id),isDone=it=>{const t=tk(it);return t?!!t.done:!!it.dn},dayOf=it=>{const t=tk(it);return t?t.due:''},must=it=>(it.k||'must')!=='want';
+  const sched=(it,d)=>{let t=tk(it);if(!d){if(t&&!t.done){tasks.splice(tasks.indexOf(t),1);try{sv()}catch(_){}}return}if(t){t.due=d;t.text=it.t}else tasks.push({id:uid(),text:it.t,xp:10+10*(it.lvl||2),due:d,hol:2,hi:it.id});try{sv()}catch(_){}};
+  const done=t=>{if(!t.done){try{completeTask(t.id)}catch(_){t.done=true;try{sv()}catch(__){}}}else{t.done=false;try{sv()}catch(_){}}};
   const ck='<svg viewBox="0 0 24 24"><path d="M5.5 12.5l4.2 4.2 8.8-9.4"/></svg>';
-  const goalRow=(t,kind)=>'<div class="zhg-r'+(t.done||t.d?' dn':'')+'" data-gid="'+t.id+'" data-gk="'+kind+'"><button class="zhg-c" data-h="gck">'+ck+'</button><span class="zhg-t" contenteditable="true" spellcheck="false">'+esc(String(t.text||t.t).replace(/^Holiday · /,''))+'</span><button class="zhg-x" data-h="gdel" aria-label="Delete">\u00d7</button></div>';
-  const addRow=(kind,ph)=>'<form class="zhg-f" data-gk="'+kind+'"><input placeholder="'+ph+'" enterkeyhint="done" autocomplete="off"><button aria-label="Add">+</button></form>';
-  const ov=()=>{const A=holAll(),allG=tasks.filter(t=>t.hol===2),gd=allG.filter(t=>t.done).length,tot=A.reduce((a,d)=>a+mins(d),0),off=A.filter(d=>!(P[d]||[]).length&&!holGoalsOf(d).length).length;
-    const bd=G.filter(g=>g.d).length;
-    let h='<div class="hp-hero"><small>Christmas holidays</small><h2>Holiday plan</h2><p>'+fd(HOL.a)+' \u2013 '+fd(HOL.b)+'</p><div class="hp-st"><div><b>'+gd+'/'+allG.length+'</b><span>daily goals</span></div><div><b>'+bd+'/'+G.length+'</b><span>big goals</span></div><div><b>'+Math.round(tot/60)+'h</b><span>planned</span></div><div><b>'+off+'</b><span>days off</span></div></div>'+
-      '<div class="hp-pg"><i style="width:'+(allG.length?Math.round(100*gd/allG.length):0)+'%"></i></div></div>';
-    h+='<div class="zhc"><div class="zhc-h"><b>Big goals</b><small>for the whole holidays</small></div>'+G.map(g=>goalRow(g,'big')).join('')+addRow('big','e.g. Know every maths theorem by heart')+'</div>';
-    const first=D(HOL.a);first.setDate(first.getDate()-(first.getDay()+6)%7);let cal='<div class="zhc"><div class="zhc-h"><b>Days</b><small>tap a day to plan it</small></div><div class="zhk-g">'+['M','T','W','T','F','S','S'].map(x=>'<span class="zhk-w">'+x+'</span>').join('');
-    for(let d=iso(first);d<=HOL.b||D(d).getDay()!==1;d=shiftD(d,1)){if(d>HOL.b&&D(d).getDay()===1)break;const inR=d>=HOL.a&&d<=HOL.b,m=mins(d),g=holGoalsOf(d),gdn=g.filter(t=>t.done).length,isOff=inR&&!(P[d]||[]).length&&!g.length,pct=Math.min(100,Math.round(m/300*100));
-      cal+=inR?'<button class="zhk-d'+(isOff?' off':'')+(d===td?' now':'')+(d<td?' past':'')+(tag(d)?' tg':'')+'" data-h="day" data-v="'+d+'"><b>'+D(d).getDate()+'</b><i><u style="height:'+pct+'%"></u></i><small>'+(isOff?'off':g.length?gdn+'/'+g.length:m?H(m):'\u2013')+'</small>'+(N[d]?'<em></em>':'')+'</button>':'<span class="zhk-d out"><b>'+D(d).getDate()+'</b></span>'}
-    h+=cal+'</div><div class="zhk-l"><span><i class="a"></i>load</span><span>goals done</span><span><em></em>note</span></div></div>';
-    const per={};A.forEach(d=>(P[d]||[]).forEach(x=>per[x.s]=(per[x.s]||0)+(+x.m||0)));const mx=Math.max(1,...Object.values(per),1);
-    if(Object.keys(per).length)h+='<div class="hp-bars">'+Object.entries(per).sort((a,b)=>b[1]-a[1]).map(([k,v])=>'<div class="hp-bar"><span>'+SN(k)+'</span><i><u style="width:'+Math.round(100*v/mx)+'%;background:'+col(k)+'"></u></i><b>'+H(v)+'</b></div>').join('')+'</div>';
-    h+='<button class="hp-reset" data-h="reset">Reset sessions to the default week</button><div class="hp-cta"><button class="btn" data-h="close">Close</button><button class="btn primary" data-h="sync">Sync to week plan</button></div>';return h};
-  const day=()=>{const d=HV.d,A=holAll(),ix=A.indexOf(d),dd=D(d),L=srt(P[d]||[]),g=holGoalsOf(d),m=mins(d),tg=tag(d),isOff=!L.length&&!g.length;
-    let h='<div class="zhd-top"><button class="zhd-bk" data-h="ov">\u2039 Overview</button><div class="zhd-nv"><button data-h="day" data-v="'+(A[ix-1]||'')+'" '+(ix>0?'':'disabled')+'>\u2039</button><button data-h="day" data-v="'+(A[ix+1]||'')+'" '+(ix<A.length-1?'':'disabled')+'>\u203a</button></div></div>';
-    h+='<div class="zhd-hd"><div><small>'+DL[dd.getDay()]+(tg?' \u00b7 '+tg:'')+(d===td?' \u00b7 Today':'')+'</small><h2>'+dd.getDate()+' '+MO[dd.getMonth()]+'</h2><p>'+(L.length?L.length+' session'+(L.length>1?'s':'')+' \u00b7 '+H(m):'No session')+' \u00b7 '+g.filter(t=>t.done).length+'/'+g.length+' goals</p></div><button class="zhd-off'+(isOff?' on':'')+'" data-h="offday">'+(isOff?'Day off':'Make it a day off')+'</button></div>';
-    h+='<div class="zhc"><div class="zhc-h"><b>Goals</b><small>by tonight</small>'+(holSuggest(d).length?'<button class="zhc-a" data-h="sug">Suggest</button>':'')+'</div>'+g.map(t=>goalRow(t,'day')).join('')+addRow('day','Add a goal for this day')+'</div>';
-    h+='<div class="zhc"><div class="zhc-h"><b>Sessions</b><small>timed or anytime</small></div>'+(L.length?'':'<div class="zhc-e">No session planned</div>')+L.map(x=>{const k=P[d].indexOf(x),on=HV.sel===k,a=x.t?hm(x.t):null;
-      return '<div class="zhs'+(on?' sel':'')+'" style="--c:'+col(x.s)+'"><button class="zhs-r" data-h="sel" data-v="'+k+'"><span class="zhs-tm">'+(x.t?'<b>'+x.t+'</b><small>'+hm2(a+(+x.m||0))+'</small>':'<b class="any">Any</b><small>time</small>')+'</span><i></i><span class="zhs-b"><small>'+esc(SN(x.s))+'</small><b>'+esc(KL[x.k]||x.k)+'</b>'+(x.nt?'<span>'+esc(x.nt)+'</span>':'')+'</span><em>'+H(+x.m||0)+'</em></button>'+
-        (on?'<div class="zhs-ed"><div class="zhs-er"><button data-h="sj"><i style="background:'+col(x.s)+'"></i>'+esc(SN(x.s))+'</button><button data-h="kd">'+esc(KL[x.k]||x.k)+'</button></div><div class="zhs-er"><label class="zhs-ti"><span>Start</span><input type="time" data-h2="time" value="'+(x.t||'')+'"></label><button data-h="any" class="'+(x.t?'':'on')+'">Anytime</button><button data-h="dur">'+H(+x.m||0)+'</button></div><input class="zhs-nt" data-h2="note" placeholder="Note, e.g. ex 4 to 7, Bertrand p. 112" value="'+esc(x.nt||'')+'"><div class="zhs-er"><label class="zhs-mv"><span>Move to</span><select data-h2="move">'+A.map(z=>'<option value="'+z+'"'+(z===d?' selected':'')+'>'+DN[D(z).getDay()]+' '+D(z).getDate()+'</option>').join('')+'</select></label><button data-h="dup">Duplicate</button><button class="del" data-h="del">'+SV_DEL2+'</button></div></div>':'')+'</div>'}).join('')+
-      '<button class="hp-plus" data-h="add">+ Add a session</button></div>';
-    h+='<div class="zhc"><div class="zhc-h"><b>Note</b><small>anything for this day</small></div><textarea class="zhd-nt" data-h2="dnote" rows="3" placeholder="e.g. Grandma at 4 pm, finish before">'+esc(N[d]||'')+'</textarea></div>';
-    h+='<div class="hp-cta"><button class="btn" data-h="ov">Overview</button><button class="btn primary" data-h="day" data-v="'+(A[ix+1]||d)+'" '+(ix<A.length-1?'':'disabled')+'>Next day \u203a</button></div>';return h};
-  const draw=()=>{const h=HV.v==='day'?day():ov(),box=document.querySelector('#sbody .hp');if(box){const y=document.querySelector('#sbody')?document.querySelector('#sbody').scrollTop:0;box.innerHTML=h;bind();return}
-    openSheet('<div class="hp">'+h+'</div>');bind()};
-  const toDay=d=>{HV.v='day';HV.d=d;HV.sel=null;draw();const sb=document.querySelector('#sbody');sb&&(sb.scrollTop=0);const bx=document.querySelector('#sheet .sbox');bx&&(bx.scrollTop=0)};
-  const bind=()=>{const box=document.querySelector('#sbody .hp');if(!box)return;
-    box.onclick=e=>{const b=e.target.closest('[data-h]');if(!b||b.tagName==='FORM')return;const h=b.dataset.h,v=b.dataset.v;try{navigator.vibrate&&navigator.vibrate(6)}catch(_){}
-      if(h==='day'){if(v)toDay(v);return}if(h==='ov'){HV.v='ov';draw();return}if(h==='close'){closeSheet();rvRefresh();return}
-      if(h==='sync'){svP();closeSheet();setTimeout(()=>{wpOpen();holFill();wpDraw();wpConfirm();toast('Synced \u00b7 next weeks fill in when they start');rvRefresh()},250);return}
-      if(h==='reset'){P={};holDays().forEach(d=>P[d]=holSeed(d));svP();draw();toast('Sessions reset');return}
-      if(h==='gck'||h==='gdel'){const r=b.closest('.zhg-r'),id=r.dataset.gid,big=r.dataset.gk==='big';
-        if(big){const gi=G.findIndex(g=>g.id===id);if(gi<0)return;if(h==='gdel')G.splice(gi,1);else G[gi].d=G[gi].d?0:1;svG();draw();return}
-        const t=tasks.find(z=>z.id===id);if(!t)return;if(h==='gdel'){tasks.splice(tasks.indexOf(t),1);try{sv()}catch(_){}}else if(!t.done){try{completeTask(t.id)}catch(_){t.done=true;try{sv()}catch(__){}}}else{t.done=false;try{sv()}catch(_){}}setTimeout(draw,60);return}
-      const d=HV.d;
-      if(h==='sug'){const ex=new Set(holGoalsOf(d).map(t=>t.text));holSuggest(d).forEach(x=>{if(!ex.has(x))tasks.push({id:uid(),text:x,xp:20,due:d,hol:2})});try{sv()}catch(_){}draw();return}
-      if(h==='offday'){const off=!(P[d]||[]).length&&!holGoalsOf(d).length;if(off){P[d]=holSeed(d).length?holSeed(d):[{s:'maths',k:'ex',t:'09:30',m:60}]}else{P[d]=[];for(let i=tasks.length-1;i>=0;i--)if(tasks[i].hol===2&&tasks[i].due===d&&!tasks[i].done)tasks.splice(i,1);try{sv()}catch(_){}}svP();draw();return}
-      if(h==='add'){const L=P[d]||(P[d]=[]);L.push({s:'maths',k:'ex',t:'',m:60});HV.sel=L.length-1;svP();draw();return}
-      if(h==='sel'){HV.sel=HV.sel===+v?null:+v;draw();return}
-      const x=P[d]&&P[d][HV.sel];if(!x)return;
-      if(h==='sj')x.s=SUBS[(SUBS.indexOf(x.s)+1)%SUBS.length];else if(h==='kd'){const K=WP_KS.map(z=>z[0]);x.k=K[(K.indexOf(x.k)+1)%K.length]}
-      else if(h==='any'){x.t=x.t?'':'09:30'}else if(h==='dur')x.m=DUR[(DUR.indexOf(+x.m)+1)%DUR.length];
-      else if(h==='dup'){P[d].push(JSON.parse(JSON.stringify(x)));HV.sel=P[d].length-1}else if(h==='del'){P[d].splice(HV.sel,1);HV.sel=null}
-      svP();draw()};
-    box.onchange=e=>{const el=e.target,k=el.dataset.h2;if(!k)return;const d=HV.d,x=P[d]&&P[d][HV.sel];
-      if(k==='time'&&x){x.t=el.value||'';svP();draw()}else if(k==='move'&&x&&el.value!==d){P[d].splice(HV.sel,1);(P[el.value]=P[el.value]||[]).push(x);HV.sel=null;svP();toast('Moved to '+DN[D(el.value).getDay()]+' '+D(el.value).getDate());draw()}};
-    box.oninput=e=>{const el=e.target,k=el.dataset.h2;if(k==='note'){const x=P[HV.d]&&P[HV.d][HV.sel];if(x){x.nt=el.value;svP()}}else if(k==='dnote'){N[HV.d]=el.value;svN()}};
-    box.querySelectorAll('.zhg-f').forEach(f=>f.onsubmit=e=>{e.preventDefault();const i=f.querySelector('input'),v=i.value.trim();if(!v)return;if(f.dataset.gk==='big'){G.push({id:uid(),t:v,d:0});svG()}else{tasks.push({id:uid(),text:v,xp:20,due:HV.d,hol:2});try{sv()}catch(_){}}draw();const ni=document.querySelector('#sbody .zhg-f[data-gk="'+f.dataset.gk+'"] input');ni&&ni.focus()});
-    box.querySelectorAll('.zhg-t').forEach(el=>{el.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();el.blur()}};el.onblur=()=>{const r=el.closest('.zhg-r'),id=r.dataset.gid,v=el.innerText.trim();if(r.dataset.gk==='big'){const g=G.find(z=>z.id===id);if(g&&v){g.t=v;svG()}}else{const t=tasks.find(z=>z.id===id);if(t&&v){t.text=v;try{sv()}catch(_){}}}}})};
+  const tile=(s,txt)=>'<span class="gl-t" style="--c:'+col(s)+'">'+esc(txt||(SN(s)||'·').charAt(0))+'</span>';
+  const short=t=>String(t).replace(/^[^·]+· /,'');
+  const sec=t=>'<div class="gl-sec">'+t+'</div>';
+  const top=(back,right)=>'<div class="gl-top">'+(back?'<button class="gl-bk" data-h="'+back[0]+'"'+(back[2]?' data-v="'+back[2]+'"':'')+'>\u2039 '+back[1]+'</button>':'<span></span>')+(right||'')+'</div>';
+  const title=(t,sub)=>'<div class="gl-h"><h2>'+t+'</h2>'+(sub?'<p>'+sub+'</p>':'')+'</div>';
+  const itemRow=it=>{const dn=isDone(it),d=dayOf(it);return '<div class="gl-r'+(dn?' dn':'')+'"><button class="gl-rb" data-h="it" data-v="'+it.id+'">'+tile(it.s)+'<span class="gl-m"><b>'+esc(short(it.t))+'</b><small><em style="color:'+HLC[it.lvl||2]+'">'+HLV[it.lvl||2]+'</em>'+(d?' \u00b7 '+DN[D(d).getDay()]+' '+D(d).getDate():' \u00b7 not planned')+(must(it)?'':' \u00b7 want')+'</small></span></button><button class="gl-ck" data-h="ick" data-v="'+it.id+'" aria-label="Done">'+ck+'</button></div>'};
+  const taskRow=t=>{const it=t.hi&&I.find(z=>z.id===t.hi);return '<div class="gl-r'+(t.done?' dn':'')+'"><button class="gl-rb" data-h="topen" data-v="'+t.id+'">'+tile(it?it.s:'',it?'':'•')+'<span class="gl-m"><b>'+esc(it?short(it.t):t.text)+'</b><small>'+(it?'<em style="color:'+HLC[it.lvl||2]+'">'+HLV[it.lvl||2]+'</em>'+(it.s?' \u00b7 '+esc(SN(it.s)):''):'Added for this day')+'</small></span></button><button class="gl-ck" data-h="tck" data-v="'+t.id+'" aria-label="Done">'+ck+'</button></div>'};
+  const dayRow=d=>{const g=holGoalsOf(d),m=(P[d]||[]).reduce((a,x)=>a+(+x.m||0),0),off=!(P[d]||[]).length&&!g.length,gd=g.filter(t=>t.done).length;
+    return '<button class="gl-r gl-rb gl-day'+(d<td?' past':'')+(d===td?' now':'')+(off?' off':'')+'" data-h="day" data-v="'+d+'"><span class="gl-t gl-dt"><small>'+DN[D(d).getDay()]+'</small>'+D(d).getDate()+'</span><span class="gl-m"><b>'+(off?'Day off':g.length?esc(g.slice(0,2).map(t=>short(t.text)).join(', ')):'Nothing planned yet')+'</b><small>'+[tag(d),g.length?gd+'/'+g.length+' done':'',m?H(m):''].filter(Boolean).join(' \u00b7 ')+'</small></span><i class="gl-ch">\u203a</i></button>'};
+  const home=()=>{const all=I.length,dn=I.filter(isDone).length,today=td>=HOL.a&&td<=HOL.b?holGoalsOf(td):[],un=I.filter(x=>!isDone(x)&&!dayOf(x)).length;
+    let h=title('Holidays',fd(HOL.a)+' \u2013 '+fd(HOL.b));
+    h+='<div class="gl-card gl-prog"><b>'+dn+' of '+all+' done</b><span>'+holAll().filter(d=>d>=td).length+' days left'+(un?' \u00b7 '+un+' not planned':'')+'</span><div class="gl-bar"><i style="width:'+(all?Math.round(100*dn/all):0)+'%"></i></div></div>';
+    if(today.length)h+=sec('Today')+'<div class="gl-list">'+today.map(taskRow).join('')+'</div>';
+    h+=sec('My list')+'<div class="gl-list"><button class="gl-r gl-rb" data-h="list"><span class="gl-t" style="--c:#0a84ff">\u2630</span><span class="gl-m"><b>Everything</b><small>'+(all-dn)+' left \u00b7 '+G.length+' goal'+(G.length===1?'':'s')+'</small></span><i class="gl-ch">\u203a</i></button>'+
+      G.map(g=>{const L=I.filter(x=>x.g===g.id),d=L.filter(isDone).length;return '<button class="gl-r gl-rb" data-h="goal" data-v="'+g.id+'"><span class="gl-t" style="--c:'+(g.k==='want'?'#bf5af2':'#30d158')+'">'+d+'/'+L.length+'</span><span class="gl-m"><b>'+esc(g.t)+'</b><small>'+(g.k==='want'?'Want to':'Have to')+'</small></span><i class="gl-ch">\u203a</i></button>'}).join('')+
+      '<button class="gl-r gl-rb gl-add" data-h="new"><span class="gl-t">+</span><span class="gl-m"><b>New goal</b></span></button></div>';
+    if(un)h+='<button class="gl-btn" data-h="auto">Plan the '+un+' unplanned for me</button>';
+    h+=sec('Days')+'<div class="gl-list">'+holAll().filter(d=>d>=td||d===td).map(dayRow).join('')+'</div><button class="gl-quiet" data-h="sync">Send sessions to my week plan</button>';return h};
+  const listV=()=>{const fl=x=>(!HV.f||(HV.f==='want')===!must(x))&&(!HV.l||(x.lvl||2)===HV.l);const L=I.filter(fl).sort((a,b)=>isDone(a)-isDone(b)||(dayOf(a)||'z').localeCompare(dayOf(b)||'z'));
+    let h=top(['home','Holidays'])+title('Everything',L.filter(x=>!isDone(x)).length+' left');
+    h+='<div class="gl-f"><label><span>'+(HV.f==='must'?'Have to':HV.f==='want'?'Want to':'All')+' \u2304</span><select data-h2="ff"><option value="">All</option><option value="must"'+(HV.f==='must'?' selected':'')+'>Have to</option><option value="want"'+(HV.f==='want'?' selected':'')+'>Want to</option></select></label><label><span>'+(HV.l?HLV[HV.l]:'Any effort')+' \u2304</span><select data-h2="fl"><option value="0">Any effort</option>'+[1,2,3].map(n=>'<option value="'+n+'"'+(HV.l===n?' selected':'')+'>'+HLV[n]+'</option>').join('')+'</select></label></div>';
+    return h+'<div class="gl-list">'+(L.length?L.map(itemRow).join(''):'<div class="gl-e">Nothing here</div>')+'</div>'};
+  const goalV=()=>{const g=G.find(z=>z.id===HV.g);if(!g){HV.v='home';return home()}const L=I.filter(x=>x.g===g.id),dn=L.filter(isDone).length;
+    let h=top(['home','Holidays'])+'<div class="gl-card gl-hero" style="--c:'+(g.k==='want'?'#bf5af2':'#30d158')+'"><small>'+(g.k==='want'?'Want to':'Have to')+'</small><textarea class="gl-tt" data-h2="gltxt" rows="1">'+esc(g.t)+'</textarea><div class="gl-bar"><i style="width:'+(L.length?Math.round(100*dn/L.length):0)+'%"></i></div><span>'+dn+' of '+L.length+' done</span></div>';
+    h+=sec('Items')+'<div class="gl-list">'+L.map(itemRow).join('')+'</div>';
+    h+='<div class="gl-list gl-set"><label class="gl-r"><span class="gl-sl">Type</span><b>'+(g.k==='want'?'Want to':'Have to')+'</b><select data-h2="gty"><option value="must"'+(g.k!=='want'?' selected':'')+'>Have to</option><option value="want"'+(g.k==='want'?' selected':'')+'>Want to</option></select></label></div><button class="gl-del" data-h="gdel">Delete goal</button>';return h};
+  const setRow=(l,val,sel,col2)=>'<label class="gl-r"><span class="gl-sl">'+l+'</span><b'+(col2?' style="color:'+col2+'"':'')+'>'+val+'</b><i class="gl-ch">\u203a</i>'+sel+'</label>';
+  const itemV=()=>{const x=I.find(z=>z.id===HV.it);if(!x){HV.v='home';return home()}const d=dayOf(x),dn=isDone(x),g=G.find(z=>z.id===x.g);
+    let h=top([HV.from||'home','Back',HV.from==='day'?HV.d:(HV.from==='goal'?HV.g:'')])+'<div class="gl-card gl-hero" style="--c:'+col(x.s)+'">'+tile(x.s)+'<small>'+(x.s?esc(SN(x.s)):'Task')+(g?' \u00b7 '+esc(g.t):'')+'</small><textarea class="gl-tt" data-h2="ittxt" rows="1">'+esc(x.t)+'</textarea>'+(dn?'<span class="gl-ok">Done</span>':'')+'</div>';
+    h+='<div class="gl-list gl-set">'+setRow('Day',d?DL[D(d).getDay()]+' '+D(d).getDate()+' '+MO[D(d).getMonth()]:'Not planned','<select data-h2="isch"><option value="">Not planned</option>'+holAll().filter(z=>z>=td||z===d).map(z=>'<option value="'+z+'"'+(z===d?' selected':'')+'>'+DL[D(z).getDay()]+' '+D(z).getDate()+' '+MO[D(z).getMonth()]+'</option>').join('')+'</select>')+
+      setRow('Effort',HLV[x.lvl||2],'<select data-h2="ilv">'+[1,2,3].map(n=>'<option value="'+n+'"'+((x.lvl||2)===n?' selected':'')+'>'+HLV[n]+'</option>').join('')+'</select>',HLC[x.lvl||2])+
+      setRow('Type',must(x)?'Have to':'Want to','<select data-h2="ity"><option value="must"'+(must(x)?' selected':'')+'>Have to</option><option value="want"'+(!must(x)?' selected':'')+'>Want to</option></select>')+
+      setRow('Subject',x.s?esc(SN(x.s)):'None','<select data-h2="isj">'+SUBS.map(k=>'<option value="'+k+'"'+((x.s||'')===k?' selected':'')+'>'+(k?esc(SN(k)):'None')+'</option>').join('')+'</select>')+'</div>';
+    return h+'<button class="gl-btn'+(dn?' sec':'')+'" style="--c:'+col(x.s)+'" data-h="ick" data-v="'+x.id+'">'+(dn?'Mark as not done':'Mark as done')+'</button><button class="gl-del" data-h="idel">Delete</button>'};
+  const taskV=()=>{const t=tasks.find(z=>z.id===HV.tid);if(!t){HV.v='day';return dayV()}
+    return top(['day','Back',t.due])+'<div class="gl-card gl-hero" style="--c:#ff9f0a">'+tile('','\u2022')+'<small>'+DL[D(t.due).getDay()]+' '+D(t.due).getDate()+' '+MO[D(t.due).getMonth()]+'</small><textarea class="gl-tt" data-h2="tktxt" rows="1">'+esc(t.text)+'</textarea></div><div class="gl-list gl-set">'+
+      setRow('Day',DL[D(t.due).getDay()]+' '+D(t.due).getDate(),'<select data-h2="tkday">'+holAll().map(z=>'<option value="'+z+'"'+(z===t.due?' selected':'')+'>'+DL[D(z).getDay()]+' '+D(z).getDate()+'</option>').join('')+'</select>')+'</div><button class="gl-btn'+(t.done?' sec':'')+'" data-h="tck" data-v="'+t.id+'">'+(t.done?'Mark as not done':'Mark as done')+'</button><button class="gl-del" data-h="tdel" data-v="'+t.id+'">Delete</button>'};
+  const dayV=()=>{const d=HV.d,A=holAll(),ix=A.indexOf(d),g=holGoalsOf(d),L=(P[d]||[]).slice().sort((a,b)=>(a.t?hm(a.t):1e4)-(b.t?hm(b.t):1e4)),off=!L.length&&!g.length,un=I.filter(x=>!isDone(x)&&!dayOf(x)).length;
+    let h=top(['home','Holidays'],'<div class="gl-nv"><button data-h="day" data-v="'+(A[ix-1]||'')+'" '+(ix>0?'':'disabled')+'>\u2039</button><button data-h="day" data-v="'+(A[ix+1]||'')+'" '+(ix<A.length-1?'':'disabled')+'>\u203a</button></div>')+title(DL[D(d).getDay()]+' '+D(d).getDate(),[tag(d),d===td?'Today':'',off?'Day off':g.filter(t=>t.done).length+' of '+g.length+' done'].filter(Boolean).join(' \u00b7 '));
+    h+=sec('To do')+'<div class="gl-list">'+g.map(taskRow).join('')+'<form class="gl-r gl-in"><span class="gl-t">+</span><input placeholder="Add something to do" enterkeyhint="done" autocomplete="off"></form>'+(un?'<button class="gl-r gl-rb" data-h="pick"><span class="gl-t" style="--c:#0a84ff">\u2630</span><span class="gl-m"><b>From my list</b><small>'+un+' not planned</small></span><i class="gl-ch">\u203a</i></button>':'')+'</div>';
+    h+=sec('Sessions')+'<div class="gl-list">'+L.map(x=>{const k=P[d].indexOf(x),on=HV.sel===k;return '<button class="gl-r gl-rb" data-h="sel" data-v="'+k+'">'+tile(x.s)+'<span class="gl-m"><b>'+esc(KL[x.k]||x.k)+'</b><small>'+(x.t?x.t+' \u2013 '+hm2(hm(x.t)+(+x.m||0)):'Any time')+' \u00b7 '+H(+x.m||0)+(x.nt?' \u00b7 '+esc(x.nt):'')+'</small></span><i class="gl-ch">'+(on?'\u2304':'\u203a')+'</i></button>'+
+      (on?'<div class="gl-se"><div><label><span>'+(esc(SN(x.s))||'Review')+'</span><select data-h2="ssj">'+SUBS.map(z=>'<option value="'+z+'"'+((x.s||'')===z?' selected':'')+'>'+(z?esc(SN(z)):'Review')+'</option>').join('')+'</select></label><label><span>'+esc(KL[x.k]||x.k)+'</span><select data-h2="skd">'+WP_KS.map(([z])=>'<option value="'+z+'"'+(x.k===z?' selected':'')+'>'+esc(KL[z]||z)+'</option>').join('')+'</select></label></div><div><label><input type="time" data-h2="time" value="'+(x.t||'')+'"></label><label><span>'+H(+x.m||0)+'</span><select data-h2="sdur">'+DUR.map(z=>'<option value="'+z+'"'+(+x.m===z?' selected':'')+'>'+H(z)+'</option>').join('')+'</select></label></div><input class="gl-sn" data-h2="note" placeholder="Note" value="'+esc(x.nt||'')+'"><button class="gl-del" data-h="sdel">Delete session</button></div>':'')}).join('')+'<button class="gl-r gl-rb gl-add" data-h="sadd"><span class="gl-t">+</span><span class="gl-m"><b>Add a session</b></span></button></div>';
+    h+=sec('Note')+'<textarea class="gl-note" data-h2="dnote" rows="3" placeholder="Anything for this day">'+esc(N[d]||'')+'</textarea>';
+    h+='<div class="gl-list gl-set"><button class="gl-r" data-h="offday"><span class="gl-sl">Day off</span><i class="gl-sw'+(off?' on':'')+'"><u></u></i></button></div>';return h};
+  const pickV=()=>{const L=I.filter(x=>!isDone(x)&&!dayOf(x)).sort((a,b)=>(must(b)-must(a))||((a.lvl||2)-(b.lvl||2)));
+    return top(['day','Back',HV.d])+title('Add to '+DN[D(HV.d).getDay()]+' '+D(HV.d).getDate(),L.length+' not planned')+'<div class="gl-list">'+(L.length?L.map(x=>'<button class="gl-r gl-rb" data-h="pk" data-v="'+x.id+'">'+tile(x.s)+'<span class="gl-m"><b>'+esc(short(x.t))+'</b><small><em style="color:'+HLC[x.lvl||2]+'">'+HLV[x.lvl||2]+'</em>'+(must(x)?'':' \u00b7 want')+'</small></span><span class="gl-plus">+</span></button>').join(''):'<div class="gl-e">Everything is planned</div>')+'</div>'};
+  const newV=()=>{const N0=HV.nw||(HV.nw={t:'',k:'must',rm:{}}),gen=holGen(N0.t),items=gen.items.filter((x,i)=>!N0.rm[i]);
+    let h=top(['home','Holidays'])+title('New goal','Write it the way you would say it')+'<textarea class="gl-note gl-gin" data-h2="gtxt" rows="2" placeholder="e.g. 1 exo par chapitre en maths">'+esc(N0.t)+'</textarea>';
+    h+='<div class="gl-list gl-set">'+setRow('Type',N0.k==='want'?'Want to':'Have to','<select data-h2="nty"><option value="must"'+(N0.k!=='want'?' selected':'')+'>Have to</option><option value="want"'+(N0.k==='want'?' selected':'')+'>Want to</option></select>')+'</div>';
+    if(N0.t.trim())h+=sec(items.length+' item'+(items.length>1?'s':'')+' \u00b7 '+esc(gen.type))+'<div class="gl-list">'+gen.items.map((x,i)=>N0.rm[i]?'':'<div class="gl-r">'+tile(x.s)+'<span class="gl-m"><b>'+esc(short(x.t))+'</b><small><em style="color:'+HLC[x.lvl||2]+'">'+HLV[x.lvl||2]+'</em></small></span><button class="gl-x" data-h="grm" data-v="'+i+'">\u00d7</button></div>').join('')+'</div>';
+    return h+'<button class="gl-btn" data-h="gadd" '+(items.length?'':'disabled')+'>Add '+(items.length?items.length+' item'+(items.length>1?'s':''):'goal')+'</button>'};
+  const autoPlan=()=>{const W=x=>[0,1,2,3][x.lvl||2],days=holAll().filter(d=>d>=td&&(P[d]||[]).length),load={};days.forEach(d=>load[d]=holGoalsOf(d).filter(t=>!t.done).reduce((a,t)=>{const it=I.find(x=>x.id===t.hi);return a+(it?W(it):2)},0));
+    const open=I.filter(x=>!isDone(x)&&!dayOf(x));let n=0;const put=(it,mn)=>{const w=W(it),cap=must(it)?6:5;const d=days.filter(z=>load[z]+w<=cap&&(!mn||z>mn)).sort((a,b)=>load[a]-load[b]||a.localeCompare(b))[0];if(!d)return '';load[d]+=w;sched(it,d);n++;return d};
+    [...new Set(open.filter(x=>x.q).map(x=>x.g))].forEach(g=>{let last=I.filter(x=>x.g===g&&x.q).map(dayOf).filter(Boolean).sort().pop()||'';I.filter(x=>x.g===g&&x.q).sort((a,b)=>a.q-b.q).forEach(it=>{if(isDone(it))return;if(dayOf(it)){last=dayOf(it);return}const d=put(it,last);if(d)last=d})});
+    open.filter(x=>!x.q).sort((a,b)=>(must(b)-must(a))||((b.lvl||2)-(a.lvl||2))).forEach(it=>put(it,''));toast(n?n+' planned':'Your days are full')};
+  const V={home,list:listV,goal:goalV,it:itemV,task:taskV,day:dayV,pick:pickV,new:newV};
+  const draw=()=>{const h=(V[HV.v]||home)(),box=document.querySelector('#sbody .gl');if(box){box.innerHTML=h;bind();return}openSheet('<div class="gl">'+h+'</div>');document.querySelector('#sheet')&&document.querySelector('#sheet').classList.add('gl-sheet');bind()};
+  const go=(v,x)=>{Object.assign(HV,{v},x||{});draw();const s=document.querySelector('#sheet .sbox');s&&(s.scrollTop=0);const b=document.querySelector('#sbody');b&&(b.scrollTop=0)};
+  const bind=()=>{const box=document.querySelector('#sbody .gl');if(!box)return;
+    box.querySelectorAll('.gl-tt').forEach(t=>{const f=()=>{t.style.height='auto';t.style.height=t.scrollHeight+'px'};f();t.addEventListener('input',f)});
+    box.onclick=e=>{const b=e.target.closest('[data-h]');if(!b||b.disabled||b.tagName==='FORM'||b.tagName==='LABEL')return;const h=b.dataset.h,v=b.dataset.v;try{navigator.vibrate&&navigator.vibrate(6)}catch(_){}
+      const s=HV.d&&P[HV.d]&&P[HV.d][HV.sel];
+      switch(h){
+      case 'home':return go('home');case 'list':return go('list',{from:'list'});case 'goal':return go('goal',{g:v||HV.g,from:'goal'});case 'new':return go('new',{nw:null});
+      case 'day':if(v)go('day',{d:v,sel:null,from:'day'});return;case 'it':return go('it',{it:v,from:HV.v==='it'?HV.from:HV.v});case 'pick':return go('pick');
+      case 'topen':{const t=tasks.find(z=>z.id===v);if(!t)return;HV.d=t.due;if(t.hi&&I.find(z=>z.id===t.hi))return go('it',{it:t.hi,from:'day'});return go('task',{tid:t.id})}
+      case 'auto':autoPlan();return draw();
+      case 'ick':{const it=I.find(z=>z.id===v);if(!it)return;const t=tk(it);if(t)done(t);else{it.dn=it.dn?0:1;svI()}setTimeout(draw,60);return}
+      case 'tck':{const t=tasks.find(z=>z.id===v);if(t)done(t);setTimeout(draw,60);return}
+      case 'tdel':{const t=tasks.find(z=>z.id===v);if(t){tasks.splice(tasks.indexOf(t),1);try{sv()}catch(_){}}return go('day')}
+      case 'idel':{const x=I.find(z=>z.id===HV.it);if(x){sched(x,'');I.splice(I.indexOf(x),1);svI()}return go(HV.from||'home')}
+      case 'gdel':{const gi=G.findIndex(z=>z.id===HV.g);if(gi>=0){for(let i=I.length-1;i>=0;i--)if(I[i].g===HV.g&&!isDone(I[i])){sched(I[i],'');I.splice(i,1)}G.splice(gi,1);svG();svI()}return go('home')}
+      case 'grm':HV.nw.rm[+v]=1;return draw();
+      case 'gadd':{const N0=HV.nw,gen=holGen(N0.t),g={id:uid(),t:N0.t.trim(),k:N0.k};G.push(g);svG();gen.items.forEach((y,i)=>{if(!N0.rm[i])I.push(Object.assign({id:uid(),g:g.id,t:y.t,s:y.s,lvl:y.lvl,k:N0.k},y.q?{q:y.q}:{}))});svI();toast('Goal added');return go('goal',{g:g.id,nw:null})}
+      case 'pk':{const it=I.find(z=>z.id===v);if(it)sched(it,HV.d);return draw()}
+      case 'sync':svP();closeSheet();setTimeout(()=>{wpOpen();holFill();wpDraw();wpConfirm();toast('Sent to your week plan');rvRefresh()},250);return;
+      case 'offday':{const d=HV.d,off=!(P[d]||[]).length&&!holGoalsOf(d).length;if(off)P[d]=holSeed(d).length?holSeed(d):[{s:'maths',k:'ex',t:'09:30',m:60}];else{P[d]=[];for(let i=tasks.length-1;i>=0;i--)if(tasks[i].hol===2&&tasks[i].due===d&&!tasks[i].done)tasks.splice(i,1);try{sv()}catch(_){}}svP();return draw()}
+      case 'sel':HV.sel=HV.sel===+v?null:+v;return draw();
+      case 'sadd':{const L=P[HV.d]||(P[HV.d]=[]);L.push({s:'maths',k:'ex',t:'',m:60});HV.sel=L.length-1;svP();return draw()}
+      case 'sdel':if(s){P[HV.d].splice(HV.sel,1);HV.sel=null;svP()}return draw();
+      }};
+    box.onchange=e=>{const el=e.target,k=el.dataset.h2;if(!k)return;const x=I.find(z=>z.id===HV.it),s=HV.d&&P[HV.d]&&P[HV.d][HV.sel],g=G.find(z=>z.id===HV.g);
+      if(k==='ff')HV.f=el.value;else if(k==='fl')HV.l=+el.value;
+      else if(k==='isch'&&x){sched(x,el.value);toast(el.value?'Planned':'Not planned')}else if(k==='ilv'&&x){x.lvl=+el.value;const t=tk(x);if(t){t.xp=10+10*x.lvl;try{sv()}catch(_){}}svI()}else if(k==='ity'&&x){x.k=el.value;svI()}else if(k==='isj'&&x){x.s=el.value;svI()}
+      else if(k==='gty'&&g){g.k=el.value;svG();I.forEach(y=>{if(y.g===g.id)y.k=g.k});svI()}else if(k==='nty'){HV.nw.k=el.value}
+      else if(k==='tkday'){const t=tasks.find(z=>z.id===HV.tid);if(t){t.due=el.value;HV.d=el.value;try{sv()}catch(_){}}}
+      else if(s&&k==='ssj')s.s=el.value;else if(s&&k==='skd')s.k=el.value;else if(s&&k==='sdur')s.m=+el.value;else if(s&&k==='time')s.t=el.value||'';else return;
+      if(s)svP();draw()};
+    box.oninput=e=>{const el=e.target,k=el.dataset.h2;
+      if(k==='gtxt'){HV.nw.t=el.value;HV.nw.rm={};clearTimeout(window.__hgt);window.__hgt=setTimeout(()=>{draw();const t=document.querySelector('#sbody .gl-gin');if(t){t.focus();t.setSelectionRange(t.value.length,t.value.length)}},450);return}
+      if(k==='ittxt'){const x=I.find(z=>z.id===HV.it);if(x){x.t=el.value;svI();const t=tk(x);if(t){t.text=x.t;try{sv()}catch(_){}}}return}
+      if(k==='tktxt'){const t=tasks.find(z=>z.id===HV.tid);if(t){t.text=el.value;try{sv()}catch(_){}}return}
+      if(k==='gltxt'){const g=G.find(z=>z.id===HV.g);if(g){g.t=el.value;svG()}return}
+      if(k==='note'){const s=P[HV.d]&&P[HV.d][HV.sel];if(s){s.nt=el.value;svP()}return}if(k==='dnote'){N[HV.d]=el.value;svN()}};
+    const f=box.querySelector('.gl-in');if(f)f.onsubmit=e=>{e.preventDefault();const i=f.querySelector('input'),v=i.value.trim();if(!v)return;tasks.push({id:uid(),text:v,xp:20,due:HV.d,hol:2});try{sv()}catch(_){}draw();const n=document.querySelector('#sbody .gl-in input');n&&n.focus()}};
   draw()};
 const SV_MOON2='<svg viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></svg>',SV_DEL2='<svg viewBox="0 0 24 24"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg>';
 window.__holTile=()=>{const td=iso();if(td<shiftD(HOL.a,-2)||td>HOL.b)return null;const g=holGoalsOf(td),dn=g.filter(t=>t.done).length;return {a:'holDay',i:td,c:'#ff375f',k:'Holidays',t:td<HOL.a?'Holiday plan':g.length?dn+'/'+g.length+' goals today':'Plan today',s:td<HOL.a?'goals, sessions, notes':'goals, sessions, notes'}};
