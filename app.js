@@ -22908,10 +22908,10 @@ A.holPlan=(v,d)=>{if(v==='day'&&d){HV.v='day';HV.d=d;HV.from='home'}else if(v!==
     {const l=wkLvl(d),tg=wkMin(d,l),pm=(P[d]||[]).reduce((a,x)=>a+(+x.m||0),0),dm=d<=td?wkDone(d):0;h+='<div class="gl-list gl-set"><label class="gl-r"><span class="gl-sl">Work</span><b style="color:'+WLV[l].c+'">'+WLV[l].n+(tg?' \u00b7 '+Hh4(tg):'')+'</b><i class="gl-ch">\u203a</i>'+lvlSel(d,'data-h2="dlvl"')+'</label><div class="gl-r gl-wkl"><span class="gl-sl">'+(d<=td?'Done':'Planned')+'</span><b>'+Hh4(d<=td?dm:pm)+(d<=td&&pm?' <em>of '+Hh4(pm)+' planned</em>':'')+'</b>'+(tg&&Math.abs(pm-tg)>=30?'<button data-h="dfit">Fit to '+Hh4(tg)+'</button>':'')+'</div></div>'}
     h+=sec('To do')+'<div class="gl-list">'+g.map(taskRow).join('')+'<form class="gl-r gl-in"><span class="gl-t">+</span><input placeholder="Add something to do" enterkeyhint="done" autocomplete="off"></form>'+(un?'<button class="gl-r gl-rb" data-h="pick"><span class="gl-t" style="--c:#0a84ff">\u2630</span><span class="gl-m"><b>From my list</b><small>'+un+' not planned</small></span><i class="gl-ch">\u203a</i></button>':'')+'</div>';
     {const W=NPJ('dayWake')[d];if(W)h+='<div class="gl-wk">Day starts at '+W+'</div>'}
-    h+=sec('Sessions')+'<div class="gl-list"><button class="gl-r gl-rb" data-h="npday"><span class="gl-t" style="--c:#8b8dff">\u270E</span><span class="gl-m"><b>Write the day as a note</b><small>9 am wake up, 11 am haircut - 1h\u2026</small></span><i class="gl-ch">\u203a</i></button>'+cal.filter(e=>e.date===d&&(e.kind==='life'||e.np)).sort((a,b)=>String(a.time).localeCompare(String(b.time))).map(e=>'<div class="gl-r np-busy"><span class="gl-t">'+esc((e.title||'\u00b7').charAt(0).toUpperCase())+'</span><span class="gl-m"><b>'+esc(e.title)+'</b><small>'+(e.time?e.time+(e.endTime?' \u2013 '+e.endTime:''):'Any time')+' \u00b7 '+LFC[lcOf(e)].n+'</small></span></div>').join('')+L.map(x=>{const k=P[d].indexOf(x),on=HV.sel===k;return '<button class="gl-r gl-rb" data-h="sel" data-v="'+k+'">'+tile(x.s)+'<span class="gl-m"><b>'+esc(KL[x.k]||x.k)+'</b><small>'+(x.t?x.t+' \u2013 '+hm2(hm(x.t)+(+x.m||0)):'Any time')+' \u00b7 '+H(+x.m||0)+(x.nt?' \u00b7 '+esc(x.nt):'')+'</small></span><i class="gl-ch">'+(on?'\u2304':'\u203a')+'</i></button>'+
-      (on?'<div class="gl-se"><div><label><span>'+(esc(SN(x.s))||'Review')+'</span><select data-h2="ssj">'+SUBS.map(z=>'<option value="'+z+'"'+((x.s||'')===z?' selected':'')+'>'+(z?esc(SN(z)):'Review')+'</option>').join('')+'</select></label><label><span>'+esc(KL[x.k]||x.k)+'</span><select data-h2="skd">'+WP_KS.map(([z])=>'<option value="'+z+'"'+(x.k===z?' selected':'')+'>'+esc(KL[z]||z)+'</option>').join('')+'</select></label></div><div><label><input type="time" data-h2="time" value="'+(x.t||'')+'"></label><label><span>'+H(+x.m||0)+'</span><select data-h2="sdur">'+DUR.map(z=>'<option value="'+z+'"'+(+x.m===z?' selected':'')+'>'+H(z)+'</option>').join('')+'</select></label></div><input class="gl-sn" data-h2="note" placeholder="Note" value="'+esc(x.nt||'')+'"><button class="gl-del" data-h="sdel">Delete session</button></div>':'')}).join('')+'<button class="gl-r gl-rb gl-add" data-h="sadd"><span class="gl-t">+</span><span class="gl-m"><b>Add a session</b></span></button></div>';
+    h+=sec('Plan \u00b7 double-tap when done')+'<div class="gl-list"><button class="gl-r gl-rb" data-h="npday"><span class="gl-t" style="--c:#8b8dff">\u270E</span><span class="gl-m"><b>Write the day as a note</b><small>'+(()=>{const t=(NPJ('dayNote2')[d]||N[d]||'').trim();return t?esc(t.split(/\n+/).slice(0,3).join(', ')):'9 am wake up, 11 am haircut - 1h\u2026'})()+'</small></span><i class="gl-ch">\u203a</i></button>'+(()=>{const IT=[];cal.filter(e=>e.date===d&&(e.kind==='life'||e.np)).forEach(e=>{const lk=lcOf(e),c=LFC[lk].c;IT.push({t:e.time||'',h:'<div class="gl-r np-busy dtr'+(e.ok?' ok':'')+'" data-dt="ev|'+esc(e.id)+'" style="--c:'+c+'"><span class="gl-t">'+(e.ok?'\u2713':esc((e.title||'\u00b7').charAt(0).toUpperCase()))+'</span><span class="gl-m"><b>'+esc(e.title)+'</b><small>'+(e.time?e.time+(e.endTime?' \u2013 '+e.endTime:''):'Any time')+' \u00b7 '+LFC[lk].n+(e.desc?' \u00b7 '+esc(e.desc):'')+'</small></span>'+(e.ok?'<em class="dt-ok">Done</em>':'')+'</div>'})});L.forEach(x=>{IT.push({t:x.t||'',h:(()=>{const k=P[d].indexOf(x),on=HV.sel===k;return '<button class="gl-r gl-rb dtr'+(x.ok?' ok':'')+'" data-h="sel" data-v="'+k+'" data-dt="ss|'+d+'|'+k+'">'+tile(x.s)+'<span class="gl-m"><b>'+esc(KL[x.k]||x.k)+'</b><small>'+(x.t?x.t+' \u2013 '+hm2(hm(x.t)+(+x.m||0)):'Any time')+' \u00b7 '+H(+x.m||0)+(x.nt?' \u00b7 '+esc(x.nt):'')+'</small></span>'+(x.ok?'<em class="dt-ok">Done</em>':'<i class="gl-ch">'+(on?'\u2304':'\u203a')+'</i>')+'</button>'+
+      (on?'<div class="gl-se"><div><label><span>'+(esc(SN(x.s))||'Review')+'</span><select data-h2="ssj">'+SUBS.map(z=>'<option value="'+z+'"'+((x.s||'')===z?' selected':'')+'>'+(z?esc(SN(z)):'Review')+'</option>').join('')+'</select></label><label><span>'+esc(KL[x.k]||x.k)+'</span><select data-h2="skd">'+WP_KS.map(([z])=>'<option value="'+z+'"'+(x.k===z?' selected':'')+'>'+esc(KL[z]||z)+'</option>').join('')+'</select></label></div><div><label><input type="time" data-h2="time" value="'+(x.t||'')+'"></label><label><span>'+H(+x.m||0)+'</span><select data-h2="sdur">'+DUR.map(z=>'<option value="'+z+'"'+(+x.m===z?' selected':'')+'>'+H(z)+'</option>').join('')+'</select></label></div><input class="gl-sn" data-h2="note" placeholder="Note" value="'+esc(x.nt||'')+'"><button class="gl-del" data-h="sdel">Delete session</button></div>':'')})()})});return IT.sort((a,b)=>(a.t?hm(a.t):-1)-(b.t?hm(b.t):-1)).map(z=>z.h).join('')})()+'<button class="gl-r gl-rb gl-add" data-h="sadd"><span class="gl-t">+</span><span class="gl-m"><b>Add a session</b></span></button></div>';
     {const DD=NPJ('dayDid')[d]||[];if(DD.length)h+=sec('Done, no time')+'<div class="gl-did">'+DD.map(x=>'<span style="--c:'+(x.s?C.sc(x.s):'#8e8e93')+'"><svg viewBox="0 0 24 24"><path d="M5.5 12.5l4.2 4.2 8.8-9.4"/></svg>'+esc(x.t)+'</span>').join('')+'</div>'}
-    h+=sec('Note')+'<textarea class="gl-note" data-h2="dnote" rows="3" placeholder="Anything for this day">'+esc(N[d]||'')+'</textarea>'+(d<=td?'<button class="gl-quiet gl-save" data-h="saveday">'+(NPJ('dayLogged')[d]?'Day saved \u00b7 save again':'Nothing logged? Save my day from this note')+'</button>':'');
+    h+=sec('Note')+'<textarea class="gl-note" data-h2="dnote" rows="3" placeholder="Anything for this day">'+esc(N[d]||'')+'</textarea>'+(d<=td?'<button class="gl-quiet gl-save" data-h="saveday">'+(NPJ('dayLogged')[d]?'Day saved \u00b7 review again':(d===td?'Save today':'Save this day'))+'</button>':'');
     h+='<div class="gl-list gl-set"><button class="gl-r" data-h="offday"><span class="gl-sl">Day off</span><i class="gl-sw'+(off?' on':'')+'"><u></u></i></button></div>';return h};
   const pickV=()=>{const L=I.filter(x=>!isDone(x)&&!dayOf(x)).sort((a,b)=>(must(b)-must(a))||((a.lvl||2)-(b.lvl||2)));
     return top(['day','Back',HV.d])+title('Add to '+DN[D(HV.d).getDay()]+' '+D(HV.d).getDate(),L.length+' not planned')+'<div class="gl-list">'+(L.length?L.map(x=>'<button class="gl-r gl-rb" data-h="pk" data-v="'+x.id+'">'+tile(x.s)+'<span class="gl-m"><b>'+esc(short(x.t))+'</b><small><em style="color:'+HLC[x.lvl||2]+'">'+HLV[x.lvl||2]+'</em>'+(must(x)?'':' \u00b7 want')+'</small></span><span class="gl-plus">+</span></button>').join(''):'<div class="gl-e">Everything is planned</div>')+'</div>'};
@@ -22967,7 +22967,7 @@ A.holPlan=(v,d)=>{if(v==='day'&&d){HV.v='day';HV.d=d;HV.from='home'}else if(v!==
       if(k==='ittxt'){const x=I.find(z=>z.id===HV.it);if(x){x.t=el.value;svI();const t=tk(x);if(t){t.text=x.t;try{sv()}catch(_){}}}return}
       if(k==='tktxt'){const t=tasks.find(z=>z.id===HV.tid);if(t){t.text=el.value;try{sv()}catch(_){}}return}
       if(k==='gltxt'){const g=G.find(z=>z.id===HV.g);if(g){g.t=el.value;svG()}return}
-      if(k==='note'){const s=P[HV.d]&&P[HV.d][HV.sel];if(s){s.nt=el.value;svP()}return}if(k==='dnote'){N[HV.d]=el.value;svN()}};
+      if(k==='note'){const s=P[HV.d]&&P[HV.d][HV.sel];if(s){s.nt=el.value;svP()}return}if(k==='dnote'){N[HV.d]=el.value;svN();window.__dnD=HV.d}};
     const f=box.querySelector('.gl-in');if(f)f.onsubmit=e=>{e.preventDefault();const i=f.querySelector('input'),v=i.value.trim();if(!v)return;tasks.push({id:uid(),text:v,xp:20,due:HV.d,hol:2});try{sv()}catch(_){}draw();const n=document.querySelector('#sbody .gl-in input');n&&n.focus()}};
   draw()};
 const SV_MOON2='<svg viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></svg>',SV_DEL2='<svg viewBox="0 0 24 24"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg>';
@@ -23013,6 +23013,7 @@ function npInfer(txt){const ch=(txt.match(/\b(?:ch\.?|chap\.?|chapitre|chapter)\
   const mx=Math.max(0,...Object.values(sc)),top=Object.keys(sc).filter(k=>sc[k]===mx);
   return {k:ex?'ex':'prev',s:mx&&top.length===1?top[0]:'',ask:mx&&top.length===1?null:(top.length?top:SS)}}
 try{const _npP=npParse;npParse=function(txt){const lines=String(txt||'').split(/\r?\n/).map(npPre).flat();const L=_npP(lines.join('\n')),A2=NPJ('npAsk');
+  L.forEach(x=>{if(x.type==='busy'&&x.title){const sp=x.title.split(/\s+[-–:]\s+|\s*[-–]\s+/);if(sp.length>1&&sp[0].trim()){x.title=sp[0].trim();x.desc=npCap(sp.slice(1).join(' - '))}x.title=npCap(x.title)}if(x.nt)x.nt=npCap(x.nt)});
   L.forEach(x=>{if(x.type==='wake')return;x.t0=!!x.t;const tx=x.type==='busy'?x.title:(x.nt||'');
     if(x.type==='busy'&&/^(r[ée]visions?|r[ée]vis[ée]r?|revoir|bosser|boss[ée]|travail(l[ée])?|study|work|devoirs)\b/i.test(x.title||'')){x.type='study';x.s='';x.k='review';x.nt=x.title.replace(/^\S+\s*/,'');delete x.title}
     else if(x.type==='busy'){const f=npInfer(x.title||'');if(f){const key=npAskKey(x.title);x.type='study';x.k=f.k;x.nt=x.title.replace(/^(faire|fait|refaire)\s+(les\s+)?/i,'');x.s=A2[key]||f.s;if(!x.s){x.ask=f.ask;x.ak=key}delete x.title}}
@@ -23023,6 +23024,21 @@ document.addEventListener('change',e=>{const s=e.target;if(!s.dataset||!s.datase
   const ta=document.querySelector('#sbody .gl.np .np-in');if(ta){ta.dispatchEvent(new Event('input',{bubbles:true}));return}if(document.querySelector('#sbody #sd-go'))A.saveDay(window.__sdD)},true);
 const npAskSel=x=>x.ask?'<label class="np-ask"><span>Which subject?</span><select data-ask="'+esc(x.ak)+'"><option value="">Choose</option>'+x.ask.map(k=>'<option value="'+k+'">'+NP_NM[k]+'</option>').join('')+'</select></label>':'';
 
+
+const npCap=t=>{t=String(t||'').trim();return t?t.charAt(0).toUpperCase()+t.slice(1):t};
+function npApply(d,txt,L){L=L||npParse(txt);const S=L.filter(x=>x.type==='study').map(x=>({s:x.s,k:x.k,t:x.t,m:x.m,nt:x.nt})),B=L.filter(x=>x.type==='busy'),W=L.find(x=>x.type==='wake');
+  const P0=holLoad(),Q0=NPJ('dayP2'),snap={hol:P0[d],day:Q0[d],cal:cal.filter(e=>e.np===d).map(e=>Object.assign({},e)),wake:NPJ('dayWake')[d]};
+  if(d>=HOL.a&&d<=HOL.b){P0[d]=S;holSave(P0)}else{Q0[d]=S;NPJ('dayP2',Q0)}
+  for(let i=cal.length-1;i>=0;i--)if(cal[i].np===d)cal.splice(i,1);
+  B.forEach(x=>cal.push({id:'np-'+uid(),title:npCap(x.title),date:d,time:x.t||'',endTime:x.t?npEnd(x):'',desc:x.desc||'',color:0,kind:'life',lc:lifeCat(x.title),np:d}));
+  const WK=NPJ('dayWake');if(W)WK[d]=W.t;else delete WK[d];NPJ('dayWake',WK);const NT=NPJ('dayNote2');NT[d]=txt;NPJ('dayNote2',NT);try{sv()}catch(_){}
+  return {S,B,snap}}
+function npUndo(d,snap){const P=holLoad();if(snap.hol)P[d]=snap.hol;else delete P[d];holSave(P);const Q=NPJ('dayP2');if(snap.day)Q[d]=snap.day;else delete Q[d];NPJ('dayP2',Q);
+  for(let i=cal.length-1;i>=0;i--)if(cal[i].np===d)cal.splice(i,1);snap.cal.forEach(e=>cal.push(e));const WK=NPJ('dayWake');if(snap.wake)WK[d]=snap.wake;else delete WK[d];NPJ('dayWake',WK);try{sv()}catch(_){}npSync(d)}
+
+document.addEventListener('change',e=>{const el=e.target;if(!el.matches||!el.matches('#sbody textarea[data-h2="dnote"]'))return;const d=window.__dnD;if(!d)return;const tx=el.value,L=npParse(tx);
+  if(!L.some(x=>x.t&&x.type!=='wake'))return;const r=npApply(d,tx,L);npSync(d);try{A.holPlan('day',d)}catch(_){}
+  toast('Plan replaced by your note',{label:'Undo',fn:()=>{npUndo(d,r.snap);try{A.holPlan('day',d)}catch(_){}}})},true);
 A.notePlan=d=>{const tmr=shiftD(iso(),1);d=d||tmr;const NT=NPJ('dayNote2');let txt=NT[d]||'';
   const DLx=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'],MOx=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'],KL={};WP_KS.forEach(([k,l])=>KL[k]=WP_K[k]||l);
   const SN=k=>(SUBJ[k]||{}).n||({ang:'Anglais',fr:'Français'}[k])||k,lab=x=>x===iso()?'Today':x===tmr?'Tomorrow':DLx[D(x).getDay()]+' '+D(x).getDate();
@@ -23038,11 +23054,7 @@ A.notePlan=d=>{const tmr=shiftD(iso(),1);d=d||tmr;const NT=NPJ('dayNote2');let t
     ta.oninput=()=>{txt=ta.value;clearTimeout(window.__npt);window.__npt=setTimeout(()=>{const pv=box.querySelector('.np-pv');if(pv)pv.innerHTML=prev()},250)};
     box.onchange=e=>{if(e.target.dataset.n==='day'){NT[d]=txt;d=e.target.value;txt=NT[d]||'';draw()}};
     box.onclick=e=>{const b=e.target.closest('[data-n="go"]');if(!b)return;const L=npParse(txt);if(!L.length){toast('Write at least one line');return}if(L.some(x=>x.ask&&!x.s)){toast('Pick the subject first');return}
-      const S=L.filter(x=>x.type==='study').map(x=>({s:x.s,k:x.k,t:x.t,m:x.m,nt:x.nt})),B=L.filter(x=>x.type==='busy'),W=L.find(x=>x.type==='wake');
-      if(d>=HOL.a&&d<=HOL.b){const P=holLoad();P[d]=S;holSave(P)}else{const Q=NPJ('dayP2');Q[d]=S;NPJ('dayP2',Q)}
-      for(let i=cal.length-1;i>=0;i--)if(cal[i].np===d)cal.splice(i,1);
-      B.forEach(x=>cal.push({id:'np-'+uid(),title:x.title,date:d,time:x.t||'',endTime:x.t?npEnd(x):'',desc:'',color:0,kind:'life',np:d}));
-      const WK=NPJ('dayWake');if(W)WK[d]=W.t;else delete WK[d];NPJ('dayWake',WK);NT[d]=txt;NPJ('dayNote2',NT);try{sv()}catch(_){}
+      const {S,B}=npApply(d,txt,L);
       let inWeek=false;try{inWeek=WP_D.some(x=>wpDate(x)===d)}catch(_){}
       closeSheet();setTimeout(()=>{if(inWeek){try{wpOpen();holFill();wpDraw();wpConfirm()}catch(_){}}toast((S.length?S.length+' session'+(S.length>1?'s':''):'')+(S.length&&B.length?' + ':'')+(B.length?B.length+' appointment'+(B.length>1?'s':''):'')+' for '+lab(d).toLowerCase());try{rvRefresh()}catch(_){}try{render()}catch(_){}},260)}};
   draw()};
@@ -23118,7 +23130,7 @@ A.life=(start)=>{const td=iso(),DN=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'],D
   let el=document.getElementById('lifescr');if(el)el.remove();el=document.createElement('div');el.id='lifescr';document.body.appendChild(el);
   const close=()=>{el.classList.remove('in');setTimeout(()=>el.remove(),280);try{hwRe()}catch(_){}};
   const strip=(mon,sel,act)=>{let h='';for(let i=0;i<7;i++){const d=shiftD(mon,i),E=lifeEv(d,d);h+='<button class="lp-d'+(d===sel?' on':'')+(d===td?' td':'')+'" data-a="'+act+'" data-v="'+d+'"><small>'+DL[D(d).getDay()]+'</small><b>'+D(d).getDate()+'</b><span>'+E.slice(0,3).map(e=>'<i style="background:'+LFC[lcOf(e)].c+'"></i>').join('')+'</span></button>'}return h};
-  const main=()=>{const mon=V.mon,W=lifeEv(mon,shiftD(mon,6)),by={};let tot=0;W.forEach(e=>{const k=lcOf(e),m=evMin(e);by[k]=(by[k]||0)+m;tot+=m});
+  const main=()=>{const mon=V.mon,W=lifeEv(mon,shiftD(mon,6)).filter(e=>!e.np||e.ok||e.date>td),by={};let tot=0;W.forEach(e=>{const k=lcOf(e),m=evMin(e);by[k]=(by[k]||0)+m;tot+=m});
     const d=V.sel,E=lifeEv(d,d),S=wkSessions(d),items=E.map(e=>({t:e.time||'',e})).concat(S.map(x=>({t:x.t||'',s:x}))).sort((a,b)=>(a.t?hm(a.t):-1)-(b.t?hm(b.t):-1));
     const KL={};WP_KS.forEach(([k,l])=>KL[k]=WP_K[k]||l);
     let h='<div class="lp-top"><button class="lp-x" data-a="close"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><h1>Life</h1><button class="lp-plus" data-a="new"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button></div>';
@@ -23179,28 +23191,59 @@ A.planOv=(d0)=>{let mon=wkMon(d0||iso());const td=iso(),DN=['Sun','Mon','Tue','W
     box.onclick=e=>{const b=e.target.closest('[data-po]');if(!b)return;const k=b.dataset.po;
       if(k==='pw'){mon=shiftD(mon,-7);draw()}else if(k==='nw'){mon=shiftD(mon,7);draw()}
       else if(k==='wp'){closeSheet();setTimeout(()=>{try{wpOpen()}catch(_){}},260)}
-      else if(k==='day'){const d=b.dataset.v;closeSheet();setTimeout(()=>{if(isHolD(d))A.holPlan('day',d);else{try{wpOpen();wpS.d=pwWd(d);wpDraw()}catch(_){}}},260)}};
+      else if(k==='day'){const d=b.dataset.v;closeSheet();setTimeout(()=>{if(isHolD(d)||d<=iso())A.holPlan('day',d);else{try{wpOpen();wpS.d=pwWd(d);wpDraw()}catch(_){}}},260)}};
     box.onchange=e=>{const s=e.target;if(s.dataset.po2==='lvl'){wkSet(s.dataset.v,s.value);draw();hwRe()}}};
   draw()};
 /* the overview button in the week plan */
 try{const _wd=wpDraw;wpDraw=function(){const r=_wd.apply(this,arguments);try{const e=document.getElementById('wpscr'),h=e&&e.querySelector('.v-h');if(h&&!h.querySelector('.po-btn')){const b=document.createElement('button');b.className='po-btn';b.textContent='Overview';b.onclick=()=>{try{ovClose('wpscr')}catch(_){}setTimeout(()=>A.planOv(wpDate(wpS.d)||iso()),200)};h.insertBefore(b,h.querySelector('.v-x'))}}catch(_){}return r}}catch(_){}
-A.saveDay=d=>{d=d||iso();window.__sdD=d;const NT=NPJ('dayNote2'),HN=HJ('holN')||{},txt=[NT[d]||'',HN[d]||''].filter(Boolean).join('\n'),L0=npParse(txt),wk=L0.find(x=>x.type==='wake'),L=L0.filter(x=>x.type!=='wake');
-  L.forEach(x=>{if(x.type==='study'&&!x.gd&&!x.t0)x.did=1});
-  {let cu=wk&&wk.t||'09:00';L.forEach(x=>{if(x.did)return;if(!x.m)x.m=60;if(!x.t)x.t=cu;cu=npEnd(x)})}L.sort((a,b)=>(a.did?1:0)-(b.did?1:0)||(a.t?hm(a.t):1e4)-(b.t?hm(b.t):1e4));
-  const SN=k=>k?(SUBJ[k]||{}).n||NP_NM[k]||k:'Révisions',KL={};WP_KS.forEach(([k,l])=>KL[k]=WP_K[k]||l);const kn=x=>x.dl?'DL':!x.s&&x.k==='review'?'':KL[x.k]||x.k;
-  if(!L.length){openSheet('<div class="gl"><div class="gl-h"><h2>Save your day</h2><p>Nothing in your note for '+fd(d)+'.</p></div></div>');return}
-  const row=x=>{if(x.type!=='study')return '<div class="gl-r np-busy"><span class="gl-t" style="--c:'+LFC[lcOf(x)].c+'">'+LFC[lcOf(x)].i+'</span><span class="gl-m"><b>'+esc(x.title)+'</b><small>'+(x.t?x.t+' \u2013 '+npEnd(x):'no time')+' \u00b7 '+LFC[lcOf(x)].n+'</small></span></div>';
-    return '<div class="gl-r'+(x.ask&&!x.s?' np-q':'')+'"><span class="gl-t" style="--c:'+(x.s?C.sc(x.s):'#8e8e93')+'">'+(x.ask&&!x.s?'?':esc(SN(x.s).charAt(0)))+'</span><span class="gl-m"><b>'+(x.ask&&!x.s?'Subject?':esc(SN(x.s)))+(kn(x)?' \u00b7 '+esc(kn(x)):'')+(x.fin?' <em class="sd-fin">done</em>':'')+'</b><small>'+(x.did?'Done, no time':(x.t+' \u00b7 '+Hh4(x.m)+' of focus'))+(x.nt?' \u00b7 '+esc(x.nt):'')+(x.fin?' \u00b7 task checked, +150':'')+'</small>'+npAskSel(x)+'</span></div>'};
-  openSheet('<div class="gl"><div class="gl-h"><h2>Save '+(d===iso()?'today':fd(d))+'</h2><p>From your note. Study goes to your focus time, the rest to Life.</p></div><div class="gl-list">'+L.map(row).join('')+'</div><button class="gl-btn" id="sd-go">Save my day</button></div>');
-  $('sd-go').onclick=()=>{if(L.some(x=>x.ask&&!x.s)){toast('Pick the subject first');return}let f=0;const DID=NPJ('dayDid');DID[d]=[];
-    L.forEach(x=>{if(x.type==='study'){const name=SN(x.s)+(kn(x)?' \u00b7 '+kn(x):'')+(x.nt?' \u00b7 '+x.nt:'');
-        if(x.fin){const sj=x.s,ts=tasks.filter(t=>!t.done&&/\b(DL|DM)\b/i.test(t.text||'')&&(!sj||t.sid===sj||new RegExp(SN(sj),'i').test(t.text)));let t=ts[0];
-          if(!t){t={id:uid(),text:'DL'+(sj?' '+SN(sj):'')+(x.nt&&!/^DL/i.test(x.nt)?' \u00b7 '+x.nt:''),xp:150,due:d,sub:[]};if(sj)t.sid=sj;tasks.push(t)}else t.xp=Math.max(+t.xp||0,150);try{completeTask(t.id)}catch(_){t.done=true}}
-        if(x.did){DID[d].push({t:name,s:x.s||'',fin:x.fin?1:0});return}
-        const dd=new Date(d+'T'+(x.t||'12:00')+':00');fhist.push({task:name,min:x.m,date:fk(dd),ts:dd.getTime(),mode:'manual',manual:1,subj:x.s||undefined});f+=x.m}
-      else if(!cal.some(e=>e.date===d&&e.title===x.title&&(e.time||'')===(x.t||'')))cal.push({id:'sd-'+uid(),title:x.title,date:d,time:x.t||'',endTime:x.t?npEnd(x):'',desc:'',color:0,kind:'life',lc:lifeCat(x.title),np:d})});
-    if(!DID[d].length)delete DID[d];NPJ('dayDid',DID);
-    const LG=NPJ('dayLogged');LG[d]=1;NPJ('dayLogged',LG);try{sv()}catch(_){}closeSheet();toast(f?'Day saved \u00b7 '+Hh4(f)+' of focus':'Day saved');try{hwRe()}catch(_){}}};
+/* v531: mark done by double tap, save a day */
+const SNn=k=>k?(SUBJ[k]||{}).n||NP_NM[k]||k:'Révisions';
+const KLn=k=>{let r=k;try{const f=WP_KS.find(z=>z[0]===k);r=(WP_K&&WP_K[k])||(f&&f[1])||k}catch(_){}return k==='review'?'Review':r};
+function sessStore(d){const H2=isHolD(d);let P=H2?holLoad():NPJ('dayP2');if(!P[d]){P[d]=wkSessions(d).map(x=>Object.assign({},x))}return {L:P[d],save:()=>{if(H2)holSave(P);else NPJ('dayP2',P)}}}
+function ssDone(d,x,on){if(on&&!x.ok){const dd=new Date(d+'T'+(x.t||'12:00')+':00'),id='hp-'+uid();fhist.push({task:SNn(x.s)+' \u00b7 '+KLn(x.k)+(x.nt?' \u00b7 '+x.nt:''),min:+x.m||0,date:fk(dd),ts:dd.getTime(),mode:'manual',manual:1,subj:x.s||undefined,hpid:id});x.ok=1;x.fh=id}
+  else if(!on&&x.ok){const i=fhist.findIndex(h=>h.hpid&&h.hpid===x.fh);if(i>=0)fhist.splice(i,1);x.ok=0;delete x.fh}}
+function dtToggle(spec){const p=spec.split('|');let msg='',d='';
+  if(p[0]==='ev'){const e=cal.find(z=>z.id===p[1]);if(!e)return;e.ok=e.ok?0:1;d=e.date;msg=(e.ok?'Done \u00b7 ':'Not done \u00b7 ')+e.title}
+  else if(p[0]==='ss'){d=p[1];const st=sessStore(d),x=st.L[+p[2]];if(!x)return;ssDone(d,x,!x.ok);st.save();msg=(x.ok?'Done \u00b7 ':'Not done \u00b7 ')+SNn(x.s)+' '+Hh4(+x.m||0)}
+  try{sv()}catch(_){}try{navigator.vibrate&&navigator.vibrate(12)}catch(_){}try{A.holPlan('day',d)}catch(_){}toast(msg)}
+(function(){let lastR=null,lastT=0,tmr=0;
+  document.addEventListener('click',e=>{if(e.__dtPass)return;const r=e.target.closest&&e.target.closest('#sbody [data-dt]');if(!r||e.target.closest('select,input,textarea,.gl-se'))return;
+    const now=Date.now();if(r===lastR&&now-lastT<350){clearTimeout(tmr);lastR=null;e.stopPropagation();e.preventDefault();r.classList.add('dt-pulse');dtToggle(r.dataset.dt);return}
+    lastR=r;lastT=now;if(r.dataset.h){e.stopPropagation();e.preventDefault();clearTimeout(tmr);tmr=setTimeout(()=>{lastR=null;if(!r.isConnected)return;const ev=new MouseEvent('click',{bubbles:true,cancelable:true});ev.__dtPass=1;r.dispatchEvent(ev)},300)}},true)})();
+A.saveDay=d=>{d=d||iso();window.__sdD=d;const td=iso(),NT=NPJ('dayNote2'),HN=HJ('holN')||{},txt=[...new Set([NT[d]||'',HN[d]||''].map(x=>x.trim()).filter(Boolean))].join('\n');
+  const st=sessStore(d),E=cal.filter(e=>e.date===d&&(e.kind==='life'||e.np));
+  const applied=(NT[d]||'').trim()&&txt===(NT[d]||'').trim();const L0=applied?[]:npParse(txt).filter(x=>x.type!=='wake');
+  L0.forEach(x=>{if(x.type==='study'&&!x.gd&&!x.t0)x.did=1});
+  const dupe=x=>x.type==='busy'?E.some(e=>e.title.toLowerCase()===String(x.title).toLowerCase()):st.L.some(z=>z.s===x.s&&(z.t||'')===(x.t||''));
+  const NI=L0.filter(x=>!dupe(x));{let cu='09:00';NI.forEach(x=>{if(x.did)return;if(!x.m)x.m=60;if(!x.t)x.t=cu;cu=npEnd(x)})}
+  const R=[];st.L.forEach((x,k)=>R.push({kd:'ss',k,x,t:x.t||'',on:!!x.ok}));E.forEach(e=>R.push({kd:'ev',e,t:e.time||'',on:!!e.ok}));NI.forEach(x=>R.push({kd:'nw',x,t:x.t||'',on:false}));
+  R.sort((a,b)=>(a.did?1:0)-(b.did?1:0)||(a.t?hm(a.t):-1)-(b.t?hm(b.t):-1));
+  const V={sel:R.map(r=>r.on)};
+  const row=(r,i)=>{let c='#8e8e93',ti='',b='',sm='';if(r.kd==='ss'){const x=r.x;c=x.s&&SUBJ[x.s]?C.sc(x.s):'#8e8e93';ti=SNn(x.s).charAt(0);b=SNn(x.s)+' \u00b7 '+KLn(x.k);sm=(x.t?x.t+' \u2013 '+hm2(hm(x.t)+(+x.m||0)):'Any time')+' \u00b7 '+Hh4(+x.m||0)+(x.nt?' \u00b7 '+x.nt:'')}
+    else if(r.kd==='ev'){const e=r.e,k=lcOf(e);c=LFC[k].c;ti=(e.title||'\u00b7').charAt(0).toUpperCase();b=e.title;sm=(e.time?e.time+(e.endTime?' \u2013 '+e.endTime:''):'Any time')+' \u00b7 '+LFC[k].n+(e.desc?' \u00b7 '+e.desc:'')}
+    else{const x=r.x;if(x.type==='study'){c=x.s&&SUBJ[x.s]?C.sc(x.s):'#8e8e93';ti=x.ask&&!x.s?'?':SNn(x.s).charAt(0);b=(x.ask&&!x.s?'Subject?':SNn(x.s))+' \u00b7 '+(x.dl?'DL':KLn(x.k));sm=(x.did?'Done, no time':x.t+' \u00b7 '+Hh4(x.m))+(x.nt?' \u00b7 '+x.nt:'')+(x.fin?' \u00b7 task checked, +150':'')}else{const k=lcOf(x);c=LFC[k].c;ti=x.title.charAt(0).toUpperCase();b=x.title;sm=(x.t?x.t+' \u2013 '+npEnd(x):'Any time')+' \u00b7 '+LFC[k].n}}
+    return '<button class="sv-r'+(V.sel[i]?' on':'')+'" data-i="'+i+'" style="--c:'+c+'"><span class="sv-c"><svg viewBox="0 0 24 24"><path d="M5.5 12.5l4.2 4.2 8.8-9.4"/></svg></span><span class="sv-t">'+esc(ti)+'</span><span class="sv-m"><b>'+esc(b)+'</b><small>'+esc(sm)+'</small>'+(r.kd==='nw'?npAskSel(r.x):'')+'</span>'+(r.kd==='nw'?'<em class="sv-new">From note</em>':'')+'</button>'};
+  const tot=()=>{let f=0,l=0,n=0;R.forEach((r,i)=>{if(!V.sel[i])return;n++;if(r.kd==='ss')f+=+r.x.m||0;else if(r.kd==='ev')l+=evMin(r.e);else if(r.x.type==='study'&&!r.x.did)f+=+r.x.m||0;else if(r.x.type!=='study')l+=+r.x.m||60});return {f,l,n}};
+  const MO=['January','February','March','April','May','June','July','August','September','October','November','December'],DN=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+  const html=()=>{const T=tot();return '<div class="gl sv"><div class="sv-h"><small>'+DN[D(d).getDay()]+' '+D(d).getDate()+' '+MO[D(d).getMonth()]+'</small><h2>'+(d===td?'Save today':d===shiftD(td,-1)?'Save yesterday':'Save this day')+'</h2><p>Tick what really happened.</p></div>'+
+    '<div class="sv-sum"><div style="--c:#0a84ff"><b>'+Hh4(T.f)+'</b><small>Focus</small></div><div style="--c:#bf5af2"><b>'+Hh4(T.l)+'</b><small>Life</small></div><div style="--c:#30d158"><b>'+T.n+'</b><small>Done</small></div></div>'+
+    (R.length?'<div class="sv-tools"><button data-sv="all">'+(V.sel.every(Boolean)?'Clear all':'Tick all')+'</button><button data-sv="past">Tick until now</button></div><div class="sv-list">'+R.map(row).join('')+'</div>':'<div class="gl-e">Nothing planned or written for this day</div>')+
+    '<button class="sv-go" data-sv="go">'+(T.n?'Save '+T.n+' thing'+(T.n>1?'s':''):'Save nothing done')+'</button></div>'};
+  const draw=()=>{const sh=document.getElementById('sheet'),box=sh&&sh.classList.contains('show')&&!sh.classList.contains('closing')&&document.querySelector('#sbody .gl.sv');if(box){box.outerHTML=html()}else openSheet(html());bind()};
+  const bind=()=>{const box=document.querySelector('#sbody .gl.sv');if(!box)return;box.onclick=e=>{const r=e.target.closest('.sv-r');if(r&&!e.target.closest('.np-ask')){const i=+r.dataset.i;V.sel[i]=!V.sel[i];try{navigator.vibrate&&navigator.vibrate(8)}catch(_){}draw();return}
+    const b=e.target.closest('[data-sv]');if(!b)return;const k=b.dataset.sv;
+    if(k==='all'){const v=!V.sel.every(Boolean);V.sel=V.sel.map(()=>v);draw()}
+    else if(k==='past'){const nm=d<td?1e4:new Date().getHours()*60+new Date().getMinutes();V.sel=R.map(r=>!!(r.t&&hm(r.t)<=nm)||(r.kd==='nw'&&r.x.did));draw()}
+    else if(k==='go'){if(R.some((r,i)=>V.sel[i]&&r.kd==='nw'&&r.x.ask&&!r.x.s)){toast('Pick the subject first');return}save()}}};
+  const save=()=>{let f=0;const DID=NPJ('dayDid');DID[d]=(DID[d]||[]).filter(x=>!x.nw);
+    R.forEach((r,i)=>{const on=!!V.sel[i];if(r.kd==='ss'){ssDone(d,r.x,on);if(on)f+=+r.x.m||0}else if(r.kd==='ev'){r.e.ok=on?1:0}
+      else if(on){const x=r.x;if(x.type==='study'){if(x.fin){const sj=x.s,ts=tasks.filter(t=>!t.done&&/\b(DL|DM)\b/i.test(t.text||'')&&(!sj||t.sid===sj||new RegExp(SNn(sj),'i').test(t.text)));let t=ts[0];if(!t){t={id:uid(),text:'DL'+(sj?' '+SNn(sj):''),xp:150,due:d,sub:[]};if(sj)t.sid=sj;tasks.push(t)}else t.xp=Math.max(+t.xp||0,150);try{completeTask(t.id)}catch(_){t.done=true}}
+          if(x.did){DID[d].push({t:SNn(x.s)+' \u00b7 '+(x.dl?'DL':KLn(x.k))+(x.nt?' \u00b7 '+x.nt:''),s:x.s||'',fin:x.fin?1:0,nw:1});return}
+          const nx={s:x.s,k:x.k,t:x.t,m:x.m,nt:x.nt};st.L.push(nx);ssDone(d,nx,true);f+=x.m}
+        else cal.push({id:'sd-'+uid(),title:npCap(x.title),date:d,time:x.t||'',endTime:x.t?npEnd(x):'',desc:x.desc||'',color:0,kind:'life',lc:lifeCat(x.title),np:d,ok:1})}});
+    st.save();if(!DID[d].length)delete DID[d];NPJ('dayDid',DID);const LG=NPJ('dayLogged');LG[d]=1;NPJ('dayLogged',LG);try{sv()}catch(_){}
+    closeSheet();toast(f?'Saved \u00b7 '+Hh4(f)+' of focus':'Day saved');try{hwRe()}catch(_){}};
+  draw()};
 /* v529: home blocks: today's plan, holidays, edit home */
 const HBL=[['tiles','Quick tiles','#8b8dff'],['notes','Notes','#ffd60a'],['work','Work today','#ff9f0a'],['plan','Today\u2019s plan','#64d2ff'],['hol','Holidays','#ff375f'],['today','Routine & today','#30d158'],['shop','Shop','#ffd60a'],['life','Life','#bf5af2'],['foot','Plan my week & Search','#8e8e93']];
 const hbOff=()=>{try{return JSON.parse(localStorage.getItem('homeOff')||'{}')||{}}catch(_){return {}}};
