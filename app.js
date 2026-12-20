@@ -6774,7 +6774,7 @@ function nvToday(el){const td=iso(),now=new Date(),hh=now.getHours();let due=0,m
   let h='<div class="nv-ga"><div class="nv-top"><small>'+now.toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long'})+'</small><h2>'+greet+'</h2></div>';
   if(nx){const d=pxDays(nx.date);h+='<button class="nv-next" data-nv="ev" data-i="'+esc(nx.id)+'" style="--c:'+pxEC(nx)+'"><small>'+esc(pxKind(nx))+' · '+esc(d)+(nx.time?' · '+esc(nx.time):'')+'</small><b>'+esc(nx.title||pxKind(nx))+'</b><span>Prepare it</span>'+nvI.chev+'</button>'}
   h+='</div>';let en=null;try{const x=localStorage.getItem('p_en_'+td);en=x==null?null:+x}catch(e){}
-  h+=(window.__wkCard?__wkCard():'');
+  h+=(window.__wkCard?__wkCard():'')+(window.__planCard?__planCard():'')+(window.__holCard?__holCard():'');
   const N=[];
   if(last)N.push(nvRow('ch',last.id,nvI.def,'Continue '+esc(v9code(last)),esc(last.title),C.sc(last.subj)));
   {const W=v9L().map(l=>[l,chProg(l)]).filter(x=>x[1]!=null&&x[1]<60&&(!last||x[0].id!==last.id)).sort((a,b)=>a[1]-b[1])[0];if(W)N.push(nvRow('ch',W[0].id,nvI.meth,'Strengthen '+esc(v9code(W[0])),W[1]+'% known · '+esc(W[0].title),'#ff9f0a'))}
@@ -6784,7 +6784,7 @@ function nvToday(el){const td=iso(),now=new Date(),hh=now.getHours();let due=0,m
   
   h+='<div class="nv-gd"><div class="nv-lab">Today'+(ev.length||rn.items.length?'':'<button class="nv-lk" data-nv="plan">Plan</button>')+'</div><div class="nv-day">'+(ev.length?ev.slice(0,6).map(e=>'<button class="nv-ev" data-nv="'+(e.kind==='focus'?'blk':'evc')+'" data-i="'+esc(e.id)+'" style="--c:'+(()=>{try{return pxEC(e)}catch(_){return '#5b8cff'}})()+'"><time>'+esc(e.time||'')+'</time><b>'+esc(e.title||'')+'</b></button>').join(''):'')+
     (rn.items.length?'<div class="nv-rnh"><span>Routine</span><b>'+rn.items.filter(x=>rn.done.includes(x.id)).length+'/'+rn.items.length+'</b>'+(rn.items.some(x=>!rn.done.includes(x.id)&&+x.m)?'<button data-nv="rngo">Start</button>':'')+'</div>'+rn.items.map(t=>{const d=rn.done.includes(t.id);return '<div class="nv-tk'+(d?' dn':'')+'"><button class="nv-cb" data-nv="rn" data-i="'+esc(t.id)+'" aria-label="Done"></button><span>'+esc(t.t||'')+(+t.m?'<small>'+t.m+' min</small>':'')+'</span></div>'}).join(''):'<button class="nv-rnadd" data-nv="rned">Build your routine</button>')+(!ev.length&&!rn.items.length?'<p class="nv-q">Nothing planned. Your week plan and calendar are under Plan.</p>':'')+'</div></div>';
-  h+=(window.__duo?__duo():'');h+='<div class="nv-foot"><button data-nv="plan">'+nvI.clock+'<span>Plan my week</span></button><button data-nv="cmd">'+'<svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg><span>Search</span></button></div>';
+  h+=(window.__duo?__duo():'');h+='<div class="nv-foot"><button data-nv="plan">'+nvI.clock+'<span>Plan my week</span></button><button data-nv="cmd">'+'<svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg><span>Search</span></button></div><button class="hedit" data-hw="edit">Edit home</button>';
   el.innerHTML='<div class="nv nv-today">'+h+'</div>';
   try{const w=el.querySelector('#nv-enw');if(w&&window.rulerWheel)rulerWheel(w,{min:0,max:100,step:5,major:4,val:en==null?50:en,px:16,unit:'%',fmt:v=>String(v),lab:v=>v+'',
     onEnd:v=>{try{if(localStorage.getItem('p_en_'+td)===String(v))return;localStorage.setItem('p_en_'+td,String(v))}catch(_){}clearTimeout(V9.__en);V9.__en=setTimeout(()=>{const y=window.scrollY;nvToday(el);window.scrollTo(0,y)},350)}})}catch(e){}}
@@ -23086,10 +23086,15 @@ function wkSet(d,l){const L=NPJ('dayLvl');L[d]=l;NPJ('dayLvl',L);try{plans[d]=wk
   if(isHolD(d)){try{const P=holLoad();P[d]=wkFit(d,P[d]);holSave(P)}catch(_){}npSync(d)}try{sv()}catch(_){}}
 const lvlSel=(d,attr)=>{const l=wkLvl(d);return '<select '+attr+'>'+['l','m','g','off'].map(k=>'<option value="'+k+'"'+(k===l?' selected':'')+'>'+WLV[k].n+(k==='off'?'':' \u00b7 '+Hh4(wkMin(d,k)))+'</option>').join('')+'</select>'};
 const RING4=(fr,c,sz)=>{const r=17,C2=2*Math.PI*r;return '<svg class="hw-ring" viewBox="0 0 40 40" style="width:'+(sz||46)+'px"><circle cx="20" cy="20" r="'+r+'" class="tr"/><circle cx="20" cy="20" r="'+r+'" class="ar" style="stroke:'+c+';stroke-dasharray:'+(Math.min(1,fr)*C2).toFixed(1)+' '+C2.toFixed(1)+'"/></svg>'};
-window.__wkCard=()=>{try{const td=iso(),l=wkLvl(td),tg=wkMin(td,l),dn=wkDone(td),pl=wkPlanned(td),lf=lifeEv(td,td).length,c=WLV[l].c;try{if(tg&&plans[td]!==tg){plans[td]=tg}}catch(_){}
-  return '<div class="hw" style="--c:'+c+'"><div class="hw-top"><div class="hw-tx"><small>Work today</small><b>'+Hh4(dn)+(tg?'<em> / '+Hh4(tg)+'</em>':'')+'</b><span>'+(tg?(dn>=tg?'Goal reached':Hh4(Math.max(0,tg-dn))+' to go'):'Rest day')+(pl?' \u00b7 '+Hh4(pl)+' planned':'')+(lf?' \u00b7 '+lf+' life':'')+'</span></div>'+RING4(tg?dn/tg:0,c,58)+'</div>'+
-   '<div class="hw-bar"><i class="p" style="width:'+(tg?Math.min(100,100*pl/tg):0)+'%"></i><i class="d" style="width:'+(tg?Math.min(100,100*dn/tg):0)+'%"></i></div>'+
-   '<div class="hw-act"><label class="hw-lv"><i></i><span>'+WLV[l].n+'</span><svg viewBox="0 0 24 24"><path d="M7 10l5 5 5-5"/></svg>'+lvlSel(td,'data-hw2="lvl"')+'</label><button data-hw="ov"><svg viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="15" rx="3"/><path d="M4 10h16M9 3v4M15 3v4"/></svg>Week</button><button class="hw-go" data-nv="desk"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z"/></svg>Focus</button></div></div>'}catch(e){return ''}};
+window.__wkCard=()=>{try{const td=iso(),l=wkLvl(td),tg=wkMin(td,l),dn=wkDone(td),pl=wkPlanned(td),c=WLV[l].c;try{if(tg&&plans[td]!==tg)plans[td]=tg}catch(_){}
+  const k0=fk(new Date(td+'T12:00:00')),by={};fhist.filter(h=>h.date===k0).forEach(h=>{const s=h.subj&&SUBJ[h.subj]?h.subj:'';by[s]=(by[s]||0)+(+h.min||0)});
+  const ks=Object.keys(by).sort((a,b)=>by[b]-by[a]),pc=tg?Math.min(100,Math.round(100*dn/tg)):0,r=40,C2=2*Math.PI*r;
+  return '<div class="hw2" style="--c:'+c+'"><div class="hw2-h"><small>Work today</small><label class="hw2-lv"><i></i>'+WLV[l].n+(tg?' \u00b7 '+Hh4(tg):'')+'<svg viewBox="0 0 24 24"><path d="M7 10l5 5 5-5"/></svg>'+lvlSel(td,'data-hw2="lvl"')+'</label></div>'+
+   '<div class="hw2-m"><div class="hw2-ring"><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="'+r+'" class="tr"/><circle cx="50" cy="50" r="'+r+'" class="ar" style="stroke-dasharray:'+(pc/100*C2).toFixed(1)+' '+C2.toFixed(1)+'"/></svg><span><b>'+pc+'</b><small>%</small></span></div>'+
+   '<div class="hw2-s"><b>'+Hh4(dn)+'</b><span>'+(tg?(dn>=tg?'Goal reached':Hh4(tg-dn)+' left'):'Rest day')+'</span><div class="hw2-k"><div><small>Planned</small><em>'+(pl?Hh4(pl):'\u2013')+'</em></div><div><small>Sessions</small><em>'+fhist.filter(h=>h.date===k0).length+'</em></div></div></div></div>'+
+   '<div class="hw2-bar">'+(ks.length?ks.map(k=>'<i style="flex:'+by[k]+';background:'+(k?C.sc(k):'#8e8e93')+'"></i>').join('')+(tg>dn?'<i class="e" style="flex:'+(tg-dn)+'"></i>':''):'<i class="e" style="flex:1"></i>')+'</div>'+
+   (ks.length?'<div class="hw2-lg">'+ks.slice(0,4).map(k=>'<span style="--d:'+(k?C.sc(k):'#8e8e93')+'">'+esc(k?SUBJ[k].n:'Other')+' '+Hh4(by[k])+'</span>').join('')+'</div>':'')+
+   '<div class="hw2-act"><button data-hw="ov"><svg viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="15" rx="3"/><path d="M4 10h16M9 3v4M15 3v4"/></svg>Week</button><button class="go" data-nv="desk"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z"/></svg>Start focus</button></div></div>'}catch(e){return ''}};
 window.__shopCard=()=>{try{const b=balance(),R=(rwd||[]).slice().sort((x,y)=>(x.c||0)-(y.c||0)),ok=R.filter(r=>(r.c||0)<=b).length;
   return '<button class="hs2c" data-hw="shop"><span class="hs2-ic"><svg viewBox="0 0 24 24"><path d="M5 8h14l-1.2 11.2a2 2 0 0 1-2 1.8H8.2a2 2 0 0 1-2-1.8z"/><path d="M9 8V6.5a3 3 0 0 1 6 0V8"/></svg></span><span class="hs2-m"><small>Shop</small><b>'+b+' <em>coins</em></b><span>'+(R.length?(ok?ok+' reward'+(ok>1?'s':'')+' you can buy':'Next: '+esc(R[0].n)+' at '+R[0].c):'Add your rewards')+'</span></span><span class="hs2-go">Open</span></button>'}catch(e){return ''}};
 window.__lifeCard=()=>{try{const td=iso(),E=lifeEv(td,shiftD(td,6)).sort((a,b)=>(a.date+(a.time||'')).localeCompare(b.date+(b.time||''))),mon=wkMon(td),W=lifeEv(mon,shiftD(mon,6));
@@ -23104,42 +23109,58 @@ window.__duo=()=>{try{const td=iso(),b=balance(),R=(rwd||[]).slice().sort((x,y)=
 document.addEventListener('click',e=>{const b=e.target.closest('[data-hw]');if(!b||b.closest('#sbody'))return;const k=b.dataset.hw;
   if(k==='shop'){try{rwSheet()}catch(_){}}else if(k==='ov')A.planOv(iso());else if(k==='life')A.life(e.target.closest('.hl2-add')?'new':'');},true);
 document.addEventListener('change',e=>{const s=e.target;if(s.dataset&&s.dataset.hw2==='lvl'&&!s.closest('#sbody')){wkSet(iso(),s.value);toast(WLV[s.value].n+(s.value==='off'?'':' \u00b7 '+Hh4(wkMin(iso(),s.value))));hwRe()}},true);
-/* Life sheet */
-A.life=(start)=>{const V={v:start==='new'?'ed':'home',id:null,nw:null};const td=iso();
-  const DN=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];const dl=d=>d===td?'Today':d===shiftD(td,1)?'Tomorrow':DN[D(d).getDay()]+' '+D(d).getDate();
-  const row=e=>{const k=lcOf(e);return '<button class="gl-r gl-rb'+(e.date<td?' dn':'')+'" data-l="ed" data-v="'+esc(e.id)+'"><span class="gl-t" style="--c:'+LFC[k].c+'">'+LFC[k].i+'</span><span class="gl-m"><b>'+esc(e.title||LFC[k].n)+'</b><small>'+dl(e.date)+(e.time?' \u00b7 '+e.time+(e.endTime?'\u2013'+e.endTime:''):'')+' \u00b7 '+LFC[k].n+'</small></span><i class="gl-ch">\u203a</i></button>'};
-  const home=()=>{const mon=wkMon(td),W=lifeEv(mon,shiftD(mon,6)),by={};W.forEach(e=>{const k=lcOf(e);by[k]=(by[k]||0)+evMin(e)});const mx=Math.max(60,...Object.values(by));
-    const up=lifeEv(td,shiftD(td,20)).sort((a,b)=>(a.date+(a.time||'')).localeCompare(b.date+(b.time||''))),past=W.filter(e=>e.date<td).sort((a,b)=>b.date.localeCompare(a.date));
-    let h='<div class="gl-h"><h2>Life</h2><p>Sport, appointments, going out, fun</p></div>';
-    h+='<div class="gl-card lf-wk"><small>This week</small>'+['sport','appt','out','fun','other'].map(k=>'<div class="lf-b"><span>'+LFC[k].n+'</span><div><i style="--c:'+LFC[k].c+';width:'+Math.round(100*(by[k]||0)/mx)+'%"></i></div><b>'+(by[k]?Hh4(by[k]):'\u2013')+'</b></div>').join('')+'</div>';
-    h+='<button class="gl-btn" data-l="new">Add something</button>';
-    h+='<div class="gl-sec">Coming up</div><div class="gl-list">'+(up.length?up.map(row).join(''):'<div class="gl-e">Nothing coming up</div>')+'</div>';
-    if(past.length)h+='<div class="gl-sec">Earlier this week</div><div class="gl-list">'+past.map(row).join('')+'</div>';
+/* v528: Life page */
+const LPIC={sport:'<path d="M6.5 6.5v11M17.5 6.5v11M3.5 9v6M20.5 9v6M6.5 12h11"/>',appt:'<rect x="4" y="5" width="16" height="15" rx="3"/><path d="M4 10h16M9 3v4M15 3v4M9.5 15l2 2 3.5-3.5"/>',out:'<path d="M8 3h8l-1 7a3 3 0 0 1-6 0zM12 13v7M8.5 20h7"/>',fun:'<rect x="3" y="8" width="18" height="10" rx="5"/><path d="M8 11v4M6 13h4M15.5 12.2h.01M17.5 14.2h.01"/>',other:'<circle cx="12" cy="12" r="3"/>'};
+const lpic=(k,c)=>'<svg viewBox="0 0 24 24" style="stroke:'+(c||LFC[k].c)+'">'+LPIC[k]+'</svg>';
+A.life=(start)=>{const td=iso(),DN=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'],DL=['S','M','T','W','T','F','S'],MO=['January','February','March','April','May','June','July','August','September','October','November','December'];
+  const V={v:'main',sel:td,mon:wkMon(td),id:null,x:null};
+  const dlab=d=>d===td?'Today':d===shiftD(td,1)?'Tomorrow':d===shiftD(td,-1)?'Yesterday':DN[D(d).getDay()]+' '+D(d).getDate();
+  let el=document.getElementById('lifescr');if(el)el.remove();el=document.createElement('div');el.id='lifescr';document.body.appendChild(el);
+  const close=()=>{el.classList.remove('in');setTimeout(()=>el.remove(),280);try{hwRe()}catch(_){}};
+  const strip=(mon,sel,act)=>{let h='';for(let i=0;i<7;i++){const d=shiftD(mon,i),E=lifeEv(d,d);h+='<button class="lp-d'+(d===sel?' on':'')+(d===td?' td':'')+'" data-a="'+act+'" data-v="'+d+'"><small>'+DL[D(d).getDay()]+'</small><b>'+D(d).getDate()+'</b><span>'+E.slice(0,3).map(e=>'<i style="background:'+LFC[lcOf(e)].c+'"></i>').join('')+'</span></button>'}return h};
+  const main=()=>{const mon=V.mon,W=lifeEv(mon,shiftD(mon,6)),by={};let tot=0;W.forEach(e=>{const k=lcOf(e),m=evMin(e);by[k]=(by[k]||0)+m;tot+=m});
+    const d=V.sel,E=lifeEv(d,d),S=wkSessions(d),items=E.map(e=>({t:e.time||'',e})).concat(S.map(x=>({t:x.t||'',s:x}))).sort((a,b)=>(a.t?hm(a.t):-1)-(b.t?hm(b.t):-1));
+    const KL={};WP_KS.forEach(([k,l])=>KL[k]=WP_K[k]||l);
+    let h='<div class="lp-top"><button class="lp-x" data-a="close"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><h1>Life</h1><button class="lp-plus" data-a="new"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button></div>';
+    h+='<div class="lp-mh"><b>'+MO[D(mon).getMonth()]+'</b><span><button data-a="pw"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><button data-a="nw"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button></span></div><div class="lp-strip">'+strip(mon,d,'sel')+'</div>';
+    h+='<div class="lp-card lp-sum"><div class="lp-sh"><small>This week</small><b>'+(tot?Hh4(tot):'Nothing yet')+'</b></div><div class="lp-bar">'+(tot?Object.keys(LFC).filter(k=>by[k]).map(k=>'<i style="flex:'+by[k]+';background:'+LFC[k].c+'"></i>').join(''):'<i style="flex:1;background:rgba(255,255,255,.08)"></i>')+'</div><div class="lp-cats">'+['sport','appt','out','fun'].map(k=>'<div><span class="lp-ic" style="--c:'+LFC[k].c+'">'+lpic(k)+'</span><b>'+(by[k]?Hh4(by[k]):'0')+'</b><small>'+LFC[k].n+'</small></div>').join('')+'</div></div>';
+    h+='<div class="lp-dh"><b>'+dlab(d)+'</b><span>'+(d!==td&&!/^(Today|Tomorrow|Yesterday)$/.test(dlab(d))?'':DN[D(d).getDay()]+' '+D(d).getDate()+' '+MO[D(d).getMonth()].slice(0,3))+'</span></div>';
+    h+=items.length?'<div class="lp-tl">'+items.map(it=>{if(it.e){const e=it.e,k=lcOf(e);return '<button class="lp-ev" data-a="ed" data-v="'+esc(e.id)+'" style="--c:'+LFC[k].c+'"><span class="lp-tm">'+(e.time||'Any')+(e.endTime?'<small>'+e.endTime+'</small>':'')+'</span><span class="lp-ic">'+lpic(k)+'</span><span class="lp-m"><b>'+esc(e.title||LFC[k].n)+'</b><small>'+LFC[k].n+(e.time?' \u00b7 '+Hh4(evMin(e)):'')+(e.rp?' \u00b7 weekly':'')+'</small></span></button>'}
+        const x=it.s,c=x.s&&SUBJ[x.s]?C.sc(x.s):'#8e8e93';return '<div class="lp-ev st" style="--c:'+c+'"><span class="lp-tm">'+(x.t||'')+'</span><span class="lp-ic lp-dot"><i></i></span><span class="lp-m"><b>'+esc(x.s&&SUBJ[x.s]?SUBJ[x.s].n:'Révisions')+'</b><small>'+esc(KL[x.k]||'Study')+' \u00b7 '+Hh4(+x.m||0)+'</small></span></div>'}).join('')+'</div>':'<div class="lp-empty">Free day</div>';
+    h+='<button class="lp-add" data-a="new">Add to '+dlab(d).toLowerCase().replace(/^(mon|tue|wed|thu|fri|sat|sun)/,s=>s[0].toUpperCase()+s.slice(1))+'</button>';
+    const up=lifeEv(shiftD(mon,7),shiftD(td,40)).filter(e=>e.date>shiftD(mon,6)).sort((a,b)=>(a.date+(a.time||'')).localeCompare(b.date+(b.time||''))).slice(0,5);
+    if(up.length)h+='<div class="lp-sec">Later</div><div class="lp-card lp-list">'+up.map(e=>{const k=lcOf(e);return '<button class="lp-ev" data-a="ed" data-v="'+esc(e.id)+'" style="--c:'+LFC[k].c+'"><span class="lp-ic">'+lpic(k)+'</span><span class="lp-m"><b>'+esc(e.title||LFC[k].n)+'</b><small>'+dlab(e.date)+' '+MO[D(e.date).getMonth()].slice(0,3)+(e.time?' \u00b7 '+e.time:'')+'</small></span></button>'}).join('')+'</div>';
     return h};
-  const ed=()=>{const e=V.id?cal.find(z=>z.id===V.id):null,x=V.nw||(V.nw=e?{title:e.title||'',lc:lcOf(e),date:e.date,time:e.time||'',m:evMin(e)}:{title:'',lc:'sport',date:td,time:'',m:60});
-    const sel=(l,val,inner,col)=>'<label class="gl-r"><span class="gl-sl">'+l+'</span><b'+(col?' style="color:'+col+'"':'')+'>'+val+'</b><i class="gl-ch">\u203a</i>'+inner+'</label>';
-    const days=[];for(let i=-7;i<=30;i++)days.push(shiftD(td,i));if(!days.includes(x.date))days.push(x.date);
-    const T=[''];for(let m=6*60;m<=23*60+30;m+=15)T.push(hm2(m));const M=[15,30,45,60,90,120,150,180,240,300];
-    return '<div class="gl-top"><button class="gl-bk" data-l="home">\u2039 Life</button><span></span></div><div class="gl-card gl-hero" style="--c:'+LFC[x.lc].c+'"><span class="gl-t" style="--c:'+LFC[x.lc].c+'">'+LFC[x.lc].i+'</span><small>'+LFC[x.lc].n+'</small><textarea class="gl-tt" data-l2="title" rows="1" placeholder="What is it?">'+esc(x.title)+'</textarea></div>'+
-      '<div class="gl-list gl-set">'+sel('Type',LFC[x.lc].n,'<select data-l2="lc">'+Object.keys(LFC).map(k=>'<option value="'+k+'"'+(k===x.lc?' selected':'')+'>'+LFC[k].n+'</option>').join('')+'</select>',LFC[x.lc].c)+
-      sel('Day',dl(x.date),'<select data-l2="date">'+days.sort().map(d=>'<option value="'+d+'"'+(d===x.date?' selected':'')+'>'+dl(d)+' '+(d===td||d===shiftD(td,1)?D(d).getDate():'')+'</option>').join('')+'</select>')+
-      sel('Time',x.time||'Any time','<select data-l2="time">'+T.map(t=>'<option value="'+t+'"'+(t===x.time?' selected':'')+'>'+(t||'Any time')+'</option>').join('')+'</select>')+
-      sel('Length',Hh4(x.m),'<select data-l2="m">'+M.map(m=>'<option value="'+m+'"'+(m===+x.m?' selected':'')+'>'+Hh4(m)+'</option>').join('')+'</select>')+'</div>'+
-      '<button class="gl-btn" style="--c:'+LFC[x.lc].c+'" data-l="save">'+(e?'Save':'Add')+'</button>'+(e?'<button class="gl-del" data-l="del">Delete</button>':'')};
-  const draw=()=>{const h=V.v==='ed'?ed():home(),sh=document.getElementById('sheet'),box=sh&&sh.classList.contains('show')&&!sh.classList.contains('closing')&&document.querySelector('#sbody .gl.lf');
-    if(box)box.innerHTML=h;else openSheet('<div class="gl lf">'+h+'</div>');bind()};
-  const bind=()=>{const box=document.querySelector('#sbody .gl.lf');if(!box)return;
-    box.onclick=ev=>{const b=ev.target.closest('[data-l]');if(!b)return;const k=b.dataset.l;
-      if(k==='home'){V.v='home';V.id=null;V.nw=null}else if(k==='new'){V.v='ed';V.id=null;V.nw=null}else if(k==='ed'){V.v='ed';V.id=b.dataset.v;V.nw=null}
-      else if(k==='save'){const x=V.nw;if(!x.title.trim())x.title=LFC[x.lc].n;const end=x.time?hm2(hm(x.time)+(+x.m)):'';let e=V.id&&cal.find(z=>z.id===V.id);
-        if(e)Object.assign(e,{title:x.title.trim(),lc:x.lc,date:x.date,time:x.time,endTime:end});else cal.push({id:'lf-'+uid(),title:x.title.trim(),date:x.date,time:x.time,endTime:end,desc:'',color:0,kind:'life',lc:x.lc});
-        try{sv()}catch(_){}if(isHolD(x.date)&&x.time){try{const P=holLoad();if(P[x.date]&&P[x.date].length){P[x.date]=wkFit(x.date,P[x.date]);holSave(P);npSync(x.date)}}catch(_){}}
-        toast(e?'Saved':'Added');V.v='home';V.id=null;V.nw=null;hwRe()}
-      else if(k==='del'){const i=cal.findIndex(z=>z.id===V.id);if(i>=0)cal.splice(i,1);try{sv()}catch(_){}V.v='home';V.id=null;V.nw=null;try{rvRefresh()}catch(_){}}
-      draw()};
-    box.onchange=ev=>{const el=ev.target,k=el.dataset.l2;if(!k||!V.nw)return;V.nw[k]=k==='m'?+el.value:el.value;draw()};
-    box.oninput=ev=>{const el=ev.target;if(el.dataset.l2==='title'&&V.nw){V.nw.title=el.value;if(!V.id&&el.value.length>2){const g=lifeCat(el.value);if(g!=='other'&&g!==V.nw.lc){V.nw.lc=g;const p=el.selectionStart;draw();const t=document.querySelector('#sbody .gl.lf .gl-tt');if(t){t.focus();t.setSelectionRange(p,p)}}}}}};
-  draw()};
+  const ed=()=>{const x=V.x,mon=wkMon(x.date),end=x.time?hm2(hm(x.time)+x.m):'';
+    let h='<div class="lp-top"><button class="lp-x" data-a="back"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><h1>'+(V.id?'Edit':'New')+'</h1><span class="lp-sp"></span></div>';
+    h+='<div class="lp-card lp-name" style="--c:'+LFC[x.lc].c+'"><span class="lp-ic big">'+lpic(x.lc)+'</span><input class="lp-in" data-f="title" placeholder="What is it?" value="'+esc(x.title)+'" maxlength="60"></div>';
+    h+='<div class="lp-sec">Type</div><div class="lp-types">'+['sport','appt','out','fun','other'].map(k=>'<button class="lp-ty'+(k===x.lc?' on':'')+'" data-a="ty" data-v="'+k+'" style="--c:'+LFC[k].c+'"><span class="lp-ic">'+lpic(k)+'</span><small>'+(k==='appt'?'Appt':k==='out'?'Out':LFC[k].n)+'</small></button>').join('')+'</div>';
+    h+='<div class="lp-sec">Day<span>'+(/^(Today|Tomorrow|Yesterday)$/.test(dlab(x.date))?dlab(x.date)+', ':['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'][D(x.date).getDay()]+' ')+D(x.date).getDate()+' '+MO[D(x.date).getMonth()]+'</span></div><div class="lp-card lp-dp"><div class="lp-mh sm"><button data-a="epw"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><b>'+D(mon).getDate()+' \u2013 '+D(shiftD(mon,6)).getDate()+' '+MO[D(shiftD(mon,6)).getMonth()].slice(0,3)+'</b><button data-a="enw"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button></div><div class="lp-strip">'+strip(mon,x.date,'day')+'</div><label class="lp-other">Pick another date<input type="date" data-f="date" value="'+x.date+'"></label></div>';
+    h+='<div class="lp-sec">Time</div><div class="lp-card lp-time"><div class="lp-row"><span>All day</span><button class="lp-sw'+(x.time?'':' on')+'" data-a="any"><i></i></button></div>'+(x.time?'<div class="lp-row"><span>Starts</span><label class="lp-tbox">'+x.time+'<input type="time" data-f="time" value="'+x.time+'" step="300"></label></div><div class="lp-row"><span>Length</span><div class="lp-step"><button data-a="mm">\u2212</button><b>'+Hh4(x.m)+'</b><button data-a="mp">+</button></div></div><div class="lp-row lp-end"><span>Ends</span><b>'+end+'</b></div>':'')+'</div>';
+    if(!V.id)h+='<div class="lp-card"><div class="lp-row"><span>Every week<small>Adds it for the next 8 weeks</small></span><button class="lp-sw'+(x.rp?' on':'')+'" data-a="rp"><i></i></button></div></div>';
+    h+='<button class="lp-save" data-a="save" style="--c:'+LFC[x.lc].c+'">'+(V.id?'Save':'Add')+'</button>'+(V.id?'<button class="lp-del" data-a="del">Delete</button>':'');
+    return h};
+  const draw=()=>{const st=el.scrollTop;el.innerHTML='<div class="lp-in-w">'+(V.v==='ed'?ed():main())+'</div>';el.scrollTop=V.keep?st:0;V.keep=false};
+  const openEd=id=>{const e=id&&cal.find(z=>z.id===id);V.id=e?id:null;V.x=e?{title:e.title||'',lc:lcOf(e),date:e.date,time:e.time||'',m:e.time?evMin(e)||60:60,rp:0}:{title:'',lc:'sport',date:V.sel<td?td:V.sel,time:'18:00',m:60,rp:0,auto:1};V.v='ed';draw()};
+  el.onclick=ev=>{const b=ev.target.closest('[data-a]');if(!b)return;const a=b.dataset.a,v=b.dataset.v,x=V.x;try{vib(6)}catch(_){}
+    if(a==='close')return close();
+    if(a==='pw'){V.mon=shiftD(V.mon,-7);V.sel=V.mon}else if(a==='nw'){V.mon=shiftD(V.mon,7);V.sel=V.mon}
+    else if(a==='sel'){V.sel=v;V.keep=true}else if(a==='new')return openEd(null);else if(a==='ed')return openEd(v);
+    else if(a==='back'){V.v='main'}
+    else if(a==='ty'){x.lc=v;x.auto=0;V.keep=true}else if(a==='day'){x.date=v;V.keep=true}
+    else if(a==='epw'){x.date=shiftD(x.date,-7);V.keep=true}else if(a==='enw'){x.date=shiftD(x.date,7);V.keep=true}
+    else if(a==='any'){x.time=x.time?'':'18:00';V.keep=true}else if(a==='rp'){x.rp=x.rp?0:1;V.keep=true}
+    else if(a==='mm'){x.m=Math.max(15,x.m-15);V.keep=true}else if(a==='mp'){x.m=Math.min(600,x.m+15);V.keep=true}
+    else if(a==='save'){const t=(x.title||'').trim()||LFC[x.lc].n,end=x.time?hm2(hm(x.time)+x.m):'';let e=V.id&&cal.find(z=>z.id===V.id);
+      if(e)Object.assign(e,{title:t,lc:x.lc,date:x.date,time:x.time,endTime:end});
+      else{const g=x.rp?'rp-'+uid():'';for(let w=0;w<(x.rp?8:1);w++)cal.push({id:'lf-'+uid(),title:t,date:shiftD(x.date,7*w),time:x.time,endTime:end,desc:'',color:0,kind:'life',lc:x.lc,rp:g||undefined})}
+      try{sv()}catch(_){}if(isHolD(x.date)&&x.time){try{const P=holLoad();if(P[x.date]&&P[x.date].length){P[x.date]=wkFit(x.date,P[x.date]);holSave(P);npSync(x.date)}}catch(_){}}
+      toast(e?'Saved':x.rp?'Added for 8 weeks':'Added');V.sel=x.date;V.mon=wkMon(x.date);V.v='main'}
+    else if(a==='del'){const e=cal.find(z=>z.id===V.id),i=cal.indexOf(e);if(i>=0)cal.splice(i,1);try{sv()}catch(_){}toast('Deleted');V.v='main'}
+    draw()};
+  el.oninput=ev=>{const f=ev.target.dataset.f;if(f!=='title'||!V.x)return;V.x.title=ev.target.value;if(V.x.auto&&!V.id){const g=lifeCat(ev.target.value);if(g!=='other'&&g!==V.x.lc){V.x.lc=g;el.querySelectorAll('.lp-ty').forEach(b=>b.classList.toggle('on',b.dataset.v===g));const n=el.querySelector('.lp-name');n.style.setProperty('--c',LFC[g].c);n.querySelector('.lp-ic').innerHTML=lpic(g);const s=el.querySelector('.lp-save');s.style.setProperty('--c',LFC[g].c)}}};
+  el.onchange=ev=>{const f=ev.target.dataset.f;if(!V.x)return;if(f==='date'&&ev.target.value){V.x.date=ev.target.value;V.keep=true;draw()}else if(f==='time'&&ev.target.value){V.x.time=ev.target.value;V.keep=true;draw()}};
+  el.classList.add('fr');setTimeout(()=>el.classList.remove('fr'),800);if(start==='new')openEd(null);else draw();requestAnimationFrame(()=>el.classList.add('in'))};
 /* Plan overview: one week, holidays and school */
 A.planOv=(d0)=>{let mon=wkMon(d0||iso());const td=iso(),DN=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'],MO=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
   const SN=k=>(SUBJ[k]||{}).n||({ang:'Anglais',fr:'Français'}[k])||'Review';
@@ -23180,6 +23201,25 @@ A.saveDay=d=>{d=d||iso();window.__sdD=d;const NT=NPJ('dayNote2'),HN=HJ('holN')||
       else if(!cal.some(e=>e.date===d&&e.title===x.title&&(e.time||'')===(x.t||'')))cal.push({id:'sd-'+uid(),title:x.title,date:d,time:x.t||'',endTime:x.t?npEnd(x):'',desc:'',color:0,kind:'life',lc:lifeCat(x.title),np:d})});
     if(!DID[d].length)delete DID[d];NPJ('dayDid',DID);
     const LG=NPJ('dayLogged');LG[d]=1;NPJ('dayLogged',LG);try{sv()}catch(_){}closeSheet();toast(f?'Day saved \u00b7 '+Hh4(f)+' of focus':'Day saved');try{hwRe()}catch(_){}}};
+/* v529: home blocks: today's plan, holidays, edit home */
+const HBL=[['tiles','Quick tiles','#8b8dff'],['notes','Notes','#ffd60a'],['work','Work today','#ff9f0a'],['plan','Today\u2019s plan','#64d2ff'],['hol','Holidays','#ff375f'],['today','Routine & today','#30d158'],['shop','Shop','#ffd60a'],['life','Life','#bf5af2'],['foot','Plan my week & Search','#8e8e93']];
+const hbOff=()=>{try{return JSON.parse(localStorage.getItem('homeOff')||'{}')||{}}catch(_){return {}}};
+const hbApply=()=>{const o=hbOff();HBL.forEach(([k])=>document.documentElement.classList.toggle('hbx-'+k,!!o[k]))};hbApply();
+window.__planCard=()=>{try{const td=iso(),S=wkSessions(td).slice().sort((a,b)=>(a.t?hm(a.t):1e4)-(b.t?hm(b.t):1e4)),E=lifeEv(td,td).filter(e=>e.time);if(!S.length&&!E.length)return '<div class="hpl" data-hw="plan"><div class="hpl-h"><small>Today\u2019s plan</small><span>Open</span></div><div class="hpl-e">Nothing planned. Tap to plan your day.</div></div>';
+  const now=new Date(),nm=now.getHours()*60+now.getMinutes();const KL={};WP_KS.forEach(([k,l])=>KL[k]=WP_K[k]||l);
+  const it=S.map(x=>({t:x.t,m:+x.m||0,s:x})).concat(E.map(e=>({t:e.time,m:evMin(e),e}))).sort((a,b)=>(a.t?hm(a.t):1e4)-(b.t?hm(b.t):1e4));
+  let nx=it.findIndex(x=>x.t&&hm(x.t)+x.m>nm);const done=wkDone(td),pl=S.reduce((a,x)=>a+(+x.m||0),0);
+  return '<div class="hpl" data-hw="plan"><div class="hpl-h"><small>Today\u2019s plan</small><span>'+Hh4(pl)+' of work \u00b7 '+S.length+' session'+(S.length>1?'s':'')+'</span></div><div class="hpl-l">'+it.slice(Math.max(0,nx<0?it.length-4:nx-1),Math.max(0,nx<0?it.length-4:nx-1)+4).map(x=>{const st=x.t?hm(x.t):0,on=x.t&&st<=nm&&nm<st+x.m,past=x.t&&st+x.m<=nm;
+    if(x.e){const k=lcOf(x.e);return '<div class="hpl-r lf'+(past?' past':'')+(on?' on':'')+'" style="--c:'+LFC[k].c+'"><span class="hpl-t">'+x.t+'</span><i></i><span class="hpl-m"><b>'+esc(x.e.title||LFC[k].n)+'</b><small>'+LFC[k].n+' \u00b7 '+Hh4(x.m)+'</small></span></div>'}
+    const s=x.s,c=s.s&&SUBJ[s.s]?C.sc(s.s):'#8e8e93';return '<div class="hpl-r'+(past?' past':'')+(on?' on':'')+'" style="--c:'+c+'"><span class="hpl-t">'+(x.t||'')+'</span><i></i><span class="hpl-m"><b>'+esc(s.s&&SUBJ[s.s]?SUBJ[s.s].n:'Révisions')+'</b><small>'+esc(KL[s.k]||'Study')+' \u00b7 '+Hh4(x.m)+(s.nt?' \u00b7 '+esc(s.nt):'')+'</small></span>'+(on?'<em>Now</em>':'')+'</div>'}).join('')+'</div></div>'}catch(e){return ''}};
+window.__holCard=()=>{try{const td=iso();if(td<shiftD(HOL.a,-7)||td>HOL.b)return '';let I=[];try{I=JSON.parse(localStorage.getItem('holI')||'[]')||[]}catch(_){}
+  const tk=it=>tasks.find(t=>t.hi===it.id),dn=it=>{const t=tk(it);return t?!!t.done:!!it.dn},N=Math.round((D(HOL.b)-D(HOL.a))/864e5)+1,di=Math.round((D(td)-D(HOL.a))/864e5)+1;
+  const tot=I.length,ok=I.filter(dn).length,must=I.filter(i=>i.k==='must'&&!dn(i)).length,unp=I.filter(i=>!dn(i)&&!tk(i)).length;let hrs=0;for(let d=HOL.a;d<=HOL.b&&d<=td;d=shiftD(d,1))hrs+=wkDone(d);
+  return '<div class="hhol" data-hw="hol"><div class="hhol-h"><small>Holidays</small><span>'+(di<1?'In '+(1-di)+' day'+(1-di>1?'s':''):'Day '+Math.min(di,N)+' of '+N)+'</span></div><div class="hhol-g"><div><b>'+(tot?Math.round(100*ok/tot):0)+'%</b><small>'+ok+'/'+tot+' done</small></div><div><b>'+must+'</b><small>must left</small></div><div><b>'+Hh4(hrs)+'</b><small>worked</small></div></div><div class="hhol-bar"><i style="width:'+(tot?100*ok/tot:0)+'%"></i><u style="left:'+Math.max(0,Math.min(100,100*(di-.5)/N))+'%"></u></div>'+(unp?'<div class="hhol-n">'+unp+' not planned yet</div>':'')+'</div>'}catch(e){return ''}};
+A.homeEdit=()=>{const draw=()=>{const o=hbOff();return '<div class="gl he2"><div class="gl-h"><h2>Home</h2><p>Choose the blocks you want to see</p></div><div class="gl-list">'+HBL.map(([k,n,c])=>'<button class="gl-r gl-rb" data-hbk="'+k+'"><span class="gl-t" style="--c:'+c+'">'+n.charAt(0)+'</span><span class="gl-m"><b>'+n+'</b></span><span class="lp-sw'+(o[k]?'':' on')+'"><i></i></span></button>').join('')+'</div></div>'};
+  openSheet(draw());const tg=e=>{const b=e.currentTarget;e.stopPropagation();const o=hbOff(),k=b.dataset.hbk;o[k]=!o[k];if(!o[k])delete o[k];localStorage.setItem('homeOff',JSON.stringify(o));hbApply();b.querySelector('.lp-sw').classList.toggle('on',!o[k]);try{vib(8)}catch(_){}};const bd=()=>document.querySelectorAll('#sbody .he2 [data-hbk]').forEach(b=>b.onclick=tg);bd();setTimeout(bd,60)};
+document.addEventListener('click',e=>{const b=e.target.closest('[data-hw="plan"],[data-hw="hol"],[data-hw="edit"]');if(!b||b.closest('#sbody'))return;e.stopPropagation();const k=b.dataset.hw,td=iso();
+  if(k==='edit')A.homeEdit();else if(k==='hol')A.holPlan('home');else if(isHolD(td))A.holPlan('day',td);else{try{wpOpen();wpS.d=pwWd(td);wpDraw()}catch(_){}}},true);
 /* log what you did from a Shortcut: "AL|focus|2026-12-20|14:00|45|Maths exos" (or "fun") */
 function alParse(txt){const out=[];String(txt||'').split(/\r?\n/).forEach(l=>{l=l.trim();if(!l)return;let m=l.match(/^AL\s*\|\s*(focus|fun|sport|appt|out)\s*\|\s*([^|]*)\|\s*([^|]*)\|\s*([^|]*)\|\s*(.*)$/i);let ty,dt,tm,du,wh;
     if(m){ty=m[1].toLowerCase();dt=m[2].trim();tm=m[3].trim();du=npDur(m[4])||parseInt(m[4])||0;wh=m[5].trim()}else{m=l.match(/^(focus|fun|sport|appt|out)\s+(.+)$/i);if(!m)return;ty=m[1].toLowerCase();let r=m[2];const t=npTime(r);if(t){tm=t.t;r=r.slice(t.len).replace(/^\s*[-–]\s*/,'')}const dm=r.match(/^(\d+(?:[.,]\d+)?\s*(?:h|hr|min|mn|m)\s*\d{0,2})\s*/i);if(dm){du=npDur(dm[1]);r=r.slice(dm[0].length)}wh=r.replace(/^[-–]\s*/,'').trim()}

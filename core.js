@@ -792,7 +792,7 @@ function ckCheck(){
   if(ckin.sc&&ckin.yd!==td&&h>=7&&h<20){
     const y=shiftD(td,-1),o=opalDays(),a=appleDays();
     if(o[y]==null&&a[y]==null){ckin.yd=td;ckSave();
-      openSheet('<h2>📱 Yesterday\'s screen time</h2><div class="sub" style="margin-bottom:10px">Settings › Screen Time › Yesterday. Skip if you already entered it.</div><div class="field"><label>Apple total, min</label><input id="ck-a" type="number" inputmode="numeric" placeholder="e.g. 95"></div><div class="field"><label>Opal (distracting apps), min</label><input id="ck-o" type="number" inputmode="numeric" placeholder="optional"></div><button class="btn primary" id="ck-ok">Save</button><button class="btn" id="ck-no">Not now</button>');
+      openSheet('<h2>📱 Yesterday\'s screen time</h2><div class="sub" style="margin-bottom:10px">Settings › Screen Time › Yesterday. Skip if you already entered it.</div><div class="field"><label>Apple total, min</label><input id="ck-a" type="number" inputmode="numeric" placeholder="e.g. 95"></div><input id="ck-o" type="hidden" value=""><button class="btn primary" id="ck-ok">Save</button><button class="btn" id="ck-no">Not now</button>');
       $('ck-ok').onclick=()=>{o[y]=Math.max(0,+$('ck-o').value||0);a[y]=Math.max(0,+$('ck-a').value||0);try{localStorage.setItem('opaldays',JSON.stringify(o));localStorage.setItem('appledays',JSON.stringify(a))}catch(e){}closeSheet();vib(15);toast('Saved');try{scrRender();rHrs()}catch(e){}};$('ck-no').onclick=closeSheet;return}
   }
   if(ckin.mo&&ckin.md!==td&&h>=19&&!moods[td]){
@@ -805,7 +805,7 @@ function ckCheck(){
   if(ckin.sc&&ckin.cd!==td&&h>=18){
     const o=opalDays(),a=appleDays();if(o[td]||a[td])return;
     ckin.cd=td;ckSave();
-    openSheet('<h2>📱 Screen time today</h2><div class="sub" style="margin-bottom:10px">Apple and Opal cannot be read by an app, so type the numbers once. VLite is already counted by itself. Settings › Screen Time on iPhone shows today\'s total.</div><div class="field"><label>Apple Screen Time, min</label><input id="ck-a" type="number" inputmode="numeric" placeholder="e.g. 95"></div><div class="field"><label>Opal (distracting apps), min</label><input id="ck-o" type="number" inputmode="numeric" placeholder="optional"></div><button class="btn primary" id="ck-ok">Save</button><button class="btn" id="ck-no">Not now</button>');
+    openSheet('<h2>📱 Screen time today</h2><div class="sub" style="margin-bottom:10px">Screen time cannot be read by an app, so type the numbers once. VLite is already counted by itself. Settings › Screen Time on iPhone shows today\'s total.</div><div class="field"><label>Apple Screen Time, min</label><input id="ck-a" type="number" inputmode="numeric" placeholder="e.g. 95"></div><input id="ck-o" type="hidden" value=""><button class="btn primary" id="ck-ok">Save</button><button class="btn" id="ck-no">Not now</button>');
     $('ck-ok').onclick=()=>{o[td]=Math.max(0,+$('ck-o').value||0);a[td]=Math.max(0,+$('ck-a').value||0);try{localStorage.setItem('opaldays',JSON.stringify(o));localStorage.setItem('appledays',JSON.stringify(a))}catch(e){}closeSheet();vib(15);toast('Saved');try{scrRender()}catch(e){}};$('ck-no').onclick=closeSheet;
   }
 }
