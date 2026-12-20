@@ -6774,17 +6774,17 @@ function nvToday(el){const td=iso(),now=new Date(),hh=now.getHours();let due=0,m
   let h='<div class="nv-ga"><div class="nv-top"><small>'+now.toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long'})+'</small><h2>'+greet+'</h2></div>';
   if(nx){const d=pxDays(nx.date);h+='<button class="nv-next" data-nv="ev" data-i="'+esc(nx.id)+'" style="--c:'+pxEC(nx)+'"><small>'+esc(pxKind(nx))+' · '+esc(d)+(nx.time?' · '+esc(nx.time):'')+'</small><b>'+esc(nx.title||pxKind(nx))+'</b><span>Prepare it</span>'+nvI.chev+'</button>'}
   h+='</div>';let en=null;try{const x=localStorage.getItem('p_en_'+td);en=x==null?null:+x}catch(e){}
-  h+=(window.__wkCard?__wkCard():'')+(window.__shopCard?__shopCard():'');
+  h+=(window.__wkCard?__wkCard():'');
   const N=[];
   if(last)N.push(nvRow('ch',last.id,nvI.def,'Continue '+esc(v9code(last)),esc(last.title),C.sc(last.subj)));
   {const W=v9L().map(l=>[l,chProg(l)]).filter(x=>x[1]!=null&&x[1]<60&&(!last||x[0].id!==last.id)).sort((a,b)=>a[1]-b[1])[0];if(W)N.push(nvRow('ch',W[0].id,nvI.meth,'Strengthen '+esc(v9code(W[0])),W[1]+'% known · '+esc(W[0].title),'#ff9f0a'))}
   {let p=null;try{p=window.v9TeachPick&&v9TeachPick()}catch(e){}if(p)V9.tpick=p;window.__trainFb=fb[0]?fb[0].id:'';N.push(nvRow('trainm','',nvI.pen,'Train','Feuille blanche, explain it to Léo, Atlas','#bf5af2'))}
   if(!N.length)N.push(nvRow('learn','',nvI.def,'Open your chapters','definitions, methods, exercises'));
   const wt=x=>/data-nv="(quick|teach)"/.test(x)?1:/Strengthen/.test(x)?3:2;if(en!=null&&en<40)N.sort((a,b)=>wt(a)-wt(b));else if(en!=null&&en>=70)N.sort((a,b)=>wt(b)-wt(a));
-  h+=(window.__lifeCard?__lifeCard():'');
+  
   h+='<div class="nv-gd"><div class="nv-lab">Today'+(ev.length||rn.items.length?'':'<button class="nv-lk" data-nv="plan">Plan</button>')+'</div><div class="nv-day">'+(ev.length?ev.slice(0,6).map(e=>'<button class="nv-ev" data-nv="'+(e.kind==='focus'?'blk':'evc')+'" data-i="'+esc(e.id)+'" style="--c:'+(()=>{try{return pxEC(e)}catch(_){return '#5b8cff'}})()+'"><time>'+esc(e.time||'')+'</time><b>'+esc(e.title||'')+'</b></button>').join(''):'')+
     (rn.items.length?'<div class="nv-rnh"><span>Routine</span><b>'+rn.items.filter(x=>rn.done.includes(x.id)).length+'/'+rn.items.length+'</b>'+(rn.items.some(x=>!rn.done.includes(x.id)&&+x.m)?'<button data-nv="rngo">Start</button>':'')+'</div>'+rn.items.map(t=>{const d=rn.done.includes(t.id);return '<div class="nv-tk'+(d?' dn':'')+'"><button class="nv-cb" data-nv="rn" data-i="'+esc(t.id)+'" aria-label="Done"></button><span>'+esc(t.t||'')+(+t.m?'<small>'+t.m+' min</small>':'')+'</span></div>'}).join(''):'<button class="nv-rnadd" data-nv="rned">Build your routine</button>')+(!ev.length&&!rn.items.length?'<p class="nv-q">Nothing planned. Your week plan and calendar are under Plan.</p>':'')+'</div></div>';
-  h+='<div class="nv-foot"><button data-nv="plan">'+nvI.clock+'<span>Plan my week</span></button><button data-nv="cmd">'+'<svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg><span>Search</span></button></div>';
+  h+=(window.__duo?__duo():'');h+='<div class="nv-foot"><button data-nv="plan">'+nvI.clock+'<span>Plan my week</span></button><button data-nv="cmd">'+'<svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg><span>Search</span></button></div>';
   el.innerHTML='<div class="nv nv-today">'+h+'</div>';
   try{const w=el.querySelector('#nv-enw');if(w&&window.rulerWheel)rulerWheel(w,{min:0,max:100,step:5,major:4,val:en==null?50:en,px:16,unit:'%',fmt:v=>String(v),lab:v=>v+'',
     onEnd:v=>{try{if(localStorage.getItem('p_en_'+td)===String(v))return;localStorage.setItem('p_en_'+td,String(v))}catch(_){}clearTimeout(V9.__en);V9.__en=setTimeout(()=>{const y=window.scrollY;nvToday(el);window.scrollTo(0,y)},350)}})}catch(e){}}
@@ -23096,6 +23096,11 @@ window.__lifeCard=()=>{try{const td=iso(),E=lifeEv(td,shiftD(td,6)).sort((a,b)=>
   const by={};W.forEach(e=>{const k=lcOf(e);by[k]=(by[k]||0)+evMin(e)});
   return '<div class="hl2" data-hw="life"><div class="hl2-h"><b>Life</b><span>'+(Object.keys(by).length?Object.keys(LFC).filter(k=>by[k]).map(k=>'<i style="--c:'+LFC[k].c+'"></i>'+LFC[k].n+' '+Hh4(by[k])).join(' \u00b7 '):'Sport, plans, fun')+'</span></div>'+
    (E.length?E.slice(0,3).map(e=>{const k=lcOf(e);return '<div class="hl2-r"><span class="gl-t" style="--c:'+LFC[k].c+'">'+LFC[k].i+'</span><span class="hl2-m"><b>'+esc(e.title||LFC[k].n)+'</b><small>'+(e.date===td?'Today':e.date===shiftD(td,1)?'Tomorrow':fd(e.date))+(e.time?' \u00b7 '+e.time:'')+'</small></span></div>'}).join(''):'<div class="hl2-e">Nothing planned this week</div>')+'<div class="hl2-add">+ Add</div></div>'}catch(e){return ''}};
+window.__duo=()=>{try{const td=iso(),b=balance(),R=(rwd||[]).slice().sort((x,y)=>(x.c||0)-(y.c||0)),ok=R.filter(r=>(r.c||0)<=b).length,nx=R.find(r=>(r.c||0)>b);
+  const E=lifeEv(td,shiftD(td,13)).sort((a,c)=>(a.date+(a.time||'')).localeCompare(c.date+(c.time||''))),e=E[0],k=e?lcOf(e):'fun';
+  const dl=d=>d===td?'Today':d===shiftD(td,1)?'Tomorrow':['Sun','Mon','Tue','Wed','Thu','Fri','Sat'][D(d).getDay()]+' '+D(d).getDate();
+  return '<div class="hduo"><button class="hd2" data-hw="shop" style="--c:#ffd60a"><span class="hd2-i"><svg viewBox="0 0 24 24"><path d="M5 8h14l-1.2 11.2a2 2 0 0 1-2 1.8H8.2a2 2 0 0 1-2-1.8z"/><path d="M9 8V6.5a3 3 0 0 1 6 0V8"/></svg></span><small>Shop</small><b>'+b+'<em> coins</em></b><span>'+(ok?ok+' reward'+(ok>1?'s':'')+' ready':nx?'Next at '+nx.c:'Add rewards')+'</span></button>'+
+   '<button class="hd2" data-hw="life" style="--c:'+LFC[k].c+'"><span class="hd2-i"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg></span><small>Life'+(E.length>1?' \u00b7 '+E.length:'')+'</small><b class="t">'+(e?esc(e.title||LFC[k].n):'Nothing yet')+'</b><span>'+(e?dl(e.date)+(e.time?' \u00b7 '+e.time:''):'Sport, plans, fun')+'</span></button></div>'}catch(_){return ''}};
 document.addEventListener('click',e=>{const b=e.target.closest('[data-hw]');if(!b||b.closest('#sbody'))return;const k=b.dataset.hw;
   if(k==='shop'){try{rwSheet()}catch(_){}}else if(k==='ov')A.planOv(iso());else if(k==='life')A.life(e.target.closest('.hl2-add')?'new':'');},true);
 document.addEventListener('change',e=>{const s=e.target;if(s.dataset&&s.dataset.hw2==='lvl'&&!s.closest('#sbody')){wkSet(iso(),s.value);toast(WLV[s.value].n+(s.value==='off'?'':' \u00b7 '+Hh4(wkMin(iso(),s.value))));hwRe()}},true);
