@@ -6072,8 +6072,8 @@ B.addEventListener('scroll',()=>{window.dispatchEvent(new Event('scroll'))},{pas
  setInterval(heal,2500);setTimeout(heal,800);
 })();
 </script>
-<script src="core.js?v=536"></script>
-<script src="app.js?v=536"></script>
+<script src="core.js?v=537"></script>
+<script src="app.js?v=537"></script>
 <script>
 (function(){
   var APP='aether', KEYS=['xp','lv','tasks','cal','fhist','moods','dayh','xpd','wgoal','why','wrev','hh','hols','spent','rwd','rcat','shs','commits','rtimer','rsave','bnd','alw','rlog','mil','wch','revs','plans','chatHist','p_nt','p_ninbox','p_ap','p_exos','p_tps','p_km','p_teach','p_lit','p_tb','p_tbc','p_tbl','p_tbw','p_tbwf','p_pw','p_pws','p_pwb','p_hm','p_live','p_fault','p_boards','p_isl','donelog','goals','lazy','ftimer','p_lessons','p_exams','p_colles','p_progs','p_mocks','p_tds','p_mist','p_cards','p_vocab','p_set','p_removed','p_usage','p_cp','p_cm','p_cg','p_cc','p_cop','p_wp','p_wpc','p_cmode','p_cpl','p_cw','p_cl','p_cmem','p_hyd','p_cinsp','p_fail','p_hpu','p_forge','p_ru','p_ruev','p_rud','p_tt','ckin','spots','p_nlog','p_engc','p_mel','p_pre','p_fb','p_stk','p_dsw','p_dsr','p_aud','p_cmdh','p_fso','p_inst'], K='pin_'+APP+'_';
@@ -13726,9 +13726,9 @@ html:not(.wide) #spc .sp-mv>svg{width:70px!important;height:70px!important}html:
  document.addEventListener('keydown',e=>{if(!ov)return;if(e.key==='Escape'){if(ov.querySelector('.sp-mod'))mclose();else if(PAL||ED){PAL=false;ED=false;draw()}else close()}else if((e.metaKey||e.ctrlKey)&&(e.key===']'||e.key==='[')){e.preventDefault();go(D.cur+(e.key===']'?1:-1))}},true);
  window.SPC={open,close,add:addBlock,data:()=>D,go,T};
  function entry(){const L=document.querySelector('#learn .nv');const ic='<svg viewBox="0 0 24 24">'+P.grid+'</svg>';
-   if(L&&!L.querySelector('.sp-entry')){const b=document.createElement('button');b.className='ink-entry sp-entry';b.innerHTML='<i>'+ic+'</i><span><b>Spaces</b><small>Build your own desks of blocks</small></span>';b.onclick=open;const top=L.querySelector('.nv-top');if(top)top.after(b);else L.prepend(b)}
+   if(L&&!L.querySelector('.nv-ct')&&!L.querySelector('.sp-entry')){const b=document.createElement('button');b.className='ink-entry sp-entry';b.innerHTML='<i>'+ic+'</i><span><b>Spaces</b><small>Build your own desks of blocks</small></span>';b.onclick=open;const top=L.querySelector('.nv-top');if(top)top.after(b);else L.prepend(b)}
    const sd=document.querySelector('#v9side .sd-f');if(sd&&!sd.querySelector('[data-spc]')){const b=document.createElement('button');b.dataset.spc='1';b.dataset.l='Spaces';b.innerHTML=ic+'<span>Spaces</span>';b.onclick=open;sd.prepend(b)}}
- setInterval(entry,1500);setTimeout(entry,700);
+ (window.__ENT=window.__ENT||[]).push(entry);setInterval(()=>{entry();try{window.__entRow&&__entRow()}catch(e){}},1500);setTimeout(entry,700);
  document.addEventListener('keydown',e=>{if((e.metaKey||e.ctrlKey)&&e.key==='0'&&!ov){e.preventDefault();open()}},true);
 })();
 </script>
@@ -13773,7 +13773,7 @@ html:not(.wide) #spc .sp-mv>svg{width:70px!important;height:70px!important}html:
 </script>
 <script>
 /* v497: entry cards only on the Learn home, placed at once (no late jump under the finger) */
-(function(){let busy=false;const run=()=>{if(busy)return;busy=true;try{const n=document.querySelector('#learn .nv');if(n&&n.querySelector('.nv-ct'))n.querySelectorAll('.ink-entry').forEach(x=>x.remove());(window.__ENT||[]).forEach(f=>{try{f()}catch(e){}})}finally{busy=false}};
+(function(){let busy=false;const run=()=>{if(busy)return;busy=true;try{const n=document.querySelector('#learn .nv');if(n&&n.querySelector('.nv-ct'))n.querySelectorAll('.ink-entry').forEach(x=>x.remove());(window.__ENT||[]).forEach(f=>{try{f()}catch(e){}});try{window.__entRow&&__entRow()}catch(e){}}finally{busy=false}};
   const go=()=>{const l=document.getElementById('learn');if(!l){setTimeout(go,300);return}new MutationObserver(run).observe(l,{childList:true});run()};go()})();
 </script>
 <script>
@@ -13782,8 +13782,8 @@ html:not(.wide) #spc .sp-mv>svg{width:70px!important;height:70px!important}html:
  const mini=()=>{const t=document.querySelector('#v9today .nv-today');if(!t||!window.__homeMini)return;const h=window.__homeMini();let m=t.querySelector('.hmini');
    if(m&&m.outerHTML===h)return;const w=document.createElement('div');w.innerHTML=h;const n=w.firstElementChild;if(m){m.replaceWith(n)}else{const g=t.querySelector('.nv-ga')||t.querySelector('.nv-next');if(g)g.after(n);else t.prepend(n)}};
  document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('.hmini [data-a]');if(!b)return;e.preventDefault();e.stopPropagation();try{P._A[b.dataset.a](b.dataset.i)}catch(_){}},true);
- const row=()=>{const n=document.querySelector('#learn .nv');if(!n||n.querySelector('.nv-ct'))return;const es=[...n.querySelectorAll(':scope > .ink-entry')];if(!es.length)return;let r=n.querySelector('.ent-row');if(!r){r=document.createElement('div');r.className='ent-row';es[0].before(r)}const ord=['sp-entry','nb-entry',''];es.sort((a,b)=>ord.findIndex(k=>k?a.classList.contains(k):true)-ord.findIndex(k=>k?b.classList.contains(k):true)).forEach(x=>r.appendChild(x))};
- (window.__ENT=window.__ENT||[]).push(row);setInterval(row,600);
+ const row=()=>{const n=document.querySelector('#learn .nv');if(!n||n.querySelector('.nv-ct'))return;const es=[...n.querySelectorAll(':scope > .ink-entry')];if(!es.length)return;let r=n.querySelector('.ent-row');if(!r){r=document.createElement('div');r.className='ent-row';es[0].before(r)}const ord=['nb-entry','sp-entry',''];es.sort((a,b)=>ord.findIndex(k=>k?a.classList.contains(k):true)-ord.findIndex(k=>k?b.classList.contains(k):true)).forEach(x=>r.appendChild(x))};
+ window.__entRow=row;(window.__ENT=window.__ENT||[]).push(row);setInterval(row,600);
  const go=()=>{const t=document.getElementById('v9today');if(!t){setTimeout(go,400);return}let busy=0;new MutationObserver(()=>{if(busy)return;busy=1;try{mini()}finally{setTimeout(()=>busy=0,0)}}).observe(t,{childList:true,subtree:false});mini();setInterval(mini,20000)};go();
 })();
 </script>
