@@ -3432,6 +3432,7 @@ function lchip(l){
 }
 function vLessons(){
   let h='<div class="scn-top"><button class="add" data-a="addLesson">'+LIC.plus+'New lesson</button><button class="add scn-b" data-a="scanGo" data-i=""><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">'+LI.scan+'</svg>Scan</button></div>';
+  if(S.lessons.length)h+='<button class="ld-all" data-ld="findAll" data-i=""><i>'+'<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>'+'</i><span><b>Find TDs and corrections</b><small>One TD per chapter</small></span><em>›</em></button>';
   if(!S.lessons.length)return h+'<div class="hidecorr">No résumés yet.<b>your</b> course.</div>';
   const un=unread();
   if(un.length)h+='<div class="lban"><span><b>'+un.length+'</b> not read yet</span><button class="btn primary sm" data-a="readAll" data-i="">Read all</button></div>';
@@ -3464,6 +3465,7 @@ function vLesson(id){
     h+=pxHub(l);
   }
   h+='</div>';
+  try{h+=LD.card(l)}catch(e){}
   try{if(window.EXB)h+=EXB.lessonCard(l)}catch(e){}
   if(done){
     const more=lrow('hub',id,'hub','Everything linked','')+lrow('printLesson',id,'pdf','Typed PDF','clean copy');
@@ -3757,6 +3759,7 @@ function vTDpage(id){
   let h=backBar(window.DOC?DOC.code(t):(t.title||SUBJ[t.subj].n+' TD'),'<button class="pmini" data-a="tdEdit" data-i="'+id+'" aria-label="Rename">✎</button><button class="pmini" data-a="delTD" data-i="'+id+'" aria-label="Delete">'+ico.trash+'</button>');
   h+='<div class="card"><div class="pmeta" style="margin:0 0 12px"><span class="pill" style="color:'+C.sc(t.subj)+'">'+SUBJ[t.subj].n+'</span><span class="pill">'+fdl(t.date)+'</span>'+folderPill('tds',id)+(t.min?'<span class="pill">⏱ '+hdur(t.min)+'</span>':'')+'</div>';
   h+='<div class="slot"><div class="hd"><div class="lbl">TD sheet</div><button class="addf" data-a="tdAddFile" data-i="'+id+'|files">+ Add</button></div>'+fileRows(t.files,'td',id)+'</div>';
+  h+='<div class="slot"><div class="hd"><div class="lbl">Correction</div><button class="addf" data-a="tdAddFile" data-i="'+id+'|cor">+ Add</button></div>'+(fileRows(t.cor,'tdcor',id)||'')+(t.corTxt?'<button class="ld-cxb" data-ld="cx" data-i="'+id+'|">Correction from the lesson</button>':'')+'</div>';
   h+='<div class="slot"><div class="hd"><div class="lbl">My solutions</div><button class="addf" data-a="tdAddFile" data-i="'+id+'|mine">+ Add</button></div>'+(fileRows(t.mine,'tdmine',id)||'')+'</div>';
   h+=liveBox(k)+errBox(k);
   h+='</div>';
@@ -9276,7 +9279,7 @@ A.rmfile=async i=>{
   const pp=i.split('|'),id=pp[0],slot=pp.length>3?pp[1]+'|'+pp[2]:pp[1],fid=pp[pp.length-1];
   if(slot==='lesson'){const l=S.lessons.find(x=>x.id===id);if(l.files.length<2){toast('A lesson needs at least one file');return}if(!await ask({title:'Remove this file?',ok:'Remove',danger:1}))return;l.files=l.files.filter(f=>f.id!==fid);await C.delFile(fid);save.lessons();render();return}
   if(slot==='prog'){const p=S.progs.find(x=>x.id===id);if(p.files.length<2){toast('Keep at least one file');return}p.files=p.files.filter(f=>f.id!==fid);await C.delFile(fid);save.progs();render();return}
-  if(slot==='td'||slot==='tdmine'){const t=S.tds.find(x=>x.id===id),k=slot==='td'?'files':'mine';if(k==='files'&&t.files.length<2){toast('Keep at least one file');return}if(!await ask({title:'Remove this file?',ok:'Remove',danger:1}))return;t[k]=(t[k]||[]).filter(f=>f.id!==fid);await C.delFile(fid);save.tds();render();return}
+  if(slot==='td'||slot==='tdmine'||slot==='tdcor'){const t=S.tds.find(x=>x.id===id),k=slot==='td'?'files':slot==='tdcor'?'cor':'mine';if(k==='files'&&t.files.length<2){toast('Keep at least one file');return}if(!await ask({title:'Remove this file?',ok:'Remove',danger:1}))return;t[k]=(t[k]||[]).filter(f=>f.id!==fid);await C.delFile(fid);save.tds();render();return}
   if(slot==='exo'||slot==='exomine'){PE.rm(id,slot,fid);return}
   if(slot==='tp'||slot==='tprep'){PTP.rm(id,slot,fid);return}
   const[kind,sl]=slot.split('|');
@@ -21722,6 +21725,101 @@ html[data-theme="light"] body .chips .chip.on *{color:inherit!important}
 /* v378 DOC: one naming system ("TD - Phy-06", "Ex.2 TD - Phy-04"), documents shown like folders, exercises cut one by one,
    where you are in each lesson, and what a work block should contain (current chapter + the 1-2 before, exercises from your TDs,
    colles and DS handled implicitly) */
+/* v539: lesson documents by category (Course, TD, Correction, DM) + finder */
+const LD=(function(){
+  const RT=/(^|[^a-z])(td|travaux[\s_-]*dirig|feuille|exercices?|exos?)([^a-z]|$)/i,RC=/(corrig|correction|solution|(^|[^a-z])corr([^a-z]|$))/i;
+  const sameCh=(x,l)=>x.subj===l.subj&&(x.lid===l.id||(!x.lid&&DOC.lnum(l)&&DOC.dnum(x)===DOC.lnum(l)));
+  const chTD=l=>S.tds.find(t=>(t.kind||'td')==='td'&&t.lid===l.id)||S.tds.find(t=>(t.kind||'td')==='td'&&sameCh(t,l)&&!RC.test(t.title||''));
+  const dms=l=>S.tds.filter(t=>t.kind==='dm'&&t.lid===l.id);
+  function mkTD(l){let t=chTD(l);if(t){if(!t.lid)t.lid=l.id;t.cor=t.cor||[];return t}
+    t={id:uid(),subj:l.subj,kind:'td',num:DOC.lnum(l)||0,lid:l.id,title:'',otitle:l.title,date:iso(),files:[],cor:[],mine:[],exos:[],skills:[],min:0};S.tds.push(t);return t}
+  const nCor=t=>t?(t.cor||[]).length+(t.corTxt?1:0):0;
+  const IC={c:'<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5V5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2.5z"/><path d="M8 7h7"/></svg>',
+    t:'<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg>',
+    r:'<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>',
+    d:'<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6"/></svg>',
+    s:'<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>'};
+  function card(l){const t=chTD(l),nC=(l.files||[]).length,nT=t?(t.files||[]).length:0,nX=t?(t.exos||[]).length:0,nR=nCor(t),D=dms(l),pl=(n,w)=>n+' '+w+(n===1?'':'s');
+    const row=(k,ic,ti,sub,cat,has)=>'<div class="ld-r'+(has?'':' empty')+'" style="--k:'+k+'"><button class="ld-m" data-ld="'+cat+'" data-i="'+l.id+'"><i class="ld-i">'+ic+'</i><span><b>'+esc(ti)+'</b><small>'+esc(sub)+'</small></span></button><button class="ld-add" data-ld="add" data-i="'+l.id+'|'+cat+'" aria-label="Add">+</button></div>';
+    return '<div class="ld"><div class="ld-h"><b>Documents</b><button class="ld-find" data-ld="find" data-i="'+l.id+'">'+IC.s+'Find</button></div><div class="ld-l">'+
+      row('#64d2ff',IC.c,'Course',pl(nC,'file'),'course',nC)+
+      row('#ff9f0a',IC.t,t?DOC.code(t):'TD',t?(nX?pl(nX,'exercise'):pl(nT,'file')):'Not added','td',t)+
+      row('#30d158',IC.r,'Correction',nR?pl(nR,'item'):'Not added','cor',nR)+
+      row('#bf5af2',IC.d,'DM',D.length?pl(D.length,'DM'):'None','dm',D.length)+'</div></div>'}
+  /* ---- the lesson text: TD and correction sections ---- */
+  function split(tx){const L=String(tx||'').split('\n');let mode='',cur=null,cc=null;const ex=[],cor=[],cex={};
+    const HD=/^\s*(#{1,4})\s*(.+)$/,BX=/^\s*(?:#{1,5}\s*)?\**\s*Exercice\s*(?:n[°o]\s*)?(\d{1,2})\b\s*[:.\-–—)]?\s*\**\s*(.*)$/i;
+    for(const ln of L){const m=HD.exec(ln),h=m?m[2].replace(/[*_`]/g,'').trim():'',x=BX.exec(ln);
+      if(m&&!x&&/^(TD\b|Travaux dirig|Feuille d.exercices|Exercices\b)/i.test(h)&&!RC.test(h)){mode='td';cur=null;continue}
+      if((m||/^\s*\*\*/.test(ln))&&RC.test(h||ln)&&!(x&&mode==='td'&&!RC.test(ln))){mode='cor';const k=/exercice\s*(?:n[°o]\s*)?(\d{1,2})/i.exec(ln);cc=k?+k[1]:null;if(cc!=null)cex[cc]=[];cor.push(ln);continue}
+      if(x&&mode==='td'){cur={n:+x[1],s:(x[2]||'').replace(/[*_]/g,'').trim(),b:[]};ex.push(cur);continue}
+      if(x&&mode==='cor'){cc=+x[1];cex[cc]=[];cor.push(ln);continue}
+      if(m&&m[1].length<=2&&mode){mode='';cur=null;cc=null;continue}
+      if(mode==='td'&&cur)cur.b.push(ln);if(mode==='cor'){cor.push(ln);if(cc!=null)cex[cc].push(ln)}}
+    ex.forEach(e=>{const f=e.b.join(' ').replace(/\$[^$]*\$/g,' … ').replace(/[#*\\]/g,'').replace(/\s+/g,' ').trim();e.summary=(e.s||f).slice(0,90)});
+    return{ex,cor:cor.join('\n').trim(),cex}}
+  /* ---- what is missing ---- */
+  async function scan(ls){const out=[];
+    for(const l of ls){const t=chTD(l),A=[],dn=new Set();
+      if(t&&!t.lid)A.push({k:'link',t,txt:'Link '+DOC.code(t)+' to this chapter',c:'td'});
+      S.tds.filter(x=>x!==t&&(x.kind||'td')!=='dm'&&sameCh(x,l)&&RC.test((x.title||'')+' '+(x.files||[]).map(f=>f.name).join(' '))).forEach(x=>A.push({k:'cdoc',x,txt:(x.title||DOC.code(x)),c:'cor'}));
+      if(!t)S.tds.filter(x=>(x.kind||'td')==='td'&&!x.lid&&x.subj===l.subj&&!DOC.dnum(x)&&lessonTDs(l).some(y=>y.t===x)).slice(0,1).forEach(x=>A.push({k:'link',t:x,txt:'Link '+(x.title||'TD')+' to this chapter',c:'td'}));
+      (l.files||[]).forEach(f=>{const nm=f.name||'',sk=(l.scan||{})[f.id];if(RC.test(nm))A.push({k:'fcor',f,txt:nm,c:'cor'});else if(RT.test(nm)||(sk&&sk.kind==='exo'))A.push({k:'ftd',f,txt:nm,c:'td'})});
+      let tx='';try{tx=await C.getText('L'+l.id)||''}catch(e){}
+      if(tx){const p=split(tx),have=new Set(((t&&t.exos)||[]).map((e,i)=>DOC.exN?0:0));const nums=new Set(((t&&t.exos)||[]).map(e=>{const m=String(e.title).match(/(\d{1,2})/);return m?+m[1]:-1}));
+        const nx=p.ex.filter(e=>!nums.has(e.n));if(nx.length)A.push({k:'tex',ex:nx,txt:nx.length+' exercise'+(nx.length>1?'s':'')+' in the lesson text',c:'td'});
+        if(p.cor&&!(t&&t.corTxt))A.push({k:'tcor',md:p.cor,cex:p.cex,txt:'Correction in the lesson text',c:'cor'})}
+      if(A.length||!t)out.push({l,t,A})}
+    return out}
+  function apply(l,a){let t;
+    if(a.k==='link'){a.t.lid=l.id;a.t.otitle=a.t.otitle||l.title;return}
+    t=mkTD(l);
+    if(a.k==='cdoc'){t.cor=t.cor.concat(a.x.files||[]);if(a.x.co&&!t.corTxt)t.corTxt=a.x.co;S.tds=S.tds.filter(y=>y!==a.x);return}
+    if(a.k==='ftd'||a.k==='fcor'){const k=a.k==='ftd'?'files':'cor';if(!(t[k]||[]).some(f=>f.id===a.f.id))t[k]=(t[k]||[]).concat([a.f]);if(l.files.length>1)l.files=l.files.filter(f=>f.id!==a.f.id);return}
+    if(a.k==='tex'){a.ex.forEach(e=>t.exos.push({id:uid(),title:'Exercice '+e.n,diff:3,summary:e.summary,md:e.b.join('\n').trim(),done:false,got:false}));t.exos.sort((x,y)=>(+(String(x.title).match(/\d+/)||[99])[0])-(+(String(y.title).match(/\d+/)||[99])[0]));return}
+    if(a.k==='tcor'){t.corTxt=a.md;t.exos.forEach(e=>{const m=String(e.title).match(/(\d{1,2})/);if(m&&a.cex[+m[1]]&&!e.cor)e.cor=a.cex[+m[1]].join('\n').trim()});return}}
+  let R=[];
+  async function find(lid){const ls=lid?S.lessons.filter(l=>l.id===lid):S.lessons.slice();
+    openSheet('<div class="ldf"><div class="ldf-h"><small>'+(lid?esc(DOC.lcode(ls[0])):ls.length+' lessons')+'</small><h2>TDs and corrections</h2></div><div class="ldf-load"><i></i><i></i><i></i></div></div>');
+    R=await scan(ls);const sel=new Set();R.forEach((g,gi)=>g.A.forEach((a,ai)=>sel.add(gi+'.'+ai)));draw(sel,lid)}
+  function draw(sel,lid){const n=sel.size,miss=R.filter(g=>!g.t&&!g.A.some(a=>a.c==='td'));
+    const lab={td:'TD',cor:'Correction'};
+    let h='<div class="ldf"><div class="ldf-h"><small>'+(lid?esc(DOC.lcode(S.lessons.find(l=>l.id===lid))):S.lessons.length+' lessons checked')+'</small><h2>TDs and corrections</h2></div>';
+    const G=R.map((g,gi)=>g.A.length?'<div class="ldf-g"><div class="ldf-gt" style="--c:'+C.sc(g.l.subj)+'"><i></i><b>'+esc(DOC.lcode(g.l))+'</b><span>'+esc(g.l.title)+'</span></div><div class="ldf-l">'+g.A.map((a,ai)=>{const k=gi+'.'+ai;return '<button class="ldf-r'+(sel.has(k)?' sel':'')+'" data-ldk="'+k+'"><em class="ldf-c ldf-'+a.c+'">'+lab[a.c]+'</em><span>'+esc(a.txt)+'</span><i class="ldf-ck"></i></button>'}).join('')+'</div></div>':'').join('');
+    h+=G||'<div class="ldf-ok"><i>'+IC.r+'</i><b>Everything is in place</b></div>';
+    if(miss.length)h+='<div class="ldf-g"><div class="ldf-gt ldf-mt"><b>No TD found</b><span>'+miss.length+'</span></div><div class="ldf-l">'+miss.map(g=>'<button class="ldf-r ldf-miss" data-ld="add" data-i="'+g.l.id+'|td"><em class="ldf-c ldf-td" style="--c:'+C.sc(g.l.subj)+'">'+esc(DOC.lcode(g.l).replace('Cours - ',''))+'</em><span>'+esc(g.l.title)+'</span><b class="ldf-plus">+</b></button>').join('')+'</div></div>';
+    if(G)h+='<button class="ldf-go" id="ldf-go"'+(n?'':' disabled')+'>Add '+n+'</button>';
+    h+='</div>';
+    const sb=document.getElementById('sbody');if(sb&&document.querySelector('#sheet.show .ldf'))sb.innerHTML=h;else openSheet(h);
+    document.querySelectorAll('[data-ldk]').forEach(b=>b.onclick=()=>{const k=b.dataset.ldk;sel.has(k)?sel.delete(k):sel.add(k);try{navigator.vibrate&&navigator.vibrate(6)}catch(_){}draw(sel,lid)});
+    const go=document.getElementById('ldf-go');if(go)go.onclick=()=>{const touched=new Set();R.forEach((g,gi)=>g.A.forEach((a,ai)=>{if(sel.has(gi+'.'+ai)){apply(g.l,a);touched.add(g.l)}}));
+      save.tds();save.lessons();closeSheet();render();toast(sel.size+' added');
+      if(C.hasKey&&C.hasKey()){let q=0;touched.forEach(l=>{const t=chTD(l);if(t&&(t.files||[]).length&&!(t.exos||[]).length&&q<3){q++;setTimeout(()=>tdRead(t.id),400*q)}})}}}
+  /* ---- one category ---- */
+  function fsheet(title,sub,arr,slot,id,extra){openSheet('<div class="ldf"><div class="ldf-h"><small>'+esc(sub)+'</small><h2>'+esc(title)+'</h2></div>'+(arr.length?'<div class="ldf-files">'+fileRows(arr,slot,id)+'</div>':'')+(extra||'')+'</div>');setTimeout(()=>{try{hydrateThumbs()}catch(_){}},50)}
+  function course(l){const opt=v=>['course','td','cor'].map(k=>'<option value="'+k+'"'+(k===v?' selected':'')+'>'+({course:'Course',td:'TD',cor:'Correction'})[k]+'</option>').join('');
+    openSheet('<div class="ldf"><div class="ldf-h"><small>'+esc(DOC.lcode(l))+'</small><h2>Course</h2></div><div class="ldf-l">'+(l.files||[]).map(f=>'<div class="ldf-r ldf-fr"><span>'+esc(f.name||'File')+'</span><select data-ldmv="'+l.id+'|'+f.id+'">'+opt('course')+'</select></div>').join('')+'</div><button class="ldf-go ldf-q" data-ld="add" data-i="'+l.id+'|course">Add pages</button></div>');
+    document.querySelectorAll('[data-ldmv]').forEach(s=>s.onchange=()=>{const[a,b]=s.dataset.ldmv.split('|'),L=S.lessons.find(x=>x.id===a),f=L&&(L.files||[]).find(x=>x.id===b);if(!f)return;
+      apply(L,{k:s.value==='td'?'ftd':'fcor',f});if(L.files.some(x=>x.id===b))toast('Also kept in Course: a lesson needs one file');else toast('Moved to '+(s.value==='td'?'TD':'Correction'));save.tds();save.lessons();render();course(L)})}
+  function cor(l){const t=chTD(l);if(!nCor(t)){add(l,'cor');return}
+    const xs=(t.exos||[]).filter(e=>e.cor);
+    fsheet('Correction',DOC.code(t),t.cor||[],'tdcor',t.id,(t.corTxt?'<div class="ldf-l">'+(xs.length?xs:[{title:'All',cor:t.corTxt}]).map((e,i)=>'<button class="ldf-r" data-ld="cx" data-i="'+t.id+'|'+(e.id||'')+'"><em class="ldf-c ldf-cor">'+esc(e.title.replace('Exercice','Ex.'))+'</em><span>'+esc(String(e.cor).replace(/\\pm/g,'±').replace(/\\pi/g,'π').replace(/\\(left|right|displaystyle)/g,'').replace(/[#*$\\{}]/g,'').replace(/\s+/g,' ').slice(0,60))+'</span><b class="ldf-plus">›</b></button>').join('')+'</div>':'')+'<button class="ldf-go ldf-q" data-ld="add" data-i="'+l.id+'|cor">Add a correction</button>')}
+  async function cx(tid,eid){const t=S.tds.find(x=>x.id===tid);if(!t)return;const e=eid&&(t.exos||[]).find(x=>x.id===eid),md=e?e.cor:t.corTxt;
+    try{await C.loadKatex()}catch(_){}openSheet('<div class="ldf"><div class="ldf-h"><small>'+esc(DOC.code(t))+'</small><h2>'+esc(e?e.title:'Correction')+'</h2></div>'+(e&&e.md?'<div class="ldf-doc ldf-st">'+C.md(e.md)+'</div>':'')+'<div class="ldf-doc">'+C.md(md||'')+'</div></div>')}
+  async function add(l,cat){if(cat==='course'){A.addLessonFiles(l.id);return}
+    const fs=await C.pickFiles();if(!fs.length)return;const rec=await C.addFiles(fs);
+    if(cat==='dm'){const t={id:uid(),subj:l.subj,kind:'dm',num:DOC.lnum(l)||0,lid:l.id,title:'',otitle:l.title,date:iso(),files:rec,mine:[],exos:[],skills:[],min:0};S.tds.push(t);save.tds();render();toast(DOC.code(t)+' added');return}
+    const t=mkTD(l);if(cat==='td'){t.files=(t.files||[]).concat(rec);save.tds();closeSheet();render();toast(DOC.code(t)+' added');if(C.hasKey&&C.hasKey()&&!(t.exos||[]).length)tdRead(t.id);return}
+    t.cor=(t.cor||[]).concat(rec);save.tds();closeSheet();render();toast('Correction added')}
+  function open(t){if(!t)return;closeSheet();setTimeout(()=>{try{show('prepa')}catch(_){}st.tab='td';go('td',t.id)},120)}
+  document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-ld]');if(!b)return;e.preventDefault();e.stopPropagation();
+    const a=b.dataset.ld,[x,y]=String(b.dataset.i||'').split('|'),l=S.lessons.find(q=>q.id===x);
+    if(a==='findAll'){find('');return}if(a==='cx'){cx(x,y);return}if(!l)return;
+    if(a==='find')find(l.id);else if(a==='add')add(l,y);else if(a==='course')course(l);else if(a==='cor')cor(l);
+    else if(a==='td'){const t=chTD(l);t?open(t):add(l,'td')}else if(a==='dm'){const D=dms(l);D.length?open(D[0]):add(l,'dm')}},true);
+  return{card,chTD,split,scan,apply,find}})();
+window.__LD=LD;
+
 window.DOC=(function(){
   const SC={maths:'M',phys:'Phy',chim:'Chi',ipt:'Info',si:'SI',ang:'Ang',fr:'FR'};
   const KN={td:'TD',dm:'DM',ds:'DS',colle:'Colle',cours:'Cours',train:'My work'};
@@ -21789,7 +21887,7 @@ window.DOC=(function(){
   function exView(tid,eid){const t=S.tds.find(x=>x.id===tid),i=t?t.exos.findIndex(e=>e.id===eid):-1,e=i>=0&&t.exos[i];if(!e)return;
     openSheet('<h2 class="sh">'+esc(exName(t,e,i))+'</h2>'+(e.img?'<div class="doc-big"><img data-docimg="'+e.img+'" alt=""></div>':e.th?'<div class="doc-big"><img src="'+e.th+'" alt=""></div>':'')+(e.summary?'<div class="sub" style="margin:10px 2px">'+esc(e.summary)+'</div>':'')+
       '<div class="two" style="margin-top:12px">'+(i>0?'<button class="btn" data-doc="ex" data-i="'+tid+'|'+t.exos[i-1].id+'">Previous</button>':'<span></span>')+(i<t.exos.length-1?'<button class="btn" data-doc="ex" data-i="'+tid+'|'+t.exos[i+1].id+'">Next</button>':'<span></span>')+'</div>'+
-      '<button class="btn primary" data-a="tdEx" data-i="'+tid+'|'+eid+'" style="margin-top:10px">'+(e.done?'Mark as not done':'Done')+'</button>');setTimeout(()=>fill(document.getElementById('sheet')),0)}
+      (e.cor?'<button class="btn" data-ld="cx" data-i="'+tid+'|'+eid+'" style="margin-top:10px">Correction</button>':'')+'<button class="btn primary" data-a="tdEx" data-i="'+tid+'|'+eid+'" style="margin-top:10px">'+(e.done?'Mark as not done':'Done')+'</button>');setTimeout(()=>fill(document.getElementById('sheet')),0)}
   document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-doc]');if(!b)return;e.preventDefault();e.stopPropagation();const a=b.dataset.doc,[x,y]=String(b.dataset.i||'').split('|');
     if(a==='prog'){const l=S.lessons.find(q=>q.id===x);if(!l)return;l.prog=+y;save.lessons();try{navigator.vibrate&&navigator.vibrate(8)}catch(_){}render('card');if(+y===4)toast(lcode(l)+' is colle-ready')}
     else if(a==='num'){const l=S.lessons.find(q=>q.id===x);if(!l)return;l.num=Math.max(1,Math.min(40,(lnum(l)||0)+(+y)));save.lessons();render('card')}
@@ -22925,7 +23023,7 @@ A.holPlan=(v,d)=>{if(!v||v==='home'){if(document.getElementById('hhub')){try{clo
     [...new Set(open.filter(x=>x.q).map(x=>x.g))].forEach(g=>{let last=I.filter(x=>x.g===g&&x.q).map(dayOf).filter(Boolean).sort().pop()||'';I.filter(x=>x.g===g&&x.q).sort((a,b)=>a.q-b.q).forEach(it=>{if(isDone(it))return;if(dayOf(it)){last=dayOf(it);return}const d=put(it,last);if(d)last=d})});
     open.filter(x=>!x.q).sort((a,b)=>(must(b)-must(a))||((b.lvl||2)-(a.lvl||2))).forEach(it=>put(it,''));toast(n?n+' planned':'Your days are full')};
   const V={home,list:listV,goal:goalV,it:itemV,task:taskV,day:dayV,pick:pickV,new:newV};
-  const draw=()=>{if(HV.v==='home'){try{closeSheet()}catch(_){}if(document.getElementById('hhub')){try{__hhRe()}catch(_){}}else A.holHub();return}const h=(V[HV.v]||home)(),sh=document.getElementById('sheet'),box=sh&&sh.classList.contains('show')&&!sh.classList.contains('closing')&&document.querySelector('#sbody .gl:not(.np)');if(box){box.innerHTML=h;bind();return}openSheet('<div class="gl">'+h+'</div>');document.querySelector('#sheet')&&document.querySelector('#sheet').classList.add('gl-sheet');bind()};
+  const draw=()=>{if(HV.v==='home'){try{closeSheet()}catch(_){}if(document.getElementById('hhub')){try{__hhRe()}catch(_){}}else A.holHub();return}const h=(V[HV.v]||home)(),sh=document.getElementById('sheet'),box=sh&&sh.classList.contains('show')&&!sh.classList.contains('closing')&&document.querySelector('#sbody .gl:not(.np)');if(box){box.innerHTML=h;bind();return}openSheet('<div class="gl hpx">'+h+'</div>');document.querySelector('#sheet')&&document.querySelector('#sheet').classList.add('gl-sheet');bind()};
   const go=(v,x)=>{Object.assign(HV,{v},x||{});draw();const s=document.querySelector('#sheet .sbox');s&&(s.scrollTop=0);const b=document.querySelector('#sbody');b&&(b.scrollTop=0)};
   const bind=()=>{const box=document.querySelector('#sbody .gl');if(!box)return;
     box.querySelectorAll('.gl-tt').forEach(t=>{const f=()=>{t.style.height='auto';t.style.height=t.scrollHeight+'px'};f();t.addEventListener('input',f)});
