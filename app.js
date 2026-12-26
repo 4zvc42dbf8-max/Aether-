@@ -6774,7 +6774,7 @@ function nvToday(el){const td=iso(),now=new Date(),hh=now.getHours();let due=0,m
   const ev=(()=>{try{return evOn(td).filter(e=>e.kind!=='focus'||e.title).sort((a,b)=>String(a.time||'').localeCompare(String(b.time||'')))}catch(e){return []}})();
   const tk=[];let rn={items:[],done:[]};try{rn=rnLoad()}catch(e){}
   const greet=hh<5?'Late night':hh<12?'Good morning':hh<18?'Good afternoon':'Good evening';
-  let h='<div class="nv-ga"><div class="nv-top"><small>'+now.toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long'})+'</small><h2>'+greet+'</h2></div>';
+  let h=(window.__dayHero?__dayHero():'')+(window.__glance?__glance():'')+(window.__late?__late():'')+'<div class="nv-ga"><div class="nv-top"><small>'+now.toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long'})+'</small><h2>'+greet+'</h2></div>';
   if(nx){const d=pxDays(nx.date);h+='<button class="nv-next" data-nv="ev" data-i="'+esc(nx.id)+'" style="--c:'+pxEC(nx)+'"><small>'+esc(pxKind(nx))+' · '+esc(d)+(nx.time?' · '+esc(nx.time):'')+'</small><b>'+esc(nx.title||pxKind(nx))+'</b><span>Prepare it</span>'+nvI.chev+'</button>'}
   h+='</div>';let en=null;try{const x=localStorage.getItem('p_en_'+td);en=x==null?null:+x}catch(e){}
   h+=(window.__wkCard?__wkCard():'')+(window.__planCard?__planCard():'')+(window.__holCard?__holCard():'');
@@ -23364,8 +23364,46 @@ A.saveDay=d=>{d=d||iso();window.__sdD=d;const td=iso(),NT=NPJ('dayNote2'),HN=HJ(
     st.save();if(!DID[d].length)delete DID[d];NPJ('dayDid',DID);const LG=NPJ('dayLogged');LG[d]=1;NPJ('dayLogged',LG);try{sv()}catch(_){}
     closeSheet();toast(f?'Saved \u00b7 '+Hh4(f)+' of focus':'Day saved');try{hwRe()}catch(_){}};
   draw()};
+/* v544: home — day score sky, glance tiles, late tasks, iPad layout */
+const DH={
+  items(d){const L=[];try{hQ().forEach(g=>(g.it||[]).forEach(i=>{if(i.d===d)L.push(!!i.dn)}))}catch(_){}
+    try{(tasks||[]).forEach(t=>{if(t&&t.due===d)L.push(!!t.done)})}catch(_){}
+    if(d===iso()){try{const r=rnLoad();(r.items||[]).forEach(x=>L.push((r.done||[]).includes(x.id)))}catch(_){}}return L},
+  score(d){const l=wkLvl(d),tg=l==='off'?0:wkMin(d,l),dn=wkDone(d),I=DH.items(d),tr=I.length?I.filter(Boolean).length/I.length:null;
+    const w=tg?Math.min(1,dn/tg):null;let s=w==null&&tr==null?(l==='off'?1:0):w==null?tr:tr==null?w:.65*w+.35*tr;
+    return{s:Math.round(s*100),tg,dn,left:I.filter(x=>!x).length,n:I.length,off:l==='off'}}};
+function dhSky(s){const ph=s>=100?'gold':s>=67?'day':s>=34?'dawn':'night',sy=Math.max(34,128-s*.94).toFixed(1);
+  const st=ph==='night'?Array.from({length:22},(_,k)=>{const x=(k*53)%360+8,y=(k*29)%70+6,r=(k%3?0.8:1.4);return '<circle cx="'+x+'" cy="'+y+'" r="'+r+'" class="dh-st" style="animation-delay:'+(k%7)*.4+'s"/>'}).join(''):'';
+  const body=ph==='night'?'<g class="dh-moon"><circle cx="292" cy="34" r="12" fill="#f4f1e6"/><circle cx="298" cy="30" r="10.5" fill="url(#dhN)"/></g>':'<g class="dh-sun" style="transform:translateY('+sy+'px)"><circle cx="292" cy="0" r="40" fill="url(#dhG)" opacity=".55"/><circle cx="292" cy="0" r="13" fill="'+(ph==='dawn'?'#ffd08a':'#fff4d6')+'"/></g>';
+  return '<svg class="dh-sky" viewBox="0 0 360 170" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><defs><radialGradient id="dhG"><stop offset="0" stop-color="#fff3c4"/><stop offset="1" stop-color="#ffb347" stop-opacity="0"/></radialGradient><linearGradient id="dhN" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#121a3a"/><stop offset="1" stop-color="#1a2552"/></linearGradient></defs>'+st+body+
+   '<path class="dh-m1" d="M0 128 L42 102 L70 116 L118 78 L152 106 L190 88 L236 118 L276 96 L318 114 L360 98 L360 170 L0 170Z"/><path class="dh-m2" d="M0 146 L54 124 L96 140 L150 118 L204 142 L262 122 L312 140 L360 128 L360 170 L0 170Z"/></svg>'}
+window.__dayHero=()=>{try{const td=iso(),now=new Date(),hh=now.getHours(),R=DH.score(td),s=R.s,ph=s>=100?'gold':s>=67?'day':s>=34?'dawn':'night',r=44,C2=2*Math.PI*r;
+  const greet=hh<5?'Late night':hh<12?'Good morning':hh<18?'Good afternoon':'Good evening';
+  const line=s>=100?(R.off&&!R.n?'Rest day':'Everything done.'):[R.left?R.left+' left':'',R.tg>R.dn?Hh4(R.tg-R.dn)+' of work to go':''].filter(Boolean).join(' \u00b7 ')||'Nothing planned yet';
+  const mon=wkMon(td),DL=['M','T','W','T','F','S','S'];
+  const wk=Array.from({length:7},(_,k)=>{const d=shiftD(mon,k),fu=d>td,x=fu?null:DH.score(d).s,c=2*Math.PI*8;return '<button class="dh-d'+(d===td?' td':'')+(fu?' fu':'')+'" data-dh="day" data-v="'+d+'"><small>'+DL[k]+'</small><svg viewBox="0 0 20 20"><circle cx="10" cy="10" r="8" class="t"/>'+(x?'<circle cx="10" cy="10" r="8" class="a'+(x>=100?' f':'')+'" style="stroke-dasharray:'+(x/100*c).toFixed(1)+' '+c.toFixed(1)+'"/>':'')+'</svg></button>'}).join('');
+  return '<div class="dh dh-'+ph+'" data-dh="ov">'+dhSky(s)+'<div class="dh-in"><div class="dh-ring"><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="'+r+'" class="t"/><circle cx="50" cy="50" r="'+r+'" class="a" style="stroke-dasharray:'+(s/100*C2).toFixed(1)+' '+C2.toFixed(1)+'"/></svg><b>'+s+'</b></div><div class="dh-tx"><small>'+now.toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long'})+'</small><h2>'+greet+'</h2><p>'+esc(line)+'</p></div></div><div class="dh-wk">'+wk+'</div></div>'}catch(e){return ''}};
+window.__glance=()=>{try{const td=iso(),l=wkLvl(td),tg=l==='off'?0:wkMin(td,l),dn=wkDone(td),pc=tg?Math.min(1,dn/tg):dn?1:0,lv=(96-pc*74).toFixed(1);
+  const S=(fhist||[]).filter(h=>h&&h.date===fk(new Date())&&(+h.min||0)>0&&!h.hqid);let st=0;{let d=td;for(let k=0;k<60;k++){if(wkDone(d)>0)st++;else if(k>0)break;d=shiftD(d,-1)}}
+  const nm=new Date().getHours()*60+new Date().getMinutes();let E=[];try{E=lifeEv(td,shiftD(td,1)).filter(e=>e.time&&(e.date>td||hm(e.time)+evMin(e)>nm)).sort((a,b)=>(a.date+a.time).localeCompare(b.date+b.time))}catch(_){}const nx=E[0];
+  return '<div class="gz"><button class="gz-t gz-w" data-dh="work"><small>Work</small><svg viewBox="0 0 60 80" class="gz-gl"><defs><clipPath id="gzc"><path d="M8 6h44l-5 66a4 4 0 0 1-4 4H17a4 4 0 0 1-4-4z"/></clipPath></defs><g clip-path="url(#gzc)"><rect x="0" y="0" width="60" height="80" class="gz-bg"/><path class="gz-wv" d="M-60 '+lv+' q15 -5 30 0 t30 0 t30 0 t30 0 t30 0 V80 H-60z"/></g><path d="M8 6h44l-5 66a4 4 0 0 1-4 4H17a4 4 0 0 1-4-4z" class="gz-ed"/></svg><b>'+Hh4(dn)+'</b><span>'+(tg?'of '+Hh4(tg):'Day off')+'</span></button>'+
+   '<button class="gz-t gz-f" data-dh="focus"><small>Focus</small><svg viewBox="0 0 60 80" class="gz-fl"><defs><linearGradient id="gzf" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#ff375f"/><stop offset=".55" stop-color="#ff9f0a"/><stop offset="1" stop-color="#ffd60a"/></linearGradient></defs><path d="M30 8c4 12 18 20 18 38a18 18 0 0 1-36 0c0-9 5-15 9-19 0 7 3 11 7 12-2-11 0-22 2-31z" fill="url(#gzf)" class="'+(st?'on':'')+'"/><path d="M30 44c3 5 8 8 8 14a8 8 0 0 1-16 0c0-4 3-7 4-9 1 3 2 4 4 4-1-3-1-6 0-9z" fill="#fff6d0" opacity="'+(st?'.9':'.25')+'"/></svg><b>'+st+(st===1?' day':' days')+'</b><span>'+S.length+' session'+(S.length===1?'':'s')+' today</span></button>'+
+   '<button class="gz-t gz-n" data-dh="life"><small>'+(nx&&nx.date>td?'Tomorrow':'Next')+'</small><div class="gz-clk"><i style="transform:rotate('+(nx?(hm(nx.time)%720)/2:0)+'deg)"></i><i style="transform:rotate('+(nx?(hm(nx.time)%60)*6:0)+'deg)"></i></div><b>'+(nx?esc(nx.time):'Free')+'</b><span>'+(nx?esc(nx.title||'Appointment'):'No appointment')+'</span></button></div>'}catch(e){return ''}};
+function dhLate(){const td=iso(),L=[];try{(tasks||[]).forEach(t=>{if(t&&t.due&&t.due<td&&!t.done)L.push({k:'t',o:t,t:t.text||t.t||'Task',d:t.due})})}catch(_){}
+  try{const P=hPers().find(x=>x.a<=td&&td<=x.b);if(P)hQ().forEach(g=>{if(g.p===P.id)(g.it||[]).forEach(i=>{if(i.d&&i.d<td&&!i.dn)L.push({k:'h',o:i,t:hqLbl(i),d:i.d})})})}catch(_){}return L.sort((a,b)=>a.d.localeCompare(b.d))}
+window.__late=()=>{try{const L=dhLate();if(!L.length)return '';const MO=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+  return '<div class="lt"><div class="lt-h"><b>Late</b><em>'+L.length+'</em><button data-dh="move">Move all to today</button></div>'+L.slice(0,4).map(x=>'<div class="lt-r"><i></i><span>'+esc(String(x.t).replace(/^\[[^\]]*\]\s*/,''))+'</span><small>'+D(x.d).getDate()+' '+MO[D(x.d).getMonth()]+'</small></div>').join('')+(L.length>4?'<div class="lt-more">+'+(L.length-4)+' more</div>':'')+'</div>'}catch(e){return ''}};
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-dh]');if(!b||!b.closest('#v9today'))return;const k=b.dataset.dh,td=iso();
+  if(k==='day'){e.stopPropagation();const d=b.dataset.v;try{isHolD(d)?A.holHub('days',d):A.planOv(d)}catch(_){}return}
+  if(k==='ov'){try{A.planOv(td)}catch(_){}return}
+  e.stopPropagation();
+  if(k==='work'){try{isHolD(td)?A.holHub('days',td):A.planOv(td)}catch(_){}}
+  else if(k==='focus'){try{show('focus')}catch(_){}}
+  else if(k==='life'){try{A.life('',td)}catch(_){}}
+  else if(k==='move'){const L=dhLate();L.forEach(x=>{if(x.k==='t')x.o.due=td});try{const ids=new Set(L.filter(x=>x.k==='h').map(x=>x.o.id));if(ids.size){const Q=hQ();Q.forEach(g=>(g.it||[]).forEach(i=>{if(ids.has(i.id))i.d=td}));hQ(Q)}}catch(_){}try{sv()}catch(_){}toast(L.length+' moved to today');try{render()}catch(_){}}},true);
+
 /* v529: home blocks: today's plan, holidays, edit home */
-const HBL=[['tiles','Quick tiles','#8b8dff'],['notes','Notes','#ffd60a'],['work','Work today','#ff9f0a'],['plan','Today\u2019s plan','#64d2ff'],['hol','Holidays','#ff375f'],['today','Routine & today','#30d158'],['shop','Shop','#ffd60a'],['life','Life','#bf5af2'],['foot','Plan my week & Search','#8e8e93']];
+const HBL=[['hero','Day score','#ffd60a'],['glance','Glance','#64d2ff'],['late','Late tasks','#ff453a'],['tiles','Quick tiles','#8b8dff'],['notes','Notes','#ffd60a'],['work','Work today','#ff9f0a'],['plan','Today\u2019s plan','#64d2ff'],['hol','Holidays','#ff375f'],['today','Routine & today','#30d158'],['shop','Shop','#ffd60a'],['life','Life','#bf5af2'],['foot','Plan my week & Search','#8e8e93']];
 const hbOff=()=>{try{return JSON.parse(localStorage.getItem('homeOff')||'{}')||{}}catch(_){return {}}};
 const hbApply=()=>{const o=hbOff();HBL.forEach(([k])=>document.documentElement.classList.toggle('hbx-'+k,!!o[k]))};hbApply();
 window.__planCard=()=>{try{const td=iso(),S=wkSessions(td).slice().sort((a,b)=>(a.t?hm(a.t):1e4)-(b.t?hm(b.t):1e4)),E=lifeEv(td,td).filter(e=>e.time);if(!S.length&&!E.length)return '<div class="hpl" data-hw="plan"><div class="hpl-h"><small>Today\u2019s plan</small><span>Open</span></div><div class="hpl-e">Nothing planned. Tap to plan your day.</div></div>';
@@ -23431,8 +23469,8 @@ function hPrep(p){const Q=hQ(),used=new Set();let n=0;Q.forEach(g=>g.it.forEach(
   hQ(Q);return n}
 function hItemDone(id,on){const Q=hQ();let it=null;Q.forEach(g=>g.it.forEach(i=>{if(i.id===id)it=i}));if(!it)return;it.dn=on?1:0;if(on&&it.cl)it.cl.forEach(c=>c.dn=1);
   try{if(it.ex&&it.ex.src==='td'){const t=(S.tds||[]).find(x=>x.id===it.ex.tid),e=t&&(t.exos||[]).find(x=>x.id===it.ex.eid);if(e){e.done=!!on;save.tds()}}else if(it.ex&&it.ex.src==='ex'){const x=(S.exos||[]).find(z=>z.id===it.ex.id);if(x){x.status=on?'done':'todo';save.exos()}}}catch(_){}
-  if(on&&it.m){try{const now=new Date();fhist.push({task:hSN(it.s)+' \u00b7 '+it.t,min:+it.m||0,date:fk(now),ts:now.getTime(),mode:'manual',manual:1,subj:it.s||undefined,hqid:id})}catch(_){}}
-  else if(!on){const k=fhist.findIndex(h=>h.hqid===id);if(k>=0)fhist.splice(k,1)}
+  {const rest=Math.max(0,(+it.m||0)-hqSpent(id));if(on&&rest){try{const now=new Date();fhist.push({task:hSN(it.s)+' \u00b7 '+it.t,min:rest,date:fk(now),ts:now.getTime(),mode:'manual',manual:1,subj:it.s||undefined,hqid:id})}catch(_){}}
+  else if(!on){const k=fhist.findIndex(h=>h.hqid===id);if(k>=0)fhist.splice(k,1)}}
   hQ(Q);try{sv()}catch(_){}}
 try{if(!localStorage.getItem('hhMig2')){const P=JSON.parse(localStorage.getItem('holP2')||'{}')||{};Object.keys(P).forEach(d=>{P[d]=(P[d]||[]).filter(x=>!x.hi||x.ok)});localStorage.setItem('holP2',JSON.stringify(P));
   const Q=HJ('holQ');if(Array.isArray(Q)){Q.forEach(g=>g.it.forEach(i=>{if(!i.pin&&!i.dn)i.d=''}));HJ('holQ',Q)}localStorage.setItem('hhMig2','1')}}catch(_){}
@@ -23452,7 +23490,7 @@ A.holHub=(start,day0)=>{const td=iso(),MO=['Jan','Feb','Mar','Apr','May','Jun','
   const findIt=id=>{const Q=hQ();for(const g of Q)for(const i of g.it)if(i.id===id)return {Q,g,i};return null};
   const dayIt=d=>allIt().filter(x=>x.i.d===d).sort((a,b)=>(a.i.o||0)-(b.i.o||0));
   const topBar=(t,sub,back,right)=>'<div class="hh-top"><button class="hh-ib" data-a="'+(back||'close')+'">'+hSvg(HI.back)+'</button><div class="hh-tt"><h1'+(String(t).length>13?' class="sm"':'')+'>'+esc(t)+'</h1>'+(sub?'<small>'+sub+'</small>':'')+'</div>'+(right!==undefined?right:(back?'<span class="hh-sp"></span>':'<label class="hh-per"><span>'+esc(p.n)+'</span>'+hSvg(HI.chev)+'<select data-f="per">'+hPers().map(x=>'<option value="'+x.id+'"'+(x.id===p.id?' selected':'')+'>'+esc(x.n)+' \u00b7 '+rng(x)+'</option>').join('')+'<option value="__edit">Edit dates\u2026</option></select></label>'))+'</div>';
-  const row=(x,o)=>{o=o||{};const i=x.i,cl=i.cl||[],cd=cl.filter(c=>c.dn).length;return '<div class="hh-it'+(i.dn?' dn':'')+'" data-id="'+i.id+'" style="--c:'+hCol(i.s)+'">'+(o.grip?'<span class="hh-grip">'+hSvg(HI.grip)+'</span>':'')+'<button class="hh-ck" data-a="tick" data-v="'+i.id+'">'+hSvg(HI.check)+'</button><button class="hh-im" data-a="open" data-v="'+i.id+'"><b>'+esc(i.t)+'</b><small>'+(o.goal?esc(x.g.t)+' \u00b7 ':'')+(i.s?esc(hSN(i.s))+' \u00b7 ':'')+(o.gt?'Goal ':'')+Hh4(+i.m||0)+(cl.length?' \u00b7 '+cd+'/'+cl.length+' steps':'')+(o.day?(i.d?' \u00b7 '+dl(i.d):''):'')+'</small></button>'+(i.ex?'<span class="hh-exb">'+(i.ex.src==='td'?'TD':'Exo')+'</span>':'')+(o.edit?'<button class="hh-del" data-a="idel" data-v="'+i.id+'">'+hSvg(HI.x)+'</button>':'')+'</div>'};
+  const row=(x,o)=>{o=o||{};const i=x.i,cl=i.cl||[],cd=cl.filter(c=>c.dn).length;return '<div class="hh-it'+(i.dn?' dn':'')+'" data-id="'+i.id+'" style="--c:'+hCol(i.s)+'">'+(o.grip?'<span class="hh-grip">'+hSvg(HI.grip)+'</span>':'')+'<button class="hh-ck" data-a="tick" data-v="'+i.id+'">'+hSvg(HI.check)+'</button><button class="hh-im" data-a="open" data-v="'+i.id+'"><b>'+esc(i.t)+'</b><small>'+(o.goal?esc(x.g.t)+' \u00b7 ':'')+(i.s?esc(hSN(i.s))+' \u00b7 ':'')+((x.sp=hqSpent(i.id))?Hh4(x.sp)+' / ':(o.gt?'Goal ':''))+Hh4(+i.m||0)+(cl.length?' \u00b7 '+cd+'/'+cl.length+' steps':'')+(o.day?(i.d?' \u00b7 '+dl(i.d):''):'')+'</small>'+(x.sp&&+i.m?'<i class="hh-pg"><u style="width:'+Math.min(100,Math.round(100*x.sp/i.m))+'%"></u></i>':'')+'</button>'+(!i.dn&&!o.edit&&(o.grip||o.goal)?'<button class="hh-pf" data-a="qfoc" data-v="'+i.id+'" aria-label="Focus">'+hSvg(HI.play)+'</button>':'')+(i.ex?'<span class="hh-exb">'+(i.ex.src==='td'?'TD':'Exo')+'</span>':'')+(o.edit?'<button class="hh-del" data-a="idel" data-v="'+i.id+'">'+hSvg(HI.x)+'</button>':'')+'</div>'};
   const strip=(sel,act,none)=>{const L=hDays(p);return '<div class="hh-strip" data-strip>'+(none?'<button class="hh-sd none'+(!sel?' sel':'')+'" data-a="'+act+'" data-v=""><small>No</small><b>day</b></button>':'')+L.map(d=>{const n=dayIt(d).filter(x=>!x.i.dn).length,l=wkLvl(d);return '<button class="hh-sd'+(d===sel?' sel':'')+(d===td?' td':'')+(d<td?' past':'')+(l==='off'?' off':'')+'" data-a="'+act+'" data-v="'+d+'"><small>'+DL1[D(d).getDay()]+'</small><b>'+D(d).getDate()+'</b><span>'+Array.from({length:Math.min(4,n)},()=>'<i></i>').join('')+'</span></button>'}).join('')+'</div>'};
   const ov=()=>{const I=allIt().map(x=>x.i),tot=I.length,ok=I.filter(i=>i.dn).length,mt=I.reduce((a,i)=>a+(+i.m||0),0),mo=I.filter(i=>i.dn).reduce((a,i)=>a+(+i.m||0),0),pc=mt?Math.round(100*mo/mt):0,r=46,C2=2*Math.PI*r;
     const inP=td>=p.a&&td<=p.b,N=hDays(p).length,di=Math.round((D(td)-D(p.a))/864e5)+1,un=I.filter(i=>!i.dn&&!i.d).length,prepN=I.filter(i=>!i.dn&&i.k==='ex'&&!i.ex&&!i.nf&&!i.due&&!/^(DL|DM)/.test(i.t)).length+I.filter(i=>!i.dn&&(i.k==='prev')&&!(i.cl&&i.cl.length)&&i.s!=='ang').length;
@@ -23561,6 +23599,7 @@ A.holHub=(start,day0)=>{const td=iso(),MO=['Jan','Feb','Mar','Apr','May','Jun','
     if(a==='lnew'){try{A.life('new',v)}catch(_){}return}if(a==='lopen'){try{A.life('',v)}catch(_){}return}if(a==='sday'){try{A.saveDay(v)}catch(_){}return}
     if(a==='new'){H.w=newW();return draw()}if(a==='wback'){if(W&&W.ty){W.ty='';return draw()}H.w=null;return draw()}
     if(a==='prep'||a==='gprep'){const n=hPrep(p);toast(n?n+' task'+(n>1?'s':'')+' made precise':'Everything is already precise');return draw(1)}
+    if(a==='qfoc'){A.hqFocus(v,1);return}
     if(a==='tick'){const x=findIt(v);if(x){hItemDone(v,!x.i.dn);toast(!x.i.dn?'Done':'Not done')}return draw(1)}
     if(a==='edit'){H.edit=H.edit?0:1;return draw(1)}
     if(a==='idel'&&g){g.it=g.it.filter(i=>i.id!==v);save(Q);return draw(1)}
@@ -23577,7 +23616,7 @@ A.holHub=(start,day0)=>{const td=iso(),MO=['Jan','Feb','Mar','Apr','May','Jun','
       if(a==='iday'){assign(i.id,v);toast(v?'Planned for '+dl(v):'Removed from its day');return draw(1)}
       if(a==='idone'){hItemDone(i.id,!i.dn);toast(!i.dn?'Done':'Not done');return draw(1)}
       if(a==='openex'){let ok=0;try{if(typeof openTD==='function'){openTD({tid:i.ex.tid,eid:i.ex.eid,t:i.t.split(' \u2014 ')[0],code:i.ex.code||''});ok=1}}catch(_){}if(!ok){close();setTimeout(()=>{try{show('practice')}catch(_){}setTimeout(()=>{const b=document.querySelector('button[data-nv="td"][data-i="'+i.ex.tid+'"]');if(b)b.click();else{try{A.td(i.ex.tid)}catch(_){toast('TD not found')}}},450)},320)}return}
-      if(a==='focus'){close();setTimeout(()=>{try{show('focus')}catch(_){}},320);toast('Focus \u00b7 '+i.t);return}}
+      if(a==='focus'){A.hqFocus(i.id,1);return}}
     if(W){if(a==='ty'){W.ty=v;if(v==='vocab'){W.s='ang';W.m=20;W.n=4}else{if(v==='past'){W.n=4}if(v==='custom'){W.n=1;W.m=60}if(v==='exos')W.m=40;setS(W.s)}return draw()}
       const st=(k,d,mn,mx)=>{W[k]=Math.max(mn,Math.min(mx,W[k]+d));draw(1)};
       if(a==='wmm')return st('m',-15,15,300);if(a==='wmp')return st('m',15,15,300);if(a==='wperm')return st('per',-1,1,6);if(a==='wperp')return st('per',1,1,6);
@@ -23604,6 +23643,41 @@ A.holHub=(start,day0)=>{const td=iso(),MO=['Jan','Feb','Mar','Apr','May','Jun','
     const B=document.getElementById('sbody');B.querySelector('#pe-add').onclick=()=>{const L2=hPers();const last=L2[L2.length-1];L2.push({id:'p'+uid(),n:'Holidays',a:shiftD(last.b,30),b:shiftD(last.b,44)});HJ('holPer',L2);closeSheet();setTimeout(perEdit,300)};
     B.querySelector('#pe-ok').onclick=()=>{const L2=hPers();B.querySelectorAll('.pe-r').forEach(r=>{const id=r.querySelector('.pe-n').dataset.id,x=L2.find(z=>z.id===id);if(!x)return;x.n=r.querySelector('.pe-n').value.trim()||x.n;const a=r.querySelector('.pe-a').value,b2=r.querySelector('.pe-b').value;if(a&&b2&&a<=b2){x.a=a;x.b=b2}});HJ('holPer',L2);p=L2.find(x=>x.id===p.id)||L2[0];hSetP(p);H.day=defDay();closeSheet();toast('Saved');draw()}};
   document.documentElement.classList.add('hh-on');draw();requestAnimationFrame(()=>el.classList.add('in'))};
+/* v542: focus, logging and the holiday plan work together */
+const hqSpent=id=>{try{return fhist.reduce((a,h)=>a+(h&&h.hq===id?(+h.min||0):0),0)}catch(_){return 0}};
+function hqFind(id){let r=null;try{hQ().forEach(g=>(g.it||[]).forEach(i=>{if(i.id===id)r={g,i}}))}catch(_){}return r}
+function hqToday(d){d=d||iso();if(!isHolD(d))return [];const L=[];try{hQ().forEach(g=>(g.it||[]).forEach(i=>{if(i.d===d)L.push({g,i})}))}catch(_){}return L}
+const hqLbl=i=>(i.s?hSN(i.s)+' \u00b7 ':'')+i.t;
+function hqSet(id){const x=hqFind(id);if(!x)return false;const i=x.i;F.ref=null;F.taskId='';F.blk=null;F.hq=i.id;F.task=hqLbl(i);F.hqT=F.task;F.subj=i.s||'';if(i.lid){F.lid=i.lid;F.lidT=F.task}F.kind='focus';
+  const left=Math.max(0,(+i.m||0)-hqSpent(i.id));F.cust=Math.max(10,Math.min(120,Math.round((left||25)/5)*5));return true}
+A.hqFocus=(id,go)=>{try{if(F.status==='run'||F.status==='pause'){toast('A session is already running');show('focus');return}}catch(_){}
+  if(!hqSet(id))return;try{sv()}catch(_){}const hb=document.getElementById('hhub');if(hb){hb.classList.remove('in');setTimeout(()=>{hb.remove();document.documentElement.classList.remove('hh-on')},260)}
+  setTimeout(()=>{try{show('focus')}catch(_){}try{rFtask();fRender&&fRender(true)}catch(_){}if(go)setTimeout(()=>{try{if(F.status==='idle')fStart()}catch(_){}},380)},hb?280:0)};
+function hqAuto(e){const d=iso(new Date(e.ts||Date.now())),L=hqToday(d).filter(x=>!x.i.dn);if(!L.length)return '';const t=String(e.task||'').toLowerCase();
+  const m=L.find(x=>t&&(t.indexOf(String(x.i.t).toLowerCase())>=0||t===hqLbl(x.i).toLowerCase()));if(m)return m.i.id;
+  if(e.subj){const S2=L.filter(x=>x.i.s===e.subj);if(S2.length===1)return S2[0].i.id}return ''}
+let HQN=-1,hqBusy=0;
+function hqScan(){if(hqBusy)return;try{if(HQN<0||fhist.length<HQN){HQN=fhist.length;return}if(fhist.length===HQN)return;hqBusy=1;let hit='';
+  for(let k=HQN;k<fhist.length;k++){const e=fhist[k];if(!e||e.hq||e.hqid||e.hpid||e.mode==='opal')continue;if(+e.min<=0)continue;
+    if(F&&F.hq&&F.hqT&&e.task===F.hqT){e.hq=F.hq;hit=F.hq}else{const a=hqAuto(e);if(a){e.hq=a;e.hqA=1;hit=a}}}
+  HQN=fhist.length;if(hit)setTimeout(()=>hqAfter(hit),60)}catch(_){}hqBusy=0}
+function hqAfter(id){const x=hqFind(id);if(!x)return;const sp=hqSpent(id),g=+x.i.m||0;try{__hhRe()}catch(_){}
+  const free=(f,n)=>{n=n||0;if(document.querySelector('#sheet.show')&&n<200){setTimeout(()=>free(f,n+1),700);return}f()};
+  if(g&&sp>=g&&!x.i.dn)setTimeout(()=>free(()=>{const y=hqFind(id);if(!y||y.i.dn)return;openSheet('<div class="hqd"><i><svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></i><small>Goal reached</small><h2>'+esc(x.i.t)+'</h2><p>'+Hh4(sp)+' of '+Hh4(g)+'</p><button class="hqd-go" data-hqd="'+id+'">Mark as done</button><button class="hqd-q" data-hqd="">Keep it open</button></div>')}),1100);
+  else if(g)setTimeout(()=>toast(Hh4(sp)+' of '+Hh4(g)+' \u00b7 '+x.i.t),1100)}
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-hqd]');if(!b)return;e.stopPropagation();const id=b.dataset.hqd;if(id){hItemDone(id,true);toast('Done');try{__hhRe()}catch(_){}}closeSheet()},true);
+try{const _sv0=window.sv;window.sv=function(){hqScan();return _sv0.apply(this,arguments)};HQN=fhist.length}catch(_){}
+/* the focus page: today's holiday tasks and the goal of the one running */
+try{const _rf=window.rFtask;window.rFtask=function(){const r=_rf.apply(this,arguments);try{hqFocusUI()}catch(_){}return r}}catch(_){}
+function hqFocusUI(){const b=document.getElementById('ftask');if(!b)return;let w=document.getElementById('fhq');const L=hqToday().filter(x=>!x.i.dn||x.i.id===F.hq),on=F.hq&&F.hqT===F.task&&hqFind(F.hq);
+  if(F.kind==='break'||(!L.length&&!on)){if(w)w.remove();return}
+  if(!w){w=document.createElement('div');w.id='fhq';b.after(w)}
+  let h='';if(on){const i=on.i,sp=hqSpent(i.id),g=+i.m||0,pc=g?Math.min(100,Math.round(100*sp/g)):0;h+='<div class="fhq-c" style="--c:'+hCol(i.s)+'"><div class="fhq-t"><small>Holiday plan</small><b>'+Hh4(sp)+' <em>/ '+Hh4(g)+'</em></b></div><div class="fhq-b"><i style="width:'+pc+'%"></i></div>'+((i.cl||[]).length?'<div class="fhq-s">'+(i.cl||[]).map((c,k)=>'<button class="'+(c.dn?'dn':'')+'" data-fhs="'+k+'"><i></i>'+esc(c.t)+'</button>').join('')+'</div>':'')+'</div>'}
+  if(F.status==='idle'&&L.filter(x=>!x.i.dn).length)h+='<label class="fhq-p"><span>'+(on?'Another task from today':'Pick from today\u2019s plan')+'</span><b>'+L.filter(x=>!x.i.dn).length+'</b><select id="fhq-sel"><option value="">Choose</option>'+L.filter(x=>!x.i.dn).map(x=>{const sp=hqSpent(x.i.id);return '<option value="'+x.i.id+'"'+(x.i.id===F.hq&&on?' selected':'')+'>'+esc(hqLbl(x.i))+' \u00b7 '+(sp?Hh4(sp)+' / ':'')+Hh4(+x.i.m||0)+'</option>'}).join('')+'</select></label>';
+  w.innerHTML=h;const s=document.getElementById('fhq-sel');if(s)s.onchange=()=>{if(s.value){hqSet(s.value);try{sv()}catch(_){}try{rFtask();fRender&&fRender(true)}catch(_){}toast('Goal '+Hh4(F.cust)+' left')}};
+  w.querySelectorAll('[data-fhs]').forEach(x=>x.onclick=()=>{const f=hqFind(F.hq);if(!f)return;const c=f.i.cl[+x.dataset.fhs];c.dn=c.dn?0:1;hQ(hQ().map(g=>g.id===f.g.id?f.g:g));try{navigator.vibrate&&navigator.vibrate(8)}catch(_){}hqFocusUI()})}
+setInterval(()=>{try{if(typeof cur!=='undefined'&&cur==='focus'&&!document.getElementById('fhq')&&hqToday().length)hqFocusUI()}catch(_){}},2000);
+
 /* log what you did from a Shortcut: "AL|focus|2026-12-20|14:00|45|Maths exos" (or "fun") */
 function alParse(txt){const out=[];String(txt||'').split(/\r?\n/).forEach(l=>{l=l.trim();if(!l)return;let m=l.match(/^AL\s*\|\s*(focus|fun|sport|appt|out)\s*\|\s*([^|]*)\|\s*([^|]*)\|\s*([^|]*)\|\s*(.*)$/i);let ty,dt,tm,du,wh;
     if(m){ty=m[1].toLowerCase();dt=m[2].trim();tm=m[3].trim();du=npDur(m[4])||parseInt(m[4])||0;wh=m[5].trim()}else{m=l.match(/^(focus|fun|sport|appt|out)\s+(.+)$/i);if(!m)return;ty=m[1].toLowerCase();let r=m[2];const t=npTime(r);if(t){tm=t.t;r=r.slice(t.len).replace(/^\s*[-–]\s*/,'')}const dm=r.match(/^(\d+(?:[.,]\d+)?\s*(?:h|hr|min|mn|m)\s*\d{0,2})\s*/i);if(dm){du=npDur(dm[1]);r=r.slice(dm[0].length)}wh=r.replace(/^[-–]\s*/,'').trim()}
